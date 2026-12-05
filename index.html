@@ -34,6 +34,1022 @@
     ::-webkit-scrollbar-thumb { background: #2a3142; border-radius: 999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #161f33;
+      --bg-elevated: #1b253c;
+      --bg-hover: #1e293b;
+      --border-subtle: #1f2937;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #eab308;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Header */
+    header {
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .badge-v2 {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .status-pill.live {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .status-pill.hybrid {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    .status-pill.sim {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 0.44rem 0.78rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      padding: 0.56rem 1.05rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-ai:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-ai:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      padding: 1.2rem 0 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Protocol Tabs */
+    .tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .tabs-group {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+    }
+
+    .tab-btn.active-morpho {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .tab-btn.active-aave {
+      background: var(--accent-purple);
+      color: #ffffff;
+    }
+
+    .tab-tag {
+      font-size: 0.64rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .toggles-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      accent-color: var(--accent-blue);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    @media (max-width: 1024px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      padding: 0.56rem 0.75rem;
+      border-radius: 8px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .aave-bar {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      display: none;
+    }
+
+    .aave-bar.visible {
+      display: block;
+    }
+
+    .aave-note {
+      margin-bottom: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      font-size: 0.74rem;
+      color: #ddd6fe;
+    }
+
+    .aave-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+
+    .aave-input-row input {
+      flex: 1;
+      min-width: 240px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .btn-purple {
+      background: var(--accent-purple);
+      color: #ffffff;
+      padding: 0.56rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-purple:hover {
+      background: #7c3aed;
+    }
+
+    .meta-strip {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .meta-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+    }
+
+    .kpi-card.danger {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0.12rem 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* AI Quant Panel */
+    .ai-panel {
+      background: linear-gradient(180deg, rgba(22, 31, 51, 0.95), rgba(17, 24, 39, 0.98));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      padding: 1.1rem;
+    }
+
+    .ai-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1.15fr;
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 980px) {
+      .ai-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ai-box {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin: 0.35rem 0 0.5rem;
+    }
+
+    .regime-meter {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      margin-bottom: 0.45rem;
+    }
+
+    .regime-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .levels-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    .level-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 0.32rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(22, 31, 51, 0.65);
+    }
+
+    .ai-briefing-box {
+      margin-top: 0.95rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      display: none;
+    }
+
+    .ai-briefing-box.visible {
+      display: block;
+    }
+
+    .ai-briefing-box h3 {
+      font-size: 0.84rem;
+      color: #c4b5fd;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .ai-briefing-content {
+      white-space: pre-wrap;
+      line-height: 1.62;
+    }
+
+    /* Stress Test Simulator */
+    .stress-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 12px;
+      padding: 1.1rem;
+    }
+
+    .stress-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .preset-btn {
+      padding: 0.36rem 0.7rem;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .preset-btn:hover {
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    .preset-btn.active {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      background: rgba(9, 13, 22, 0.5);
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: #ef4444;
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .stress-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      .stress-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stress-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stress-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.7rem 0.85rem;
+    }
+
+    .stress-mini-lbl {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .stress-mini-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    /* Chart Section */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .chart-mode-group {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .chart-mode-btn {
+      padding: 0.34rem 0.72rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .chart-mode-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.73rem;
+      color: var(--text-main);
+      margin-bottom: 0.7rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 370px;
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-container {
+        height: 295px;
+      }
+    }
+
+    canvas#liquidationCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(17, 24, 39, 0.97);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.62rem 0.82rem;
+      font-size: 0.74rem;
+      color: #f8fafc;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 25;
+      display: none;
+      min-width: 210px;
+    }
+
+    /* Tables */
+    .table-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .sort-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .sort-btn {
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sort-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(22, 31, 51, 0.8);
+      padding: 0.66rem 0.88rem;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.72rem 0.88rem;
+      font-size: 0.81rem;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.65);
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    tr.wiped-row td {
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .wallet-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .addr-tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.2rem 0.48rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+    }
+
+    .debank-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.48rem;
+      border-radius: 6px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .debank-link:hover {
+      background: rgba(99, 102, 241, 0.28);
+    }
+
+    .badge-wiped {
+      display: inline-block;
+      padding: 0.14rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      letter-spacing: 0.02em;
+    }
+
+    .dist-badge {
+      display: inline-block;
+      padding: 0.18rem 0.48rem;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    .hf-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .hf-bar-bg {
+      width: 72px;
+      height: 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .hf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    #toast-box {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    footer {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.3rem;
+    }
+
+    code {
+      background: var(--bg-panel);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+  
   </style>
   <link id="pwa-manifest-link" rel="manifest" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -127,6 +1143,14 @@
         </button>
         <div id="tools-dropdown" class="hidden fixed w-72 max-h-[82vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
           <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300 border-b border-tvBorder/60">Análisis Avanzado</div>
+          <button id="btn-ai-briefing-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-fuchsia-200 border-b border-tvBorder/40">
+            <span class="flex items-center gap-2"><span>✨</span><span class="font-semibold text-white">Panel IA &amp; Estado del Mercado</span></span>
+            <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold">GEMINI</span>
+          </button>
+          <button id="btn-defi-liq-v2-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-indigo-200 border-b border-tvBorder/40">
+            <span class="flex items-center gap-2"><span>📉</span><span class="font-semibold text-white">Liq Monitor v2 (IA + Stress)</span></span>
+            <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold">DEFI</span>
+          </button>
           <button id="btn-onchain-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-tvText">
             <span class="flex items-center gap-2"><span>⛓</span><span class="font-medium text-white">On-Chain y Ciclo</span></span>
             <span id="hdr-onchain-score" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
@@ -1956,6 +2980,538 @@
         <button id="btn-close-money" type="button" class="px-2.5 py-1 rounded-lg bg-[#0b0e14] hover:bg-red-500/20 border border-[#242b3d] text-slate-300 hover:text-white text-xs font-bold">✕ Cerrar</button>
       </div>
       <iframe id="money-sim-frame" data-src="visor_dinero.html" class="w-full flex-1 border-0 bg-[#0b0e14]"></iframe>
+    </div>
+  </div>
+  <!-- MODAL PANEL DE INTELIGENCIA IA & ESTADO DEL MERCADO (ESTILO TERMINAL DEFI) -->
+  <div id="ai-briefing-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#0b0e14] border border-[#242938] rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Cabecera idéntica a la captura -->
+      <div class="px-5 py-4 border-b border-[#1e2436] flex flex-wrap items-center justify-between gap-3 bg-[#111520]">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>Panel de Inteligencia IA &amp; Estado del Mercado</span>
+            <span id="ai-hdr-sym-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300">BTCUSDT · 1D</span>
+          </h2>
+          <p class="text-xs text-[#8a93a6] mt-0.5">Diagnóstico cuantitativo instantáneo del régimen de liquidez, nivel de Máximo Dolor (Max Pain) y briefing táctico con Gemini IA.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-ai-run" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#4f46e5] hover:to-[#7c3aed] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition">
+            <span>✧</span><span>Generar Briefing Táctico con IA (Gemini)</span>
+          </button>
+          <button type="button" id="btn-close-ai-briefing" class="w-8 h-8 rounded-lg bg-[#181d2c] hover:bg-red-500/20 border border-[#242938] text-[#8a93a6] hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Barra de selección de mercados a analizar + API Key -->
+      <div class="px-5 py-2.5 border-b border-[#1e2436] bg-[#0e121b] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-[#8a93a6] mr-1">Mercados a analizar:</span>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-purple-500/50 text-purple-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-purple-500" value="options" checked />
+            <span>🎯 Opciones (Deribit)</span>
+          </label>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-orange-500/50 text-orange-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-orange-500" value="futures" checked />
+            <span>🔥 Futuros y Liquidaciones</span>
+          </label>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-emerald-500/50 text-emerald-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-emerald-500" value="onchain" checked />
+            <span>⛓ On-Chain y Ciclo</span>
+          </label>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-cyan-500/50 text-cyan-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-cyan-500" value="technical" checked />
+            <span>📊 Técnico (VISOR v3)</span>
+          </label>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-blue-500/50 text-blue-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-blue-500" value="orderbook" checked />
+            <span>📖 Pools Spot</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (opcional)..." class="w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-white" />
+          <button type="button" id="btn-ai-save-key" class="px-2 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-emerald-300 font-semibold">Guardar</button>
+          <button type="button" id="btn-ai-copy" title="Copiar reporte" class="px-2 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-tvText">📋</button>
+        </div>
+      </div>
+
+      <!-- Cuerpo principal scrollable -->
+      <div class="p-5 overflow-y-auto space-y-4">
+        
+        <!-- 3 TARJETAS SUPERIORES (IDÉNTICAS A LA CAPTURA) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          
+          <!-- Tarjeta 1: ESTADO ACTUAL DEL MERCADO -->
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6]">ESTADO ACTUAL DEL MERCADO</div>
+              <div class="mt-2.5">
+                <span id="ai-regime-badge" class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase bg-red-500/15 border border-red-500/50 text-red-400">
+                  ANALIZANDO...
+                </span>
+              </div>
+              <!-- Barra de progreso de riesgo/tensión -->
+              <div class="mt-3 h-2 w-full bg-[#1b2234] rounded-full overflow-hidden">
+                <div id="ai-regime-bar" class="h-full bg-red-400 rounded-full transition-all duration-500" style="width: 75%"></div>
+              </div>
+            </div>
+            <p id="ai-regime-desc" class="text-xs text-[#9ca3af] mt-3 leading-relaxed">
+              Evaluando concentración de liquidez, apalancamiento en futuros y estructura técnica...
+            </p>
+          </div>
+
+          <!-- Tarjeta 2: MÁXIMO DOLOR (MAX PAIN) -->
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div id="ai-maxpain-title" class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6]">MÁXIMO DOLOR (MAX PAIN)</div>
+              <div id="ai-maxpain-val" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#fbbf24] mt-2 tracking-tight">
+                $--
+              </div>
+              <div id="ai-maxpain-vol" class="text-xs font-mono font-bold text-white mt-2">
+                Volumen / OI pico: --
+              </div>
+            </div>
+            <div id="ai-maxpain-dist" class="text-xs font-mono text-[#8a93a6] mt-2">
+              Distancia desde Spot: --%
+            </div>
+          </div>
+
+          <!-- Tarjeta 3: NIVELES CLAVE DE PRECIO A VIGILAR -->
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6] mb-2">NIVELES CLAVE DE PRECIO A VIGILAR</div>
+            <div class="space-y-2 font-mono text-xs">
+              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
+                <span class="text-red-400 font-semibold">1. Primer Muro Crítico</span>
+                <span id="ai-lvl-1" class="text-white font-bold">$--</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
+                <span class="text-[#fbbf24] font-semibold">2. Nivel Max Pain (Imán)</span>
+                <span id="ai-lvl-2" class="text-white font-bold">$--</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
+                <span class="text-blue-400 font-semibold">3. Suelo de Capitulación</span>
+                <span id="ai-lvl-3" class="text-white font-bold">$--</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CAJA INFERIOR: BRIEFING TÁCTICO DE MERCADO -->
+        <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2436] pb-2.5">
+            <h3 class="text-sm font-bold text-[#a78bfa]">Briefing Táctico de Mercado</h3>
+            <span id="ai-engine-tag" class="font-mono text-[11px] text-[#8a93a6]">Motor Cuantitativo Local (Respaldo Automático)</span>
+          </div>
+          <div id="ai-report-output" class="text-xs sm:text-[13px] text-[#d1d5db] leading-relaxed space-y-3 whitespace-pre-wrap font-sans select-text">
+            Calculando diagnóstico del mercado...
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+    <!-- MODAL DEFI LIQUIDATION WALL MONITOR V2 (INTELIGENCIA IA & STRESS TEST) -->
+  <div id="defi-liq-v2-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-4">
+    <div class="dlm-body rounded-2xl border border-[#242938] overflow-hidden shadow-2xl max-w-[1400px] mx-auto">
+<div id="toast-box"></div>
+
+  <!-- Barra Superior -->
+  <div class="dlm-topbar">
+        <div class="container header-inner">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title-row">
+                <h1>DeFi Liquidation Wall Monitor v2</h1>
+                <span class="badge-v2">Inteligencia IA &amp; Stress Test</span>
+              </div>
+              <p class="subtitle">
+                Spot Público (Coinbase/Binance/Llama) + Morpho Blue GraphQL + Aave V3 RPC + Diagnóstico Cuantitativo IA
+              </p>
+            </div>
+          </div>
+
+          <div class="status-bar">
+            <div id="api-status-pill" class="status-pill hybrid">
+              <span class="dot"></span>
+              <span id="api-status-text">SPOT LIVE + MUROS SIMULADOS</span>
+            </div>
+
+            <button id="toggle-sim-btn" type="button" class="btn-secondary">
+              <span id="toggle-sim-label">Modo Simulación</span>
+            </button>
+
+            <button id="btn-close-defi-liq-v2" type="button" class="btn-secondary" title="Cerrar monitor">
+              <span>✕ Cerrar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+  <main class="container">
+    <!-- Pestañas de Protocolo y Filtros Rápidos -->
+    <div class="tabs-row">
+      <div class="tabs-group" role="tablist">
+        <button id="tab-morpho" type="button" class="tab-btn active-morpho" role="tab" aria-selected="true">
+          <span>Morpho Blue (GraphQL)</span>
+          <span class="tab-tag">Mercados Aislados</span>
+        </button>
+        <button id="tab-aave" type="button" class="tab-btn" role="tab" aria-selected="false">
+          <span>Aave V3 (Public RPC)</span>
+          <span class="tab-tag">eth_call</span>
+        </button>
+      </div>
+
+      <div class="toggles-right">
+        <label class="chk-label" title="Filtra deuda en activos correlacionados (ej. wstETH/WETH) dejando solo préstamos contra stablecoins USD (USDC/USDT/DAI)">
+          <input id="exclude-loops-chk" type="checkbox" checked />
+          <span>Excluir loops correlacionados (ej. wstETH/WETH)</span>
+        </label>
+
+        <label class="chk-label">
+          <input id="auto-refresh-chk" type="checkbox" checked />
+          <span>Tick Spot cada 15s</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Panel de Controles -->
+    <section class="panel">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="network-select">Red Blockchain</label>
+          <select id="network-select">
+            <option value="1" selected>Ethereum Mainnet (ID: 1)</option>
+            <option value="8453">Base L2 (ID: 8453)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="market-select">Activo Colateral</label>
+          <select id="market-select">
+            <option value="WBTC" selected>WBTC (Bitcoin)</option>
+            <option value="cbBTC">cbBTC (Coinbase BTC)</option>
+            <option value="wstETH">wstETH (Lido ETH)</option>
+            <option value="WETH">WETH (Ethereum)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bucket-select">Agrupación de Precio (Bucket)</label>
+          <select id="bucket-select">
+            <option value="500">Escalones de $500</option>
+            <option value="1000" selected>Escalones de $1,000</option>
+            <option value="2500">Escalones de $2,500</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="min-debt-select">Filtro Deuda Mínima</label>
+          <select id="min-debt-select">
+            <option value="10000" selected>$10,000+ USD</option>
+            <option value="50000">$50,000+ USD</option>
+            <option value="250000">$250,000+ USD</option>
+            <option value="1000000">$1,000,000+ USD (Ballenas)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <button id="refresh-btn" type="button" class="btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Refrescar En Vivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Auditoría Manual Aave V3 -->
+      <div id="aave-audit-bar" class="aave-bar">
+        <div class="aave-note">
+          <strong>Nota Técnica Aave V3 (Multicolateralidad):</strong> Aave calcula un <em>Health Factor</em> global agregando todos los colaterales y deudas de la wallet en una sola cuenta. Por ello, el precio de liquidación mostrado aquí es una <strong>estimación proporcional</strong> asumiendo caída uniforme de la cesta de colateral respecto al activo seleccionado.
+        </div>
+        <label for="aave-address-input" style="font-size:0.74rem; font-weight:600; color:#c4b5fd;">
+          Auditar dirección específica en Aave V3 Pool vía RPC público (<code>getUserAccountData</code>):
+        </label>
+        <div class="aave-input-row">
+          <input id="aave-address-input" type="text" placeholder="Pega cualquier dirección 0x... (ej. 0x7a16ff8270133f063aab6c9977183d9e72835428)" />
+          <button id="aave-audit-btn" type="button" class="btn-purple">Auditar Wallet RPC</button>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-items">
+          <span>Protocolo: <strong id="meta-protocol" style="color:#f8fafc;">Morpho Blue</strong></span>
+          <span>Umbral Liquidación (LLTV): <strong id="meta-lltv" class="mono" style="color:#60a5fa;">86.0%</strong></span>
+          <span>Cuentas Activas: <strong id="meta-count" class="mono" style="color:#f8fafc;">0</strong></span>
+          <span id="meta-loop-info" style="color:#a5b4fc;">Filtro USD: Solo USDC/USDT/DAI</span>
+        </div>
+        <span id="meta-updated" class="mono">Actualizado: --:--:--</span>
+      </div>
+    </section>
+
+    <!-- 4 Tarjetas KPI Principales -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Precio Spot En Vivo</span>
+          <span id="kpi-pair-badge" class="kpi-pill mono" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">BTC-USD</span>
+        </div>
+        <div id="kpi-spot" class="kpi-val mono" style="color:#ffffff;">$95,000</div>
+        <div id="kpi-spot-source" class="kpi-sub" style="color:#34d399;">Fuente: Inicialización Instantánea</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Muro Más Cercano al Spot</span>
+          <span class="kpi-pill" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">Soporte Crítico</span>
+        </div>
+        <div id="kpi-nearest-price" class="kpi-val mono" style="color:#fbbf24;">$92,000</div>
+        <div id="kpi-nearest-vol" class="kpi-sub mono">Volumen en muro: $0.00M</div>
+      </div>
+
+      <div class="kpi-card danger">
+        <div class="kpi-top">
+          <span class="kpi-label">Riesgo Inmediato (&lt;10% Caída)</span>
+          <span class="kpi-pill" style="background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(239,68,68,0.35);">Alerta</span>
+        </div>
+        <div id="kpi-risk-vol" class="kpi-val mono" style="color:#f87171;">$0.00M</div>
+        <div id="kpi-risk-count" class="kpi-sub mono">0 posiciones en zona crítica</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Health Factor Promedio</span>
+          <span class="kpi-pill" style="background:rgba(59,130,246,0.16); color:#60a5fa; border:1px solid rgba(59,130,246,0.3);">Salud Global</span>
+        </div>
+        <div id="kpi-avg-hf" class="kpi-val mono" style="color:#60a5fa;">1.24</div>
+        <div id="kpi-total-col" class="kpi-sub mono">Colateral total: $0.00M</div>
+      </div>
+    </section>
+
+    <!-- NUEVO: Panel de Inteligencia IA & Estado del Mercado -->
+    <section class="ai-panel">
+      <div class="ai-header">
+        <div>
+          <h2 class="section-title">Panel de Inteligencia IA & Estado del Mercado</h2>
+          <p class="section-desc">
+            Diagnóstico cuantitativo instantáneo del régimen de liquidez, nivel de Máximo Dolor (Max Pain DeFi) y briefing táctico con Gemini IA.
+          </p>
+        </div>
+
+        <button id="btn-generate-ai" type="button" class="btn-ai">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"></path>
+          </svg>
+          <span id="btn-ai-label">Generar Briefing Táctico con IA (Gemini)</span>
+        </button>
+      </div>
+
+      <div class="ai-grid">
+        <!-- 1. Estado del Mercado -->
+        <div class="ai-box">
+          <div class="kpi-label">Estado Actual del Mercado</div>
+          <div id="ai-regime-badge" class="regime-badge">TENSIÓN ELEVADA</div>
+          <div class="regime-meter">
+            <div id="ai-regime-bar" class="regime-meter-fill" style="width:55%; background:#f59e0b;"></div>
+          </div>
+          <p id="ai-regime-desc" class="kpi-sub">
+            Calculando concentración de liquidez cercana al precio Spot...
+          </p>
+        </div>
+
+        <!-- 2. Máximo Dolor (Max Pain DeFi) -->
+        <div class="ai-box">
+          <div class="kpi-label">Máximo Dolor (Max Pain DeFi)</div>
+          <div id="ai-maxpain-price" class="kpi-val mono" style="color:#eab308; margin-top:0.25rem;">$88,000</div>
+          <div id="ai-maxpain-vol" class="kpi-sub mono" style="color:#e2e8f0; font-weight:600;">Volumen pico: $0.00M</div>
+          <div id="ai-maxpain-dist" class="kpi-sub mono" style="margin-top:0.2rem;">Distancia desde Spot: -0.00%</div>
+        </div>
+
+        <!-- 3. Niveles Clave de Precio -->
+        <div class="ai-box">
+          <div class="kpi-label">Niveles Clave de Precio a Vigilar</div>
+          <div class="levels-list mono">
+            <div class="level-row">
+              <span style="color:#f87171;">1. Primer Muro Crítico</span>
+              <strong id="lvl-first-wall">$0</strong>
+            </div>
+            <div class="level-row">
+              <span style="color:#eab308;">2. Nivel Max Pain (Imán)</span>
+              <strong id="lvl-max-pain">$0</strong>
+            </div>
+            <div class="level-row">
+              <span style="color:#60a5fa;">3. Suelo de Capitulación</span>
+              <strong id="lvl-capitulation">$0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Briefing Táctico IA (Gemini / Local Quant Fallback) -->
+      <div id="ai-briefing-box" class="ai-briefing-box">
+        <h3>
+          <span>Briefing Táctico de Mercado</span>
+          <span id="ai-briefing-source" class="mono" style="font-size:0.7rem; color:#94a3b8;">Motor Gemini IA</span>
+        </h3>
+        <div id="ai-briefing-content" class="ai-briefing-content"></div>
+      </div>
+    </section>
+
+    <!-- NUEVO: Simulador de Caída / Stress Test -->
+    <section class="stress-panel">
+      <div class="stress-top">
+        <div>
+          <h2 class="section-title">Simulador de Caída / Stress Test ("¿Cuánto se liquida si baja el precio?")</h2>
+          <p class="section-desc">
+            Arrastra el control deslizante o elige un escenario para proyectar el impacto acumulado de liquidaciones y marcar la zona afectada en el gráfico.
+          </p>
+        </div>
+
+        <div class="preset-group" id="stress-presets">
+          <button type="button" class="preset-btn" data-drop="5">-5%</button>
+          <button type="button" class="preset-btn active" data-drop="10">-10%</button>
+          <button type="button" class="preset-btn" data-drop="15">-15%</button>
+          <button type="button" class="preset-btn" data-drop="20">-20%</button>
+          <button type="button" class="preset-btn" data-drop="30">-30%</button>
+        </div>
+      </div>
+
+      <div class="slider-wrap">
+        <span class="mono" style="font-size:0.78rem; color:#94a3b8; white-space:nowrap;">Caída Simulada:</span>
+        <input id="stress-slider" type="range" min="1" max="45" step="1" value="10" />
+        <span id="stress-slider-val" class="mono" style="font-size:1.05rem; font-weight:800; color:#f87171; min-width:54px; text-align:right;">-10%</span>
+      </div>
+
+      <div class="stress-kpis">
+        <div class="stress-mini">
+          <div class="stress-mini-lbl">Precio Objetivo</div>
+          <div id="st-target-price" class="stress-mini-val mono" style="color:#ffffff;">$85,500</div>
+        </div>
+        <div class="stress-mini">
+          <div class="stress-mini-lbl">Volumen Liquidado Acum.</div>
+          <div id="st-liq-vol" class="stress-mini-val mono" style="color:#f87171;">$0.00M</div>
+        </div>
+        <div class="stress-mini">
+          <div class="stress-mini-lbl">Colateral Forzado</div>
+          <div id="st-col-qty" class="stress-mini-val mono" style="color:#fbbf24;">0.00 WBTC</div>
+        </div>
+        <div class="stress-mini">
+          <div class="stress-mini-lbl">Cuentas Liquidadas</div>
+          <div id="st-accounts" class="stress-mini-val mono" style="color:#e2e8f0;">0 cuentas</div>
+        </div>
+        <div class="stress-mini">
+          <div class="stress-mini-lbl">Severidad de Cascada</div>
+          <div id="st-severity" class="stress-mini-val" style="font-size:0.92rem; color:#fbbf24;">MODERADA</div>
+        </div>
+      </div>
+
+      <!-- Matriz Compacta de Escenarios -->
+      <div class="table-scroll" style="border:1px solid var(--border-subtle); border-radius:9px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Caída %</th>
+              <th class="text-right">Precio Objetivo</th>
+              <th class="text-right">Liquidación Acumulada ($)</th>
+              <th class="text-right">Colateral Vendido</th>
+              <th class="text-right">Cuentas Afectadas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="scenario-matrix-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gráfico Nativo HTML5 Canvas DPR-Aware (Dual Mode) -->
+    <section class="panel">
+      <div class="chart-header">
+        <div>
+          <h2 class="section-title">Mapa de Liquidaciones & Zona de Stress Test</h2>
+          <p class="section-desc">
+            Alterna entre el histograma por escalón de precio y la curva acumulada. La zona sombreada en rojo marca las liquidaciones disparadas por el Stress Test.
+          </p>
+        </div>
+
+        <div class="chart-mode-group">
+          <button id="mode-histogram" type="button" class="chart-mode-btn active">Muros por Nivel (Histograma)</button>
+          <button id="mode-cumulative" type="button" class="chart-mode-btn">Curva Acumulada de Liquidaciones</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span> Crítico (&lt;5% caída)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span> Alerta (5% - 15%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#3b82f6;"></span> Seguro (&gt;15% caída)</span>
+        <span class="legend-item" style="color:#34d399; font-weight:600;">
+          <span style="display:inline-block; width:2px; height:12px; background:#10b981;"></span> Spot Actual
+        </span>
+        <span class="legend-item" style="color:#eab308; font-weight:600;">
+          <span style="display:inline-block; width:2px; height:12px; background:#eab308;"></span> Max Pain
+        </span>
+        <span class="legend-item" style="color:#f87171; font-weight:600;">
+          <span style="display:inline-block; width:10px; height:10px; background:rgba(239,68,68,0.28); border:1px dashed #ef4444;"></span> Zona Stress Test
+        </span>
+      </div>
+
+      <div id="canvas-wrap" class="canvas-container">
+        <canvas id="liquidationCanvas"></canvas>
+        <div id="chart-tooltip" class="chart-tooltip mono"></div>
+      </div>
+    </section>
+
+    <!-- Tabla de Posiciones de Ballenas -->
+    <section class="table-panel">
+      <div class="table-header">
+        <div>
+          <h2 class="section-title">Posiciones Individuales en Riesgo (Rastreo On-Chain)</h2>
+          <p class="section-desc">
+            Las cuentas cuyo precio de liquidación supera el Precio Objetivo del Stress Test se resaltan automáticamente.
+          </p>
+        </div>
+
+        <div class="sort-controls">
+          <span style="font-size:0.74rem; color:var(--text-muted);">Ordenar:</span>
+          <button id="sort-hf" type="button" class="sort-btn active">Health Factor ↑</button>
+          <button id="sort-size" type="button" class="sort-btn">Colateral ↓</button>
+          <button id="sort-liq" type="button" class="sort-btn">Precio Liq ↓</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Wallet / Prestatario</th>
+              <th class="text-right">Colateral Depositado</th>
+              <th class="text-right">Deuda Prestada</th>
+              <th class="text-right">Precio Liquidación</th>
+              <th class="text-right">Distancia Spot</th>
+              <th>Health Factor</th>
+            </tr>
+          </thead>
+          <tbody id="positions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>
+        APIs públicas sin API Key: <code>api.coinbase.com</code>, <code>data-api.binance.vision</code>, <code>coins.llama.fi</code>, <code>api.morpho.org/graphql</code> y <code>publicnode.com</code>.
+      </span>
+      <span class="mono">LiqPrice = Deuda / (Colateral × LLTV)</span>
+    </footer>
+  </main>
     </div>
   </div>
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
@@ -11472,6 +13028,1764 @@ ${msg}`);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+  <script>
+    (function initAiBriefingPanel() {
+      const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
+
+      function getGeminiKey() {
+        try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function getSelectedScopes() {
+        return Array.from(document.querySelectorAll('.ai-mkt-chk:checked')).map((el) => el.value);
+      }
+
+      function analyzeMarketsData(scopes) {
+        const c = state.candles || [];
+        const last = c.length ? c[c.length - 1] : null;
+        const spot = last ? last.c : 0;
+        const ind = state.ind || {};
+        const i = c.length - 1;
+
+        // Datos Técnicos
+        const trendNum = ind.trendArr ? ind.trendArr[i] : 0;
+        const trendStr = trendNum === 1 ? 'ALCISTA' : trendNum === -1 ? 'BAJISTA' : 'NEUTRAL';
+        const rsiVal = (ind.rsi && ind.rsi[i] != null) ? ind.rsi[i] : 50;
+        const bvolVal = (ind.bvolPct && ind.bvolPct[i] != null) ? ind.bvolPct[i] : 50;
+        const poc = ind.vp ? ind.vp.poc : spot;
+        const val = ind.vp ? ind.vp.val : spot * 0.94;
+        const vah = ind.vp ? ind.vp.vah : spot * 1.06;
+        const supIns = (ind.sup && ind.sup[i]) ? ind.sup[i] : val;
+        const resIns = (ind.res && ind.res[i]) ? ind.res[i] : vah;
+
+        // Datos Opciones Deribit
+        const opt = state.options || {};
+        const optMaxPain = opt.maxPain || null;
+        const optCallWall = opt.callWall ? opt.callWall.strike : null;
+        const optPutWall = opt.putWall ? opt.putWall.strike : null;
+        const optOiTotal = opt.totalOiCoins || 0;
+
+        // Datos Futuros y Liquidaciones
+        const liq = state.liq || {};
+        const buckets = liq.buckets || [];
+        const longBuckets = buckets.filter((b) => b.side === 'long' && b.price < spot).sort((a, b) => b.total - a.total);
+        const shortBuckets = buckets.filter((b) => b.side === 'short' && b.price > spot).sort((a, b) => b.total - a.total);
+        const topLongPool = longBuckets[0] || null;
+        const topShortPool = shortBuckets[0] || null;
+        const fundM = (state.onchain?.metrics || []).find((m) => m.id === 'funding');
+        const oiM = (state.onchain?.metrics || []).find((m) => m.id === 'oi');
+        const fundingVal = fundM?.value != null ? Number(fundM.value) : 0.01;
+        const oiBillions = oiM?.value != null ? Number(oiM.value) : (liq.oiUsd ? liq.oiUsd / 1e9 : 0);
+
+        // Cascada estimada si cae -10% y -20%
+        const drop10Price = spot * 0.90;
+        const drop20Price = spot * 0.80;
+        const liq10Usd = buckets.filter((b) => b.side === 'long' && b.price >= drop10Price && b.price <= spot).reduce((s, b) => s + b.total, 0);
+        const liq20Usd = buckets.filter((b) => b.side === 'long' && b.price >= drop20Price && b.price <= spot).reduce((s, b) => s + b.total, 0);
+
+        // Datos On-Chain
+        const ocSum = typeof computeOnChainSummary === 'function' ? computeOnChainSummary() : { avg: null, phase: { short: 'N/D', label: 'SIN DATOS' } };
+        const rp = state.onchain?.realizedPrices || {};
+
+        // Pools Spot
+        const ob = state.orderBook || {};
+        const topBuySpot = (ob.buyPools || [])[0] || null;
+        const topSellSpot = (ob.sellPools || [])[0] || null;
+
+        // Determinar Max Pain / Imán principal según mercados marcados
+        let maxPainPrice = spot * 0.95;
+        let maxPainVolStr = '--';
+        let maxPainSource = 'Técnico / Volume Profile';
+
+        if (scopes.includes('options') && optMaxPain) {
+          maxPainPrice = optMaxPain;
+          maxPainVolStr = `${formatVol(optOiTotal)} ${opt.currency || 'BTC'} OI`;
+          maxPainSource = 'Opciones Deribit';
+        } else if (scopes.includes('futures') && topLongPool) {
+          maxPainPrice = topLongPool.price;
+          maxPainVolStr = `$${formatVol(topLongPool.total)}`;
+          maxPainSource = 'Liquidaciones Futuros';
+        } else if (ind.vp) {
+          maxPainPrice = poc;
+          maxPainVolStr = `POC Volumen`;
+          maxPainSource = 'Volume Profile';
+        }
+
+        const distMaxPainPct = spot > 0 ? ((maxPainPrice - spot) / spot) * 100 : 0;
+
+        // 3 Niveles clave dinámicos
+        const lvl1 = (scopes.includes('futures') && longBuckets.length)
+          ? (longBuckets.find((b) => b.price >= spot * 0.94)?.price || longBuckets[0].price)
+          : (scopes.includes('orderbook') && topBuySpot ? topBuySpot.price : Math.min(spot * 0.97, supIns || val));
+
+        const lvl2 = maxPainPrice;
+
+        const lvl3 = (scopes.includes('options') && optPutWall)
+          ? optPutWall
+          : (rp.global && rp.global > 0 ? rp.global : Math.min(lvl1 * 0.88, drop20Price));
+
+        // Calcular Régimen de Riesgo / Estado del Mercado
+        let riskScore = 45;
+        if (trendNum === -1) riskScore += 18;
+        if (rsiVal < 38 || rsiVal > 72) riskScore += 12;
+        if (Math.abs(fundingVal) > 0.025) riskScore += 15;
+        if (liq10Usd > 5e7) riskScore += 15;
+        if (distMaxPainPct < -4 && distMaxPainPct > -16) riskScore += 10;
+        riskScore = Math.max(15, Math.min(96, riskScore));
+
+        let regimeLabel = 'EQUILIBRIO / RANGO';
+        let regimeDesc = 'Distribución balanceada entre compradores y vendedores. Sin concentración extrema de liquidaciones inmediatas.';
+        let badgeCls = 'bg-amber-500/15 border-amber-500/50 text-amber-300';
+        let barCls = 'bg-amber-400';
+
+        if (riskScore >= 72) {
+          regimeLabel = 'RIESGO DE CASCADA';
+          regimeDesc = 'Alta concentración de colateral vulnerable y apalancamiento a pocos puntos porcentuales. Una vela bajista puede disparar ventas forzadas en cadena.';
+          badgeCls = 'bg-red-500/15 border-red-500/50 text-red-400';
+          barCls = 'bg-red-400';
+        } else if (riskScore >= 55) {
+          regimeLabel = 'TENSIÓN ELEVADA / IMÁN ACTIVO';
+          regimeDesc = 'Acumulación relevante de liquidez en niveles cercanos. Alta probabilidad de barrido de stops antes de definir dirección.';
+          badgeCls = 'bg-orange-500/15 border-orange-500/50 text-orange-300';
+          barCls = 'bg-orange-400';
+        } else if (trendNum === 1 && riskScore < 45) {
+          regimeLabel = 'TENDENCIA SALUDABLE';
+          regimeDesc = 'Estructura alcista ordenada con apalancamiento contenido y soportes institucionales bien defendidos.';
+          badgeCls = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400';
+          barCls = 'bg-emerald-400';
+        }
+
+        return {
+          spot, trendStr, rsiVal, bvolVal, poc, vah, val, supIns, resIns,
+          optMaxPain, optCallWall, optPutWall, optOiTotal, optPcr: opt.pcr, optCurrency: opt.currency || 'BTC', optExpiry: opt.expiry || 'ALL',
+          topLongPool, topShortPool, fundingVal, oiBillions, drop10Price, drop20Price, liq10Usd, liq20Usd,
+          ocAvg: ocSum.avg, ocPhase: ocSum.phase?.label || 'SIN DATOS', rp,
+          topBuySpot, topSellSpot,
+          maxPainPrice, maxPainVolStr, maxPainSource, distMaxPainPct,
+          lvl1, lvl2, lvl3,
+          riskScore, regimeLabel, regimeDesc, badgeCls, barCls,
+          scopes
+        };
+      }
+
+      function renderCardsAndLocalBriefing(d) {
+        document.getElementById('ai-hdr-sym-badge').textContent = `${state.symbol} · ${state.tf}`;
+
+        // Card 1
+        const badge = document.getElementById('ai-regime-badge');
+        badge.textContent = d.regimeLabel;
+        badge.className = `inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase border ${d.badgeCls}`;
+        const bar = document.getElementById('ai-regime-bar');
+        bar.style.width = `${d.riskScore}%`;
+        bar.className = `h-full rounded-full transition-all duration-500 ${d.barCls}`;
+        document.getElementById('ai-regime-desc').textContent = d.regimeDesc;
+
+        // Card 2
+        document.getElementById('ai-maxpain-title').textContent = `MÁXIMO DOLOR (${d.maxPainSource.toUpperCase()})`;
+        document.getElementById('ai-maxpain-val').textContent = `$${formatPrice(d.maxPainPrice)}`;
+        document.getElementById('ai-maxpain-vol').textContent = `Volumen / OI pico: ${d.maxPainVolStr}`;
+        document.getElementById('ai-maxpain-dist').textContent = `Distancia desde Spot: ${d.distMaxPainPct >= 0 ? '+' : ''}${d.distMaxPainPct.toFixed(2)}%`;
+
+        // Card 3
+        document.getElementById('ai-lvl-1').textContent = `$${formatPrice(d.lvl1)}`;
+        document.getElementById('ai-lvl-2').textContent = `$${formatPrice(d.lvl2)}`;
+        document.getElementById('ai-lvl-3').textContent = `$${formatPrice(d.lvl3)}`;
+
+        // Local Structured Report (mismo formato numerado 1..4 de tu captura)
+        const sec1 = `1) EN QUÉ ESTADO ESTAMOS (${d.regimeLabel}):\nEl activo ${state.symbol} (${state.tf}) cotiza en $${formatPrice(d.spot)} con estructura técnica ${d.trendStr} (RSI ${d.rsiVal.toFixed(1)}, Volatilidad Bitman ${d.bvolVal.toFixed(1)}%).` +
+          (d.scopes.includes('onchain') && d.ocAvg != null ? ` El termómetro On-Chain marca ${d.ocAvg.toFixed(1)}/100 (${d.ocPhase}).` : '');
+
+        const sec2 = `2) MÁXIMO DOLOR (MAX PAIN) Y EFECTO IMÁN:\nEl mayor foco de atracción institucional (${d.maxPainSource}) se sitúa en $${formatPrice(d.maxPainPrice)} (${d.distMaxPainPct >= 0 ? '+' : ''}${d.distMaxPainPct.toFixed(2)}% desde Spot) con ${d.maxPainVolStr}.` +
+          (d.scopes.includes('options') && d.optCallWall ? ` En opciones Deribit, el Call Wall frena en $${formatPrice(d.optCallWall)} y el Put Wall sostiene en $${formatPrice(d.optPutWall)}.` : '');
+
+        const sec3 = `3) IMPACTO DE CASCADA SI ROMPE SOPORTES:\nUna caída del -10% hasta $${formatPrice(d.drop10Price)} liquidaría aproximadamente $${formatVol(d.liq10Usd)} en posiciones largas apalancadas.` +
+          ` Si el movimiento se extiende al -20% ($${formatPrice(d.drop20Price)}), el volumen acumulado de liquidaciones asciende a $${formatVol(d.liq20Usd)}.` +
+          (d.scopes.includes('futures') ? ` Open Interest actual: ${d.oiBillions ? d.oiBillions.toFixed(2) + 'B$' : '--'} | Funding Rate: ${d.fundingVal.toFixed(4)}%.` : '');
+
+        const sec4 = `4) NIVELES CLAVE DE PRECIO A VIGILAR:\n• Primer Muro Crítico: $${formatPrice(d.lvl1)}\n• Nivel Max Pain (Imán): $${formatPrice(d.lvl2)}\n• Suelo de Capitulación: $${formatPrice(d.lvl3)}`;
+
+        return [sec1, sec2, sec3, sec4].join('\n\n');
+      }
+
+      async function generateBriefing() {
+        const scopes = getSelectedScopes();
+        const outEl = document.getElementById('ai-report-output');
+        const engineTag = document.getElementById('ai-engine-tag');
+
+        if (!scopes.length) {
+          outEl.textContent = '⚠️ Marca al menos un mercado arriba para generar el análisis.';
+          return;
+        }
+
+        engineTag.textContent = 'Sincronizando datos en tiempo real...';
+        outEl.textContent = '⏳ Recopilando métricas en vivo de los mercados seleccionados...';
+
+        // Precargar datos en vivo si faltan
+        if (scopes.includes('options') && (!state.options || !state.options.maxPain) && typeof fetchDeribitOptions === 'function') {
+          try { await fetchDeribitOptions(); } catch (e) {}
+        }
+        if (scopes.includes('futures') && (!state.liq || !state.liq.buckets || !state.liq.buckets.length) && typeof computeLiquidationMap === 'function') {
+          try { await computeLiquidationMap(); } catch (e) {}
+        }
+
+        const d = analyzeMarketsData(scopes);
+        const localReport = renderCardsAndLocalBriefing(d);
+
+        const apiKey = getGeminiKey();
+        if (!apiKey) {
+          engineTag.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
+          outEl.textContent = localReport;
+          return;
+        }
+
+        engineTag.textContent = 'Consultando Gemini 2.5 Flash...';
+        outEl.textContent = '✨ Generando Briefing Táctico con IA (Gemini)...';
+
+        const prompt = `Eres un estratega cuantitativo institucional. Redacta un "Briefing Táctico de Mercado" en español para ${state.symbol} (${state.tf}) usando EXACTAMENTE esta estructura limpia con 4 bloques numerados (sin markdown con asteriscos innecesarios, claro y directo):
+
+1) EN QUÉ ESTADO ESTAMOS (${d.regimeLabel}):
+2) MÁXIMO DOLOR (MAX PAIN) Y EFECTO IMÁN:
+3) IMPACTO DE CASCADA SI ROMPE SOPORTES:
+4) NIVELES CLAVE DE PRECIO A VIGILAR:
+
+Analiza únicamente los mercados seleccionados (${scopes.join(', ')}) con estos datos en vivo:
+${JSON.stringify(d, null, 2)}`;
+
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.3, maxOutputTokens: 1100 }
+            })
+          });
+          const json = await resp.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error(json?.error?.message || 'Sin respuesta de Gemini');
+          engineTag.textContent = 'Gemini 2.5 Flash · Análisis en Vivo ✓';
+          outEl.textContent = text.trim();
+        } catch (err) {
+          engineTag.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
+          outEl.textContent = localReport;
+        }
+      }
+
+      function openAiBriefingModal() {
+        const dd = document.getElementById('tools-dropdown');
+        if (dd) dd.classList.add('hidden');
+        const keyInp = document.getElementById('ai-gemini-key');
+        if (keyInp) keyInp.value = getGeminiKey();
+        document.getElementById('ai-briefing-modal').classList.remove('hidden');
+        generateBriefing();
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-ai-briefing-modal')) {
+          openAiBriefingModal();
+        }
+      });
+      document.getElementById('btn-close-ai-briefing')?.addEventListener('click', () => {
+        document.getElementById('ai-briefing-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-ai-run')?.addEventListener('click', generateBriefing);
+      document.getElementById('btn-ai-save-key')?.addEventListener('click', () => {
+        const val = (document.getElementById('ai-gemini-key')?.value || '').trim();
+        try {
+          if (val) localStorage.setItem(AI_KEY_STORAGE, val);
+          else localStorage.removeItem(AI_KEY_STORAGE);
+          if (typeof showToast === 'function') showToast(val ? 'Gemini API Key guardada ✓' : 'Gemini API Key eliminada', 'ok');
+        } catch (e) {}
+      });
+      document.getElementById('btn-ai-copy')?.addEventListener('click', () => {
+        const txt = document.getElementById('ai-report-output')?.textContent || '';
+        if (navigator.clipboard && txt) {
+          navigator.clipboard.writeText(txt);
+          if (typeof showToast === 'function') showToast('Briefing copiado al portapapeles ✓', 'ok');
+        }
+      });
+      document.getElementById('ai-briefing-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'ai-briefing-modal') e.currentTarget.classList.add('hidden');
+      });
+    })();
+  </script>
+<script>
+
+(function () {
+  'use strict';
+  let __dlmBooted = false;
+
+  function bootDeFiMonitorV2() {
+    if (__dlmBooted) {
+      window.dispatchEvent(new Event('resize'));
+      return;
+    }
+    __dlmBooted = true;
+
+
+    (function () {
+      'use strict';
+
+      /**
+       * 1. CONFIGURACIÓN DE ACTIVOS, BUCKETS Y CONTRATOS PÚBLICOS
+       */
+      const ASSETS = {
+        WBTC: {
+          label: 'WBTC',
+          coinbasePair: 'BTC-USD',
+          binanceSymbol: 'BTCUSDT',
+          llamaId: 'coingecko:bitcoin',
+          multiplier: 1.0,
+          defaultSpot: 95000,
+          defaultLltv: 0.86,
+          decimals: 8,
+          buckets: [500, 1000, 2500],
+          defaultBucket: 1000
+        },
+        cbBTC: {
+          label: 'cbBTC',
+          coinbasePair: 'BTC-USD',
+          binanceSymbol: 'BTCUSDT',
+          llamaId: 'coingecko:bitcoin',
+          multiplier: 1.0,
+          defaultSpot: 95000,
+          defaultLltv: 0.86,
+          decimals: 8,
+          buckets: [500, 1000, 2500],
+          defaultBucket: 1000
+        },
+        wstETH: {
+          label: 'wstETH',
+          coinbasePair: 'ETH-USD',
+          binanceSymbol: 'ETHUSDT',
+          llamaId: 'coingecko:ethereum',
+          multiplier: 1.19,
+          defaultSpot: 3850,
+          defaultLltv: 0.86,
+          decimals: 18,
+          buckets: [25, 50, 100],
+          defaultBucket: 50
+        },
+        WETH: {
+          label: 'WETH',
+          coinbasePair: 'ETH-USD',
+          binanceSymbol: 'ETHUSDT',
+          llamaId: 'coingecko:ethereum',
+          multiplier: 1.0,
+          defaultSpot: 3250,
+          defaultLltv: 0.86,
+          decimals: 18,
+          buckets: [25, 50, 100],
+          defaultBucket: 50
+        }
+      };
+
+      const USD_STABLES = new Set(['USDC', 'USDT', 'DAI', 'USDS', 'PYUSD', 'USDE', 'FRAX']);
+      const MORPHO_GQL = 'https://api.morpho.org/graphql';
+
+      const AAVE_NETWORKS = {
+        1: {
+          rpcUrls: [
+            'https://ethereum-rpc.publicnode.com',
+            'https://1rpc.io/eth'
+          ],
+          pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+          whales: [
+            '0x7a16ff8270133f063aab6c9977183d9e72835428',
+            '0x50664edE715e131F584D3E7EaAbd7818Bb20A068',
+            '0x3DdfA8eC3052539b6C9549F12cEA2C295cfF5296',
+            '0x8EB8a3b98659Cce290402893d0123abb75E3ab28',
+            '0x99C9fc46f92E8a1c0deC1b1747d010903E884bE1',
+            '0x47ac0Fb4F2D84898e4D9E7b4DaB3C24507a6D503',
+            '0x28C6c06298d514Db089934071355E5743bf21d60',
+            '0x220866B1A2219f40e72f5c628B65D54268cA3A9D'
+          ]
+        },
+        8453: {
+          rpcUrls: [
+            'https://base-rpc.publicnode.com',
+            'https://mainnet.base.org'
+          ],
+          pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+          whales: [
+            '0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A',
+            '0x89050615B974A70c693622B964E27688318824cB',
+            '0x1985EA6E9c68E1C272d8209f3B478AC2Fdb25c87',
+            '0x98C3d3183C4b8A650614ad179A1a98be0a8d6B8E'
+          ]
+        }
+      };
+
+      /**
+       * 2. ESTADO CENTRAL DE LA APLICACIÓN
+       */
+      const state = {
+        protocol: 'morpho', // 'morpho' | 'aave'
+        chainId: 1,
+        asset: 'WBTC',
+        bucketSize: 1000,
+        minDebt: 10000,
+        excludeCorrelatedLoops: true,
+        forceSimulation: false,
+        spotPrice: 95000,
+        spotSource: 'Calibración Local',
+        spotIsLive: false,
+        onChainLive: false,
+        lltv: 0.86,
+        positions: [],
+        customAaveWallets: [],
+        sortBy: 'hf', // 'hf' | 'size' | 'liq'
+        chartMode: 'histogram', // 'histogram' | 'cumulative'
+        stressDropPct: 10,
+        chartBars: [],
+        latestMetrics: null,
+        spotTimer: null
+      };
+
+      /**
+       * 3. FORMATEO Y UTILIDADES
+       */
+      function fmtUsd(num, compact) {
+        if (typeof num !== 'number' || !isFinite(num)) return '$0';
+        if (compact) {
+          const abs = Math.abs(num);
+          if (abs >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
+          if (abs >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
+          if (abs >= 1e3) return '$' + (num / 1e3).toFixed(1) + 'K';
+        }
+        return '$' + num.toLocaleString('en-US', {
+          minimumFractionDigits: num >= 100 ? 0 : 2,
+          maximumFractionDigits: num >= 100 ? 0 : 2
+        });
+      }
+
+      function fmtQty(num, sym) {
+        const dec = (sym === 'WBTC' || sym === 'cbBTC') ? 3 : 2;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        }) + ' ' + sym;
+      }
+
+      function shortAddr(addr) {
+        if (!addr || addr.length < 10) return '0x0000...0000';
+        return addr.slice(0, 6) + '...' + addr.slice(-4);
+      }
+
+      function toast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function updateStatusHeader() {
+        const pill = document.getElementById('api-status-pill');
+        const text = document.getElementById('api-status-text');
+        const btnLabel = document.getElementById('toggle-sim-label');
+
+        if (state.forceSimulation) {
+          pill.className = 'status-pill sim';
+          text.textContent = 'MODO SIMULACIÓN';
+        } else if (state.spotIsLive && state.onChainLive) {
+          pill.className = 'status-pill live';
+          text.textContent = 'LIVE ON-CHAIN';
+        } else if (state.spotIsLive) {
+          pill.className = 'status-pill hybrid';
+          text.textContent = 'SPOT LIVE + MUROS SIMULADOS';
+        } else {
+          pill.className = 'status-pill sim';
+          text.textContent = 'MODO SIMULACIÓN (OFFLINE)';
+        }
+
+        btnLabel.textContent = state.forceSimulation ? 'Volver a Datos Reales' : 'Modo Simulación';
+      }
+
+      function populateBuckets(assetKey) {
+        const cfg = ASSETS[assetKey];
+        const sel = document.getElementById('bucket-select');
+        sel.innerHTML = cfg.buckets.map(b =>
+          `<option value="${b}" ${b === cfg.defaultBucket ? 'selected' : ''}>Escalones de ${fmtUsd(b)}</option>`
+        ).join('');
+        state.bucketSize = cfg.defaultBucket;
+      }
+
+      /**
+       * 4. GENERADOR DETERMINISTA CALIBRADO AL SPOT (ARRANQUE SÍNCRONO <5ms)
+       */
+      function buildCalibratedPositions(chainId, assetKey, spotPrice, protocol) {
+        const cfg = ASSETS[assetKey];
+        const spot = spotPrice || cfg.defaultSpot;
+        const lltv = protocol === 'aave' ? 0.825 : cfg.defaultLltv;
+        const chainFactor = chainId === 8453 ? 0.55 : 1.0;
+
+        const knownAddrs = [
+          '0x7a16ff8270133f063aab6c9977183d9e72835428',
+          '0x50664edE715e131F584D3E7EaAbd7818Bb20A068',
+          '0x99C9fc46f92E8a1c0deC1b1747d010903E884bE1',
+          '0x3DdfA8eC3052539b6C9549F12cEA2C295cfF5296',
+          '0x8EB8a3b98659Cce290402893d0123abb75E3ab28',
+          '0x28C6c06298d514Db089934071355E5743bf21d60',
+          '0x47ac0Fb4F2D84898e4D9E7b4DaB3C24507a6D503',
+          '0x220866B1A2219f40e72f5c628B65D54268cA3A9D'
+        ];
+
+        const clusters = [
+          { drop: 0.032, w: 0.16 },
+          { drop: 0.075, w: 0.27 },
+          { drop: 0.128, w: 0.25 },
+          { drop: 0.195, w: 0.19 },
+          { drop: 0.282, w: 0.13 }
+        ];
+
+        const list = [];
+        for (let i = 0; i < 135; i++) {
+          const s1 = Math.sin(i * 12.9898 + chainId * 3.1) * 43758.5453;
+          const r1 = s1 - Math.floor(s1);
+          const s2 = Math.sin(i * 78.233 + 1.7) * 43758.5453;
+          const r2 = s2 - Math.floor(s2);
+
+          // Simular 12% de loops correlacionados (ej. wstETH/WETH) para que el toggle filtre ruido visiblemente
+          const isCorrelatedLoop = (i % 9 === 0);
+
+          let acc = 0;
+          let chosen = clusters[2];
+          for (let c = 0; c < clusters.length; c++) {
+            acc += clusters[c].w;
+            if (r1 <= acc) {
+              chosen = clusters[c];
+              break;
+            }
+          }
+
+          const dropPct = isCorrelatedLoop
+            ? (0.012 + r2 * 0.018)
+            : Math.max(0.014, chosen.drop + (r2 - 0.5) * 0.028);
+
+          const liqPrice = spot * (1 - dropPct);
+          const isWhale = i < 15;
+          const colUsd = (isWhale ? (980000 + r2 * 6500000) : (20000 + r2 * 410000)) * chainFactor;
+          const colQty = colUsd / spot;
+          const debtUsd = liqPrice * colQty * lltv;
+          const hf = (colUsd * lltv) / debtUsd;
+
+          let addr;
+          if (i < knownAddrs.length) {
+            addr = knownAddrs[i];
+          } else {
+            let hex = '0x';
+            for (let k = 0; k < 40; k++) {
+              const v = Math.floor(((Math.sin(i * 19 + k * 29) + 1) / 2) * 16);
+              hex += v.toString(16);
+            }
+            addr = hex;
+          }
+
+          list.push({
+            address: addr,
+            collateralQty: colQty,
+            collateralUsd: colUsd,
+            debtUsd: debtUsd,
+            liqPrice: liqPrice,
+            distancePct: dropPct * 100,
+            healthFactor: hf,
+            loanSymbol: isCorrelatedLoop ? 'WETH' : 'USDC',
+            isCorrelatedLoop: isCorrelatedLoop
+          });
+        }
+
+        return { lltv, positions: list };
+      }
+
+      /**
+       * 5. HELPER DE RED CON TIMEOUT ESTRICTO
+       */
+      async function fetchTimeout(url, opts, ms) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+          clearTimeout(id);
+          return res;
+        } catch (err) {
+          clearTimeout(id);
+          throw err;
+        }
+      }
+
+      /**
+       * 6. FEED SPOT EN VIVO SIN API KEY (CASCADA 2.5s)
+       */
+      async function fetchLiveSpot(assetKey) {
+        const cfg = ASSETS[assetKey];
+        if (state.forceSimulation) {
+          state.spotPrice = cfg.defaultSpot;
+          state.spotSource = 'Simulación Manual';
+          state.spotIsLive = false;
+          return state.spotPrice;
+        }
+
+        // 1) Coinbase Public API
+        try {
+          const r1 = await fetchTimeout(`https://api.coinbase.com/v2/prices/${cfg.coinbasePair}/spot`, { cache: 'no-store' }, 2500);
+          if (r1.ok) {
+            const j1 = await r1.json();
+            const val = parseFloat(j1 && j1.data && j1.data.amount);
+            if (val > 0) {
+              state.spotPrice = val * cfg.multiplier;
+              state.spotSource = 'Coinbase Live';
+              state.spotIsLive = true;
+              return state.spotPrice;
+            }
+          }
+        } catch (_) {}
+
+        // 2) Binance Data Vision
+        try {
+          const r2 = await fetchTimeout(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${cfg.binanceSymbol}`, { cache: 'no-store' }, 2500);
+          if (r2.ok) {
+            const j2 = await r2.json();
+            const val = parseFloat(j2 && j2.price);
+            if (val > 0) {
+              state.spotPrice = val * cfg.multiplier;
+              state.spotSource = 'Binance Vision Live';
+              state.spotIsLive = true;
+              return state.spotPrice;
+            }
+          }
+        } catch (_) {}
+
+        // 3) DeFiLlama
+        try {
+          const r3 = await fetchTimeout(`https://coins.llama.fi/prices/current/coingecko:bitcoin,coingecko:ethereum`, { cache: 'no-store' }, 2500);
+          if (r3.ok) {
+            const j3 = await r3.json();
+            const raw = j3 && j3.coins && j3.coins[cfg.llamaId] && j3.coins[cfg.llamaId].price;
+            if (raw > 0) {
+              state.spotPrice = raw * cfg.multiplier;
+              state.spotSource = 'DeFiLlama Live';
+              state.spotIsLive = true;
+              return state.spotPrice;
+            }
+          }
+        } catch (_) {}
+
+        state.spotPrice = cfg.defaultSpot;
+        state.spotSource = 'Referencia Offline';
+        state.spotIsLive = false;
+        return state.spotPrice;
+      }
+
+      /**
+       * 7. CONSULTA MORPHO BLUE GRAPHQL EN VIVO (FILTRO DE PARES USD)
+       */
+      async function fetchMorphoLive(chainId, assetKey, spotPrice) {
+        const marketsGql = `
+          query {
+            markets(first: 40, orderBy: SupplyAssetsUsd, orderDirection: Desc, where: { chainId_in: [1, 8453] }) {
+              items {
+                uniqueKey
+                lltv
+                collateralAsset { symbol decimals priceUsd }
+                loanAsset { symbol decimals priceUsd }
+                state { borrowAssetsUsd }
+              }
+            }
+          }
+        `;
+
+        try {
+          const mRes = await fetchTimeout(MORPHO_GQL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: marketsGql })
+          }, 3500);
+
+          if (!mRes.ok) throw new Error('HTTP ' + mRes.status);
+          const mJson = await mRes.json();
+          const items = (mJson && mJson.data && mJson.data.markets && mJson.data.markets.items) || [];
+
+          const matchingMarkets = items.filter(m =>
+            m.collateralAsset &&
+            m.collateralAsset.symbol &&
+            m.collateralAsset.symbol.toLowerCase() === assetKey.toLowerCase()
+          );
+
+          // Priorizar mercado con deuda en stablecoin USD (USDC/USDT/DAI) para evitar ruido correlacionado
+          const usdMarket = matchingMarkets.find(m =>
+            m.loanAsset && USD_STABLES.has((m.loanAsset.symbol || '').toUpperCase())
+          );
+          const market = state.excludeCorrelatedLoops ? (usdMarket || matchingMarkets[0]) : matchingMarkets[0];
+
+          if (!market) throw new Error('Market not found');
+
+          const lltv = Number(market.lltv) / 1e18;
+          const colDecimals = Number(market.collateralAsset.decimals) || ASSETS[assetKey].decimals;
+          const loanDecimals = Number(market.loanAsset.decimals) || 6;
+          const loanSymbol = (market.loanAsset.symbol || 'USDC').toUpperCase();
+          const loanPrice = Number(market.loanAsset.priceUsd) || 1;
+          const isLoop = !USD_STABLES.has(loanSymbol);
+
+          const posGql = `
+            query($k: String!, $c: Int!) {
+              marketPositions(first: 180, orderBy: BorrowAssetsUsd, orderDirection: Desc, where: { marketUniqueKey_in: [$k], chainId_in: [$c] }) {
+                items {
+                  user { address }
+                  state { collateral borrowAssets borrowAssetsUsd }
+                }
+              }
+            }
+          `;
+
+          const pRes = await fetchTimeout(MORPHO_GQL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              query: posGql,
+              variables: { k: market.uniqueKey, c: Number(chainId) }
+            })
+          }, 3500);
+
+          if (!pRes.ok) throw new Error('HTTP Pos ' + pRes.status);
+          const pJson = await pRes.json();
+          const rawList = (pJson && pJson.data && pJson.data.marketPositions && pJson.data.marketPositions.items) || [];
+
+          const parsed = [];
+          for (let i = 0; i < rawList.length; i++) {
+            const p = rawList[i];
+            const colQty = Number((p.state && p.state.collateral) || 0) / Math.pow(10, colDecimals);
+            const debtUsd = Number((p.state && p.state.borrowAssetsUsd) || 0) ||
+              (Number((p.state && p.state.borrowAssets) || 0) / Math.pow(10, loanDecimals)) * loanPrice;
+            const colUsd = colQty * spotPrice;
+
+            if (colQty <= 0 || debtUsd < 100) continue;
+
+            const liqPrice = debtUsd / (colQty * lltv);
+            const hf = (colUsd * lltv) / debtUsd;
+            const distPct = Math.max(0.05, ((spotPrice - liqPrice) / spotPrice) * 100);
+
+            if (liqPrice > 0 && liqPrice < spotPrice * 1.15) {
+              parsed.push({
+                address: (p.user && p.user.address) || '0x0000000000000000000000000000000000000000',
+                collateralQty: colQty,
+                collateralUsd: colUsd,
+                debtUsd: debtUsd,
+                liqPrice: liqPrice,
+                distancePct: distPct,
+                healthFactor: hf,
+                loanSymbol: loanSymbol,
+                isCorrelatedLoop: isLoop
+              });
+            }
+          }
+
+          if (parsed.length < 3) throw new Error('Few positions');
+          return { ok: true, lltv, positions: parsed };
+        } catch (_) {
+          return { ok: false };
+        }
+      }
+
+      /**
+       * 8. CONSULTA AAVE V3 ON-CHAIN MEDIANTE JSON-RPC PÚBLICO (eth_call)
+       */
+      async function fetchAaveV3Rpc(chainId, spotPrice) {
+        const net = AAVE_NETWORKS[chainId];
+        if (!net) return { ok: false };
+
+        const addresses = Array.from(new Set(state.customAaveWallets.concat(net.whales)));
+        const selector = '0xbf92857c'; // getUserAccountData(address)
+
+        const payload = addresses.map((addr, idx) => {
+          const padded = addr.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+          return {
+            jsonrpc: '2.0',
+            id: idx + 1,
+            method: 'eth_call',
+            params: [{ to: net.pool, data: selector + padded }, 'latest']
+          };
+        });
+
+        for (let r = 0; r < net.rpcUrls.length; r++) {
+          try {
+            const res = await fetchTimeout(net.rpcUrls[r], {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, 3500);
+
+            if (!res.ok) continue;
+            const results = await res.json();
+            if (!Array.isArray(results)) continue;
+
+            const parsed = [];
+            let ltSum = 0;
+            let ltCount = 0;
+
+            for (let i = 0; i < results.length; i++) {
+              const item = results[i];
+              if (!item.result || item.result === '0x' || item.result.length < 386) continue;
+              const hex = item.result.slice(2);
+              const addr = addresses[item.id - 1];
+
+              const colUsd = Number(BigInt('0x' + hex.slice(0, 64))) / 1e8;
+              const debtUsd = Number(BigInt('0x' + hex.slice(64, 128))) / 1e8;
+              const lt = Number(BigInt('0x' + hex.slice(192, 256))) / 1e4;
+              const hfBig = BigInt('0x' + hex.slice(320, 384));
+
+              if (debtUsd < 50 || colUsd <= 0) continue;
+
+              const hf = hfBig > BigInt('100000000000000000000') ? 99.9 : Number(hfBig) / 1e18;
+              const effectiveLt = lt > 0 ? lt : 0.825;
+              ltSum += effectiveLt;
+              ltCount++;
+
+              const drop = hf > 1 ? (1 - 1 / hf) : 0;
+              const liqPrice = Math.max(1, spotPrice * (1 - drop));
+
+              parsed.push({
+                address: addr,
+                collateralQty: colUsd / spotPrice,
+                collateralUsd: colUsd,
+                debtUsd: debtUsd,
+                liqPrice: liqPrice,
+                distancePct: Math.max(0.05, drop * 100),
+                healthFactor: hf,
+                loanSymbol: 'MULTI',
+                isCorrelatedLoop: false
+              });
+            }
+
+            if (parsed.length > 0) {
+              return {
+                ok: true,
+                lltv: ltCount > 0 ? ltSum / ltCount : 0.825,
+                positions: parsed
+              };
+            }
+          } catch (_) {}
+        }
+
+        return { ok: false };
+      }
+
+      /**
+       * 9. MOTOR DE STRESS TEST Y ESCENARIOS
+       */
+      function computeDropScenario(positions, dropPct) {
+        const targetPrice = state.spotPrice * (1 - dropPct / 100);
+        let liqUsd = 0;
+        let liqQty = 0;
+        let count = 0;
+
+        for (let i = 0; i < positions.length; i++) {
+          const p = positions[i];
+          if (p.liqPrice >= targetPrice) {
+            liqUsd += p.collateralUsd;
+            liqQty += p.collateralQty;
+            count++;
+          }
+        }
+
+        let severity = 'BAJA';
+        let sevColor = '#34d399';
+        if (liqUsd >= 50e6 || count >= 45) {
+          severity = 'CASCADA SEVERA';
+          sevColor = '#ef4444';
+        } else if (liqUsd >= 20e6 || count >= 20) {
+          severity = 'ALTA TENSIÓN';
+          sevColor = '#f97316';
+        } else if (liqUsd >= 5e6 || count >= 8) {
+          severity = 'MODERADA';
+          sevColor = '#fbbf24';
+        }
+
+        return { dropPct, targetPrice, liqUsd, liqQty, count, severity, sevColor };
+      }
+
+      /**
+       * 10. GRÁFICO NATIVO HTML5 CANVAS DPR-AWARE (HISTOGRAMA + CURVA ACUMULADA + ZONA STRESS TEST)
+       */
+      function drawNativeChart(buckets, maxPainPrice, targetPrice) {
+        const canvas = document.getElementById('liquidationCanvas');
+        const wrap = document.getElementById('canvas-wrap');
+        if (!canvas || !wrap) return;
+
+        const rect = wrap.getBoundingClientRect();
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(250, Math.floor(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 68;
+        const padRight = 24;
+        const padTop = 34;
+        const padBottom = 46;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const isCum = state.chartMode === 'cumulative';
+        let maxVal = 0;
+        for (let i = 0; i < buckets.length; i++) {
+          const v = isCum ? buckets[i].cumulative : buckets[i].volume;
+          if (v > maxVal) maxVal = v;
+        }
+        if (maxVal <= 0) maxVal = 1000000;
+        maxVal *= 1.14;
+
+        const count = Math.max(1, buckets.length);
+        const stepW = plotW / count;
+        const barW = Math.max(4, stepW * 0.74);
+
+        const minPrice = buckets.length ? buckets[0].price : state.spotPrice * 0.65;
+        const maxPrice = buckets.length ? buckets[buckets.length - 1].price : state.spotPrice;
+        const priceToX = (p) => {
+          if (maxPrice <= minPrice) return padLeft + plotW;
+          const ratio = Math.max(0, Math.min(1, (p - minPrice) / (maxPrice - minPrice)));
+          return padLeft + ratio * plotW;
+        };
+
+        const spotX = priceToX(state.spotPrice);
+        const targetX = priceToX(targetPrice);
+        const maxPainX = priceToX(maxPainPrice);
+
+        // Sombreado de Zona Liquidada en Stress Test (entre Target y Spot)
+        if (targetX < spotX) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+          ctx.fillRect(targetX, padTop, spotX - targetX, plotH);
+        }
+
+        // Líneas horizontales y eje Y
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        const ySteps = 4;
+        for (let s = 0; s <= ySteps; s++) {
+          const ratio = s / ySteps;
+          const y = padTop + plotH - ratio * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+          ctx.fillText(fmtUsd(ratio * maxVal, true), padLeft - 8, y);
+        }
+
+        state.chartBars = [];
+        const labelEvery = Math.max(1, Math.ceil(count / (width < 600 ? 6 : 11)));
+
+        if (!isCum) {
+          // MODO HISTOGRAMA
+          for (let i = 0; i < buckets.length; i++) {
+            const b = buckets[i];
+            const xCenter = padLeft + i * stepW + stepW / 2;
+            const x = xCenter - barW / 2;
+            const barH = (b.volume / maxVal) * plotH;
+            const y = padTop + plotH - barH;
+            const dropPct = ((state.spotPrice - b.price) / state.spotPrice) * 100;
+
+            let fill = 'rgba(59, 130, 246, 0.82)';
+            let stroke = '#60a5fa';
+            if (dropPct <= 5) {
+              fill = 'rgba(239, 68, 68, 0.88)';
+              stroke = '#f87171';
+            } else if (dropPct <= 15) {
+              fill = 'rgba(245, 158, 11, 0.86)';
+              stroke = '#fbbf24';
+            }
+
+            if (b.volume > 0) {
+              ctx.fillStyle = fill;
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [3, 3, 0, 0]) : ctx.rect(x, y, barW, barH);
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            state.chartBars.push({
+              x, y: padTop, w: barW, h: plotH,
+              price: b.price, volume: b.volume, cumulative: b.cumulative, dropPct
+            });
+
+            if (i % labelEvery === 0 || i === buckets.length - 1) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText(fmtUsd(b.price), xCenter, padTop + plotH + 10);
+            }
+          }
+        } else {
+          // MODO CURVA ACUMULADA
+          const pts = [];
+          for (let i = 0; i < buckets.length; i++) {
+            const b = buckets[i];
+            const xCenter = padLeft + i * stepW + stepW / 2;
+            const y = padTop + plotH - (b.cumulative / maxVal) * plotH;
+            const dropPct = ((state.spotPrice - b.price) / state.spotPrice) * 100;
+            pts.push({ x: xCenter, y, b, dropPct });
+
+            state.chartBars.push({
+              x: xCenter - stepW / 2, y: padTop, w: stepW, h: plotH,
+              price: b.price, volume: b.volume, cumulative: b.cumulative, dropPct
+            });
+
+            if (i % labelEvery === 0 || i === buckets.length - 1) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText(fmtUsd(b.price), xCenter, padTop + plotH + 10);
+            }
+          }
+
+          if (pts.length > 1) {
+            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+            grad.addColorStop(0, 'rgba(139, 92, 246, 0.45)');
+            grad.addColorStop(1, 'rgba(59, 130, 246, 0.04)');
+
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, padTop + plotH);
+            for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[pts.length - 1].x, padTop + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        }
+
+        // Marcador vertical: Max Pain (Dorado)
+        if (maxPainPrice > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(maxPainX, padTop);
+          ctx.lineTo(maxPainX, padTop + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          drawTag(ctx, 'MAX PAIN ' + fmtUsd(maxPainPrice), maxPainX, 6, '#eab308', '#1e1b05', padLeft, width - padRight);
+        }
+
+        // Marcador vertical: Stress Test Target (Rojo discontinuo)
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, padTop);
+        ctx.lineTo(targetX, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, `STRESS -${state.stressDropPct}%`, targetX, padTop + 6, '#ef4444', '#ffffff', padLeft, width - padRight);
+
+        // Marcador vertical: Precio Spot Actual (Verde)
+        ctx.save();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(spotX, padTop - 4);
+        ctx.lineTo(spotX, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, 'SPOT ' + fmtUsd(state.spotPrice), spotX, 6, '#10b981', '#042f2e', padLeft, width - padRight);
+      }
+
+      function drawTag(ctx, text, centerX, y, bg, fg, minX, maxX) {
+        ctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const w = ctx.measureText(text).width + 12;
+        const x = Math.min(maxX - w, Math.max(minX, centerX - w / 2));
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, w, 18, 4) : ctx.rect(x, y, w, 18);
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x + w / 2, y + 9);
+      }
+
+      /**
+       * 11. RENDERIZADO COMPLETO DE LA TERMINAL (KPIS + QUANT IA + STRESS TEST + CANVAS + TABLA)
+       */
+      function renderAll() {
+        const cfg = ASSETS[state.asset];
+        const filtered = state.positions.filter(p => {
+          if (p.debtUsd < state.minDebt) return false;
+          if (state.protocol === 'morpho' && state.excludeCorrelatedLoops && p.isCorrelatedLoop) return false;
+          return true;
+        });
+
+        document.getElementById('meta-protocol').textContent =
+          state.protocol === 'morpho' ? 'Morpho Blue (Mercados Aislados)' : 'Aave V3 Pool (Multicolateral)';
+        document.getElementById('meta-lltv').textContent = (state.lltv * 100).toFixed(1) + '%';
+        document.getElementById('meta-count').textContent = filtered.length.toLocaleString('en-US');
+        document.getElementById('meta-loop-info').textContent =
+          state.protocol === 'morpho'
+            ? (state.excludeCorrelatedLoops ? 'Filtro USD: Solo USDC/USDT/DAI' : 'Incluye loops correlacionados')
+            : 'Cuenta Multicolateral Global';
+        document.getElementById('kpi-pair-badge').textContent = cfg.coinbasePair;
+
+        let totalCol = 0;
+        let totalDebt = 0;
+        let riskVol10 = 0;
+        let riskCount10 = 0;
+        let hfSum = 0;
+        let hfCount = 0;
+
+        const map = new Map();
+        for (let i = 0; i < filtered.length; i++) {
+          const p = filtered[i];
+          totalCol += p.collateralUsd;
+          totalDebt += p.debtUsd;
+          if (p.healthFactor < 25) {
+            hfSum += p.healthFactor;
+            hfCount++;
+          }
+          if (p.distancePct <= 10) {
+            riskVol10 += p.collateralUsd;
+            riskCount10++;
+          }
+          const floor = Math.floor(p.liqPrice / state.bucketSize) * state.bucketSize;
+          map.set(floor, (map.get(floor) || 0) + p.collateralUsd);
+        }
+
+        const spotBucket = Math.ceil(state.spotPrice / state.bucketSize) * state.bucketSize;
+        const minBucket = Math.floor((state.spotPrice * 0.55) / state.bucketSize) * state.bucketSize;
+
+        const buckets = [];
+        let nearestPrice = 0;
+        let nearestVol = 0;
+        let maxPainPrice = 0;
+        let maxPainVol = 0;
+        let capitulationPrice = 0;
+
+        for (let price = minBucket; price <= spotBucket; price += state.bucketSize) {
+          const vol = map.get(price) || 0;
+          buckets.push({ price, volume: vol, cumulative: 0 });
+          if (vol > 0 && price <= state.spotPrice) {
+            nearestPrice = price;
+            nearestVol = vol;
+            if (capitulationPrice === 0) capitulationPrice = price;
+          }
+          if (vol > maxPainVol && price <= state.spotPrice) {
+            maxPainVol = vol;
+            maxPainPrice = price;
+          }
+        }
+
+        // Calcular curva acumulada desde Spot hacia abajo (de derecha a izquierda)
+        let runningCum = 0;
+        for (let i = buckets.length - 1; i >= 0; i--) {
+          runningCum += buckets[i].volume;
+          buckets[i].cumulative = runningCum;
+        }
+
+        // 1. KPIs Principales
+        document.getElementById('kpi-spot').textContent = fmtUsd(state.spotPrice);
+        document.getElementById('kpi-spot-source').textContent = `Fuente: ${state.spotSource} (${state.asset})`;
+
+        const effNearest = nearestPrice > 0 ? nearestPrice : state.spotPrice * 0.96;
+        const dropNearest = (((state.spotPrice - effNearest) / state.spotPrice) * 100).toFixed(2);
+        document.getElementById('kpi-nearest-price').textContent = fmtUsd(effNearest);
+        document.getElementById('kpi-nearest-vol').textContent = `Volumen en muro: ${fmtUsd(nearestVol, true)} (-${dropNearest}%)`;
+
+        document.getElementById('kpi-risk-vol').textContent = fmtUsd(riskVol10, true);
+        document.getElementById('kpi-risk-count').textContent = `${riskCount10} posiciones a <10% de caída`;
+
+        const avgHf = hfCount > 0 ? hfSum / hfCount : 1.25;
+        const hfEl = document.getElementById('kpi-avg-hf');
+        hfEl.textContent = avgHf.toFixed(2);
+        hfEl.style.color = avgHf < 1.2 ? '#f87171' : avgHf < 1.55 ? '#fbbf24' : '#34d399';
+        document.getElementById('kpi-total-col').textContent = `Colateral: ${fmtUsd(totalCol, true)} | Deuda: ${fmtUsd(totalDebt, true)}`;
+
+        // 2. Motor Cuantitativo Instantáneo (Estado del Mercado + Max Pain)
+        const riskRatio = totalCol > 0 ? (riskVol10 / totalCol) : 0;
+        let regime = 'CALMA ESTRUCTURAL';
+        let regColor = '#34d399';
+        let regBg = 'rgba(16, 185, 129, 0.16)';
+        let regPct = 24;
+        let regDesc = 'Baja densidad de liquidaciones a menos del 10% del Spot. El apalancamiento está bien acolchado.';
+
+        if (riskRatio >= 0.42 || avgHf < 1.15) {
+          regime = 'RIESGO DE CASCADA';
+          regColor = '#f87171';
+          regBg = 'rgba(239, 68, 68, 0.2)';
+          regPct = 92;
+          regDesc = 'Alta concentración de colateral vulnerable a pocos puntos porcentuales. Una vela bajista puede disparar ventas forzadas en cadena.';
+        } else if (riskRatio >= 0.28 || (maxPainPrice > 0 && ((state.spotPrice - maxPainPrice) / state.spotPrice) <= 0.08)) {
+          regime = 'ZONA IMÁN / CAZA DE LIQUIDEZ';
+          regColor = '#fb923c';
+          regBg = 'rgba(249, 115, 22, 0.2)';
+          regPct = 74;
+          regDesc = 'El bloque principal de Max Pain está muy próximo al precio Spot y puede actuar como imán de liquidez ante barridos intradía.';
+        } else if (riskRatio >= 0.16) {
+          regime = 'TENSIÓN ELEVADA';
+          regColor = '#fbbf24';
+          regBg = 'rgba(245, 158, 11, 0.18)';
+          regPct = 52;
+          regDesc = 'Acumulación moderada-alta en el rango -5% a -12%. Conviene vigilar el primer muro crítico.';
+        }
+
+        const regBadge = document.getElementById('ai-regime-badge');
+        regBadge.textContent = regime;
+        regBadge.style.color = regColor;
+        regBadge.style.background = regBg;
+        regBadge.style.border = `1px solid ${regColor}`;
+        const regBar = document.getElementById('ai-regime-bar');
+        regBar.style.width = regPct + '%';
+        regBar.style.background = regColor;
+        document.getElementById('ai-regime-desc').textContent = regDesc;
+
+        const effMaxPain = maxPainPrice > 0 ? maxPainPrice : state.spotPrice * 0.90;
+        const maxPainDist = (((state.spotPrice - effMaxPain) / state.spotPrice) * 100).toFixed(2);
+        document.getElementById('ai-maxpain-price').textContent = fmtUsd(effMaxPain);
+        document.getElementById('ai-maxpain-vol').textContent = `Volumen pico: ${fmtUsd(maxPainVol, true)}`;
+        document.getElementById('ai-maxpain-dist').textContent = `Distancia desde Spot: -${maxPainDist}%`;
+
+        document.getElementById('lvl-first-wall').textContent = fmtUsd(effNearest);
+        document.getElementById('lvl-max-pain').textContent = fmtUsd(effMaxPain);
+        document.getElementById('lvl-capitulation').textContent = fmtUsd(capitulationPrice > 0 ? capitulationPrice : state.spotPrice * 0.72);
+
+        // 3. Simulador de Stress Test + Matriz de Escenarios
+        const activeStress = computeDropScenario(filtered, state.stressDropPct);
+        document.getElementById('stress-slider-val').textContent = `-${state.stressDropPct}%`;
+        document.getElementById('st-target-price').textContent = fmtUsd(activeStress.targetPrice);
+        document.getElementById('st-liq-vol').textContent = fmtUsd(activeStress.liqUsd, true);
+        document.getElementById('st-col-qty').textContent = fmtQty(activeStress.liqQty, state.asset);
+        document.getElementById('st-accounts').textContent = `${activeStress.count} cuentas`;
+        const sevEl = document.getElementById('st-severity');
+        sevEl.textContent = activeStress.severity;
+        sevEl.style.color = activeStress.sevColor;
+
+        const matrixDrops = [5, 10, 15, 20, 30];
+        const scenarios = matrixDrops.map(d => computeDropScenario(filtered, d));
+        document.getElementById('scenario-matrix-tbody').innerHTML = scenarios.map(sc => `
+          <tr>
+            <td class="mono" style="font-weight:700; color:#f87171;">-${sc.dropPct}%</td>
+            <td class="text-right mono" style="color:#ffffff;">${fmtUsd(sc.targetPrice)}</td>
+            <td class="text-right mono" style="font-weight:700; color:#fbbf24;">${fmtUsd(sc.liqUsd, true)}</td>
+            <td class="text-right mono" style="color:#cbd5e1;">${fmtQty(sc.liqQty, state.asset)}</td>
+            <td class="text-right mono">${sc.count}</td>
+            <td><span class="mono" style="font-size:0.72rem; font-weight:700; color:${sc.sevColor};">${sc.severity}</span></td>
+          </tr>
+        `).join('');
+
+        // Guardar métricas para Gemini IA
+        const topWhales = filtered.slice().sort((a, b) => b.collateralUsd - a.collateralUsd).slice(0, 5);
+        state.latestMetrics = {
+          asset: state.asset,
+          protocol: state.protocol === 'morpho' ? 'Morpho Blue' : 'Aave V3',
+          spotPrice: state.spotPrice,
+          regime,
+          maxPainPrice: effMaxPain,
+          maxPainVol,
+          maxPainDist,
+          firstWall: effNearest,
+          capitulation: capitulationPrice > 0 ? capitulationPrice : state.spotPrice * 0.72,
+          avgHf,
+          totalCol,
+          scenarios,
+          topWhales
+        };
+
+        // 4. Gráfico Canvas Nativo
+        drawNativeChart(buckets, effMaxPain, activeStress.targetPrice);
+
+        // 5. Tabla de Posiciones de Ballenas
+        const sorted = filtered.slice().sort((a, b) => {
+          if (state.sortBy === 'hf') return a.healthFactor - b.healthFactor;
+          if (state.sortBy === 'size') return b.collateralUsd - a.collateralUsd;
+          return b.liqPrice - a.liqPrice;
+        }).slice(0, 25);
+
+        const tbody = document.getElementById('positions-tbody');
+        if (sorted.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">No hay posiciones por encima de ${fmtUsd(state.minDebt)}. Reduce el filtro de deuda mínima.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = sorted.map(pos => {
+          const isWiped = pos.liqPrice >= activeStress.targetPrice;
+          let hfColor = '#34d399';
+          if (pos.healthFactor < 1.07) hfColor = '#f87171';
+          else if (pos.healthFactor < 1.18) hfColor = '#fb923c';
+          else if (pos.healthFactor < 1.35) hfColor = '#fbbf24';
+
+          const barPct = Math.min(100, Math.max(8, ((pos.healthFactor - 1) / 1) * 100));
+
+          let distStyle = 'background:rgba(59,130,246,0.16); color:#60a5fa; border:1px solid rgba(59,130,246,0.3);';
+          if (pos.distancePct <= 5) {
+            distStyle = 'background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(239,68,68,0.35);';
+          } else if (pos.distancePct <= 15) {
+            distStyle = 'background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);';
+          }
+
+          return `
+            <tr class="${isWiped ? 'wiped-row' : ''}">
+              <td>
+                <div class="wallet-cell">
+                  <span class="addr-tag mono">${shortAddr(pos.address)}</span>
+                  <a class="debank-link" href="https://debank.com/profile/${pos.address}" target="_blank" rel="noopener noreferrer">DeBank ↗</a>
+                  ${isWiped ? '<span class="badge-wiped">LIQUIDADA EN STRESS TEST</span>' : ''}
+                </div>
+              </td>
+              <td class="text-right mono">
+                <div style="font-weight:600; color:#f8fafc;">${fmtUsd(pos.collateralUsd)}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">${fmtQty(pos.collateralQty, state.asset)}</div>
+              </td>
+              <td class="text-right mono" style="color:#cbd5e1;">${fmtUsd(pos.debtUsd)}</td>
+              <td class="text-right mono" style="font-weight:700; color:#ffffff;">${fmtUsd(pos.liqPrice)}</td>
+              <td class="text-right mono">
+                <span class="dist-badge" style="${distStyle}">-${pos.distancePct.toFixed(2)}%</span>
+              </td>
+              <td>
+                <div class="hf-wrap">
+                  <span class="mono" style="font-weight:700; width:38px; color:${hfColor};">${pos.healthFactor.toFixed(2)}</span>
+                  <div class="hf-bar-bg">
+                    <div class="hf-bar-fill" style="width:${barPct}%; background:${hfColor};"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      /**
+       * 12. INTEGRACIÓN GEMINI IA PARA BRIEFING TÁCTICO (CON BACKOFF Y FALLBACK CUANTITATIVO)
+       */
+      function buildLocalQuantBriefing(m) {
+        const s10 = m.scenarios.find(s => s.dropPct === 10) || m.scenarios[1];
+        const s20 = m.scenarios.find(s => s.dropPct === 20) || m.scenarios[3];
+        return [
+          `1) EN QUÉ ESTADO ESTAMOS (${m.regime}):`,
+          `El mercado de ${m.asset} en ${m.protocol} cotiza en ${fmtUsd(m.spotPrice)} con un Health Factor promedio de ${m.avgHf.toFixed(2)} sobre ${fmtUsd(m.totalCol, true)} en colateral monitoreado. El régimen actual es de ${m.regime}.`,
+          ``,
+          `2) MÁXIMO DOLOR (MAX PAIN DEFI) Y EFECTO IMÁN:`,
+          `El mayor bloque de liquidez forzada se concentra en ${fmtUsd(m.maxPainPrice)} (-${m.maxPainDist}% desde Spot) con ${fmtUsd(m.maxPainVol, true)} atrapados en ese escalón. Al situarse ${Number(m.maxPainDist) <= 10 ? 'a menos de un 10% del precio actual, actúa como un imán de liquidez claro ante barridos bajistas.' : 'a una distancia intermedia, requiere una ruptura previa del primer muro para activarse.'}`,
+          ``,
+          `3) IMPACTO DE CASCADA SI ROMPE SOPORTES:`,
+          `Una caída del -10% hasta ${fmtUsd(s10.targetPrice)} liquidaría ${fmtUsd(s10.liqUsd, true)} (${fmtQty(s10.liqQty, m.asset)}, ${s10.count} cuentas). Si el movimiento se extiende al -20% (${fmtUsd(s20.targetPrice)}), el volumen acumulado asciende a ${fmtUsd(s20.liqUsd, true)} (${s20.severity}).`,
+          ``,
+          `4) NIVELES CLAVE DE PRECIO A VIGILAR:`,
+          `• Primer Muro Crítico: ${fmtUsd(m.firstWall)}\n• Nivel Max Pain: ${fmtUsd(m.maxPainPrice)}\n• Suelo de Capitulación: ${fmtUsd(m.capitulation)}`
+        ].join('\n');
+      }
+
+      async function generateGeminiBriefing() {
+        const m = state.latestMetrics;
+        if (!m) return;
+
+        const btn = document.getElementById('btn-generate-ai');
+        const lbl = document.getElementById('btn-ai-label');
+        const box = document.getElementById('ai-briefing-box');
+        const srcEl = document.getElementById('ai-briefing-source');
+        const contentEl = document.getElementById('ai-briefing-content');
+
+        btn.disabled = true;
+        lbl.textContent = 'Analizando Liquidez con Gemini IA...';
+        box.classList.add('visible');
+        srcEl.textContent = 'Consultando gemini-3-flash-preview...';
+        contentEl.textContent = 'Procesando muros de liquidación, Health Factors y matriz de estrés...';
+
+        const scenarioText = m.scenarios.map(s =>
+          `-${s.dropPct}% (${fmtUsd(s.targetPrice)}): ${fmtUsd(s.liqUsd, true)} (${fmtQty(s.liqQty, m.asset)}, ${s.count} cuentas)`
+        ).join(' | ');
+
+        const whaleText = m.topWhales.map((w, i) =>
+          `#${i + 1}: Colateral ${fmtUsd(w.collateralUsd, true)}, LiqPrice ${fmtUsd(w.liqPrice)} (-${w.distancePct.toFixed(1)}%), HF ${w.healthFactor.toFixed(2)}`
+        ).join(' ; ');
+
+        const systemPrompt = 'Eres un estratega cuantitativo institucional de DeFi y derivados cripto. Responde en español, de forma directa, profesional y concisa en 4 puntos numerados sin usar tablas markdown complejas.';
+        const userPrompt = `Analiza estos datos en tiempo real de liquidaciones DeFi:
+- Activo: ${m.asset} | Protocolo: ${m.protocol} | Precio Spot: ${fmtUsd(m.spotPrice)}
+- Régimen Cuantitativo: ${m.regime} | Health Factor Promedio: ${m.avgHf.toFixed(2)}
+- Nivel Max Pain DeFi: ${fmtUsd(m.maxPainPrice)} (-${m.maxPainDist}% del Spot) con ${fmtUsd(m.maxPainVol, true)} en ese escalón
+- Primer Muro Crítico: ${fmtUsd(m.firstWall)} | Suelo Capitulación: ${fmtUsd(m.capitulation)}
+- Matriz de Stress Test: ${scenarioText}
+- Top 5 Ballenas: ${whaleText}
+
+Entrega un briefing táctico estructurado con exactamente estos 4 apartados:
+1) En qué estado estamos
+2) Dónde está el máximo dolor y si actúa como imán
+3) Impacto de cascada si rompe soportes
+4) Niveles clave de precio a vigilar`;
+
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        let aiText = null;
+        const delays = [1000, 2000, 4000];
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetchTimeout(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, 9000);
+
+            if (res.ok) {
+              const data = await res.json();
+              const text = data && data.candidates && data.candidates[0] &&
+                data.candidates[0].content && data.candidates[0].content.parts &&
+                data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+              if (text) {
+                aiText = text.trim();
+                break;
+              }
+            }
+          } catch (_) {}
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+
+        if (aiText) {
+          srcEl.textContent = 'Gemini 3 Flash Preview (En Vivo)';
+          contentEl.textContent = aiText;
+        } else {
+          srcEl.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
+          contentEl.textContent = buildLocalQuantBriefing(m);
+        }
+
+        btn.disabled = false;
+        lbl.textContent = 'Generar Briefing Táctico con IA (Gemini)';
+      }
+
+      /**
+       * 13. SINCRONIZACIÓN ASÍNCRONA EN SEGUNDO PLANO
+       */
+      async function syncLiveData() {
+        const spot = await fetchLiveSpot(state.asset);
+
+        if (state.forceSimulation) {
+          const sim = buildCalibratedPositions(state.chainId, state.asset, spot, state.protocol);
+          state.lltv = sim.lltv;
+          state.positions = sim.positions;
+          state.onChainLive = false;
+        } else if (state.protocol === 'morpho') {
+          const res = await fetchMorphoLive(state.chainId, state.asset, spot);
+          if (res.ok) {
+            state.lltv = res.lltv;
+            state.positions = res.positions;
+            state.onChainLive = true;
+          } else {
+            const sim = buildCalibratedPositions(state.chainId, state.asset, spot, 'morpho');
+            state.lltv = sim.lltv;
+            state.positions = sim.positions;
+            state.onChainLive = false;
+          }
+        } else {
+          const res = await fetchAaveV3Rpc(state.chainId, spot);
+          if (res.ok) {
+            state.lltv = res.lltv;
+            state.positions = res.positions;
+            state.onChainLive = true;
+          } else {
+            const sim = buildCalibratedPositions(state.chainId, state.asset, spot, 'aave');
+            state.lltv = sim.lltv;
+            state.positions = sim.positions;
+            state.onChainLive = false;
+          }
+        }
+
+        document.getElementById('meta-updated').textContent =
+          'Actualizado: ' + new Date().toLocaleTimeString('es-ES');
+        updateStatusHeader();
+        renderAll();
+      }
+
+      /**
+       * 14. TOOLTIP INTERACTIVO DEL CANVAS
+       */
+      function setupCanvasTooltip() {
+        const canvas = document.getElementById('liquidationCanvas');
+        const tooltip = document.getElementById('chart-tooltip');
+        const wrap = document.getElementById('canvas-wrap');
+
+        function handleMove(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+
+          let hit = null;
+          for (let i = 0; i < state.chartBars.length; i++) {
+            const b = state.chartBars[i];
+            if (mx >= b.x - 3 && mx <= b.x + b.w + 3 && my >= b.y && my <= b.y + b.h) {
+              hit = b;
+              break;
+            }
+          }
+
+          if (!hit) {
+            tooltip.style.display = 'none';
+            return;
+          }
+
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `
+            <div style="font-weight:700; color:#ffffff; margin-bottom:4px;">Nivel: ${fmtUsd(hit.price)}</div>
+            <div style="color:#cbd5e1;">Escalón: <strong style="color:#60a5fa;">${fmtUsd(hit.volume, true)}</strong></div>
+            <div style="color:#cbd5e1;">Acumulado: <strong style="color:#c4b5fd;">${fmtUsd(hit.cumulative, true)}</strong></div>
+            <div style="color:#94a3b8; font-size:0.7rem; margin-top:3px;">Caída desde Spot: -${Math.max(0, hit.dropPct).toFixed(2)}%</div>
+          `;
+
+          const wrapRect = wrap.getBoundingClientRect();
+          let left = mx + 14;
+          if (left + 215 > wrapRect.width) left = mx - 220;
+          const top = Math.max(10, Math.min(wrapRect.height - 96, my - 24));
+
+          tooltip.style.left = left + 'px';
+          tooltip.style.top = top + 'px';
+        }
+
+        canvas.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
+        canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+        canvas.addEventListener('touchstart', e => {
+          if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+      }
+
+      /**
+       * 15. INICIALIZACIÓN SÍNCRONA INMEDIATA (<10ms)
+       */
+      function init() {
+        populateBuckets(state.asset);
+
+        const boot = buildCalibratedPositions(state.chainId, state.asset, ASSETS[state.asset].defaultSpot, state.protocol);
+        state.spotPrice = ASSETS[state.asset].defaultSpot;
+        state.lltv = boot.lltv;
+        state.positions = boot.positions;
+        document.getElementById('meta-updated').textContent =
+          'Actualizado: ' + new Date().toLocaleTimeString('es-ES');
+
+        updateStatusHeader();
+        renderAll();
+        setupCanvasTooltip();
+
+        // Protocolo Tabs
+        document.getElementById('tab-morpho').addEventListener('click', () => {
+          state.protocol = 'morpho';
+          document.getElementById('tab-morpho').className = 'tab-btn active-morpho';
+          document.getElementById('tab-aave').className = 'tab-btn';
+          document.getElementById('aave-audit-bar').classList.remove('visible');
+          const sim = buildCalibratedPositions(state.chainId, state.asset, state.spotPrice, 'morpho');
+          state.lltv = sim.lltv;
+          state.positions = sim.positions;
+          renderAll();
+          syncLiveData();
+        });
+
+        document.getElementById('tab-aave').addEventListener('click', () => {
+          state.protocol = 'aave';
+          document.getElementById('tab-aave').className = 'tab-btn active-aave';
+          document.getElementById('tab-morpho').className = 'tab-btn';
+          document.getElementById('aave-audit-bar').classList.add('visible');
+          const sim = buildCalibratedPositions(state.chainId, state.asset, state.spotPrice, 'aave');
+          state.lltv = sim.lltv;
+          state.positions = sim.positions;
+          renderAll();
+          syncLiveData();
+        });
+
+        // Controles de filtro
+        document.getElementById('exclude-loops-chk').addEventListener('change', e => {
+          state.excludeCorrelatedLoops = e.target.checked;
+          renderAll();
+          if (state.protocol === 'morpho' && !state.forceSimulation) syncLiveData();
+        });
+
+        document.getElementById('network-select').addEventListener('change', e => {
+          state.chainId = Number(e.target.value);
+          const sim = buildCalibratedPositions(state.chainId, state.asset, state.spotPrice, state.protocol);
+          state.positions = sim.positions;
+          renderAll();
+          syncLiveData();
+        });
+
+        document.getElementById('market-select').addEventListener('change', e => {
+          state.asset = e.target.value;
+          populateBuckets(state.asset);
+          const defSpot = ASSETS[state.asset].defaultSpot;
+          state.spotPrice = defSpot;
+          const sim = buildCalibratedPositions(state.chainId, state.asset, defSpot, state.protocol);
+          state.lltv = sim.lltv;
+          state.positions = sim.positions;
+          renderAll();
+          syncLiveData();
+        });
+
+        document.getElementById('bucket-select').addEventListener('change', e => {
+          state.bucketSize = Number(e.target.value);
+          renderAll();
+        });
+
+        document.getElementById('min-debt-select').addEventListener('change', e => {
+          state.minDebt = Number(e.target.value);
+          renderAll();
+        });
+
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+          toast('Sincronizando precios Spot y posiciones on-chain...');
+          syncLiveData();
+        });
+
+        document.getElementById('toggle-sim-btn').addEventListener('click', () => {
+          state.forceSimulation = !state.forceSimulation;
+          syncLiveData();
+        });
+
+        // Stress Test Slider & Presets
+        const slider = document.getElementById('stress-slider');
+        const presetBtns = document.querySelectorAll('#stress-presets .preset-btn');
+
+        function setStressDrop(val) {
+          state.stressDropPct = Number(val);
+          slider.value = state.stressDropPct;
+          presetBtns.forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.drop) === state.stressDropPct);
+          });
+          renderAll();
+        }
+
+        slider.addEventListener('input', e => setStressDrop(e.target.value));
+        presetBtns.forEach(b => b.addEventListener('click', () => setStressDrop(b.dataset.drop)));
+
+        // Modo de Gráfico (Histograma vs Acumulada)
+        document.getElementById('mode-histogram').addEventListener('click', () => {
+          state.chartMode = 'histogram';
+          document.getElementById('mode-histogram').classList.add('active');
+          document.getElementById('mode-cumulative').classList.remove('active');
+          renderAll();
+        });
+
+        document.getElementById('mode-cumulative').addEventListener('click', () => {
+          state.chartMode = 'cumulative';
+          document.getElementById('mode-cumulative').classList.add('active');
+          document.getElementById('mode-histogram').classList.remove('active');
+          renderAll();
+        });
+
+        // Gemini IA Briefing
+        document.getElementById('btn-generate-ai').addEventListener('click', generateGeminiBriefing);
+
+        // Auditoría manual Aave V3
+        document.getElementById('aave-audit-btn').addEventListener('click', () => {
+          const inp = document.getElementById('aave-address-input');
+          const addr = inp.value.trim();
+          if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+            toast('Introduce una dirección válida (0x + 40 caracteres hex)');
+            return;
+          }
+          if (!state.customAaveWallets.includes(addr)) {
+            state.customAaveWallets.unshift(addr);
+          }
+          inp.value = '';
+          toast('Auditando wallet ' + shortAddr(addr) + ' vía RPC...');
+          syncLiveData();
+        });
+
+        // Ordenación de tabla
+        const sortButtons = [
+          { id: 'sort-hf', key: 'hf' },
+          { id: 'sort-size', key: 'size' },
+          { id: 'sort-liq', key: 'liq' }
+        ];
+        sortButtons.forEach(sb => {
+          document.getElementById(sb.id).addEventListener('click', () => {
+            state.sortBy = sb.key;
+            sortButtons.forEach(x => document.getElementById(x.id).classList.remove('active'));
+            document.getElementById(sb.id).classList.add('active');
+            renderAll();
+          });
+        });
+
+        window.addEventListener('resize', () => renderAll());
+
+        state.spotTimer = setInterval(() => {
+          const chk = document.getElementById('auto-refresh-chk');
+          if (chk && chk.checked && !state.forceSimulation) {
+            syncLiveData();
+          }
+        }, 15000);
+
+        // Lanzar sincronización real sin bloquear la interfaz
+        syncLiveData();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  
+  }
+
+  function openDeFiMonitorV2Modal() {
+    const dd = document.getElementById('tools-dropdown');
+    if (dd) dd.classList.add('hidden');
+    const modal = document.getElementById('defi-liq-v2-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    bootDeFiMonitorV2();
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+
+  function closeDeFiMonitorV2Modal() {
+    const modal = document.getElementById('defi-liq-v2-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-defi-liq-v2-modal')) {
+      openDeFiMonitorV2Modal();
+    } else if (e.target.closest('#btn-close-defi-liq-v2') || e.target.id === 'defi-liq-v2-modal') {
+      closeDeFiMonitorV2Modal();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDeFiMonitorV2Modal();
+  });
+})();
+
   </script>
 </body>
 </html>
