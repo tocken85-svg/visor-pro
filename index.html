@@ -131,6 +131,14 @@
             <span class="flex items-center gap-2"><span>⛓</span><span class="font-medium text-white">On-Chain y Ciclo</span></span>
             <span id="hdr-onchain-score" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
           </button>
+          <button id="btn-whale-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-cyan-200">
+            <span class="flex items-center gap-2"><span>🐋</span><span class="font-semibold text-white">Radar de Ballenas (Whale Score)</span></span>
+            <span id="hdr-whale-score" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">0.602</span>
+          </button>
+          <button id="btn-money-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-amber-200">
+            <span class="flex items-center gap-2"><span>💶</span><span class="font-semibold text-white">Simulación del Dinero (IPC/Sueldo)</span></span>
+            <span id="hdr-money-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">2021–26</span>
+          </button>
           <button id="btn-opt-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center gap-2 text-purple-300 font-medium">
             <span>🎯</span><span>Opciones Deribit (Max Pain)</span>
           </button>
@@ -207,6 +215,10 @@
           <label class="px-3 py-1.5 hover:bg-tvHover flex items-center justify-between cursor-pointer">
             <span>Blai5 Koncorde</span>
             <input id="ind-dd-kon" type="checkbox" class="accent-tvBlue" />
+          </label>
+          <label class="px-3 py-1.5 hover:bg-tvHover flex items-center justify-between cursor-pointer text-emerald-300">
+            <span>🌡️ Volatilidad Bitman (0–100%)</span>
+            <input id="ind-dd-bvol" type="checkbox" class="accent-emerald-500" />
           </label>
           <label class="px-3 py-1.5 hover:bg-tvHover flex items-center justify-between cursor-pointer text-emerald-300">
             <span>⛓ On-Chain en el Precio</span>
@@ -1193,6 +1205,26 @@
           <div id="oc-metrics-list" class="space-y-2"></div>
         </div>
 
+        <!-- Gráfico Histórico del Ciclo On-Chain -->
+        <div class="bg-tvBg border border-cyan-500/35 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-cyan-300 flex items-center gap-1.5">
+                <span>📈</span><span>Gráfico Histórico On-Chain (Estado del Ciclo)</span>
+              </div>
+              <div id="oc-hist-chart-sub" class="text-[10px] text-tvMuted">Se va construyendo cada vez que guardas una lectura o actualizas datos</div>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[10px]">
+              <span class="text-red-400">--- 70 Caliente</span>
+              <span class="text-emerald-400">--- 30 Acum.</span>
+              <span id="oc-hist-pts-cnt" class="px-1.5 py-0.5 rounded bg-tvPanel border border-tvBorder text-white">0 lecturas</span>
+            </div>
+          </div>
+          <div class="w-full h-48 relative">
+            <canvas id="oc-history-canvas" class="w-full h-full rounded-lg"></canvas>
+          </div>
+        </div>
+
         <!-- Historial de lecturas -->
         <div class="space-y-1.5 pt-2 border-t border-tvBorder">
           <div class="flex items-center justify-between">
@@ -1248,6 +1280,7 @@
               <button data-pine-tpl="vol_pressure_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">⚖️ Presión de Volumen (Up/Down)</button>
               <button data-pine-tpl="obv_trend" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🌊 OBV + Media EMA</button>
               <button data-pine-tpl="vwap_bands" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📏 VWAP + Bandas ATR</button>
+              <button data-pine-tpl="bitman_vol" class="text-left px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold">🌡️ Volatilidad Bitman (0–100%)</button>
             </div>
           </div>
         </div>
@@ -1355,6 +1388,7 @@
             <label class="flex items-center gap-2"><input id="v-macdShow" type="checkbox" class="accent-tvBlue"> MACD (12, 26, 9)</label>
             <label class="flex items-center gap-2"><input id="v-konShow" type="checkbox" class="accent-tvBlue"> Blai5 Koncorde</label>
             <label class="flex items-center gap-2 col-span-2"><input id="v-konPat" type="checkbox" class="accent-tvBlue"> Marcar Patrón Espejo y Cortes Koncorde</label>
+            <label class="flex items-center gap-2 col-span-2 text-emerald-300"><input id="v-bvolShow" type="checkbox" class="accent-emerald-500"> 🌡️ Volatilidad Bitman (0–100% · debajo de Koncorde)</label>
           </div>
         </div>
       </div>
@@ -1903,6 +1937,27 @@
   </div>
 
   <!-- TOASTS -->
+    <div id="whale-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#07090e] border border-[#1e2738] rounded-2xl w-full max-w-[1440px] h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-2.5 bg-[#111622] border-b border-[#1e2738] flex items-center justify-between shrink-0">
+        <span class="font-bold text-xs sm:text-sm text-white">🐋 WHALE<span class="text-blue-400">SCORE</span> · Radar Institucional en Vivo</span>
+        <button id="btn-close-whale" type="button" class="px-2.5 py-1 rounded-lg bg-[#07090e] hover:bg-red-500/20 border border-[#1e2738] text-slate-300 hover:text-white text-xs font-bold">✕ Cerrar</button>
+      </div>
+      <iframe id="whale-tracker-frame" src="whale_activity_tracker.html" class="w-full flex-1 border-0 bg-[#07090e]"></iframe>
+    </div>
+  </div>
+  <div id="money-sim-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#0b0e14] border border-[#242b3d] rounded-2xl w-full max-w-[1440px] h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-2.5 bg-[#131722] border-b border-[#242b3d] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-xs sm:text-sm text-white">💶 Simulación del Dinero (2021–2026)</span>
+          <button id="btn-sync-money-spot" type="button" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold">● Aplicar Spot BTC del Gráfico</button>
+        </div>
+        <button id="btn-close-money" type="button" class="px-2.5 py-1 rounded-lg bg-[#0b0e14] hover:bg-red-500/20 border border-[#242b3d] text-slate-300 hover:text-white text-xs font-bold">✕ Cerrar</button>
+      </div>
+      <iframe id="money-sim-frame" src="visor_dinero.html" class="w-full flex-1 border-0 bg-[#0b0e14]"></iframe>
+    </div>
+  </div>
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
 
   <script>
@@ -1970,7 +2025,8 @@
         vpShow: true, vpExtend: true, vpBars: 200, vpRows: 48, vpPct: 70,
         rsiShow: true, rsiDiv: true, rsiLen: 14, rsiMaLen: 14,
         macdShow: true, macdFast: 12, macdSlow: 26, macdSig: 9,
-        konShow: true, konPat: true, konM: 15, konWin: 90, konMult: 2.0
+        konShow: true, konPat: true, konM: 15, konWin: 90, konMult: 2.0,
+        bvolShow: true, bvolBbLen: 20, bvolRankLen: 100, bvolSmooth: 3
       };
     }
 
@@ -2460,7 +2516,22 @@
       }
 
       if (okCount > 0) {
-        state.onchain.lastUpdated = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const nowStr = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        state.onchain.lastUpdated = nowStr;
+        const sumNow = computeOnChainSummary();
+        if (sumNow.avg != null) {
+          state.onchain.history ||= [];
+          const topH = state.onchain.history[0];
+          const roundedScore = Number(sumNow.avg.toFixed(1));
+          if (!topH || topH.date !== nowStr || Math.abs((topH.score || 0) - roundedScore) >= 0.3) {
+            state.onchain.history.unshift({
+              date: nowStr,
+              score: roundedScore,
+              btc: btcLastPrice || getLiveBtcPrice() || null
+            });
+            if (state.onchain.history.length > 120) state.onchain.history.length = 120;
+          }
+        }
         saveStorage(STORAGE_KEYS.ONCHAIN, state.onchain);
         updateOnChainHeaderBadge();
         renderVisorDashboard();
@@ -2733,6 +2804,121 @@
       }
     }
 
+    function renderOnChainHistoryChart() {
+      const canvas = document.getElementById('oc-history-canvas');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.fillStyle = '#090c12';
+      ctx.fillRect(0, 0, w, h);
+
+      const rawHist = (state.onchain && Array.isArray(state.onchain.history)) ? state.onchain.history.slice() : [];
+      const points = rawHist
+        .filter((item) => item && item.score != null && isFinite(Number(item.score)))
+        .slice(0, 60)
+        .reverse()
+        .map((item, idx) => ({
+          idx,
+          score: Math.max(0, Math.min(100, Number(item.score))),
+          btc: item.btc != null && isFinite(Number(item.btc)) ? Number(item.btc) : null,
+          date: item.date || `#${idx + 1}`
+        }));
+
+      const cntEl = document.getElementById('oc-hist-pts-cnt');
+      const subEl = document.getElementById('oc-hist-chart-sub');
+      if (cntEl) cntEl.textContent = `${points.length} lectura${points.length === 1 ? '' : 's'}`;
+
+      if (!points.length) {
+        if (subEl) subEl.textContent = 'Aún no hay lecturas guardadas · Pulsa "💾 Guardar lectura" para empezar el histórico';
+        ctx.fillStyle = '#787b86';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sin histórico todavía — guarda lecturas para ver la evolución del ciclo', w / 2, h / 2);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      const lastPt = points[points.length - 1];
+      const phaseLast = getOnChainPhase(lastPt.score);
+      if (subEl) {
+        subEl.textContent = `Última: ${lastPt.score.toFixed(1)}/100 (${phaseLast.short})${lastPt.btc ? ' · BTC $' + formatPrice(lastPt.btc) : ''} · ${lastPt.date}`;
+      }
+
+      const padL = 34, padR = 14, padT = 16, padB = 24;
+      const plotW = Math.max(40, w - padL - padR);
+      const plotH = Math.max(30, h - padT - padB);
+      const yForScore = (sc) => padT + plotH - (sc / 100) * plotH;
+
+      ctx.fillStyle = 'rgba(239,68,68,0.08)';
+      ctx.fillRect(padL, padT, plotW, yForScore(70) - padT);
+      ctx.fillStyle = 'rgba(16,185,129,0.08)';
+      ctx.fillRect(padL, yForScore(30), plotW, padT + plotH - yForScore(30));
+
+      ctx.font = '9px JetBrains Mono, monospace';
+      [
+        { v: 100, col: 'rgba(239,68,68,0.35)', dash: [2, 3], lbl: '100' },
+        { v: 70,  col: 'rgba(239,68,68,0.65)', dash: [4, 3], lbl: '70' },
+        { v: 50,  col: 'rgba(255,255,255,0.20)', dash: [2, 4], lbl: '50' },
+        { v: 30,  col: 'rgba(16,185,129,0.65)', dash: [4, 3], lbl: '30' },
+        { v: 0,   col: 'rgba(16,185,129,0.35)', dash: [2, 3], lbl: '0' }
+      ].forEach((g) => {
+        const y = yForScore(g.v);
+        ctx.save();
+        ctx.strokeStyle = g.col;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(g.dash);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#787b86';
+        ctx.fillText(g.lbl, 6, y + 3);
+      });
+
+      const xForIdx = (i) => {
+        if (points.length === 1) return padL + plotW / 2;
+        return padL + (i / (points.length - 1)) * plotW;
+      };
+
+      ctx.save();
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = xForIdx(i), y = yForScore(pt.score);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xForIdx(points.length - 1), padT + plotH);
+      ctx.lineTo(xForIdx(0), padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.14)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = xForIdx(i), y = yForScore(pt.score);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      points.forEach((pt, i) => {
+        const x = xForIdx(i), y = yForScore(pt.score);
+        const col = pt.score < 20 ? '#10b981' : pt.score < 40 ? '#22c55e' : pt.score < 60 ? '#f59e0b' : pt.score < 80 ? '#f97316' : '#ef4444';
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, y, points.length <= 25 ? 3.5 : 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#787b86';
+      ctx.font = '9px JetBrains Mono, monospace';
+      ctx.fillText(points[0].date, padL, h - 7);
+      const lastLbl = lastPt.date;
+      const lw = ctx.measureText(lastLbl).width;
+      ctx.fillText(lastLbl, Math.max(padL + 10, padL + plotW - lw), h - 7);
+    }
+
     function renderOnChainModal() {
       syncRealizedPricesMetrics(false);
       const oc = state.onchain;
@@ -2852,6 +3038,7 @@
       });
       renderOnChainSimulatorUI();
 
+      renderOnChainHistoryChart();
       const histBox = document.getElementById('oc-history-list');
       histBox.innerHTML = (oc.history && oc.history.length) ? oc.history.slice(0, 20).map((h, idx) => {
         const ph = getOnChainPhase(h.score);
@@ -4052,7 +4239,34 @@ dnBand = vwapLine - atrBand
 pUp = plot(upBand, title="Banda Superior", color=color.aqua, linewidth=1)
 plot(vwapLine, title="VWAP", color=color.yellow, linewidth=2)
 pDn = plot(dnBand, title="Banda Inferior", color=color.aqua, linewidth=1)
-fill(pUp, pDn, color=color.new(color.aqua, 90))`
+fill(pUp, pDn, color=color.new(color.aqua, 90))`,
+
+      bitman_vol: `//@version=5
+indicator("Volatilidad Bitman (0-100%)", overlay=false)
+bbLen   = input.int(20, "Periodo Anchura Banda")
+rankLen = input.int(100, "Ventana Percentil (0-100%)")
+smooth  = input.int(3, "Suavizado Línea")
+
+// Anchura relativa de Bollinger (BBW) normalizada en rango 0% - 100%
+[mid, upper, lower] = ta.bb(close, bbLen, 2.0)
+bbw    = mid > 0 ? ((upper - lower) / mid) * 100 : 0.0
+loBbw  = ta.lowest(bbw, rankLen)
+hiBbw  = ta.highest(bbw, rankLen)
+rngBbw = hiBbw - loBbw
+
+volRaw = rngBbw > 0 ? ((bbw - loBbw) / rngBbw) * 100 : 50.0
+volPct = ta.ema(volRaw, smooth)
+
+// Gradiente térmico idéntico al gráfico (Azul -> Lavanda -> Blanco -> Verde -> Amarillo -> Naranja -> Rojo)
+volCol = volPct < 15 ? color.blue : volPct < 35 ? "#818cf8" : volPct < 50 ? color.white : volPct < 70 ? color.lime : volPct < 82 ? color.yellow : volPct < 92 ? color.orange : color.red
+
+hline(100, title="Máximo 100%", color=color.red)
+hline(70, title="Expansión 70%", color=color.orange)
+hline(50, title="Equilibrio 50%", color=color.gray)
+hline(20, title="Compresión 20%", color=color.blue)
+hline(0, title="Suelo 0%", color=color.navy)
+
+plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
     };
 
     const PINE_COLORS = {
@@ -4165,7 +4379,7 @@ fill(pUp, pDn, color=color.new(color.aqua, 90))`
         const trimmed = clean.trim();
         if (!trimmed) continue;
         const indent = clean.match(/^\s*/)[0].replace(/\t/g, '    ').length;
-        if (parenDepth > 0 || (buf && /^[?:,]/.test(trimmed))) {
+        if (parenDepth > 0 || (buf && (/^[?:,]/.test(trimmed) || /[?:,]|\b(and|or)\s*$/i.test(buf)))) {
           buf += ' ' + trimmed;
           parenDepth += countParens(trimmed);
         } else {
@@ -5210,12 +5424,51 @@ fill(pUp, pDn, color=color.new(color.aqua, 90))`
         }
       }
 
+      const bvolBbLen = Math.max(5, Number(cfg.bvolBbLen) || 20);
+      const bvolRankLen = Math.max(10, Number(cfg.bvolRankLen) || 100);
+      const bvolSmooth = Math.max(1, Number(cfg.bvolSmooth) || 3);
+      const bbMid = calcSMA(closes, bvolBbLen);
+      const bbwArr = new Array(n).fill(null);
+      for (let i = bvolBbLen - 1; i < n; i++) {
+        if (bbMid[i] == null || bbMid[i] <= 0) continue;
+        let sq = 0;
+        for (let j = i - bvolBbLen + 1; j <= i; j++) sq += (closes[j] - bbMid[i]) ** 2;
+        const sd = Math.sqrt(sq / bvolBbLen);
+        bbwArr[i] = ((sd * 4.0) / bbMid[i]) * 100;
+      }
+      const bvolRaw = new Array(n).fill(null);
+      for (let i = 0; i < n; i++) {
+        if (bbwArr[i] == null) continue;
+        let lo = Infinity, hi = -Infinity;
+        const wStart = Math.max(0, i - bvolRankLen + 1);
+        for (let j = wStart; j <= i; j++) {
+          if (bbwArr[j] != null) {
+            if (bbwArr[j] < lo) lo = bbwArr[j];
+            if (bbwArr[j] > hi) hi = bbwArr[j];
+          }
+        }
+        const rng = hi - lo;
+        bvolRaw[i] = rng > 1e-9 ? Math.max(0, Math.min(100, ((bbwArr[i] - lo) / rng) * 100)) : 50;
+      }
+      const bvolPct = calcEMA(bvolRaw, bvolSmooth);
+      const bvolColor = bvolPct.map((v) => {
+        if (v == null) return '#22d3ee';
+        if (v < 15) return '#3b82f6';
+        if (v < 35) return '#818cf8';
+        if (v < 50) return '#f8fafc';
+        if (v < 70) return '#22c55e';
+        if (v < 82) return '#facc15';
+        if (v < 92) return '#fb923c';
+        return '#ef4444';
+      });
+
       state.ind = {
         sma1, sma2, sma3, sma4, sma5, sma6, shortArr, longArr, trendArr,
         kcBasis, kcUp, kcDn, lele, res, sup,
         rsi, rsiMa, divBull, divBear,
         macd, macdSig, macdHist,
         konMarron, konVerde, konAzul, konMedia, konOscPArr,
+        bvolPct, bvolColor,
         dmi, atr14, volSma20, vp
       };
       recomputePineIndicators();
@@ -6224,6 +6477,7 @@ fill(pUp, pDn, color=color.new(color.aqua, 90))`
       if (cfg.rsiShow) activeBands.push('rsi');
       if (cfg.macdShow) activeBands.push('macd');
       if (cfg.konShow) activeBands.push('kon');
+      if (cfg.bvolShow !== false) activeBands.push('bvol');
       (state.pineResults || []).filter((p) => !p.overlay).forEach((pRes) => activeBands.push({ type: 'pine', pine: pRes }));
       if (!activeBands.length) return;
 
@@ -6372,6 +6626,31 @@ fill(pUp, pDn, color=color.new(color.aqua, 90))`
           ctx.restore();
           ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
           ctx.fillText('KON', plotW + 5, midY + 3);
+        } else if (band === 'bvol') {
+          const mapY = (v) => yBot - pad - ((Math.max(0, Math.min(100, v)) / 100) * (bandH - pad * 2));
+          ctx.fillStyle = 'rgba(239,68,68,0.07)'; ctx.fillRect(0, mapY(100), plotW, mapY(70) - mapY(100));
+          ctx.fillStyle = 'rgba(59,130,246,0.08)'; ctx.fillRect(0, mapY(20), plotW, mapY(0) - mapY(20));
+          [100, 70, 50, 20, 0].forEach((lv) => {
+            const y = mapY(lv);
+            ctx.strokeStyle = lv === 50 ? 'rgba(255,255,255,0.2)' : lv >= 70 ? 'rgba(251,146,60,0.42)' : lv === 20 ? 'rgba(59,130,246,0.45)' : 'rgba(255,255,255,0.12)';
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+          });
+          ctx.lineWidth = 2.2;
+          for (let i = Math.max(1, start); i <= end; i++) {
+            const v0 = ind.bvolPct[i - 1], v1 = ind.bvolPct[i];
+            if (v0 == null || v1 == null) continue;
+            ctx.strokeStyle = ind.bvolColor[i] || '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(idxToX(i - 1, plotW), mapY(v0));
+            ctx.lineTo(idxToX(i, plotW), mapY(v1));
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#34d399'; ctx.font = 'bold 9px JetBrains Mono, monospace';
+          ctx.fillText('VOL%', plotW + 4, yTop + 11);
+          ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
+          ctx.fillText('70%', plotW + 4, mapY(70) + 3);
+          ctx.fillText('20%', plotW + 4, mapY(20) + 3);
         } else if (typeof band === 'object' && band.type === 'pine') {
           const pRes = band.pine;
           let minV = Infinity, maxV = -Infinity;
@@ -6473,6 +6752,12 @@ fill(pUp, pDn, color=color.new(color.aqua, 90))`
       if (cfg.rsiShow && ind.rsi[hi] != null) parts.push(`<span class="text-cyan-300">RSI: ${ind.rsi[hi].toFixed(1)}</span>`);
       if (cfg.macdShow && ind.macd[hi] != null) parts.push(`<span class="text-emerald-300">MACD: ${ind.macd[hi].toFixed(2)}</span>`);
       if (cfg.konShow && ind.konMarron[hi] != null) parts.push(`<span class="text-amber-200">KON M:${ind.konMarron[hi].toFixed(1)} AZ:${ind.konAzul[hi].toFixed(1)}</span>`);
+      if ((cfg.bvolShow !== false) && ind.bvolPct && ind.bvolPct[hi] != null) {
+        const bv = ind.bvolPct[hi];
+        const bCol = ind.bvolColor[hi] || '#22c55e';
+        const bTag = bv >= 75 ? 'EXPANSIÓN' : bv <= 25 ? 'COMPRESIÓN' : 'NEUTRAL';
+        parts.push(`<span style="color:${bCol}" class="font-bold">VOL: ${bv.toFixed(1)}% (${bTag})</span>`);
+      }
       (state.pineResults || []).filter((p) => !p.overlay).forEach((pRes) => {
         const vals = pRes.plots.map((pl) => pl.values[hi] != null ? `${pl.title}:${pl.values[hi].toFixed(2)}` : null).filter(Boolean).slice(0, 3);
         if (vals.length) parts.push(`<span class="text-emerald-300">ƒx ${pRes.title}: ${vals.join(' ')}</span>`);
@@ -7216,6 +7501,7 @@ ${msg}`);
       document.getElementById('v-macdShow').checked = c.macdShow;
       document.getElementById('v-konShow').checked = c.konShow;
       document.getElementById('v-konPat').checked = c.konPat;
+      if (document.getElementById('v-bvolShow')) document.getElementById('v-bvolShow').checked = c.bvolShow !== false;
       document.getElementById('visor-modal').classList.remove('hidden');
     }
 
@@ -7240,6 +7526,7 @@ ${msg}`);
       c.macdShow = document.getElementById('v-macdShow').checked;
       c.konShow = document.getElementById('v-konShow').checked;
       c.konPat = document.getElementById('v-konPat').checked;
+      if (document.getElementById('v-bvolShow')) c.bvolShow = document.getElementById('v-bvolShow').checked;
       saveStorage(STORAGE_KEYS.VISOR_CFG, c);
       document.getElementById('visor-modal').classList.add('hidden');
       recomputeAll();
@@ -9770,7 +10057,8 @@ ${msg}`);
         state.onchain.history ||= [];
         state.onchain.history.unshift({
           date: new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }),
-          score: avg
+          score: Number(avg.toFixed(1)),
+          btc: getLiveBtcPrice() || null
         });
         state.onchain.history = state.onchain.history.slice(0, 50);
         saveStorage(STORAGE_KEYS.ONCHAIN, state.onchain);
@@ -10043,6 +10331,7 @@ ${msg}`);
         document.getElementById('ind-dd-rsi').checked = !!c.rsiShow;
         document.getElementById('ind-dd-macd').checked = !!c.macdShow;
         document.getElementById('ind-dd-kon').checked = !!c.konShow;
+        if (document.getElementById('ind-dd-bvol')) document.getElementById('ind-dd-bvol').checked = c.bvolShow !== false;
         const ddOc = document.getElementById('ind-dd-onchain-price');
         if (ddOc) ddOc.checked = !!(state.onchain && state.onchain.showOnPrice !== false);
         renderPineDropdownItems();
@@ -10104,6 +10393,9 @@ ${msg}`);
       document.getElementById('ind-dd-rsi').onchange = (e) => toggleVisorProp((c) => { c.rsiShow = e.target.checked; });
       document.getElementById('ind-dd-macd').onchange = (e) => toggleVisorProp((c) => { c.macdShow = e.target.checked; });
       document.getElementById('ind-dd-kon').onchange = (e) => toggleVisorProp((c) => { c.konShow = e.target.checked; });
+      if (document.getElementById('ind-dd-bvol')) {
+        document.getElementById('ind-dd-bvol').onchange = (e) => toggleVisorProp((c) => { c.bvolShow = e.target.checked; });
+      }
       document.getElementById('ind-dd-onchain-price').onchange = (e) => {
         state.onchain.showOnPrice = e.target.checked;
         saveStorage(STORAGE_KEYS.ONCHAIN, state.onchain);
@@ -11121,6 +11413,33 @@ ${msg}`);
       };
 
       // Arranque seguro en BTCUSDT en vivo
+            const syncFramesBtc = () => {
+        const p = getLiveBtcPrice();
+        if (!p || p <= 1000) return;
+        ['whale-tracker-frame', 'money-sim-frame'].forEach((id) => {
+          try { document.getElementById(id)?.contentWindow?.postMessage({ type: 'SET_LIVE_BTC_PRICE', price: p }, '*'); } catch (e) {}
+        });
+      };
+      document.getElementById('btn-whale-modal').onclick = () => { document.getElementById('whale-modal').classList.remove('hidden'); syncFramesBtc(); };
+      document.getElementById('btn-close-whale').onclick = () => document.getElementById('whale-modal').classList.add('hidden');
+      document.getElementById('btn-money-modal').onclick = () => { document.getElementById('money-sim-modal').classList.remove('hidden'); syncFramesBtc(); };
+      document.getElementById('btn-close-money').onclick = () => document.getElementById('money-sim-modal').classList.add('hidden');
+      document.getElementById('btn-sync-money-spot').onclick = () => { syncFramesBtc(); showToast('Spot BTC enviado al Simulador ✓', 'ok'); };
+      ['whale-modal', 'money-sim-modal'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', (e) => { if (e.target.id === id) e.target.classList.add('hidden'); });
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('whale-modal')?.classList.add('hidden');
+          document.getElementById('money-sim-modal')?.classList.add('hidden');
+        }
+      });
+      window.addEventListener('message', (ev) => {
+        if (ev.data?.type === 'WHALE_SCORE_UPDATE' && typeof ev.data.score === 'number') {
+          const b = document.getElementById('hdr-whale-score');
+          if (b) b.textContent = ev.data.score.toFixed(3);
+        }
+      });
       loadSymbolData('BTCUSDT', 'crypto', '1D');
     }
 
