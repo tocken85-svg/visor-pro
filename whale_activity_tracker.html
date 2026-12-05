@@ -1237,6 +1237,7 @@
           const isLive = state.timelineIndex === state.history.length - 1;
 
           updateGauge('gauge-overall', snap.scores.overall);
+          try { window.parent.postMessage({ type: 'WHALE_SCORE_UPDATE', score: snap.scores.overall }, '*'); } catch (e) {}
           updateGauge('gauge-transactions', snap.scores.transactions);
           updateGauge('gauge-exchange', snap.scores.exchange);
           updateGauge('gauge-inflow', snap.scores.inflow);
@@ -1877,7 +1878,16 @@
     if (state.asset === 'ALL' || state.asset === 'BTC') updateLiveHeaderPrice(ev.data.price);
   }
 });
-initDashboard();
+window.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') {
+            const cm = document.getElementById('chart-modal');
+            const cn = document.getElementById('conn-modal');
+            if (cm && !cm.classList.contains('hidden')) { cm.classList.add('hidden'); return; }
+            if (cn && !cn.classList.contains('hidden')) { cn.classList.add('hidden'); return; }
+            try { window.parent.postMessage({ type: 'CLOSE_MODALS' }, '*'); } catch (e) {}
+          }
+        });
+        initDashboard();
       }
     })();
   </script>

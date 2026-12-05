@@ -5,13 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visor BTC · Poder Adquisitivo e Inflación (2021–2026)</title>
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com">window.addEventListener('message', (ev) => {
-  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
-    setBtcPrice(Math.round(ev.data.price));
-    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
-  }
-});
-</script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuentes Inter y JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,13 +40,7 @@
                 }
             }
         };
-    window.addEventListener('message', (ev) => {
-  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
-    setBtcPrice(Math.round(ev.data.price));
-    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
-  }
-});
-</script>
+    </script>
 
     <style>
         body {
@@ -1785,12 +1773,18 @@
             initApp();
         }
         window.onload = initApp;
-    window.addEventListener('message', (ev) => {
-  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
-    setBtcPrice(Math.round(ev.data.price));
-    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
-  }
-});
-</script>
+    
+        window.addEventListener('message', (ev) => {
+            if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+                setBtcPrice(Math.round(ev.data.price));
+                showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
+            }
+        });
+        window.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                try { window.parent.postMessage({ type: 'CLOSE_MODALS' }, '*'); } catch (e) {}
+            }
+        });
+    </script>
 </body>
 </html>

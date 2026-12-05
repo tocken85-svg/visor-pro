@@ -125,7 +125,7 @@
         <button id="btn-tools-menu" type="button" title="Herramientas de análisis: On-Chain, Opciones, Liquidaciones, Libro, Radar, Monte Carlo y Pine" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-tvBlue/20 hover:bg-tvBlue/30 border border-tvBlue/40 text-blue-200 flex items-center gap-1">
           <span>🧰</span><span class="hidden sm:inline">Herramientas</span><span class="text-[10px]">▾</span>
         </button>
-        <div id="tools-dropdown" class="hidden fixed w-64 max-h-[82vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
+        <div id="tools-dropdown" class="hidden fixed w-72 max-h-[82vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
           <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300 border-b border-tvBorder/60">Análisis Avanzado</div>
           <button id="btn-onchain-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-tvText">
             <span class="flex items-center gap-2"><span>⛓</span><span class="font-medium text-white">On-Chain y Ciclo</span></span>
@@ -1943,7 +1943,7 @@
         <span class="font-bold text-xs sm:text-sm text-white">🐋 WHALE<span class="text-blue-400">SCORE</span> · Radar Institucional en Vivo</span>
         <button id="btn-close-whale" type="button" class="px-2.5 py-1 rounded-lg bg-[#07090e] hover:bg-red-500/20 border border-[#1e2738] text-slate-300 hover:text-white text-xs font-bold">✕ Cerrar</button>
       </div>
-      <iframe id="whale-tracker-frame" src="whale_activity_tracker.html" class="w-full flex-1 border-0 bg-[#07090e]"></iframe>
+      <iframe id="whale-tracker-frame" data-src="whale_activity_tracker.html" class="w-full flex-1 border-0 bg-[#07090e]"></iframe>
     </div>
   </div>
   <div id="money-sim-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
@@ -1955,7 +1955,7 @@
         </div>
         <button id="btn-close-money" type="button" class="px-2.5 py-1 rounded-lg bg-[#0b0e14] hover:bg-red-500/20 border border-[#242b3d] text-slate-300 hover:text-white text-xs font-bold">✕ Cerrar</button>
       </div>
-      <iframe id="money-sim-frame" src="visor_dinero.html" class="w-full flex-1 border-0 bg-[#0b0e14]"></iframe>
+      <iframe id="money-sim-frame" data-src="visor_dinero.html" class="w-full flex-1 border-0 bg-[#0b0e14]"></iframe>
     </div>
   </div>
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
@@ -10213,6 +10213,8 @@ ${msg}`);
       // Menú Guardar / Exportar / Importar / Gist
       const saveDD = document.getElementById('save-dropdown');
       document.getElementById('btn-save-menu').onclick = (e) => {
+        document.getElementById('tools-dropdown')?.classList.add('hidden');
+        document.getElementById('ind-dropdown')?.classList.add('hidden');
         e.stopPropagation();
         const rect = e.currentTarget.getBoundingClientRect();
         saveDD.style.top = (rect.bottom + 4) + 'px';
@@ -11413,18 +11415,40 @@ ${msg}`);
       };
 
       // Arranque seguro en BTCUSDT en vivo
-            const syncFramesBtc = () => {
+            const sendBtcToFrame = (id) => {
         const p = getLiveBtcPrice();
         if (!p || p <= 1000) return;
-        ['whale-tracker-frame', 'money-sim-frame'].forEach((id) => {
-          try { document.getElementById(id)?.contentWindow?.postMessage({ type: 'SET_LIVE_BTC_PRICE', price: p }, '*'); } catch (e) {}
+        const f = document.getElementById(id);
+        if (f && f.contentWindow) {
+          try { f.contentWindow.postMessage({ type: 'SET_LIVE_BTC_PRICE', price: p }, '*'); } catch (e) {}
+        }
+      };
+      const loadLazyFrame = (id, onReady) => {
+        const f = document.getElementById(id);
+        if (!f) return;
+        if (!f.getAttribute('src') && f.dataset.src) {
+          f.onload = () => { if (onReady) onReady(); };
+          f.setAttribute('src', f.dataset.src);
+        } else if (onReady) {
+          onReady();
+        }
+      };
+      document.getElementById('btn-whale-modal').onclick = () => {
+        document.getElementById('whale-modal').classList.remove('hidden');
+        loadLazyFrame('whale-tracker-frame', () => sendBtcToFrame('whale-tracker-frame'));
+      };
+      document.getElementById('btn-close-whale').onclick = () => document.getElementById('whale-modal').classList.add('hidden');
+      document.getElementById('btn-money-modal').onclick = () => {
+        document.getElementById('money-sim-modal').classList.remove('hidden');
+        loadLazyFrame('money-sim-frame');
+      };
+      document.getElementById('btn-close-money').onclick = () => document.getElementById('money-sim-modal').classList.add('hidden');
+      document.getElementById('btn-sync-money-spot').onclick = () => {
+        loadLazyFrame('money-sim-frame', () => {
+          sendBtcToFrame('money-sim-frame');
+          showToast('Spot BTC enviado al Simulador ✓', 'ok');
         });
       };
-      document.getElementById('btn-whale-modal').onclick = () => { document.getElementById('whale-modal').classList.remove('hidden'); syncFramesBtc(); };
-      document.getElementById('btn-close-whale').onclick = () => document.getElementById('whale-modal').classList.add('hidden');
-      document.getElementById('btn-money-modal').onclick = () => { document.getElementById('money-sim-modal').classList.remove('hidden'); syncFramesBtc(); };
-      document.getElementById('btn-close-money').onclick = () => document.getElementById('money-sim-modal').classList.add('hidden');
-      document.getElementById('btn-sync-money-spot').onclick = () => { syncFramesBtc(); showToast('Spot BTC enviado al Simulador ✓', 'ok'); };
       ['whale-modal', 'money-sim-modal'].forEach((id) => {
         document.getElementById(id)?.addEventListener('click', (e) => { if (e.target.id === id) e.target.classList.add('hidden'); });
       });
@@ -11438,6 +11462,10 @@ ${msg}`);
         if (ev.data?.type === 'WHALE_SCORE_UPDATE' && typeof ev.data.score === 'number') {
           const b = document.getElementById('hdr-whale-score');
           if (b) b.textContent = ev.data.score.toFixed(3);
+        }
+        if (ev.data?.type === 'CLOSE_MODALS') {
+          document.getElementById('whale-modal')?.classList.add('hidden');
+          document.getElementById('money-sim-modal')?.classList.add('hidden');
         }
       });
       loadSymbolData('BTCUSDT', 'crypto', '1D');
