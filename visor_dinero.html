@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visor BTC · Poder Adquisitivo e Inflación (2021–2026)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com">window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+    setBtcPrice(Math.round(ev.data.price));
+    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
+  }
+});
+</script>
+    <!-- Fuentes Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        tv: {
+                            bg: '#0b0e14',
+                            card: '#131722',
+                            border: '#242b3d',
+                            text: '#d1d4dc',
+                            muted: '#787b86',
+                            blue: '#2962ff',
+                            blueDark: '#162756',
+                            green: '#00c805',
+                            greenDark: '#0b2f15',
+                            amber: '#ff9800',
+                            amberDark: '#3b2608',
+                            red: '#f23645',
+                            redDark: '#3d151b'
+                        }
+                    }
+                }
+            }
+        };
+    window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+    setBtcPrice(Math.round(ev.data.price));
+    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
+  }
+});
+</script>
+
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #d1d4dc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Sliders personalizados estilo terminal */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            border-radius: 999px;
+            background: #242b3d;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #2962ff;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(41, 98, 255, 0.6);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #2962ff;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+        }
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #242b3d;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #36415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-tv-bg text-tv-text antialiased selection:bg-tv-blue selection:text-white">
+
+    <!-- CABECERA STICKY TIPO TERMINAL DE TRADING -->
+    <header class="sticky top-0 z-40 bg-tv-card/95 backdrop-blur border-b border-tv-border px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Identidad -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tv-amber to-orange-600 flex items-center justify-center font-mono font-extrabold text-white text-lg shadow-md">
+                    ₿
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-white tracking-tight leading-tight">
+                        Visor BTC · Poder Adquisitivo Real
+                    </h1>
+                    <p class="text-[11px] text-tv-muted">
+                        Ajuste salarial (14 pagas) + Inflación compuesta 2021–2026
+                    </p>
+                </div>
+            </div>
+
+            <!-- Resumen rápido en vivo (desktop) -->
+            <div class="hidden xl:flex items-center gap-4 px-3.5 py-1.5 rounded-lg bg-tv-bg border border-tv-border text-xs font-mono">
+                <div>
+                    <span class="text-tv-muted text-[10px] block">SPOT HOY</span>
+                    <span id="hdrSpotPrice" class="text-white font-bold">48.190 $</span>
+                </div>
+                <div class="h-6 w-px bg-tv-border"></div>
+                <div>
+                    <span class="text-tv-amber text-[10px] block">÷ IPC 2021</span>
+                    <span id="hdrDeflatedPrice" class="text-tv-amber font-bold">38.670 $</span>
+                </div>
+                <div class="h-6 w-px bg-tv-border"></div>
+                <div>
+                    <span class="text-tv-blue text-[10px] block">÷ SUELDO</span>
+                    <span id="hdrSalaryPrice" class="text-tv-blue font-bold">40.283 $</span>
+                </div>
+                <div class="h-6 w-px bg-tv-border"></div>
+                <div>
+                    <span class="text-tv-green text-[10px] block">REF. COMBINADA</span>
+                    <span id="hdrCombinedPrice" class="text-tv-green font-bold">32.325 $ (-53,1%)</span>
+                </div>
+            </div>
+
+            <!-- Controles: Spot Vivo, Moneda y Reset -->
+            <div class="flex items-center gap-2">
+                <button id="btnLiveFetch" type="button" onclick="fetchLivePrices()" title="Consultar precio BTC y EUR/USD en vivo" class="px-2.5 py-1.5 rounded-lg bg-tv-greenDark border border-tv-green/40 text-tv-green hover:bg-tv-green/20 transition text-xs font-mono font-semibold flex items-center gap-1.5">
+                    <span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-tv-green"></span>
+                    <span id="liveBtnText">Spot Vivo</span>
+                </button>
+                <div class="inline-flex rounded-lg bg-tv-bg p-1 border border-tv-border">
+                    <button id="btnCurrencyUsdt" type="button" onclick="setCurrency('USDT')" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition bg-tv-blue text-white">
+                        USDT ($)
+                    </button>
+                    <button id="btnCurrencyEur" type="button" onclick="setCurrency('EUR')" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition text-tv-muted hover:text-white">
+                        EUR (€)
+                    </button>
+                </div>
+                <button type="button" onclick="resetDefaults()" title="Restaurar valores originales" class="p-2 rounded-lg bg-tv-bg border border-tv-border text-tv-muted hover:text-white hover:border-tv-blue transition text-xs font-medium">
+                    ↺ Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra discreta de estado (Guardado / Live API) -->
+        <div id="statusToast" class="hidden max-w-7xl mx-auto mt-2 px-3 py-1.5 rounded-lg bg-tv-bg border border-tv-border text-[11px] font-mono text-tv-text flex items-center justify-between">
+            <span id="statusToastText"></span>
+            <button type="button" onclick="hideToast()" class="text-tv-muted hover:text-white ml-3">✕</button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- COLUMNA IZQUIERDA: PANEL DE PARÁMETROS (4 COLS EN DESKTOP) -->
+        <aside class="lg:col-span-4 space-y-4">
+
+            <!-- 1. COTIZACIÓN BITCOIN Y REFERENCIA ATH -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 space-y-4 shadow-lg">
+                <div class="flex items-center justify-between border-b border-tv-border pb-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-tv-amber"></span>
+                        1. Cotización BTC y Máximos
+                    </h2>
+                    <div class="flex items-center gap-2 text-[10px] font-mono text-tv-muted">
+                        <div class="flex items-center gap-1" title="Tipo de cambio EUR/USD histórico en 2021">
+                            <span>FX21:</span>
+                            <input id="inputFxRate2021" type="number" step="0.01" min="0.5" max="2" value="1.15" class="w-11 bg-tv-bg border border-tv-border rounded px-1 py-0.5 text-tv-muted text-right focus:border-tv-blue focus:text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-1" title="Tipo de cambio EUR/USD actual">
+                            <span>FX26:</span>
+                            <input id="inputFxRate" type="number" step="0.01" min="0.5" max="2" value="1.08" class="w-11 bg-tv-bg border border-tv-border rounded px-1 py-0.5 text-white text-right focus:border-tv-blue focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Precio Actual BTC -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="inputBtcPrice" class="text-xs font-medium text-tv-text">Precio Actual BTC (<span class="currency-label">USDT</span>)</label>
+                        <span class="text-[11px] font-mono text-tv-blue cursor-pointer hover:underline" onclick="setBtcPrice(48190)">Nivel gráfico: 48.190</span>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input id="inputBtcPrice" type="number" step="100" min="1000" value="48190" class="w-full bg-tv-bg border border-tv-border rounded-lg pl-3 pr-14 py-2.5 font-mono text-lg font-bold text-white focus:border-tv-blue focus:outline-none tabular-nums">
+                        <span class="absolute right-3 font-mono text-xs font-semibold text-tv-muted currency-label">USDT</span>
+                    </div>
+                    <input id="sliderBtcPrice" type="range" min="15000" max="160000" step="100" value="48190" class="w-full mt-2.5">
+                    <div class="flex justify-between text-[10px] font-mono text-tv-muted mt-1">
+                        <span>15k</span>
+                        <span>48.2k</span>
+                        <span>100k</span>
+                        <span>160k</span>
+                    </div>
+                </div>
+
+                <!-- Selector Rápido de Techo de Referencia (ATH) -->
+                <div class="pt-2 border-t border-tv-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-tv-text">Techo de Referencia (ATH)</span>
+                        <span class="text-[10px] font-mono text-tv-muted">Editable</span>
+                    </div>
+
+                    <!-- Conmutador principal Ciclo 2021 vs Máx. Ciclo Actual -->
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-tv-bg border border-tv-border">
+                        <button id="btnToggleCycle2021" type="button" onclick="setAthPreset('NOV', 69000)" class="py-1.5 px-2 rounded-md text-[11px] font-medium transition text-tv-muted hover:text-white">
+                            Ciclo 2021 (<span id="labelToggle2021" class="font-mono">69.000 $</span>)
+                        </button>
+                        <button id="btnToggleCycle2026" type="button" onclick="setAthPreset('MAX26', 126000)" class="py-1.5 px-2 rounded-md text-[11px] font-semibold transition bg-tv-blue text-white">
+                            Ciclo Actual (<span id="labelToggle2026" class="font-mono">126.000 $</span>)
+                        </button>
+                    </div>
+
+                    <!-- 4 Presets Históricos -->
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btnAthApr" type="button" onclick="setAthPreset('APR', 64850)" class="p-2 rounded-lg border border-tv-border bg-tv-bg text-left hover:border-tv-blue transition">
+                            <span class="text-[10px] text-tv-muted block">12 Abr 2021</span>
+                            <span id="labelAthApr" class="text-xs font-mono font-bold text-white">64.850 $</span>
+                        </button>
+                        <button id="btnAthNov" type="button" onclick="setAthPreset('NOV', 69000)" class="p-2 rounded-lg border border-tv-border bg-tv-bg text-left hover:border-tv-blue transition">
+                            <span class="text-[10px] text-tv-muted block">8-10 Nov 2021</span>
+                            <span id="labelAthNov" class="text-xs font-mono font-bold text-white">69.000 $</span>
+                        </button>
+                        <button id="btnAthTop25" type="button" onclick="setAthPreset('TOP25', 109350)" class="p-2 rounded-lg border border-tv-border bg-tv-bg text-left hover:border-tv-blue transition">
+                            <span class="text-[10px] text-tv-muted block">Techo Ciclo 2025</span>
+                            <span id="labelAthTop25" class="text-xs font-mono font-bold text-white">109.350 $</span>
+                        </button>
+                        <button id="btnAthMax26" type="button" onclick="setAthPreset('MAX26', 126000)" class="p-2 rounded-lg border border-tv-blue bg-tv-blueDark/50 text-left transition">
+                            <span class="text-[10px] text-tv-blue block font-semibold">Máx. Histórico</span>
+                            <span id="labelAthMax26" class="text-xs font-mono font-bold text-white">126.000 $</span>
+                        </button>
+                    </div>
+
+                    <!-- Input Manual ATH -->
+                    <div class="flex items-center justify-between gap-2 bg-tv-bg border border-tv-border rounded-lg px-2.5 py-1.5">
+                        <label for="inputCustomAth" class="text-[11px] text-tv-muted">ATH manual (<span class="currency-label">USDT</span>):</label>
+                        <input id="inputCustomAth" type="number" step="500" min="1000" value="126000" class="w-28 bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. EVOLUCIÓN SALARIAL REAL (14 PAGAS EN ESPAÑA) -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 space-y-4 shadow-lg">
+                <div class="flex items-center justify-between border-b border-tv-border pb-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-tv-blue"></span>
+                        2. Evolución Salarial (14 Pagas)
+                    </h2>
+                    <span id="badgeSalaryGrowth" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-tv-blueDark text-tv-blue">
+                        +19,63% Anual
+                    </span>
+                </div>
+
+                <!-- Bloque 2021 -->
+                <div class="bg-tv-bg border border-tv-border rounded-lg p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-tv-muted">📅 Sueldo Año 2021 (Referencia)</span>
+                        <span id="textTotal2021" class="text-xs font-mono font-bold text-white">27.000 €/año</span>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <label for="inputSal2021" class="text-tv-muted">10 meses ordinarios (€/mes)</label>
+                            <span id="breakdown2021" class="font-mono text-[10px] text-tv-muted">(10 × 2.000) + 3.500 + 3.500</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="sliderSal2021" type="range" min="1000" max="4000" step="50" value="2000" class="flex-1">
+                            <input id="inputSal2021" type="number" step="50" min="500" value="2000" class="w-20 bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="inputSummer2021" class="text-[10px] text-tv-muted block mb-0.5">☀️ Verano 2021 (Total €)</label>
+                            <input id="inputSummer2021" type="number" step="50" min="500" value="3500" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="inputWinter2021" class="text-[10px] text-tv-muted block mb-0.5">🎄 Navidad 2021 (Total €)</label>
+                            <input id="inputWinter2021" type="number" step="50" min="500" value="3500" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque 2026 -->
+                <div class="bg-tv-bg border border-tv-blue/50 rounded-lg p-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">🚀 Sueldo Actual 2026</span>
+                        <div class="text-right">
+                            <span id="textTotal2026" class="text-xs font-mono font-bold text-tv-blue block">32.300 €/año</span>
+                            <span id="textAnnualDiffEur" class="text-[10px] font-mono text-tv-green">+5.300 €/año</span>
+                        </div>
+                    </div>
+
+                    <!-- 10 meses ordinarios 2026 -->
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <label for="inputSal2026" class="text-tv-text">10 meses ordinarios (€/mes)</label>
+                            <span id="textOrdinarySubtotal" class="font-mono text-[10px] text-tv-muted">10 × 2.300 € = 23.000 €</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="sliderSal2026" type="range" min="1200" max="5000" step="50" value="2300" class="flex-1">
+                            <input id="inputSal2026" type="number" step="50" min="500" value="2300" class="w-20 bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Mes Verano + Mes Navidad 2026 (nómina + paga extra incluida) -->
+                    <div class="pt-2 border-t border-tv-border space-y-2">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-tv-text font-medium">Meses con Extra (Nómina + Paga)</span>
+                            <span id="textExtrasSubtotal" class="font-mono text-xs font-bold text-white">9.300 €</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <div>
+                                <label for="inputExtraSummer" class="text-[10px] text-tv-muted block mb-0.5">☀️ Verano 2026 (€)</label>
+                                <input id="inputExtraSummer" type="number" step="50" min="500" value="4650" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:outline-none focus:border-tv-blue">
+                                <div class="grid grid-cols-3 gap-1 mt-1">
+                                    <button type="button" data-extra-group="summer" data-extra-val="4500" onclick="setSingleExtra('summer', 4500)" class="py-0.5 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[9px] font-mono text-tv-muted hover:text-white transition">4.500</button>
+                                    <button type="button" data-extra-group="summer" data-extra-val="4650" onclick="setSingleExtra('summer', 4650)" class="py-0.5 rounded bg-tv-blueDark border border-tv-blue/60 text-[9px] font-mono text-tv-blue font-semibold transition">4.650</button>
+                                    <button type="button" data-extra-group="summer" data-extra-val="4800" onclick="setSingleExtra('summer', 4800)" class="py-0.5 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[9px] font-mono text-tv-muted hover:text-white transition">4.800</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="inputExtraWinter" class="text-[10px] text-tv-muted block mb-0.5">🎄 Navidad 2026 (€)</label>
+                                <input id="inputExtraWinter" type="number" step="50" min="500" value="4650" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:outline-none focus:border-tv-blue">
+                                <div class="grid grid-cols-3 gap-1 mt-1">
+                                    <button type="button" data-extra-group="winter" data-extra-val="4500" onclick="setSingleExtra('winter', 4500)" class="py-0.5 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[9px] font-mono text-tv-muted hover:text-white transition">4.500</button>
+                                    <button type="button" data-extra-group="winter" data-extra-val="4650" onclick="setSingleExtra('winter', 4650)" class="py-0.5 rounded bg-tv-blueDark border border-tv-blue/60 text-[9px] font-mono text-tv-blue font-semibold transition">4.650</button>
+                                    <button type="button" data-extra-group="winter" data-extra-val="4800" onclick="setSingleExtra('winter', 4800)" class="py-0.5 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[9px] font-mono text-tv-muted hover:text-white transition">4.800</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input id="sliderExtrasBoth" type="range" min="2500" max="6500" step="50" value="4650" class="w-full mt-1.5">
+                        <div class="grid grid-cols-3 gap-1.5 mt-1">
+                            <button type="button" data-extra-group="both" data-extra-val="4500" onclick="setExtras(4500, 4500)" class="py-1 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[10px] font-mono text-tv-muted hover:text-white transition">Ambas 4.500 €</button>
+                            <button type="button" data-extra-group="both" data-extra-val="4650" onclick="setExtras(4650, 4650)" class="py-1 rounded bg-tv-blueDark border border-tv-blue/60 text-[10px] font-mono text-tv-blue font-semibold transition">Ambas 4.650 €</button>
+                            <button type="button" data-extra-group="both" data-extra-val="4800" onclick="setExtras(4800, 4800)" class="py-1 rounded bg-tv-card border border-tv-border hover:border-tv-blue text-[10px] font-mono text-tv-muted hover:text-white transition">Ambas 4.800 €</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. INFLACIÓN REAL ANUAL (2021-2026) -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 space-y-3.5 shadow-lg">
+                <div class="flex items-center justify-between border-b border-tv-border pb-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-tv-green"></span>
+                        3. Inflación Real (2021–2026)
+                    </h2>
+                    <span class="text-[10px] font-mono text-tv-muted">5 años comp.</span>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="inputInflation" class="text-xs text-tv-text">Tasa anual media (%)</label>
+                        <div class="flex items-center gap-1">
+                            <input id="inputInflation" type="number" step="0.1" min="0" max="15" value="4.5" class="w-16 bg-tv-bg border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-tv-amber text-right focus:border-tv-amber focus:outline-none">
+                            <span class="font-mono text-xs text-tv-muted">%</span>
+                        </div>
+                    </div>
+                    <input id="sliderInflation" type="range" min="1" max="8" step="0.1" value="4.5" class="w-full">
+                    <div class="grid grid-cols-4 gap-1.5 mt-2">
+                        <button type="button" onclick="setInflation(3.0)" class="py-1 rounded bg-tv-bg border border-tv-border hover:border-tv-amber text-[10px] font-mono text-tv-muted hover:text-white transition">3,0%</button>
+                        <button type="button" onclick="setInflation(4.3)" class="py-1 rounded bg-tv-bg border border-tv-border hover:border-tv-amber text-[10px] font-mono text-tv-muted hover:text-white transition" title="IPC oficial España acumulado (~23,4%)">IPC ES</button>
+                        <button type="button" onclick="setInflation(4.5)" class="py-1 rounded bg-tv-amberDark border border-tv-amber/50 text-[10px] font-mono text-tv-amber font-semibold transition">4,5%</button>
+                        <button type="button" onclick="setInflation(6.0)" class="py-1 rounded bg-tv-bg border border-tv-border hover:border-tv-amber text-[10px] font-mono text-tv-muted hover:text-white transition">6,0%</button>
+                    </div>
+                </div>
+
+                <!-- Resumen de factores multiplicativos -->
+                <div class="bg-tv-bg border border-tv-border rounded-lg p-3 space-y-1.5 text-[11px] font-mono">
+                    <div class="flex justify-between">
+                        <span class="text-tv-muted">Inflación Acum. (5a):</span>
+                        <span id="textCumInflation" class="text-tv-amber font-bold">+24,62% (1,2462x)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-tv-muted">Subida Salarial:</span>
+                        <span id="textSalFactor" class="text-tv-blue font-bold">+19,63% (1,1963x)</span>
+                    </div>
+                    <div class="flex justify-between pt-1.5 border-t border-tv-border">
+                        <span class="text-tv-text font-semibold">Multiplicador Ref.:</span>
+                        <span id="textCombinedFactor" class="text-tv-green font-bold">1,4908x (+49,08%)</span>
+                    </div>
+                    <div class="flex justify-between text-[10px] pt-0.5">
+                        <span class="text-tv-muted">Poder Adq. Real Sueldo:</span>
+                        <span id="textRealWageDelta" class="text-tv-amber font-semibold">-4,00% vs IPC</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- COLUMNA DERECHA: VISOR ANALÍTICO Y GRÁFICAS (8 COLS EN DESKTOP) -->
+        <div class="lg:col-span-8 space-y-5">
+
+            <!-- 4 TARJETAS KPI PRINCIPALES -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                <!-- Tarjeta 1: Nominal -->
+                <div class="bg-tv-card border border-tv-border rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-tv-muted">1. Precio Pantalla Hoy</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-tv-bg text-tv-muted border border-tv-border">Nominal</span>
+                        </div>
+                        <div class="my-2">
+                            <div id="kpiNominalPrice" class="text-2xl font-mono font-bold text-white tabular-nums">48.190 $</div>
+                            <div id="kpiNominalDiscount" class="text-xs font-mono font-semibold text-tv-green mt-0.5">
+                                -61,75% vs Máx. Histórico
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-tv-border text-[11px] text-tv-muted">
+                        Cotización directa sin ajustar inflación ni mejora de salario.
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2: Constantes 2021 (Solo IPC - Macro Real) -->
+                <div class="bg-tv-card border border-tv-amber/40 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-tv-amber">2. Constantes 2021</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-tv-amberDark text-tv-amber">Macro ÷ IPC</span>
+                        </div>
+                        <div class="my-2">
+                            <div id="kpiDeflatedPrice" class="text-2xl font-mono font-bold text-tv-amber tabular-nums">38.670 $</div>
+                            <div id="kpiDeflatedDiscount" class="text-xs font-mono font-semibold text-tv-green mt-0.5">
+                                -43,96% vs Nov 2021
+                            </div>
+                        </div>
+                    </div>
+                    <div id="formulaDeflated" class="pt-2 border-t border-tv-border text-[10px] font-mono text-tv-muted">
+                        48.190 ÷ 1,2462 = 38.670 $
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3: Esfuerzo Salarial (Solo Sueldo - Personal Real) -->
+                <div class="bg-tv-card border border-tv-blue/40 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-tv-blue">3. Esfuerzo Salarial</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-tv-blueDark text-tv-blue">Real ÷ Sueldo</span>
+                        </div>
+                        <div class="my-2">
+                            <div id="kpiSalaryPrice" class="text-2xl font-mono font-bold text-tv-blue tabular-nums">40.283 $</div>
+                            <div id="kpiSalaryDiscount" class="text-xs font-mono font-semibold text-tv-green mt-0.5">
+                                -41,62% vs Nov 2021
+                            </div>
+                        </div>
+                    </div>
+                    <div id="formulaSalary" class="pt-2 border-t border-tv-border text-[10px] font-mono text-tv-muted">
+                        48.190 ÷ 1,1963 = 40.283 $
+                    </div>
+                </div>
+
+                <!-- Tarjeta 4: Combinado (Ref. Agresiva SUELDO x IPC) -->
+                <div class="bg-tv-card border-2 border-tv-green/75 rounded-xl p-4 flex flex-col justify-between shadow-[0_0_28px_rgba(0,200,5,0.12)]">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-tv-green">4. Ref. Combinada</span>
+                            <span title="Combina ambos factores multiplicativamente. Nota: tu sueldo de 2026 ya incorpora parte de la inflación." class="cursor-help text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-tv-greenDark text-tv-green border border-tv-green/40">SUELDO × IPC ⓘ</span>
+                        </div>
+                        <div class="my-2">
+                            <div id="kpiCombinedPrice" class="text-2xl font-mono font-bold text-tv-green tabular-nums">32.325 $</div>
+                            <div id="kpiCombinedDiscount" class="text-xs font-mono font-bold text-tv-green mt-0.5">
+                                -53,15% vs Nov 2021
+                            </div>
+                            <div id="kpiCombinedDualCompare" class="text-[10px] font-mono text-tv-muted mt-1 leading-tight">
+                                Real vs Máx. Histórico: <span class="text-white">-61,75%</span> · Base 21: <span class="text-tv-green">-53,15%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="formulaCombined" class="pt-2 border-t border-tv-green/30 text-[10px] font-mono text-tv-text">
+                        48.190 ÷ (1,1963 × 1,2462) = 32.325 $
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUDITORÍA MATEMÁTICA TRANSPARENTE -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div class="space-y-2.5 flex-1">
+                        <span class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-tv-greenDark text-tv-green border border-tv-green/30">
+                            Auditoría Matemática Transparente
+                        </span>
+                        <h3 class="text-sm sm:text-base font-bold text-white">
+                            Desglose de Poder Adquisitivo (14 Pagas × Inflación Acumulada)
+                        </h3>
+                        <p id="executiveNarrative" class="text-xs sm:text-[13px] text-tv-text leading-relaxed"></p>
+                        <div id="capitulationNote" class="p-2.5 rounded-lg bg-tv-bg border border-tv-green/30 text-[11px] sm:text-xs text-tv-text leading-relaxed"></div>
+                    </div>
+
+                    <!-- Indicador de Esfuerzo Laboral por 1 BTC -->
+                    <div class="shrink-0 bg-tv-bg border border-tv-blue/40 rounded-lg p-3.5 min-w-[225px]">
+                        <span class="text-[10px] uppercase tracking-wider text-tv-muted block">Esfuerzo Laboral por 1 BTC</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="kpiMonths2026" class="text-xl font-mono font-bold text-tv-blue">16,5 meses</span>
+                            <span id="kpiMonthsDiffBadge" class="text-[11px] font-mono font-bold text-tv-green">-61,8%</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-tv-muted mt-1.5 space-y-0.5">
+                            <div>En <span id="kpiMonthsAthYearLabel">Máx. Histórico</span>: <span id="kpiMonths2021" class="text-white">43,3 meses</span></div>
+                            <div>En Nov 2021 (FX21): <span id="kpiMonthsNov21" class="text-tv-amber font-semibold">26,7 meses</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tira visual de la fórmula paso a paso -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-tv-border text-[11px] font-mono">
+                    <div class="bg-tv-bg border border-tv-border rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-tv-muted">Factor Sueldo:</span>
+                        <span id="stripSalFormula" class="text-tv-blue font-bold">32.300 / 27.000 = 1,1963x</span>
+                    </div>
+                    <div class="bg-tv-bg border border-tv-border rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-tv-muted">Factor IPC:</span>
+                        <span id="stripInfFormula" class="text-tv-amber font-bold">(1 + 0,045)⁵ = 1,2462x</span>
+                    </div>
+                    <div class="bg-tv-bg border border-tv-green/40 rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-tv-muted">Divisor Ref.:</span>
+                        <span id="stripTotalFormula" class="text-tv-green font-bold">1,1963 × 1,2462 = 1,4908x</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN DE GRÁFICOS VECTORIALES SVG NATIVOS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative">
+                <!-- Tooltip flotante compartido para gráficos SVG -->
+                <div id="svgTooltip" class="hidden fixed z-50 pointer-events-none px-2.5 py-1.5 rounded-lg bg-[#0b0e14]/95 border border-tv-blue/60 shadow-xl text-[11px] font-mono text-white whitespace-nowrap"></div>
+
+                <!-- Gráfico 1: Cascada de Valoración BTC -->
+                <div class="bg-tv-card border border-tv-border rounded-xl p-4 shadow-lg flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Cascada de Descuento Efectivo BTC</h3>
+                            <p class="text-[11px] text-tv-muted">Techo Ref. → Spot Hoy → Inflación → Esfuerzo → Combinado</p>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-tv-bg border border-tv-border text-tv-muted currency-label">USDT</span>
+                    </div>
+                    <div id="svgWaterfallContainer" class="w-full h-64"></div>
+                </div>
+
+                <!-- Gráfico 2: Evolución Sueldo vs Inflación vs Coste 1 BTC -->
+                <div class="bg-tv-card border border-tv-border rounded-xl p-4 shadow-lg flex flex-col">
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Evolución Sueldo vs IPC vs 1 BTC</h3>
+                            <p class="text-[11px] text-tv-muted">Trayectoria anualizada 2021–2026 en Euros (€)</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] font-mono shrink-0">
+                            <span class="flex items-center gap-1 text-tv-blue"><span class="w-2 h-2 rounded-full bg-tv-blue"></span>Sueldo</span>
+                            <span class="flex items-center gap-1 text-tv-amber"><span class="w-2 h-2 rounded-full bg-tv-amber"></span>IPC</span>
+                            <span class="flex items-center gap-1 text-tv-green"><span class="w-2 h-2 rounded-full bg-tv-green"></span>1 BTC</span>
+                        </div>
+                    </div>
+                    <div id="svgTrajectoryContainer" class="w-full h-64"></div>
+                </div>
+            </div>
+
+            <!-- SIMULADOR DE ACUMULACIÓN CON NÓMINA Y PAGAS EXTRA -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tv-border pb-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">⚡ Simulador de Acumulación (Nómina + Pagas Extra)</h3>
+                        <p class="text-[11px] text-tv-muted">Calcula cuántos satoshis y BTC acumulas al año destinando un % de tus 10 nóminas y tus 2 pagas fuertes</p>
+                    </div>
+                    <span id="simTotalEurYear" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-tv-bg border border-tv-border text-white">8.320 €/año</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Slider Nómina Ordinaria -->
+                    <div class="bg-tv-bg border border-tv-border rounded-lg p-3 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-tv-text">10 Nóminas (<span id="simOrdinaryBase" class="font-mono">2.300</span> €/mes)</span>
+                            <span id="simOrdinaryPctLabel" class="font-mono font-bold text-tv-blue">20% (460 €/mes)</span>
+                        </div>
+                        <input id="sliderSaveOrdinary" type="range" min="0" max="60" step="5" value="20" class="w-full">
+                        <div class="flex justify-between text-[11px] font-mono text-tv-muted">
+                            <span>Compra/mes:</span>
+                            <span id="simMonthlySats" class="text-white font-semibold">1.031.260 sats (0,0103 BTC)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider Pagas Extra -->
+                    <div class="bg-tv-bg border border-tv-border rounded-lg p-3 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-tv-text">Verano + Navidad (<span id="simExtrasTotalBase" class="font-mono">9.300</span> €)</span>
+                            <span id="simExtraPctLabel" class="font-mono font-bold text-tv-green">40% (3.720 €/año)</span>
+                        </div>
+                        <input id="sliderSaveExtra" type="range" min="0" max="80" step="5" value="40" class="w-full">
+                        <div class="flex justify-between text-[11px] font-mono text-tv-muted">
+                            <span>Compra extras/año:</span>
+                            <span id="simExtraSats" class="text-white font-semibold">8.338.150 sats (0,0834 BTC)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-tv-bg/80 border border-tv-green/40 rounded-lg p-3">
+                        <span class="text-[11px] text-tv-muted block">Acumulación Total Anual (2026)</span>
+                        <span id="simTotalBtc2026" class="text-lg font-mono font-bold text-tv-green mt-0.5 block">0,1865 BTC</span>
+                        <span id="simTotalSats2026" class="text-[11px] font-mono text-tv-muted">18.650.750 satoshis</span>
+                    </div>
+                    <div class="bg-tv-bg/80 border border-tv-blue/40 rounded-lg p-3">
+                        <span class="text-[11px] text-tv-muted block">Ventaja vs Mismo Esfuerzo Nov 2021</span>
+                        <span id="simAdvantagePct" class="text-lg font-mono font-bold text-tv-blue mt-0.5 block">+61,2% más BTC/año</span>
+                        <span id="simTotalBtc2021" class="text-[11px] font-mono text-tv-muted">En Nov 2021: 0,1157 BTC/año</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MÓDULO PRO: CAPACIDAD DE AHORRO LIBRE (GASTOS FIJOS) + MI PRECIO MEDIO (DCA REAL) -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Tarjeta A: Gastos Fijos y Capacidad de Ahorro Libre -->
+                <div class="bg-tv-card border border-tv-border rounded-xl p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between border-b border-tv-border pb-2.5">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">💰 Capacidad de Ahorro Libre</h3>
+                            <p class="text-[11px] text-tv-muted">Descontando gastos fijos (hipoteca, comida, luz)</p>
+                        </div>
+                        <span id="badgeFreeSavingsFactor" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-tv-greenDark text-tv-green">1,20x</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-tv-bg border border-tv-border rounded-lg p-2.5">
+                            <label for="inputExpenses2021" class="text-[10px] text-tv-muted block mb-1">Gastos/mes 2021 (€)</label>
+                            <input id="inputExpenses2021" type="number" step="50" min="0" value="1300" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                            <div class="text-[10px] font-mono text-tv-muted mt-1.5 flex justify-between">
+                                <span>Libre/año:</span>
+                                <span id="textFreeSavings2021" class="text-white font-semibold">11.400 €</span>
+                            </div>
+                        </div>
+                        <div class="bg-tv-bg border border-tv-blue/40 rounded-lg p-2.5">
+                            <label for="inputExpenses2026" class="text-[10px] text-tv-text block mb-1">Gastos/mes 2026 (€)</label>
+                            <input id="inputExpenses2026" type="number" step="50" min="0" value="1550" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                            <div class="text-[10px] font-mono text-tv-muted mt-1.5 flex justify-between">
+                                <span>Libre/año:</span>
+                                <span id="textFreeSavings2026" class="text-tv-green font-semibold">13.700 €</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-tv-bg/90 border border-tv-border rounded-lg p-2.5 flex items-center justify-between text-xs font-mono">
+                        <div>
+                            <span class="text-[10px] text-tv-muted block">Precio BTC por Ahorro Libre:</span>
+                            <span id="textFreeSavingsPrice" class="text-base font-bold text-tv-green">40.100 $</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-tv-muted block">vs Nov 2021:</span>
+                            <span id="textFreeSavingsDisc" class="text-xs font-bold text-tv-green">-41,88%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta B: Mi Precio Medio (DCA Real vs Inflación) -->
+                <div class="bg-tv-card border border-tv-border rounded-xl p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between border-b border-tv-border pb-2.5">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white">📊 Mi Precio Medio (DCA Real)</h3>
+                            <p class="text-[11px] text-tv-muted">Rentabilidad nominal vs real descontando IPC</p>
+                        </div>
+                        <span id="badgeDcaStatus" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-tv-redDark text-tv-red">-7,3% Nominal</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 bg-tv-bg border border-tv-border rounded-lg p-2.5">
+                        <label for="inputDcaAvg" class="text-xs text-tv-text">Tu Precio Medio (<span class="currency-label">USDT</span>):</label>
+                        <div class="relative flex items-center w-32">
+                            <input id="inputDcaAvg" type="number" step="500" min="100" value="52000" class="w-full bg-tv-card border border-tv-border rounded pl-2 pr-8 py-1 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                            <span class="absolute right-2 text-[10px] font-mono text-tv-muted currency-symbol">$</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 font-mono">
+                        <div class="bg-tv-bg/90 border border-tv-border rounded-lg p-2.5">
+                            <span class="text-[10px] text-tv-muted block">Break-Even Real (IPC):</span>
+                            <span id="textDcaBreakEvenReal" class="text-sm font-bold text-tv-amber">64.801 $</span>
+                            <span class="text-[9px] text-tv-muted block mt-0.5">Para empatar vs 2021</span>
+                        </div>
+                        <div class="bg-tv-bg/90 border border-tv-border rounded-lg p-2.5">
+                            <span class="text-[10px] text-tv-muted block">PnL Real (Deflactado):</span>
+                            <span id="textDcaRealPnl" class="text-sm font-bold text-tv-red">-25,63%</span>
+                            <span class="text-[9px] text-tv-muted block mt-0.5">Spot vs Break-Even</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TABLA INVERSA DE PRECIOS OBJETIVO (2021 -> EQUIVALENTE PANTALLA 2026) -->
+            <section class="bg-tv-card border border-tv-border rounded-xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tv-border pb-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">🎯 Tabla Inversa de Precios Objetivo (2021 → Pantalla 2026)</h3>
+                        <p class="text-[11px] text-tv-muted">¿A qué precio de pantalla de hoy equivale comprar en los niveles psicológicos de 2021?</p>
+                    </div>
+                </div>
+
+                <!-- Calculador Personalizado -->
+                <div class="bg-tv-bg border border-tv-blue/40 rounded-lg p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <label for="inputCustomTarget2021" class="text-xs font-semibold text-white">Tu Objetivo de Compra en 2021:</label>
+                            <div class="relative flex items-center w-32">
+                                <input id="inputCustomTarget2021" type="number" step="500" min="1000" value="22000" class="w-full bg-tv-card border border-tv-border rounded pl-2.5 pr-7 py-1.5 font-mono font-bold text-xs text-white text-right focus:border-tv-blue focus:outline-none">
+                                <span class="absolute right-2 text-[10px] font-mono text-tv-muted currency-symbol">$</span>
+                            </div>
+                        </div>
+                        <span id="customTargetStatus" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-tv-amberDark text-tv-amber">
+                            Falta -31,9% para zona combinada
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+                        <div class="bg-tv-card border border-tv-border rounded-lg p-2.5">
+                            <span class="text-[10px] text-tv-amber block">Pantalla 2026 (Solo IPC)</span>
+                            <span id="customTargetIpc" class="text-sm font-bold text-white">27.416 $</span>
+                        </div>
+                        <div class="bg-tv-card border border-tv-border rounded-lg p-2.5">
+                            <span class="text-[10px] text-tv-blue block">Pantalla 2026 (Esf. Salarial)</span>
+                            <span id="customTargetSal" class="text-sm font-bold text-white">26.319 $</span>
+                        </div>
+                        <div class="bg-tv-card border border-tv-green/40 rounded-lg p-2.5">
+                            <span class="text-[10px] text-tv-green block">Pantalla 2026 (Combinado)</span>
+                            <span id="customTargetComb" class="text-sm font-bold text-tv-green">32.798 $</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Niveles Psicológicos -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs font-mono">
+                        <thead>
+                            <tr class="border-b border-tv-border text-[10px] uppercase text-tv-muted">
+                                <th class="py-2 px-2">Nivel 2021</th>
+                                <th class="py-2 px-2 text-tv-amber">Equiv. ÷ IPC</th>
+                                <th class="py-2 px-2 text-tv-blue">Equiv. ÷ Sueldo</th>
+                                <th class="py-2 px-2 text-tv-green">Equiv. Combinado</th>
+                                <th class="py-2 px-2 text-right">Estado vs Spot Hoy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inverseTargetsTableBody" class="divide-y divide-tv-border/60"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="max-w-7xl mx-auto px-6 py-4 text-center text-[11px] text-tv-muted border-t border-tv-border mt-4">
+        Visor educativo de poder adquisitivo personal · Datos guardados automáticamente en tu navegador · Sin asesoramiento financiero.
+    </footer>
+
+    <script>
+        // --- ESTADO GLOBAL DE LA APLICACIÓN ---
+        const STORAGE_KEY = 'visor_btc_poder_adquisitivo_v2';
+        const DEFAULT_STATE = {
+            currency: 'USDT',       // 'USDT' o 'EUR'
+            fxRate: 1.08,           // 1 EUR = 1.08 USDT (EUR/USD 2026)
+            fxRate2021: 1.15,       // 1 EUR = 1.15 USDT (EUR/USD histórico Nov 2021)
+            btcPriceUsdt: 48190,    // Cotización actual BTC en USDT
+            athMode: 'MAX26',       // 'APR', 'NOV', 'TOP25', 'MAX26' o 'CUSTOM'
+            customAthUsdt: 126000,  // Techo de referencia editable en USDT
+            athAprUsdt: 64850,
+            athNovUsdt: 69000,
+            athTop25Usdt: 109350,
+            athMax26Usdt: 126000,
+            sal2021Monthly: 2000,   // 10 meses ordinarios 2021 (€)
+            summer2021: 3500,       // Paga verano 2021 (nómina + extra, €)
+            winter2021: 3500,       // Paga Navidad 2021 (nómina + extra, €)
+            sal2026Monthly: 2300,   // 10 meses ordinarios 2026 (€)
+            extraSummer: 4650,      // Paga verano 2026 (nómina + extra, €)
+            extraWinter: 4650,      // Paga Navidad 2026 (nómina + extra, €)
+            inflationRate: 4.5,     // Inflación anual compuesta (2021-2026, 5 años)
+            years: 5,
+            saveOrdinaryPct: 20,    // % ahorro nómina ordinaria
+            saveExtraPct: 40,       // % ahorro pagas verano y Navidad
+            customTarget2021: 22000,// Objetivo personalizado 2021 en USDT
+            expenses2021: 1300,     // Gastos fijos mensuales 2021 (€)
+            expenses2026: 1550,     // Gastos fijos mensuales 2026 (€)
+            dcaAvgPriceUsdt: 52000  // Precio medio personal de compra BTC (USDT)
+        };
+
+        const state = { ...DEFAULT_STATE };
+        const INVERSE_TARGET_LEVELS_USDT = [15000, 20000, 25000, 30000, 35000, 45000, 60000, 69000];
+
+        // --- PERSISTENCIA EN LOCALSTORAGE Y MENSAJES INLINE ---
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                // Ignorar en modos privados restrictivos
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    Object.keys(DEFAULT_STATE).forEach(k => {
+                        if (parsed[k] !== undefined && parsed[k] !== null) {
+                            state[k] = parsed[k];
+                        }
+                    });
+                }
+            } catch (err) {
+                // Mantener valores por defecto si hay error
+            }
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('inputFxRate').value = state.fxRate;
+            document.getElementById('inputFxRate2021').value = state.fxRate2021;
+
+            const dispBtc = Math.round(toDisplayCurrency(state.btcPriceUsdt));
+            document.getElementById('inputBtcPrice').value = dispBtc;
+            document.getElementById('sliderBtcPrice').value = Math.min(160000, Math.max(15000, dispBtc));
+
+            document.getElementById('inputCustomAth').value = Math.round(toDisplayCurrency(state.customAthUsdt));
+            document.getElementById('inputSal2021').value = state.sal2021Monthly;
+            document.getElementById('sliderSal2021').value = Math.min(4000, Math.max(1000, state.sal2021Monthly));
+            document.getElementById('inputSummer2021').value = state.summer2021;
+            document.getElementById('inputWinter2021').value = state.winter2021;
+            document.getElementById('inputSal2026').value = state.sal2026Monthly;
+            document.getElementById('sliderSal2026').value = Math.min(5000, Math.max(1200, state.sal2026Monthly));
+            document.getElementById('inputExtraSummer').value = state.extraSummer;
+            document.getElementById('inputExtraWinter').value = state.extraWinter;
+            document.getElementById('sliderExtrasBoth').value = Math.round((state.extraSummer + state.extraWinter) / 2);
+            document.getElementById('inputInflation').value = state.inflationRate;
+            document.getElementById('sliderInflation').value = Math.min(8, Math.max(1, state.inflationRate));
+            document.getElementById('sliderSaveOrdinary').value = state.saveOrdinaryPct;
+            document.getElementById('sliderSaveExtra').value = state.saveExtraPct;
+            document.getElementById('inputCustomTarget2021').value = Math.round(toDisplayCurrency(state.customTarget2021));
+            document.getElementById('inputExpenses2021').value = state.expenses2021;
+            document.getElementById('inputExpenses2026').value = state.expenses2026;
+            document.getElementById('inputDcaAvg').value = Math.round(toDisplayCurrency(state.dcaAvgPriceUsdt));
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('statusToast');
+            const text = document.getElementById('statusToastText');
+            if (!toast || !text) return;
+            text.textContent = message;
+            toast.className = `max-w-7xl mx-auto mt-2 px-3 py-1.5 rounded-lg text-[11px] font-mono flex items-center justify-between border ${
+                type === 'success' ? 'bg-tv-greenDark/40 border-tv-green/40 text-tv-green' :
+                type === 'error' ? 'bg-tv-redDark/40 border-tv-red/40 text-tv-red' :
+                'bg-tv-bg border-tv-border text-tv-text'
+            }`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => hideToast(), 5000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('statusToast');
+            if (toast) toast.classList.add('hidden');
+        }
+
+        // --- CONSULTA EN VIVO (BINANCE + FRANKFURTER FX) ---
+        async function fetchLivePrices() {
+            const btnText = document.getElementById('liveBtnText');
+            const dot = document.getElementById('liveDot');
+            if (btnText) btnText.textContent = 'Cargando...';
+            if (dot) dot.classList.add('animate-ping');
+
+            try {
+                const [btcRes, fxRes] = await Promise.allSettled([
+                    fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT'),
+                    fetch('https://api.frankfurter.app/latest?from=EUR&to=USD')
+                ]);
+
+                let updatedParts = [];
+                if (btcRes.status === 'fulfilled' && btcRes.value.ok) {
+                    const data = await btcRes.value.json();
+                    const livePrice = parseFloat(data.price);
+                    if (livePrice && livePrice > 1000) {
+                        state.btcPriceUsdt = Math.round(livePrice);
+                        updatedParts.push(`BTC: ${state.btcPriceUsdt.toLocaleString('es-ES')} $`);
+                    }
+                }
+                if (fxRes.status === 'fulfilled' && fxRes.value.ok) {
+                    const fxData = await fxRes.value.json();
+                    const liveFx = fxData && fxData.rates ? fxData.rates.USD : null;
+                    if (liveFx && liveFx > 0.5) {
+                        state.fxRate = Number(liveFx.toFixed(2));
+                        updatedParts.push(`EUR/USD: ${state.fxRate}`);
+                    }
+                }
+
+                if (updatedParts.length > 0) {
+                    syncInputsFromState();
+                    updateUI();
+                    showToast(`✓ Datos actualizados en vivo → ${updatedParts.join(' · ')}`, 'success');
+                } else {
+                    showToast('No se pudo conectar con la API en vivo (puedes seguir editando manualmente).', 'error');
+                }
+            } catch (err) {
+                showToast('Error de red al consultar precio en vivo. Modo manual activo.', 'error');
+            } finally {
+                if (btnText) btnText.textContent = 'Spot Vivo';
+                if (dot) dot.classList.remove('animate-ping');
+            }
+        }
+
+        // --- FUNCIONES DE CONVERSIÓN Y FORMATO ---
+        function toDisplayCurrency(usdtVal) {
+            return state.currency === 'USDT' ? usdtVal : (usdtVal / state.fxRate);
+        }
+
+        function formatNumber(num, decimals = 2) {
+            return Number(num).toLocaleString('es-ES', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function formatInt(num) {
+            return Math.round(Number(num)).toLocaleString('es-ES');
+        }
+
+        function formatCurrency(usdtVal) {
+            const val = toDisplayCurrency(usdtVal);
+            const sym = state.currency === 'USDT' ? '$' : '€';
+            return `${formatInt(val)} ${sym}`;
+        }
+
+        // --- MOTOR MATEMÁTICO CENTRAL ---
+        function computeMetrics() {
+            const athUsdt = Math.max(1000, state.customAthUsdt);
+            const athLabelsMap = {
+                'APR': 'Abr 2021',
+                'NOV': 'Nov 2021',
+                'TOP25': 'Ciclo 2025',
+                'MAX26': 'Máx. Histórico',
+                'CUSTOM': 'ATH Pers.'
+            };
+            const athLabel = athLabelsMap[state.athMode] || 'ATH Ref.';
+            const isAth2021 = state.athMode === 'APR' || state.athMode === 'NOV';
+            const yearsFromAth = isAth2021 ? state.years : (state.athMode === 'TOP25' ? 1 : 0);
+            const btcUsdt = Math.max(100, state.btcPriceUsdt);
+
+            // Salario anual 2021: 10 meses ordinarios + verano + Navidad
+            const annualSal2021 = (state.sal2021Monthly * 10) + state.summer2021 + state.winter2021;
+
+            // Salario anual 2026: 10 meses ordinarios + verano + Navidad
+            const ordinarySubtotal2026 = state.sal2026Monthly * 10;
+            const extrasSubtotal2026 = state.extraSummer + state.extraWinter;
+            const annualSal2026 = ordinarySubtotal2026 + extrasSubtotal2026;
+
+            const salaryFactor = annualSal2026 / Math.max(1, annualSal2021);
+            const salaryGrowthPct = (salaryFactor - 1) * 100;
+            const annualDiffEur = annualSal2026 - annualSal2021;
+
+            // Inflación acumulada 5 años (2021-2026)
+            const r = state.inflationRate / 100;
+            const inflationFactor = Math.pow(1 + r, state.years);
+            const cumInflationPct = (inflationFactor - 1) * 100;
+
+            // Evolución real del salario frente al IPC (sin doble conteo)
+            const realWageDeltaPct = ((salaryFactor / inflationFactor) - 1) * 100;
+
+            // Divisor combinado (Referencia agresiva Sueldo x Inflación)
+            const combinedFactor = salaryFactor * inflationFactor;
+            const combinedBoostPct = (combinedFactor - 1) * 100;
+
+            // Precios equivalentes en dinero/esfuerzo de 2021 (base 5 años)
+            const deflatedPriceUsdt = btcUsdt / inflationFactor;
+            const salaryAdjPriceUsdt = btcUsdt / salaryFactor;
+            const combinedPriceUsdt = btcUsdt / combinedFactor;
+
+            // Ajuste homogéneo (peras con peras) respecto al año del ATH seleccionado
+            const athInfFactor = Math.pow(1 + r, yearsFromAth);
+            const athSalFactor = isAth2021 ? salaryFactor : (state.athMode === 'TOP25' ? 1 + ((salaryFactor - 1) / state.years) : 1);
+
+            // Descuentos porcentuales homogéneos
+            const nominalDiscountPct = ((btcUsdt - athUsdt) / athUsdt) * 100;
+            const deflatedDiscountVsNov21Pct = ((deflatedPriceUsdt - state.athNovUsdt) / state.athNovUsdt) * 100;
+            const salaryDiscountVsNov21Pct = ((salaryAdjPriceUsdt - state.athNovUsdt) / state.athNovUsdt) * 100;
+            const combinedDiscountVsNov21Pct = ((combinedPriceUsdt - state.athNovUsdt) / state.athNovUsdt) * 100;
+
+            const deflatedDiscountVsAthPct = (((btcUsdt / athInfFactor) - athUsdt) / athUsdt) * 100;
+            const salaryDiscountVsAthPct = (((btcUsdt / athSalFactor) - athUsdt) / athUsdt) * 100;
+            const combinedDiscountVsAthPct = (((btcUsdt / (athInfFactor * athSalFactor)) - athUsdt) / athUsdt) * 100;
+
+            // Esfuerzo laboral en meses de sueldo medio mensual (FX histórico para 2021, FX actual para 2025/2026)
+            const btcPriceEurToday = btcUsdt / state.fxRate;
+            const btcPriceEurNov21 = state.athNovUsdt / state.fxRate2021;
+            const btcPriceEurAth = athUsdt / (isAth2021 ? state.fxRate2021 : state.fxRate);
+
+            const avgMonthly2021 = annualSal2021 / 12;
+            const avgMonthly2026 = annualSal2026 / 12;
+            const avgMonthlyAtAth = isAth2021 ? avgMonthly2021 : avgMonthly2026;
+
+            const monthsForBtcAth = btcPriceEurAth / avgMonthlyAtAth;
+            const monthsForBtcNov21 = btcPriceEurNov21 / avgMonthly2021;
+            const monthsForBtc2026Nominal = btcPriceEurToday / avgMonthly2026;
+            const monthsReductionPct = ((monthsForBtc2026Nominal - monthsForBtcAth) / monthsForBtcAth) * 100;
+
+            // Capacidad de Ahorro Libre (descontando gastos fijos mensuales x 12)
+            const freeSavings2021 = Math.max(100, annualSal2021 - (state.expenses2021 * 12));
+            const freeSavings2026 = Math.max(100, annualSal2026 - (state.expenses2026 * 12));
+            const freeSavingsFactor = freeSavings2026 / freeSavings2021;
+            const freeSavingsPriceUsdt = btcUsdt / freeSavingsFactor;
+            const freeSavingsDiscVsNov21Pct = ((freeSavingsPriceUsdt - state.athNovUsdt) / state.athNovUsdt) * 100;
+
+            return {
+                athUsdt,
+                athLabel,
+                isAth2021,
+                yearsFromAth,
+                btcUsdt,
+                annualSal2021,
+                ordinarySubtotal2026,
+                extrasSubtotal2026,
+                annualSal2026,
+                salaryFactor,
+                salaryGrowthPct,
+                annualDiffEur,
+                inflationFactor,
+                cumInflationPct,
+                realWageDeltaPct,
+                combinedFactor,
+                combinedBoostPct,
+                deflatedPriceUsdt,
+                salaryAdjPriceUsdt,
+                combinedPriceUsdt,
+                nominalDiscountPct,
+                deflatedDiscountVsNov21Pct,
+                salaryDiscountVsNov21Pct,
+                combinedDiscountVsNov21Pct,
+                deflatedDiscountVsAthPct,
+                salaryDiscountVsAthPct,
+                combinedDiscountVsAthPct,
+                btcPriceEurToday,
+                btcPriceEurAth,
+                btcPriceEurNov21,
+                monthsForBtcAth,
+                monthsForBtcNov21,
+                monthsForBtc2026Nominal,
+                monthsReductionPct,
+                freeSavings2021,
+                freeSavings2026,
+                freeSavingsFactor,
+                freeSavingsPriceUsdt,
+                freeSavingsDiscVsNov21Pct
+            };
+        }
+
+        // --- ACTUALIZACIÓN COMPLETA DE LA INTERFAZ ---
+        function updateUI() {
+            const m = computeMetrics();
+            const sym = state.currency === 'USDT' ? '$' : '€';
+            saveState();
+
+            // Etiquetas de moneda
+            document.querySelectorAll('.currency-label').forEach(el => el.textContent = state.currency);
+            document.querySelectorAll('.currency-symbol').forEach(el => el.textContent = sym);
+
+            // Cabecera
+            document.getElementById('hdrSpotPrice').textContent = formatCurrency(m.btcUsdt);
+            document.getElementById('hdrDeflatedPrice').textContent = formatCurrency(m.deflatedPriceUsdt);
+            document.getElementById('hdrSalaryPrice').textContent = formatCurrency(m.salaryAdjPriceUsdt);
+            document.getElementById('hdrCombinedPrice').textContent = `${formatCurrency(m.combinedPriceUsdt)} (${formatNumber(m.combinedDiscountVsNov21Pct, 1)}% vs 21)`;
+
+            // Botones ATH
+            document.getElementById('labelToggle2021').textContent = formatCurrency(state.athNovUsdt);
+            document.getElementById('labelToggle2026').textContent = formatCurrency(state.athMax26Usdt);
+            document.getElementById('labelAthApr').textContent = formatCurrency(state.athAprUsdt);
+            document.getElementById('labelAthNov').textContent = formatCurrency(state.athNovUsdt);
+            document.getElementById('labelAthTop25').textContent = formatCurrency(state.athTop25Usdt);
+            document.getElementById('labelAthMax26').textContent = formatCurrency(state.athMax26Usdt);
+
+            // Desglose salarial izquierdo
+            document.getElementById('badgeSalaryGrowth').textContent = `${m.salaryGrowthPct >= 0 ? '+' : ''}${formatNumber(m.salaryGrowthPct, 2)}% Anual`;
+            document.getElementById('breakdown2021').textContent = `(10 × ${formatInt(state.sal2021Monthly)}) + ${formatInt(state.summer2021)} + ${formatInt(state.winter2021)}`;
+            document.getElementById('textTotal2021').textContent = `${formatInt(m.annualSal2021)} €/año`;
+
+            document.getElementById('textOrdinarySubtotal').textContent = `10 × ${formatInt(state.sal2026Monthly)} € = ${formatInt(m.ordinarySubtotal2026)} €`;
+            document.getElementById('textExtrasSubtotal').textContent = `${formatInt(m.extrasSubtotal2026)} €`;
+            document.getElementById('textTotal2026').textContent = `${formatInt(m.annualSal2026)} €/año`;
+            document.getElementById('textAnnualDiffEur').textContent = `${m.annualDiffEur >= 0 ? '+' : ''}${formatInt(m.annualDiffEur)} €/año`;
+
+            // Inflación izquierda
+            document.getElementById('textCumInflation').textContent = `+${formatNumber(m.cumInflationPct, 2)}% (${formatNumber(m.inflationFactor, 4)}x)`;
+            document.getElementById('textSalFactor').textContent = `+${formatNumber(m.salaryGrowthPct, 2)}% (${formatNumber(m.salaryFactor, 4)}x)`;
+            document.getElementById('textCombinedFactor').textContent = `${formatNumber(m.combinedFactor, 4)}x (+${formatNumber(m.combinedBoostPct, 2)}%)`;
+
+            const realWageEl = document.getElementById('textRealWageDelta');
+            realWageEl.textContent = `${m.realWageDeltaPct >= 0 ? '+' : ''}${formatNumber(m.realWageDeltaPct, 2)}% vs IPC`;
+            realWageEl.className = `font-semibold ${m.realWageDeltaPct >= 0 ? 'text-tv-green' : 'text-tv-amber'}`;
+
+            // 4 Tarjetas KPI
+            document.getElementById('kpiNominalPrice').textContent = formatCurrency(m.btcUsdt);
+            const nomDiscEl = document.getElementById('kpiNominalDiscount');
+            nomDiscEl.textContent = `${formatNumber(m.nominalDiscountPct, 2)}% vs ${m.athLabel}`;
+            nomDiscEl.className = `text-xs font-mono font-semibold mt-0.5 ${m.nominalDiscountPct <= 0 ? 'text-tv-green' : 'text-tv-red'}`;
+
+            document.getElementById('kpiDeflatedPrice').textContent = formatCurrency(m.deflatedPriceUsdt);
+            document.getElementById('kpiDeflatedDiscount').textContent = `${formatNumber(m.deflatedDiscountVsNov21Pct, 2)}% vs Nov 2021`;
+            document.getElementById('formulaDeflated').textContent = `${formatInt(toDisplayCurrency(m.btcUsdt))} ÷ ${formatNumber(m.inflationFactor, 4)} = ${formatCurrency(m.deflatedPriceUsdt)}`;
+
+            document.getElementById('kpiSalaryPrice').textContent = formatCurrency(m.salaryAdjPriceUsdt);
+            document.getElementById('kpiSalaryDiscount').textContent = `${formatNumber(m.salaryDiscountVsNov21Pct, 2)}% vs Nov 2021`;
+            document.getElementById('formulaSalary').textContent = `${formatInt(toDisplayCurrency(m.btcUsdt))} ÷ ${formatNumber(m.salaryFactor, 4)} = ${formatCurrency(m.salaryAdjPriceUsdt)}`;
+
+            document.getElementById('kpiCombinedPrice').textContent = formatCurrency(m.combinedPriceUsdt);
+            document.getElementById('kpiCombinedDiscount').textContent = `${formatNumber(m.combinedDiscountVsNov21Pct, 2)}% vs Nov 2021`;
+            document.getElementById('kpiCombinedDualCompare').innerHTML = `
+                Real vs ${m.athLabel}: <span class="text-white font-semibold">${formatNumber(m.deflatedDiscountVsAthPct, 2)}%</span> · Base 21: <span class="text-tv-green font-semibold">${formatNumber(m.combinedDiscountVsNov21Pct, 2)}%</span>
+            `;
+            document.getElementById('formulaCombined').textContent = `${formatInt(toDisplayCurrency(m.btcUsdt))} ÷ (${formatNumber(m.salaryFactor, 4)} × ${formatNumber(m.inflationFactor, 4)}) = ${formatCurrency(m.combinedPriceUsdt)}`;
+
+            // Auditoría Matemática Transparente
+            document.getElementById('executiveNarrative').innerHTML = `
+                En noviembre de 2021 cobrabas <strong class="text-white">${formatInt(m.annualSal2021)} €/año</strong> (10×${formatInt(state.sal2021Monthly)} € + ${formatInt(state.summer2021)} € + ${formatInt(state.winter2021)} €) y 1 BTC a ${formatCurrency(state.athNovUsdt)} (FX ${state.fxRate2021}) exigía <strong class="text-white">${formatNumber(m.monthsForBtcNov21, 1)} meses</strong> de sueldo íntegro. Hoy en 2026 cobras <strong class="text-tv-blue">${formatInt(m.annualSal2026)} €/año</strong> (+${formatNumber(m.salaryGrowthPct, 2)}%) y comprar 1 BTC a <strong class="text-white">${formatCurrency(m.btcUsdt)}</strong> solo te exige <strong class="text-tv-blue">${formatNumber(m.monthsForBtc2026Nominal, 1)} meses</strong> (equivalente a <strong class="text-tv-blue font-mono">${formatCurrency(m.salaryAdjPriceUsdt)}</strong> en esfuerzo salarial de 2021). En términos macro deflactados por IPC (+${formatNumber(m.cumInflationPct, 2)}%), equivale a <strong class="text-tv-amber font-mono">${formatCurrency(m.deflatedPriceUsdt)}</strong> de 2021.
+            `;
+
+            const athNoteText = m.isAth2021
+                ? `<strong class="text-tv-green">📌 Comparativa Homogénea (2021 → 2026, 5 años):</strong> Frente a ${m.athLabel} (${formatCurrency(m.athUsdt)}), el descuento real macro solo por inflación es del <strong class="text-tv-amber font-mono">${formatNumber(m.deflatedDiscountVsAthPct, 2)}%</strong> y por tu esfuerzo salarial del <strong class="text-tv-blue font-mono">${formatNumber(m.salaryDiscountVsAthPct, 2)}%</strong> (o <strong class="text-tv-green font-mono">${formatNumber(m.combinedDiscountVsAthPct, 2)}%</strong> en referencia combinada agresiva).`
+                : `<strong class="text-tv-green">📌 Rigor Temporal vs ${m.athLabel} (${formatCurrency(m.athUsdt)}):</strong> Como este techo es reciente (${m.yearsFromAth === 0 ? 'mismo año' : 'hace 1 año'}), la caída real homogénea es del <strong class="text-white font-mono">${formatNumber(m.deflatedDiscountVsAthPct, 2)}%</strong> (sin aplicar 5 años de inflación retroactiva). Al mismo tiempo, frente al ciclo 2021 sigues comprando a <strong class="text-tv-amber font-mono">${formatCurrency(m.deflatedPriceUsdt)}</strong> constantes (${formatNumber(m.deflatedDiscountVsNov21Pct, 1)}%).`;
+
+            document.getElementById('capitulationNote').innerHTML = athNoteText;
+
+            document.getElementById('kpiMonths2026').textContent = `${formatNumber(m.monthsForBtc2026Nominal, 1)} meses`;
+            document.getElementById('kpiMonthsDiffBadge').textContent = `${formatNumber(m.monthsReductionPct, 1)}%`;
+            document.getElementById('kpiMonthsAthYearLabel').textContent = m.athLabel;
+            document.getElementById('kpiMonths2021').textContent = `${formatNumber(m.monthsForBtcAth, 1)} meses`;
+            document.getElementById('kpiMonthsNov21').textContent = `${formatNumber(m.monthsForBtcNov21, 1)} meses`;
+
+            document.getElementById('stripSalFormula').textContent = `${formatInt(m.annualSal2026)} / ${formatInt(m.annualSal2021)} = ${formatNumber(m.salaryFactor, 4)}x`;
+            document.getElementById('stripInfFormula').textContent = `(1 + ${formatNumber(state.inflationRate / 100, 3)})⁵ = ${formatNumber(m.inflationFactor, 4)}x`;
+            document.getElementById('stripTotalFormula').textContent = `${formatNumber(m.salaryFactor, 4)} × ${formatNumber(m.inflationFactor, 4)} = ${formatNumber(m.combinedFactor, 4)}x`;
+
+            updateExtraButtonStyles();
+            renderWaterfallSVG(m);
+            renderTrajectorySVG(m);
+            updateSimulator(m);
+            updateFreeSavingsAndDca(m);
+            updateInverseTargets(m);
+        }
+
+        // --- HELPERS PARA TOOLTIPS INTERACTIVOS EN SVG ---
+        function showSvgTooltip(evt, htmlContent) {
+            const tip = document.getElementById('svgTooltip');
+            if (!tip) return;
+            tip.innerHTML = htmlContent;
+            tip.classList.remove('hidden');
+            const x = Math.min(window.innerWidth - 220, evt.clientX + 12);
+            const y = Math.max(12, evt.clientY - 46);
+            tip.style.left = `${x}px`;
+            tip.style.top = `${y}px`;
+        }
+
+        function hideSvgTooltip() {
+            const tip = document.getElementById('svgTooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        // --- GRÁFICO SVG 1: CASCADA DE DESCUENTO EFECTIVO BTC ---
+        function renderWaterfallSVG(m) {
+            const container = document.getElementById('svgWaterfallContainer');
+            if (!container) return;
+
+            const sym = state.currency === 'USDT' ? '$' : '€';
+            const items = [
+                { label: m.athLabel, val: toDisplayCurrency(m.athUsdt), color: '#787b86', disc: 'Ref. 0%', desc: 'Techo seleccionado' },
+                { label: 'Spot Hoy', val: toDisplayCurrency(m.btcUsdt), color: '#d1d4dc', disc: `${formatNumber(m.nominalDiscountPct, 1)}%`, desc: 'Cotización nominal' },
+                { label: '÷ IPC', val: toDisplayCurrency(m.deflatedPriceUsdt), color: '#ff9800', disc: `${formatNumber(m.deflatedDiscountVsNov21Pct, 1)}%`, desc: 'Constantes 2021 (vs Nov 21)' },
+                { label: '÷ Sueldo', val: toDisplayCurrency(m.salaryAdjPriceUsdt), color: '#2962ff', disc: `${formatNumber(m.salaryDiscountVsNov21Pct, 1)}%`, desc: 'Esfuerzo salarial (vs Nov 21)' },
+                { label: 'Combinado', val: toDisplayCurrency(m.combinedPriceUsdt), color: '#00c805', disc: `${formatNumber(m.combinedDiscountVsNov21Pct, 1)}%`, desc: 'Ref. combinada (vs Nov 21)' }
+            ];
+
+            const maxVal = Math.max(...items.map(i => i.val)) * 1.22;
+            const W = 460;
+            const H = 250;
+            const padL = 44;
+            const padR = 12;
+            const padT = 26;
+            const padB = 38;
+            const chartW = W - padL - padR;
+            const chartH = H - padT - padB;
+            const barW = 46;
+            const step = chartW / items.length;
+
+            let gridSvg = '';
+            for (let g = 0; g <= 4; g++) {
+                const y = padT + chartH - (chartH * (g / 4));
+                const tickVal = Math.round((maxVal * (g / 4)) / 1000);
+                gridSvg += `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#242b3d" stroke-dasharray="3 3" stroke-width="1"/>
+                    <text x="${padL - 6}" y="${y + 3}" fill="#787b86" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="end">${tickVal}k</text>
+                `;
+            }
+
+            let barsSvg = '';
+            items.forEach((item, idx) => {
+                const cx = padL + step * idx + step / 2;
+                const x = cx - barW / 2;
+                const barH = Math.max(4, (item.val / maxVal) * chartH);
+                const y = padT + chartH - barH;
+                const valFormatted = `${Math.round(item.val).toLocaleString('es-ES')}${sym}`;
+
+                if (idx < items.length - 1) {
+                    const nextCx = padL + step * (idx + 1) + step / 2;
+                    const nextX = nextCx - barW / 2;
+                    barsSvg += `<line x1="${x + barW}" y1="${y}" x2="${nextX}" y2="${y}" stroke="#3b455e" stroke-dasharray="2 2" stroke-width="1"/>`;
+                }
+
+                barsSvg += `
+                    <g class="cursor-pointer svg-bar-item" data-idx="${idx}">
+                        <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${item.color}" fill-opacity="0.88" stroke="${item.color}" stroke-width="1.2"/>
+                        <text x="${cx}" y="${y - 13}" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="middle">${valFormatted}</text>
+                        <text x="${cx}" y="${y - 3}" fill="${item.color}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" text-anchor="middle">${item.disc}</text>
+                        <text x="${cx}" y="${padT + chartH + 15}" fill="${idx === 4 ? '#00c805' : '#d1d4dc'}" font-family="Inter, sans-serif" font-size="10" font-weight="${idx === 4 ? '700' : '500'}" text-anchor="middle">${item.label}</text>
+                    </g>
+                `;
+            });
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible">
+                    ${gridSvg}
+                    ${barsSvg}
+                </svg>
+            `;
+
+            container.querySelectorAll('.svg-bar-item').forEach(g => {
+                const idx = parseInt(g.getAttribute('data-idx'), 10);
+                const item = items[idx];
+                g.addEventListener('mousemove', (e) => {
+                    showSvgTooltip(e, `<div class="font-bold" style="color:${item.color}">${item.label}: ${Math.round(item.val).toLocaleString('es-ES')} ${sym}</div><div class="text-tv-muted">${item.desc} (${item.disc})</div>`);
+                });
+                g.addEventListener('mouseleave', hideSvgTooltip);
+            });
+        }
+
+        // --- GRÁFICO SVG 2: EVOLUCIÓN SUELDO VS INFLACIÓN VS COSTE 1 BTC ---
+        function renderTrajectorySVG(m) {
+            const container = document.getElementById('svgTrajectoryContainer');
+            if (!container) return;
+
+            const years = ['2021', '2022', '2023', '2024', '2025', '2026'];
+            const r = state.inflationRate / 100;
+
+            const salSeries = years.map((_, i) => m.annualSal2021 + ((m.annualSal2026 - m.annualSal2021) * (i / 5)));
+            const infSeries = years.map((_, i) => m.annualSal2021 * Math.pow(1 + r, i));
+
+            const btcStartEur = m.btcPriceEurNov21;
+            const btcEndEur = m.btcPriceEurToday;
+            const btcSeries = [
+                btcStartEur,
+                Math.max(16000, btcStartEur * 0.34),
+                Math.max(25000, btcStartEur * 0.56),
+                Math.max(55000, btcStartEur * 1.18),
+                Math.max(68000, state.athTop25Usdt / state.fxRate),
+                btcEndEur
+            ];
+
+            const allValues = [...salSeries, ...infSeries, ...btcSeries];
+            const maxVal = Math.max(...allValues) * 1.15;
+            const minVal = 0;
+
+            const W = 460;
+            const H = 250;
+            const padL = 44;
+            const padR = 46;
+            const padT = 22;
+            const padB = 36;
+            const chartW = W - padL - padR;
+            const chartH = H - padT - padB;
+
+            const getX = (idx) => padL + (chartW * (idx / (years.length - 1)));
+            const getY = (val) => padT + chartH - (((val - minVal) / (maxVal - minVal)) * chartH);
+
+            let gridSvg = '';
+            for (let g = 0; g <= 4; g++) {
+                const y = padT + chartH - (chartH * (g / 4));
+                const tickVal = Math.round((maxVal * (g / 4)) / 1000);
+                gridSvg += `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#242b3d" stroke-dasharray="3 3" stroke-width="1"/>
+                    <text x="${padL - 6}" y="${y + 3}" fill="#787b86" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="end">${tickVal}k€</text>
+                `;
+            }
+            years.forEach((yr, idx) => {
+                const x = getX(idx);
+                gridSvg += `<text x="${x}" y="${padT + chartH + 16}" fill="#d1d4dc" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">${yr}</text>`;
+            });
+
+            function buildSeriesSvg(series, color, dashed = false, fillArea = false) {
+                const pts = series.map((val, idx) => `${getX(idx).toFixed(1)},${getY(val).toFixed(1)}`).join(' ');
+                let out = '';
+                if (fillArea) {
+                    const firstX = getX(0).toFixed(1);
+                    const lastX = getX(series.length - 1).toFixed(1);
+                    const baseY = (padT + chartH).toFixed(1);
+                    out += `<polygon points="${firstX},${baseY} ${pts} ${lastX},${baseY}" fill="${color}" fill-opacity="0.10"/>`;
+                }
+                out += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" ${dashed ? 'stroke-dasharray="5 4"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+                series.forEach((val, idx) => {
+                    const cx = getX(idx).toFixed(1);
+                    const cy = getY(val).toFixed(1);
+                    out += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#0b0e14" stroke="${color}" stroke-width="2"/>`;
+                });
+                return out;
+            }
+
+            const btcSvg = buildSeriesSvg(btcSeries, '#00c805', false, true);
+            const infSvg = buildSeriesSvg(infSeries, '#ff9800', true, false);
+            const salSvg = buildSeriesSvg(salSeries, '#2962ff', false, true);
+
+            // Algoritmo anti-colisión vertical para las 3 etiquetas finales de 2026
+            const rawLabels = [
+                { y: getY(btcSeries[5]), color: '#00c805', text: `${(btcSeries[5] / 1000).toFixed(1)}k€`, weight: '700' },
+                { y: getY(infSeries[5]), color: '#ff9800', text: `${(infSeries[5] / 1000).toFixed(1)}k€`, weight: '600' },
+                { y: getY(salSeries[5]), color: '#2962ff', text: `${(salSeries[5] / 1000).toFixed(1)}k€`, weight: '600' }
+            ].sort((a, b) => a.y - b.y);
+
+            const minGap = 13;
+            for (let i = 1; i < rawLabels.length; i++) {
+                if (rawLabels[i].y - rawLabels[i - 1].y < minGap) {
+                    rawLabels[i].y = rawLabels[i - 1].y + minGap;
+                }
+            }
+            const labelX = getX(5) + 6;
+            const endLabels = rawLabels.map(l =>
+                `<text x="${labelX}" y="${l.y + 3}" fill="${l.color}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="${l.weight}" text-anchor="start">${l.text}</text>`
+            ).join('');
+
+            const colW = chartW / years.length;
+            const hoverCols = years.map((yr, idx) => {
+                const cx = getX(idx);
+                return `<rect class="cursor-pointer svg-yr-col" data-idx="${idx}" x="${cx - colW / 2}" y="${padT}" width="${colW}" height="${chartH}" fill="transparent"/>`;
+            }).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible">
+                    ${gridSvg}
+                    ${btcSvg}
+                    ${infSvg}
+                    ${salSvg}
+                    ${endLabels}
+                    ${hoverCols}
+                </svg>
+            `;
+
+            container.querySelectorAll('.svg-yr-col').forEach(rect => {
+                const idx = parseInt(rect.getAttribute('data-idx'), 10);
+                rect.addEventListener('mousemove', (e) => {
+                    showSvgTooltip(e, `
+                        <div class="font-bold text-white border-b border-tv-border pb-0.5 mb-1">Año ${years[idx]}</div>
+                        <div class="text-tv-green">1 BTC: ${formatInt(btcSeries[idx])} €</div>
+                        <div class="text-tv-blue">Sueldo: ${formatInt(salSeries[idx])} €/año</div>
+                        <div class="text-tv-amber">Cesta IPC: ${formatInt(infSeries[idx])} €/año</div>
+                    `);
+                });
+                rect.addEventListener('mouseleave', hideSvgTooltip);
+            });
+        }
+
+        // --- SIMULADOR DE ACUMULACIÓN CON NÓMINA Y PAGAS EXTRA ---
+        function updateSimulator(m) {
+            const pctOrd = state.saveOrdinaryPct / 100;
+            const pctExt = state.saveExtraPct / 100;
+
+            const monthlyInvestEur = state.sal2026Monthly * pctOrd;
+            const ordinaryAnnualEur = monthlyInvestEur * 10;
+            const extrasAnnualEur = m.extrasSubtotal2026 * pctExt;
+            const totalAnnualInvestEur = ordinaryAnnualEur + extrasAnnualEur;
+
+            const satsPerMonthly2026 = (monthlyInvestEur / m.btcPriceEurToday) * 100000000;
+            const satsFromExtras2026 = (extrasAnnualEur / m.btcPriceEurToday) * 100000000;
+            const totalBtc2026 = totalAnnualInvestEur / m.btcPriceEurToday;
+            const totalSats2026 = totalBtc2026 * 100000000;
+
+            const totalAnnualInvest2021 = (state.sal2021Monthly * 10 * pctOrd) + ((state.summer2021 + state.winter2021) * pctExt);
+            const totalBtc2021 = totalAnnualInvest2021 / m.btcPriceEurNov21;
+            const annualBtcGainPct = totalBtc2021 > 0
+                ? ((totalBtc2026 - totalBtc2021) / totalBtc2021) * 100
+                : 0;
+
+            document.getElementById('simOrdinaryBase').textContent = formatInt(state.sal2026Monthly);
+            document.getElementById('simOrdinaryPctLabel').textContent = `${state.saveOrdinaryPct}% (${formatInt(monthlyInvestEur)} €/mes)`;
+            document.getElementById('simMonthlySats').textContent = `${formatInt(satsPerMonthly2026)} sats (${formatNumber(satsPerMonthly2026 / 100000000, 4)} BTC)`;
+
+            document.getElementById('simExtrasTotalBase').textContent = formatInt(m.extrasSubtotal2026);
+            document.getElementById('simExtraPctLabel').textContent = `${state.saveExtraPct}% (${formatInt(extrasAnnualEur)} €/año)`;
+            document.getElementById('simExtraSats').textContent = `${formatInt(satsFromExtras2026)} sats (${formatNumber(satsFromExtras2026 / 100000000, 4)} BTC)`;
+
+            document.getElementById('simTotalEurYear').textContent = `${formatInt(totalAnnualInvestEur)} €/año`;
+            document.getElementById('simTotalBtc2026').textContent = `${formatNumber(totalBtc2026, 4)} BTC`;
+            document.getElementById('simTotalSats2026').textContent = `${formatInt(totalSats2026)} satoshis`;
+
+            document.getElementById('simAdvantagePct').textContent = `${annualBtcGainPct >= 0 ? '+' : ''}${formatNumber(annualBtcGainPct, 1)}% más BTC/año`;
+            document.getElementById('simTotalBtc2021').textContent = `En Nov 2021: ${formatNumber(totalBtc2021, 4)} BTC/año`;
+        }
+
+        // --- MÓDULO DE AHORRO LIBRE (GASTOS FIJOS) Y MI PRECIO MEDIO (DCA REAL) ---
+        function updateFreeSavingsAndDca(m) {
+            document.getElementById('textFreeSavings2021').textContent = `${formatInt(m.freeSavings2021)} €`;
+            document.getElementById('textFreeSavings2026').textContent = `${formatInt(m.freeSavings2026)} €`;
+            const badgeFree = document.getElementById('badgeFreeSavingsFactor');
+            badgeFree.textContent = `${formatNumber(m.freeSavingsFactor, 2)}x (${m.freeSavingsFactor >= 1 ? '+' : ''}${formatNumber((m.freeSavingsFactor - 1) * 100, 1)}%)`;
+            badgeFree.className = `text-[10px] font-mono font-bold px-2 py-0.5 rounded ${m.freeSavingsFactor >= 1 ? 'bg-tv-greenDark text-tv-green' : 'bg-tv-redDark text-tv-red'}`;
+
+            document.getElementById('textFreeSavingsPrice').textContent = formatCurrency(m.freeSavingsPriceUsdt);
+            const discFreeEl = document.getElementById('textFreeSavingsDisc');
+            discFreeEl.textContent = `${formatNumber(m.freeSavingsDiscVsNov21Pct, 2)}%`;
+            discFreeEl.className = `text-xs font-bold ${m.freeSavingsDiscVsNov21Pct <= 0 ? 'text-tv-green' : 'text-tv-red'}`;
+
+            const dcaUsdt = Math.max(100, state.dcaAvgPriceUsdt);
+            const nominalPnlPct = ((m.btcUsdt - dcaUsdt) / dcaUsdt) * 100;
+            const realBreakEvenUsdt = dcaUsdt * m.inflationFactor;
+            const realPnlPct = ((m.btcUsdt - realBreakEvenUsdt) / realBreakEvenUsdt) * 100;
+
+            const badgeDca = document.getElementById('badgeDcaStatus');
+            badgeDca.textContent = `${nominalPnlPct >= 0 ? '+' : ''}${formatNumber(nominalPnlPct, 1)}% Nominal`;
+            badgeDca.className = `text-[10px] font-mono font-bold px-2 py-0.5 rounded ${nominalPnlPct >= 0 ? 'bg-tv-greenDark text-tv-green' : 'bg-tv-redDark text-tv-red'}`;
+
+            document.getElementById('textDcaBreakEvenReal').textContent = formatCurrency(realBreakEvenUsdt);
+            const realPnlEl = document.getElementById('textDcaRealPnl');
+            realPnlEl.textContent = `${realPnlPct >= 0 ? '+' : ''}${formatNumber(realPnlPct, 2)}%`;
+            realPnlEl.className = `text-sm font-bold ${realPnlPct >= 0 ? 'text-tv-green' : 'text-tv-red'}`;
+        }
+
+        // --- TABLA INVERSA DE PRECIOS OBJETIVO (2021 -> EQUIVALENTE PANTALLA 2026) ---
+        function updateInverseTargets(m) {
+            const targetUsdt = Math.max(100, state.customTarget2021);
+            const eqIpc = targetUsdt * m.inflationFactor;
+            const eqSal = targetUsdt * m.salaryFactor;
+            const eqComb = targetUsdt * m.combinedFactor;
+
+            document.getElementById('customTargetIpc').textContent = formatCurrency(eqIpc);
+            document.getElementById('customTargetSal').textContent = formatCurrency(eqSal);
+            document.getElementById('customTargetComb').textContent = formatCurrency(eqComb);
+
+            const statusEl = document.getElementById('customTargetStatus');
+            const diffPct = ((eqComb - m.btcUsdt) / m.btcUsdt) * 100;
+            if (m.btcUsdt <= eqComb) {
+                statusEl.textContent = `✓ ¡En zona! (${formatNumber(Math.abs(diffPct), 1)}% por debajo)`;
+                statusEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-tv-greenDark text-tv-green border border-tv-green/40';
+            } else {
+                statusEl.textContent = `Falta ${formatNumber(diffPct, 1)}% para zona combinada`;
+                statusEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-tv-amberDark text-tv-amber border border-tv-amber/30';
+            }
+
+            const tbody = document.getElementById('inverseTargetsTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = INVERSE_TARGET_LEVELS_USDT.map(lvl => {
+                const lIpc = lvl * m.inflationFactor;
+                const lSal = lvl * m.salaryFactor;
+                const lComb = lvl * m.combinedFactor;
+                const reached = m.btcUsdt <= lComb;
+                const dist = ((lComb - m.btcUsdt) / m.btcUsdt) * 100;
+
+                return `
+                    <tr class="hover:bg-tv-bg/60 transition ${reached ? 'bg-tv-greenDark/15' : ''}">
+                        <td class="py-2 px-2 font-bold text-white">${formatCurrency(lvl)}</td>
+                        <td class="py-2 px-2 text-tv-amber">${formatCurrency(lIpc)}</td>
+                        <td class="py-2 px-2 text-tv-blue">${formatCurrency(lSal)}</td>
+                        <td class="py-2 px-2 font-bold text-tv-green">${formatCurrency(lComb)}</td>
+                        <td class="py-2 px-2 text-right">
+                            ${reached
+                                ? `<span class="px-2 py-0.5 rounded bg-tv-greenDark text-tv-green text-[10px] font-bold">✓ Alcanzado</span>`
+                                : `<span class="text-tv-muted text-[10px]">${formatNumber(dist, 1)}%</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- CONTROLES INTERACTIVOS ---
+        function setCurrency(curr) {
+            state.currency = curr;
+            const btnUsdt = document.getElementById('btnCurrencyUsdt');
+            const btnEur = document.getElementById('btnCurrencyEur');
+            if (curr === 'USDT') {
+                btnUsdt.className = 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition bg-tv-blue text-white';
+                btnEur.className = 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition text-tv-muted hover:text-white';
+            } else {
+                btnEur.className = 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition bg-tv-blue text-white';
+                btnUsdt.className = 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition text-tv-muted hover:text-white';
+            }
+
+            const dispBtc = Math.round(toDisplayCurrency(state.btcPriceUsdt));
+            document.getElementById('inputBtcPrice').value = dispBtc;
+            document.getElementById('sliderBtcPrice').value = Math.min(160000, Math.max(15000, dispBtc));
+
+            document.getElementById('inputCustomAth').value = Math.round(toDisplayCurrency(state.customAthUsdt));
+            document.getElementById('inputCustomTarget2021').value = Math.round(toDisplayCurrency(state.customTarget2021));
+            document.getElementById('inputDcaAvg').value = Math.round(toDisplayCurrency(state.dcaAvgPriceUsdt));
+
+            updateUI();
+        }
+
+        function setBtcPrice(priceUsdt) {
+            state.btcPriceUsdt = priceUsdt;
+            const disp = Math.round(toDisplayCurrency(priceUsdt));
+            document.getElementById('inputBtcPrice').value = disp;
+            document.getElementById('sliderBtcPrice').value = Math.min(160000, Math.max(15000, disp));
+            updateUI();
+        }
+
+        function setAthPreset(mode, usdtVal) {
+            state.athMode = mode;
+            state.customAthUsdt = usdtVal;
+            document.getElementById('inputCustomAth').value = Math.round(toDisplayCurrency(usdtVal));
+            updateAthButtonStyles();
+            updateUI();
+        }
+
+        function updateAthButtonStyles() {
+            const presets = [
+                { id: 'btnAthApr', mode: 'APR' },
+                { id: 'btnAthNov', mode: 'NOV' },
+                { id: 'btnAthTop25', mode: 'TOP25' },
+                { id: 'btnAthMax26', mode: 'MAX26' }
+            ];
+            presets.forEach(p => {
+                const el = document.getElementById(p.id);
+                if (!el) return;
+                const active = state.athMode === p.mode;
+                el.className = active
+                    ? 'p-2 rounded-lg border border-tv-blue bg-tv-blueDark/50 text-left transition'
+                    : 'p-2 rounded-lg border border-tv-border bg-tv-bg text-left hover:border-tv-blue transition';
+            });
+
+            const btn21 = document.getElementById('btnToggleCycle2021');
+            const btn26 = document.getElementById('btnToggleCycle2026');
+            const is21 = state.athMode === 'APR' || state.athMode === 'NOV';
+            if (btn21 && btn26) {
+                btn21.className = is21
+                    ? 'py-1.5 px-2 rounded-md text-[11px] font-semibold transition bg-tv-blue text-white'
+                    : 'py-1.5 px-2 rounded-md text-[11px] font-medium transition text-tv-muted hover:text-white';
+                btn26.className = !is21
+                    ? 'py-1.5 px-2 rounded-md text-[11px] font-semibold transition bg-tv-blue text-white'
+                    : 'py-1.5 px-2 rounded-md text-[11px] font-medium transition text-tv-muted hover:text-white';
+            }
+        }
+
+        function setExtras(summer, winter) {
+            state.extraSummer = summer;
+            state.extraWinter = winter;
+            document.getElementById('inputExtraSummer').value = summer;
+            document.getElementById('inputExtraWinter').value = winter;
+            document.getElementById('sliderExtrasBoth').value = Math.round((summer + winter) / 2);
+            updateUI();
+        }
+
+        function setSingleExtra(which, val) {
+            if (which === 'summer') {
+                state.extraSummer = val;
+                document.getElementById('inputExtraSummer').value = val;
+            } else {
+                state.extraWinter = val;
+                document.getElementById('inputExtraWinter').value = val;
+            }
+            document.getElementById('sliderExtrasBoth').value = Math.round((state.extraSummer + state.extraWinter) / 2);
+            updateUI();
+        }
+
+        function updateExtraButtonStyles() {
+            document.querySelectorAll('[data-extra-group]').forEach(btn => {
+                const group = btn.getAttribute('data-extra-group');
+                const val = parseFloat(btn.getAttribute('data-extra-val'));
+                let isActive = false;
+                if (group === 'summer') isActive = state.extraSummer === val;
+                if (group === 'winter') isActive = state.extraWinter === val;
+                if (group === 'both') isActive = state.extraSummer === val && state.extraWinter === val;
+
+                const isBoth = group === 'both';
+                const sizeClass = isBoth ? 'py-1 text-[10px]' : 'py-0.5 text-[9px]';
+                btn.className = isActive
+                    ? `${sizeClass} rounded bg-tv-blueDark border border-tv-blue/60 font-mono text-tv-blue font-semibold transition`
+                    : `${sizeClass} rounded bg-tv-card border border-tv-border hover:border-tv-blue font-mono text-tv-muted hover:text-white transition`;
+            });
+        }
+
+        function setInflation(rate) {
+            state.inflationRate = rate;
+            document.getElementById('inputInflation').value = rate;
+            document.getElementById('sliderInflation').value = Math.min(8, Math.max(1, rate));
+            updateUI();
+        }
+
+        function resetDefaults() {
+            Object.assign(state, DEFAULT_STATE);
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            syncInputsFromState();
+            setCurrency('USDT');
+            setAthPreset('MAX26', 126000);
+            showToast('↺ Configuración restaurada a los valores originales.', 'info');
+        }
+
+        // --- ENLACE DE EVENTOS DE INPUTS Y SLIDERS ---
+        function bindEvents() {
+            document.getElementById('inputFxRate').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                if (val && val > 0.2) {
+                    state.fxRate = val;
+                    updateUI();
+                }
+            });
+
+            document.getElementById('inputFxRate2021').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                if (val && val > 0.2) {
+                    state.fxRate2021 = val;
+                    updateUI();
+                }
+            });
+
+            document.getElementById('inputBtcPrice').addEventListener('input', (e) => {
+                const val = Math.max(100, parseFloat(e.target.value) || 0);
+                state.btcPriceUsdt = state.currency === 'USDT' ? val : val * state.fxRate;
+                document.getElementById('sliderBtcPrice').value = Math.min(160000, Math.max(15000, val));
+                updateUI();
+            });
+
+            document.getElementById('sliderBtcPrice').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value) || 15000;
+                state.btcPriceUsdt = state.currency === 'USDT' ? val : val * state.fxRate;
+                document.getElementById('inputBtcPrice').value = Math.round(val);
+                updateUI();
+            });
+
+            document.getElementById('inputCustomAth').addEventListener('input', (e) => {
+                const val = Math.max(1000, parseFloat(e.target.value) || 0);
+                state.customAthUsdt = state.currency === 'USDT' ? val : val * state.fxRate;
+                state.athMode = 'CUSTOM';
+                updateAthButtonStyles();
+                updateUI();
+            });
+
+            // Sueldos 2021
+            document.getElementById('inputSal2021').addEventListener('input', (e) => {
+                state.sal2021Monthly = Math.max(100, parseFloat(e.target.value) || 0);
+                document.getElementById('sliderSal2021').value = Math.min(4000, Math.max(1000, state.sal2021Monthly));
+                updateUI();
+            });
+
+            document.getElementById('sliderSal2021').addEventListener('input', (e) => {
+                state.sal2021Monthly = parseFloat(e.target.value) || 2000;
+                document.getElementById('inputSal2021').value = state.sal2021Monthly;
+                updateUI();
+            });
+
+            document.getElementById('inputSummer2021').addEventListener('input', (e) => {
+                state.summer2021 = Math.max(0, parseFloat(e.target.value) || 0);
+                updateUI();
+            });
+
+            document.getElementById('inputWinter2021').addEventListener('input', (e) => {
+                state.winter2021 = Math.max(0, parseFloat(e.target.value) || 0);
+                updateUI();
+            });
+
+            // Sueldos 2026
+            document.getElementById('inputSal2026').addEventListener('input', (e) => {
+                state.sal2026Monthly = Math.max(100, parseFloat(e.target.value) || 0);
+                document.getElementById('sliderSal2026').value = Math.min(5000, Math.max(1200, state.sal2026Monthly));
+                updateUI();
+            });
+
+            document.getElementById('sliderSal2026').addEventListener('input', (e) => {
+                state.sal2026Monthly = parseFloat(e.target.value) || 2300;
+                document.getElementById('inputSal2026').value = state.sal2026Monthly;
+                updateUI();
+            });
+
+            document.getElementById('inputExtraSummer').addEventListener('input', (e) => {
+                state.extraSummer = Math.max(0, parseFloat(e.target.value) || 0);
+                document.getElementById('sliderExtrasBoth').value = Math.round((state.extraSummer + state.extraWinter) / 2);
+                updateUI();
+            });
+
+            document.getElementById('inputExtraWinter').addEventListener('input', (e) => {
+                state.extraWinter = Math.max(0, parseFloat(e.target.value) || 0);
+                document.getElementById('sliderExtrasBoth').value = Math.round((state.extraSummer + state.extraWinter) / 2);
+                updateUI();
+            });
+
+            document.getElementById('sliderExtrasBoth').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value) || 4650;
+                state.extraSummer = val;
+                state.extraWinter = val;
+                document.getElementById('inputExtraSummer').value = val;
+                document.getElementById('inputExtraWinter').value = val;
+                updateUI();
+            });
+
+            // Inflación
+            document.getElementById('inputInflation').addEventListener('input', (e) => {
+                state.inflationRate = Math.max(0, Math.min(20, parseFloat(e.target.value) || 0));
+                document.getElementById('sliderInflation').value = Math.min(8, Math.max(1, state.inflationRate));
+                updateUI();
+            });
+
+            document.getElementById('sliderInflation').addEventListener('input', (e) => {
+                state.inflationRate = parseFloat(e.target.value) || 4.5;
+                document.getElementById('inputInflation').value = state.inflationRate;
+                updateUI();
+            });
+
+            // Simulador de ahorro
+            document.getElementById('sliderSaveOrdinary').addEventListener('input', (e) => {
+                state.saveOrdinaryPct = parseFloat(e.target.value) || 0;
+                updateUI();
+            });
+
+            document.getElementById('sliderSaveExtra').addEventListener('input', (e) => {
+                state.saveExtraPct = parseFloat(e.target.value) || 0;
+                updateUI();
+            });
+
+            // Objetivo Personalizado 2021
+            document.getElementById('inputCustomTarget2021').addEventListener('input', (e) => {
+                const val = Math.max(100, parseFloat(e.target.value) || 0);
+                state.customTarget2021 = state.currency === 'USDT' ? val : val * state.fxRate;
+                updateUI();
+            });
+
+            // Gastos fijos 2021 y 2026
+            document.getElementById('inputExpenses2021').addEventListener('input', (e) => {
+                state.expenses2021 = Math.max(0, parseFloat(e.target.value) || 0);
+                updateUI();
+            });
+
+            document.getElementById('inputExpenses2026').addEventListener('input', (e) => {
+                state.expenses2026 = Math.max(0, parseFloat(e.target.value) || 0);
+                updateUI();
+            });
+
+            // Mi Precio Medio DCA
+            document.getElementById('inputDcaAvg').addEventListener('input', (e) => {
+                const val = Math.max(100, parseFloat(e.target.value) || 0);
+                state.dcaAvgPriceUsdt = state.currency === 'USDT' ? val : val * state.fxRate;
+                updateUI();
+            });
+        }
+
+        // --- INICIALIZACIÓN INMEDIATA ---
+        let initialized = false;
+        function initApp() {
+            if (!initialized) {
+                loadState();
+                syncInputsFromState();
+                bindEvents();
+                updateAthButtonStyles();
+                initialized = true;
+            }
+            setCurrency(state.currency);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.onload = initApp;
+    window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+    setBtcPrice(Math.round(ev.data.price));
+    showToast('✓ Sincronizado con Spot BTC del gráfico: ' + state.btcPriceUsdt.toLocaleString('es-ES') + ' $', 'success');
+  }
+});
+</script>
+</body>
+</html>

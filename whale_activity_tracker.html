@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whale Activity Tracker · Institutional On-Chain &amp; Orderflow Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#07090e',
+            surface: '#111622',
+            surfaceHover: '#161d2d',
+            borderSubtle: '#1e2738',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #07090e;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .gauge-arc-progress {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gauge-needle {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 150px 140px;
+    }
+    .gauge-needle-sm {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 110px 102px;
+    }
+    /* Custom Range Slider */
+    input[type="range"].timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 3px solid #dbeafe;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.85);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].timeline-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"].timeline-slider::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 3px solid #dbeafe;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.85);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1e2738; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2e3b52; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#07090e] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- Tooltip flotante global -->
+  <div id="floating-tooltip" class="hidden fixed z-[9999] max-w-xs px-3 py-2 text-xs leading-relaxed text-slate-100 bg-[#0d1320] border border-blue-500/40 rounded-lg shadow-2xl pointer-events-none"></div>
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-40 bg-[#07090e]/95 backdrop-blur-md border-b border-[#1e2738]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Izquierda: Logo + Tabs -->
+      <div class="flex items-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-4 6-4 9 0s6 4 9 0M3 12c3-4 6-4 9 0s6 4 9 0M3 7c3-4 6-4 9 0s6 4 9 0" />
+            </svg>
+          </div>
+          <span class="font-bold tracking-tight text-sm sm:text-base text-white">WHALE<span class="text-blue-400">SCORE</span></span>
+        </div>
+
+        <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium shrink-0">
+          <button id="tab-overview" data-tab="overview" class="nav-tab px-3 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 transition">
+            Overview &amp; Flow
+          </button>
+          <button id="tab-holders" data-tab="holders" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#111622] transition">
+            Holders
+          </button>
+          <button id="tab-live" data-tab="live" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#111622] transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Whale Positioning
+          </button>
+        </nav>
+      </div>
+
+      <!-- Derecha: Precio Live, Toggle Details, Selector Activo, Status & Refresh -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Precio en vivo -->
+        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#111622] border border-[#1e2738] text-xs font-mono">
+          <span id="header-asset-label" class="text-slate-400">BTC/USDT</span>
+          <span id="header-live-price" class="text-white font-semibold tabular-nums">$94,250.00</span>
+        </div>
+
+        <!-- Toggle Data details -->
+        <label class="hidden sm:flex items-center gap-2 cursor-pointer select-none text-xs text-slate-300 bg-[#111622] border border-[#1e2738] px-2.5 py-1.5 rounded-lg hover:border-slate-600 transition">
+          <input id="toggle-data-details" type="checkbox" class="sr-only peer" />
+          <div class="w-7 h-4 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+          <span>Data details</span>
+        </label>
+
+        <!-- Selector Activo -->
+        <select id="asset-selector" class="bg-[#111622] border border-[#1e2738] text-slate-100 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer">
+          <option value="ALL">All (BTC)</option>
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+        </select>
+
+        <!-- Estado conexión -->
+        <button id="btn-conn-status" title="Ver estado de fuentes en vivo" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111622] border border-[#1e2738] text-[11px] font-mono text-emerald-400 hover:border-slate-600 transition">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="conn-label" class="hidden lg:inline">LIVE</span>
+        </button>
+
+        <!-- Botón Refresh -->
+        <button id="btn-refresh" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-blue-600/20 transition">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh (<span id="refresh-countdown" class="tabular-nums">60</span>s)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: OVERVIEW & FLOW (PRINCIPAL)                                -->
+    <!-- =================================================================== -->
+    <div id="view-overview" class="space-y-6">
+
+      <!-- HERO GAUGE: WHALE ACTIVITY SCORE -->
+      <section class="bg-[#111622] border border-[#1e2738] rounded-2xl p-5 sm:p-7 shadow-xl relative overflow-hidden">
+        <div class="flex flex-col items-center">
+          <div class="flex items-center gap-2 mb-1">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">Whale Activity Score</h1>
+            <button data-chart-metric="overall" data-chart-mode="score" title="Ver gráfico histórico del Score" class="open-chart-btn p-1 rounded-md text-blue-400 hover:bg-blue-500/15 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mb-2">Índice compuesto institucional de actividad, flujo en exchanges y posicionamiento de grandes carteras</p>
+
+          <!-- Contenedor SVG Gauge Principal -->
+          <div id="gauge-overall" class="w-full max-w-[320px] flex flex-col items-center"></div>
+        </div>
+
+        <!-- TERMÓMETRO DE REGÍMENES DE MERCADO (6 FASES) -->
+        <div class="mt-6 pt-6 border-t border-[#1e2738]">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="regime-active-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold font-mono border">
+                <span class="w-2 h-2 rounded-full bg-current animate-ping"></span>
+                <span id="regime-badge-text">ESTAMOS AQUÍ: CALENTÁNDOSE · 0.602</span>
+              </span>
+              <span id="regime-active-desc" class="text-xs text-slate-300">Aumento progresivo de órdenes institucionales y compras de ballenas.</span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span id="regime-dist-prev" class="px-2.5 py-1 rounded-md bg-[#07090e] border border-[#1e2738] text-slate-400">-0.102 para Normal</span>
+              <span id="regime-dist-next" class="px-2.5 py-1 rounded-md bg-[#07090e] border border-[#1e2738] text-blue-300">+0.079 para Techo</span>
+            </div>
+          </div>
+
+          <!-- Barra Termómetro Continua con Puntero -->
+          <div class="relative pt-8 pb-2">
+            <!-- Puntero flotante -->
+            <div id="regime-pointer" class="absolute top-0 -translate-x-1/2 flex flex-col items-center transition-all duration-500 z-10" style="left: 60.2%;">
+              <span id="regime-pointer-pill" class="px-2 py-0.5 rounded text-[11px] font-mono font-bold shadow-lg tabular-nums bg-amber-400 text-[#07090e]">0.602</span>
+              <span id="regime-pointer-arrow" class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-amber-400"></span>
+            </div>
+
+            <!-- Segmentos proporcionales exactos: 15% | 15% | 20% | 18% | 17% | 15% -->
+            <div class="w-full h-3.5 rounded-full overflow-hidden flex border border-[#1e2738] bg-[#07090e]">
+              <div style="width: 15%; background-color: #3b82f6;" title="Capitulación: 0.000 - 0.150"></div>
+              <div style="width: 15%; background-color: #10b981;" title="Suelo: 0.150 - 0.300"></div>
+              <div style="width: 20%; background-color: #64748b;" title="Normal: 0.300 - 0.500"></div>
+              <div style="width: 18%; background-color: #f59e0b;" title="Calentándose: 0.500 - 0.680"></div>
+              <div style="width: 17%; background-color: #f97316;" title="Techo: 0.680 - 0.850"></div>
+              <div style="width: 15%; background-color: #ef4444;" title="Euforia: 0.850 - 1.000"></div>
+            </div>
+
+            <!-- Escala numérica inferior -->
+            <div class="relative w-full h-4 mt-1 text-[10px] font-mono text-slate-500">
+              <span class="absolute left-0">0.000</span>
+              <span class="absolute" style="left: 15%; transform: translateX(-50%);">0.150</span>
+              <span class="absolute" style="left: 30%; transform: translateX(-50%);">0.300</span>
+              <span class="absolute" style="left: 50%; transform: translateX(-50%);">0.500</span>
+              <span class="absolute" style="left: 68%; transform: translateX(-50%);">0.680</span>
+              <span class="absolute" style="left: 85%; transform: translateX(-50%);">0.850</span>
+              <span class="absolute right-0">1.000</span>
+            </div>
+          </div>
+
+          <!-- Leyenda de 6 tarjetas de fases con sus medias -->
+          <div id="regime-legend-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-3"></div>
+        </div>
+      </section>
+
+      <!-- BLOQUE MAESTRO: RADAR DE LECTURA EJECUTIVA -->
+      <section id="exec-radar-card" class="bg-[#111622] border border-[#1e2738] rounded-2xl p-5 shadow-lg transition-colors">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-4xl">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Radar de Lectura Conjunta</span>
+              <span id="exec-bias-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border">ACUMULACIÓN ACTIVA</span>
+            </div>
+            <h2 id="exec-action-label" class="text-base sm:text-lg font-semibold text-white">
+              Ballenas comprando y retirando liquidez de los exchanges con convicción alcista
+            </h2>
+            <p id="exec-narrative-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Analizando flujo combinado de órdenes institucionales, depósitos/retiros en exchanges y posicionamiento de grandes carteras...
+            </p>
+          </div>
+
+          <!-- 4 Píldoras de Veredicto Rápido -->
+          <div class="grid grid-cols-2 gap-2.5 shrink-0 lg:w-[390px]">
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Flujo Neto</div>
+              <div id="pill-net-flow" class="text-xs font-semibold text-emerald-400 mt-0.5">Comprador Neto</div>
+            </div>
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Tipo de Ballena</div>
+              <div id="pill-whale-type" class="text-xs font-semibold text-blue-300 mt-0.5">Institucional $1M+</div>
+            </div>
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Presión Exchanges</div>
+              <div id="pill-exchange-pressure" class="text-xs font-semibold text-emerald-400 mt-0.5">Salidas / Retiros</div>
+            </div>
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase text-slate-500">Convicción Holders</div>
+              <div id="pill-holder-conviction" class="text-xs font-semibold text-emerald-400 mt-0.5">Sumando Saldo</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 SUB-GAUGES + LECTURA DE CADA ZONA -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Zona 1: Whale Transactions -->
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-1.5 mb-1">
+              <h3 class="text-sm font-semibold text-white">Whale Transactions</h3>
+              <button data-chart-metric="transactions" data-chart-mode="score" class="open-chart-btn p-1 rounded text-blue-400 hover:bg-blue-500/15 transition" title="Ver gráfico histórico">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+              </button>
+            </div>
+            <div id="gauge-transactions" class="w-full max-w-[220px] flex flex-col items-center"></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#1e2738]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Lectura Zona 1</span>
+              <span id="zone-badge-transactions" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">Órdenes Activas</span>
+            </div>
+            <p id="zone-text-transactions" class="text-xs text-slate-300 leading-snug">Evaluando volumen de transacciones de $100K+ y bloques institucionales $1M+.</p>
+          </div>
+        </div>
+
+        <!-- Zona 2: Exchange Activity -->
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-1.5 mb-1">
+              <h3 class="text-sm font-semibold text-white">Exchange Activity</h3>
+              <button data-chart-metric="exchange" data-chart-mode="score" class="open-chart-btn p-1 rounded text-blue-400 hover:bg-blue-500/15 transition" title="Ver gráfico histórico">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+              </button>
+            </div>
+            <div id="gauge-exchange" class="w-full max-w-[220px] flex flex-col items-center"></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#1e2738]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Lectura Zona 2</span>
+              <span id="zone-badge-exchange" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Flujo Spot</span>
+            </div>
+            <p id="zone-text-exchange" class="text-xs text-slate-300 leading-snug">Evaluando balance entre entradas (inflows) y retiros hacia custodia fría (outflows).</p>
+          </div>
+        </div>
+
+        <!-- Zona 3: Exchange Inflow Composition -->
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-1.5 mb-1">
+              <h3 class="text-sm font-semibold text-white">Exchange Inflow Composition</h3>
+              <button data-chart-metric="inflow" data-chart-mode="score" class="open-chart-btn p-1 rounded text-blue-400 hover:bg-blue-500/15 transition" title="Ver gráfico histórico">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+              </button>
+            </div>
+            <div id="gauge-inflow" class="w-full max-w-[220px] flex flex-col items-center"></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#1e2738]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Lectura Zona 3</span>
+              <span id="zone-badge-inflow" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Composición</span>
+            </div>
+            <p id="zone-text-inflow" class="text-xs text-slate-300 leading-snug">Evaluando si los depósitos a exchanges provienen de grandes ballenas o de retail.</p>
+          </div>
+        </div>
+
+        <!-- Zona 4: Whale Holder Positioning -->
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-1.5 mb-1">
+              <h3 class="text-sm font-semibold text-white">Whale Holder Positioning</h3>
+              <button data-chart-metric="positioning" data-chart-mode="score" class="open-chart-btn p-1 rounded text-blue-400 hover:bg-blue-500/15 transition" title="Ver gráfico histórico">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+              </button>
+            </div>
+            <div id="gauge-positioning" class="w-full max-w-[220px] flex flex-col items-center"></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#1e2738]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Lectura Zona 4</span>
+              <span id="zone-badge-positioning" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Holders</span>
+            </div>
+            <p id="zone-text-positioning" class="text-xs text-slate-300 leading-snug">Evaluando cambio neto de saldo en cohortes de 1K–10K y megaballenas &gt;10K.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIMELINE HISTÓRICO INTERACTIVO -->
+      <section class="bg-[#111622] border border-[#1e2738] rounded-2xl px-4 sm:px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <button id="btn-play-timeline" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow transition" title="Reproducir evolución histórica">
+              <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+            </button>
+            <span id="mode-indicator" class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ● MODO LIVE ACTIVO
+            </span>
+            <button id="btn-go-live" class="hidden text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white transition">
+              Volver a LIVE
+            </button>
+          </div>
+          <span class="text-xs text-slate-400">Desliza para inspeccionar ciclos históricos (2013 – Actualidad)</span>
+        </div>
+
+        <div class="relative pt-7 pb-1">
+          <!-- Tooltip flotante de fecha -->
+          <div id="timeline-tooltip" class="absolute top-0 -translate-x-1/2 px-2.5 py-0.5 rounded bg-slate-200 text-[#07090e] font-mono text-[11px] font-bold shadow pointer-events-none whitespace-nowrap" style="left: 100%;">
+            05 Dec 2026 (LIVE)
+          </div>
+
+          <!-- Barra base + progreso -->
+          <div class="relative w-full h-1.5 bg-[#1e2738] rounded-full">
+            <div id="timeline-progress" class="h-full bg-blue-500 rounded-full" style="width: 100%;"></div>
+            <input id="timeline-slider" type="range" min="0" max="119" value="119" class="timeline-slider absolute inset-0 w-full h-full opacity-100" />
+          </div>
+
+          <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-2">
+            <span>04 Dec 2013</span>
+            <span>17 Dec 2017</span>
+            <span>09 Nov 2021</span>
+            <span>06 Oct 2025</span>
+            <span class="text-blue-400 font-semibold">LIVE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRID 2 COLUMNAS: 4 TABLAS DE SCORE DESPLEGABLES -->
+      <section id="score-tables-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: HOLDERS (COHORTES DE BALLENAS)                             -->
+    <!-- =================================================================== -->
+    <div id="view-holders" class="hidden space-y-6">
+      <section class="bg-[#111622] border border-[#1e2738] rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#1e2738]">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Whale Cohort Accumulation &amp; Balance Distribution</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Seguimiento de acumulación neta en 30 días por tamaño de cartera</p>
+          </div>
+          <span id="holders-regime-pill" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-semibold">
+            ACUMULACIÓN SINCRONIZADA
+          </span>
+        </div>
+
+        <!-- Resumen narrativo de Holders -->
+        <div class="mt-4 p-4 rounded-xl bg-[#07090e] border border-[#1e2738]">
+          <div class="text-[11px] font-mono uppercase text-blue-400 mb-1">Diagnóstico de Cohortes</div>
+          <p id="holders-narrative" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Las carteras institucionales de 1K–10K y megaballenas &gt;10K absorben oferta circulante mientras las carteras medianas mantienen posiciones sin distribuir.
+          </p>
+        </div>
+
+        <!-- 3 Tarjetas de Cohortes -->
+        <div id="holders-cohorts-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: LIVE WHALE POSITIONING (TAPE EN TIEMPO REAL)               -->
+    <!-- =================================================================== -->
+    <div id="view-live" class="hidden space-y-6">
+      <!-- KPIs en tiempo real -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Compras Ballenas (Sesión)</div>
+          <div id="live-kpi-buys" class="text-xl sm:text-2xl font-bold font-mono text-emerald-400 mt-1 tabular-nums">$0</div>
+          <div id="live-kpi-buy-count" class="text-[11px] text-slate-500 mt-1 font-mono">0 órdenes</div>
+        </div>
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Ventas Ballenas (Sesión)</div>
+          <div id="live-kpi-sells" class="text-xl sm:text-2xl font-bold font-mono text-rose-400 mt-1 tabular-nums">$0</div>
+          <div id="live-kpi-sell-count" class="text-[11px] text-slate-500 mt-1 font-mono">0 órdenes</div>
+        </div>
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Flujo Neto Ballenas</div>
+          <div id="live-kpi-net" class="text-xl sm:text-2xl font-bold font-mono text-blue-400 mt-1 tabular-nums">$0</div>
+          <div id="live-kpi-ratio" class="text-[11px] text-slate-500 mt-1 font-mono">Ratio Compra: 50%</div>
+        </div>
+        <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Bloques Institucionales $1M+</div>
+          <div id="live-kpi-1m" class="text-xl sm:text-2xl font-bold font-mono text-amber-400 mt-1 tabular-nums">0</div>
+          <div class="text-[11px] text-slate-500 mt-1 font-mono">Spot + Mempool On-Chain</div>
+        </div>
+      </section>
+
+      <!-- Banner narrativo en vivo -->
+      <section class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-blue-400">Lectura del Tape en Tiempo Real</span>
+          <p id="live-tape-narrative" class="text-xs sm:text-sm text-slate-200 mt-0.5">
+            Predominio comprador en bloques grandes; las ballenas absorben liquidez en el libro de órdenes.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="live-min-filter" class="bg-[#07090e] border border-[#1e2738] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 font-mono">
+            <option value="50000">Min: $50K+</option>
+            <option value="100000" selected>Min: $100K+</option>
+            <option value="500000">Min: $500K+</option>
+            <option value="1000000">Min: $1M+</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Tabla Live Whale Tape + On-Chain Mempool -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <section class="xl:col-span-2 bg-[#111622] border border-[#1e2738] rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-[#151c2c] border-b border-[#1e2738] flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Live Whale Orderflow Tape (Spot &amp; AggTrades)</h3>
+            <span class="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> STREAMING
+            </span>
+          </div>
+          <div class="overflow-x-auto max-h-[460px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#0d121d] text-slate-400 font-mono text-[11px] sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-4">Hora</th>
+                  <th class="py-2.5 px-3">Activo</th>
+                  <th class="py-2.5 px-3">Dirección</th>
+                  <th class="py-2.5 px-3 text-right">Cantidad</th>
+                  <th class="py-2.5 px-3 text-right">Valor USD</th>
+                  <th class="py-2.5 px-4 text-right">Precio</th>
+                </tr>
+              </thead>
+              <tbody id="live-tape-body" class="divide-y divide-[#1e2738]/70 font-mono"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Mempool On-Chain Whale Transfers -->
+        <section class="bg-[#111622] border border-[#1e2738] rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-[#151c2c] border-b border-[#1e2738] flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">BTC On-Chain Mempool Whales</h3>
+            <span class="text-[11px] font-mono text-blue-400">mempool.space</span>
+          </div>
+          <div id="mempool-list" class="p-3 space-y-2.5 max-h-[460px] overflow-y-auto"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL DE GRÁFICOS HISTÓRICOS (METRIC CHART / SCORE CHART) -->
+  <div id="chart-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111622] border border-[#1e2738] rounded-2xl w-full max-w-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 pb-3 border-b border-[#1e2738]">
+        <div>
+          <span id="modal-chart-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">SCORE CHART (0–1)</span>
+          <h3 id="modal-chart-title" class="text-base sm:text-lg font-semibold text-white mt-1">Whale Activity Score</h3>
+          <p id="modal-chart-subtitle" class="text-xs text-slate-400">Histórico normalizado con umbrales de Capitulación (0.150), Media (0.500) y Euforia (0.850)</p>
+        </div>
+        <button id="btn-close-modal" class="p-1.5 rounded-lg bg-[#07090e] text-slate-400 hover:text-white border border-[#1e2738]">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="mt-4 h-[300px] sm:h-[340px] w-full">
+        <canvas id="historical-chart-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE DIAGNÓSTICO DE CONEXIÓN -->
+  <div id="conn-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111622] border border-[#1e2738] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#1e2738] pb-3">
+        <h3 class="text-sm font-semibold text-white">Estado de Fuentes de Datos en Vivo</h3>
+        <button id="btn-close-conn-modal" class="text-slate-400 hover:text-white text-xs font-mono">CERRAR</button>
+      </div>
+      <div class="space-y-2.5 text-xs font-mono">
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#07090e] border border-[#1e2738]">
+          <span class="text-slate-300">Binance AggTrades WS</span>
+          <span id="diag-ws-status" class="text-emerald-400">Conectando...</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#07090e] border border-[#1e2738]">
+          <span class="text-slate-300">Mempool.space API</span>
+          <span id="diag-mempool-status" class="text-emerald-400">Sincronizado</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#07090e] border border-[#1e2738]">
+          <span class="text-slate-300">Motor Histórico &amp; Percentiles</span>
+          <span class="text-blue-400">Activo (120 periodos)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 0. HELPERS SEGUROS DE DOM
+      // =========================================================================
+      function safeSetText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+        return el;
+      }
+
+      function safeGetEl(id) {
+        return document.getElementById(id);
+      }
+
+      function safeAddListener(id, event, handler) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, handler);
+        return el;
+      }
+
+      function clamp01(val) {
+        if (typeof val !== 'number' || Number.isNaN(val)) return 0.5;
+        return Math.min(1, Math.max(0, val));
+      }
+
+      function formatUSD(num) {
+        if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
+        if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+        if (num >= 1e3) return `$${(num / 1e3).toFixed(1)}K`;
+        return `$${num.toFixed(0)}`;
+      }
+
+      // =========================================================================
+      // 1. CONSTANTES DE ACTIVOS, REGÍMENES Y TABLAS
+      // =========================================================================
+      const ASSETS = {
+        ALL: { name: 'Bitcoin (All)', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: 94250 },
+        BTC: { name: 'Bitcoin', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: 94250 },
+        ETH: { name: 'Ethereum', symbol: 'ETHUSDT', ticker: 'ETH', basePrice: 3340 },
+        SOL: { name: 'Solana', symbol: 'SOLUSDT', ticker: 'SOL', basePrice: 218 },
+      };
+
+      const REGIMES = [
+        { id: 'capitulacion', name: 'CAPITULACIÓN', shortName: 'Capitulación', min: 0.000, max: 0.150, mean: 0.075, hex: '#3b82f6', desc: 'Miedo extremo y liquidaciones forzadas; manos fuertes comienzan a absorber liquidez.' },
+        { id: 'suelo', name: 'SUELO', shortName: 'Suelo', min: 0.150, max: 0.300, mean: 0.225, hex: '#10b981', desc: 'Zona de acumulación silenciosa con baja presión vendedora en exchanges.' },
+        { id: 'normal', name: 'NORMAL', shortName: 'Normal', min: 0.300, max: 0.500, mean: 0.400, hex: '#94a3b8', desc: 'Flujo institucional equilibrado sin extremos de distribución ni euforia.' },
+        { id: 'calentandose', name: 'CALENTÁNDOSE', shortName: 'Calentándose', min: 0.500, max: 0.680, mean: 0.590, hex: '#f59e0b', desc: 'Aumento progresivo de órdenes de ballenas y expansión de actividad en mercado.' },
+        { id: 'techo', name: 'TECHO', shortName: 'Techo', min: 0.680, max: 0.850, mean: 0.765, hex: '#f97316', desc: 'Alta intensidad de grandes bloques; vigilar posibles depósitos de toma de beneficios.' },
+        { id: 'euforia', name: 'EUFORIA', shortName: 'Euforia', min: 0.850, max: 1.000, mean: 0.925, hex: '#ef4444', desc: 'Actividad extrema de ballenas; riesgo elevado de distribución institucional.' },
+      ];
+
+      function getRegimeInfo(rawScore) {
+        const score = clamp01(rawScore);
+        for (let i = 0; i < REGIMES.length; i++) {
+          const r = REGIMES[i];
+          const isLast = i === REGIMES.length - 1;
+          if ((score >= r.min && score < r.max) || (isLast && score >= r.min && score <= r.max)) {
+            return { regime: r, index: i, score };
+          }
+        }
+        return { regime: REGIMES[2], index: 2, score };
+      }
+
+      const TABLE_DEFINITIONS = [
+        {
+          id: 'transactions',
+          title: 'Whale Transactions Score Table',
+          zoneKey: 'transactions',
+          metrics: [
+            { id: 'tx_count_100k', name: 'Whale transaction count, $100K+', unit: 'txs/24h', baseVal: 14820, initScore: 0.998, tip: 'Número total de transacciones superiores a $100,000 USD en las últimas 24 horas.' },
+            { id: 'tx_count_1m', name: 'Whale transaction count, $1M+', unit: 'txs/24h', baseVal: 2140, initScore: 0.995, tip: 'Número de mega-transacciones institucionales superiores a $1,000,000 USD.' },
+            { id: 'tx_share_1m', name: '$1M+ share of $100K+ whale transactions', unit: '%', baseVal: 14.4, initScore: 0.245, tip: 'Proporción que representan las órdenes de $1M+ dentro del total de actividad de ballenas.' },
+            { id: 'tx_avg_100k', name: 'Average whale transaction size, $100K+', unit: 'USD', baseVal: 412000, initScore: 0.319, tip: 'Tamaño promedio en dólares de las transacciones de ballenas de más de $100K.' },
+            { id: 'tx_avg_1m', name: 'Average whale transaction size, $1M+', unit: 'USD', baseVal: 2850000, initScore: 0.483, tip: 'Tamaño medio de los bloques institucionales superiores a $1M.' },
+            { separator: true, label: 'Weightless Indicators' },
+            { id: 'tx_vol_100k', name: 'Whale Transaction Volume, $100K+', unit: 'USD', baseVal: 6105840000, initScore: 0.841, weightless: true, tip: 'Volumen bruto acumulado de transacciones $100K+ (indicador contextual sin peso en el score).' },
+            { id: 'tx_vol_1m', name: 'Whale Transaction Volume, $1M+', unit: 'USD', baseVal: 4180000000, initScore: 0.787, weightless: true, tip: 'Volumen bruto acumulado de bloques $1M+ (indicador contextual sin peso en el score).' },
+          ]
+        },
+        {
+          id: 'exchange',
+          title: 'Exchange Activity Score Table',
+          zoneKey: 'exchange',
+          metrics: [
+            { id: 'ex_avg_inflow', name: 'Average exchange inflow size', unit: 'BTC', baseVal: 18.4, initScore: 0.797, tip: 'Tamaño promedio de los depósitos que entran hacia carteras de exchanges.' },
+            { id: 'ex_avg_outflow', name: 'Average exchange outflow size', unit: 'BTC', baseVal: 24.9, initScore: 0.873, tip: 'Tamaño promedio de los retiros desde exchanges hacia carteras privadas / custodia fría.' },
+            { id: 'ex_top10_net', name: 'Normalized Top-10 net exchange inflow', unit: 'ratio', baseVal: -0.14, initScore: 0.379, tip: 'Flujo neto normalizado de los 10 principales exchanges; valores bajos reflejan salida neta.' },
+            { id: 'ex_net_inflow', name: 'Normalized net exchange inflow', unit: 'ratio', baseVal: -0.18, initScore: 0.324, tip: 'Balance neto entre depósitos y retiros en todos los exchanges monitorizados.' },
+            { id: 'ex_top10_out_share', name: 'Top-10 exchange outflow share', unit: '%', baseVal: 61.2, initScore: 0.302, tip: 'Porcentaje de retiros concentrado en los 10 mayores exchanges institucionales.' },
+          ]
+        },
+        {
+          id: 'inflow',
+          title: 'Exchange Inflow Composition Score Table',
+          zoneKey: 'inflow',
+          metrics: [
+            { id: 'inf_whale_ratio', name: 'Exchange Whale Ratio (Top-10 Inflows)', unit: 'ratio', baseVal: 0.46, initScore: 0.681, tip: 'Proporción de los 10 mayores depósitos frente al total de entradas a exchanges.' },
+            { id: 'inf_1m_share', name: '$1M+ share of total exchange inflows', unit: '%', baseVal: 38.5, initScore: 0.712, tip: 'Porcentaje del volumen entrante a exchanges enviado en bloques de $1M o más.' },
+            { id: 'inf_100k_count', name: 'Exchange inflow whale tx count ($100K+)', unit: 'txs/24h', baseVal: 1940, initScore: 0.650, tip: 'Frecuencia diaria de depósitos grandes hacia plataformas de negociación.' },
+          ]
+        },
+        {
+          id: 'positioning',
+          title: 'Whale Holder Positioning Score Table',
+          zoneKey: 'positioning',
+          metrics: [
+            { id: 'pos_1k_10k_chg', name: '1K–10K Whale cohort 30d balance change', unit: 'BTC', baseVal: 48200, initScore: 0.785, tip: 'Variación neta de monedas en carteras institucionales que poseen entre 1,000 y 10,000 unidades.' },
+            { id: 'pos_10k_plus_chg', name: '10K+ Mega-Whale 30d balance change', unit: 'BTC', baseVal: 21500, initScore: 0.742, tip: 'Variación neta en megaballenas y custodios institucionales de más de 10,000 unidades.' },
+            { id: 'pos_supply_share', name: 'Whale supply dominance (1K+ cohorts)', unit: '%', baseVal: 41.8, initScore: 0.756, tip: 'Porcentaje del suministro circulante total controlado por carteras de 1,000+ unidades.' },
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 2. ESTADO GLOBAL DE LA APLICACIÓN
+      // =========================================================================
+      const state = {
+        asset: 'ALL',
+        activeTab: 'overview',
+        showDetails: false,
+        history: [],
+        timelineIndex: 119,
+        isPlaying: false,
+        playTimer: null,
+        refreshSeconds: 60,
+        livePrice: 94250,
+        ws: null,
+        wsConnected: false,
+        wsRetries: 0,
+        simTimer: null,
+        liveStats: null,
+        mempoolWhales: [],
+        chartInstance: null,
+        openTables: {
+          transactions: true,
+          exchange: true,
+          inflow: true,
+          positioning: true,
+        }
+      };
+
+      // =========================================================================
+      // 3. GENERACIÓN DE DATOS HISTÓRICOS Y SEMILLA LIVE
+      // =========================================================================
+      function seedInitialLiveTrades(assetKey) {
+        const sym = assetKey === 'ALL' ? 'BTC' : assetKey;
+        const basePrice = (ASSETS[assetKey] || ASSETS.BTC).basePrice;
+        const now = Date.now();
+        const samples = [
+          { offsetSec: 4, isBuy: true, usd: 1420000 },
+          { offsetSec: 15, isBuy: true, usd: 485000 },
+          { offsetSec: 28, isBuy: false, usd: 310000 },
+          { offsetSec: 42, isBuy: true, usd: 2150000 },
+          { offsetSec: 65, isBuy: true, usd: 620000 },
+          { offsetSec: 90, isBuy: false, usd: 195000 },
+        ];
+
+        const st = {
+          buyVol: 0,
+          sellVol: 0,
+          buyCount: 0,
+          sellCount: 0,
+          count100k: 0,
+          count1m: 0,
+          trades: [],
+        };
+
+        samples.forEach((s) => {
+          const p = basePrice * (1 + (s.isBuy ? 0.0004 : -0.0003));
+          const trade = {
+            time: new Date(now - s.offsetSec * 1000),
+            asset: sym,
+            isBuy: s.isBuy,
+            usd: s.usd,
+            qty: s.usd / p,
+            price: p,
+          };
+          if (trade.isBuy) {
+            st.buyVol += trade.usd;
+            st.buyCount++;
+          } else {
+            st.sellVol += trade.usd;
+            st.sellCount++;
+          }
+          if (trade.usd >= 100000) st.count100k++;
+          if (trade.usd >= 1000000) st.count1m++;
+          st.trades.push(trade);
+        });
+
+        return st;
+      }
+
+      function generateHistoricalData(assetKey) {
+        const seedOffset = assetKey === 'ETH' ? 0.04 : assetKey === 'SOL' ? -0.03 : 0;
+        const totalPoints = 120;
+        const startMs = new Date('2013-12-04T00:00:00Z').getTime();
+        const endMs = Date.now();
+        const stepMs = (endMs - startMs) / (totalPoints - 1);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const series = [];
+        for (let i = 0; i < totalPoints; i++) {
+          const t = i / (totalPoints - 1);
+          const d = new Date(startMs + i * stepMs);
+          const label = `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+          // Onda cíclica realista que converge exactamente en el punto LIVE actual
+          const isLast = i === totalPoints - 1;
+          const wave1 = Math.sin(i * 0.21 + seedOffset * 10) * 0.24;
+          const wave2 = Math.cos(i * 0.09) * 0.14;
+
+          const metrics = {};
+          TABLE_DEFINITIONS.forEach((tbl) => {
+            tbl.metrics.forEach((m) => {
+              if (m.separator) return;
+              const target = clamp01(m.initScore + seedOffset);
+              const s = isLast
+                ? target
+                : clamp01(target * (0.65 + 0.35 * t) + wave1 * 0.5 + wave2 * 0.4 + Math.sin(i * 0.37 + m.baseVal) * 0.08);
+              const rawVal = m.baseVal * (0.55 + s * 0.9);
+              metrics[m.id] = { score: s, value: rawVal };
+            });
+          });
+
+          const scores = computeCategoryScores(metrics);
+          series.push({ index: i, label, metrics, scores });
+        }
+
+        return series;
+      }
+
+      function computeCategoryScores(metricsMap) {
+        const catScores = {};
+        TABLE_DEFINITIONS.forEach((tbl) => {
+          const weighted = tbl.metrics.filter((m) => !m.separator && !m.weightless);
+          const sum = weighted.reduce((acc, m) => acc + (metricsMap[m.id] ? metricsMap[m.id].score : 0.5), 0);
+          catScores[tbl.zoneKey] = clamp01(sum / Math.max(1, weighted.length));
+        });
+        catScores.overall = clamp01(
+          (catScores.transactions + catScores.exchange + catScores.inflow + catScores.positioning) / 4
+        );
+        return catScores;
+      }
+
+      // =========================================================================
+      // 4. CONSTRUCCIÓN Y ACTUALIZACIÓN DE GAUGES SVG
+      // =========================================================================
+      function buildGaugeSVG(containerId, isHero) {
+        const container = safeGetEl(containerId);
+        if (!container) return;
+
+        const w = isHero ? 300 : 220;
+        const h = isHero ? 175 : 130;
+        const cx = w / 2;
+        const cy = isHero ? 140 : 102;
+        const r = isHero ? 110 : 78;
+        const strokeW = isHero ? 18 : 13;
+        const arcLen = Math.PI * r;
+        const gradId = `grad-${containerId}`;
+
+        // Ticks 0, 0.2, 0.4, 0.6, 0.8, 1
+        const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+        let ticksSvg = '';
+        ticks.forEach((val) => {
+          const angle = Math.PI * (1 - val);
+          const tr = r + (isHero ? 19 : 15);
+          const tx = cx + tr * Math.cos(angle);
+          const ty = cy - tr * Math.sin(angle);
+          ticksSvg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#64748b" font-size="${isHero ? 10 : 9}" font-family="JetBrains Mono, monospace">${val === 0 || val === 1 ? val : val.toFixed(1)}</text>`;
+        });
+
+        const startX = cx - r;
+        const endX = cx + r;
+        const pathD = `M ${startX} ${cy} A ${r} ${r} 0 0 1 ${endX} ${cy}`;
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full overflow-visible select-none">
+            <defs>
+              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="45%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+            </defs>
+            ${ticksSvg}
+            <path d="${pathD}" fill="none" stroke="#1e2738" stroke-width="${strokeW}" stroke-linecap="butt" />
+            <path id="${containerId}-progress" class="gauge-arc-progress" d="${pathD}" fill="none" stroke="url(#${gradId})" stroke-width="${strokeW}" stroke-linecap="butt" stroke-dasharray="${arcLen.toFixed(2)}" stroke-dashoffset="${(arcLen * 0.4).toFixed(2)}" />
+            <g id="${containerId}-needle" class="${isHero ? 'gauge-needle' : 'gauge-needle-sm'}" style="transform: rotate(18deg);">
+              <polygon points="${cx},${cy - r + 6} ${cx - (isHero ? 3.5 : 2.6)},${cy} ${cx + (isHero ? 3.5 : 2.6)},${cy}" fill="#f8fafc" />
+              <circle cx="${cx}" cy="${cy}" r="${isHero ? 6 : 4.5}" fill="#f8fafc" />
+            </g>
+          </svg>
+          <div class="-mt-3 text-center">
+            <div id="${containerId}-value" class="${isHero ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'} font-bold font-mono text-white tabular-nums">0.602</div>
+            <div id="${containerId}-regime" class="text-xs font-medium text-slate-400 mt-0.5">Calentándose</div>
+          </div>
+        `;
+      }
+
+      function updateGauge(containerId, rawScore) {
+        const { regime, score } = getRegimeInfo(rawScore);
+        const isHero = containerId === 'gauge-overall';
+        const r = isHero ? 110 : 78;
+        const arcLen = Math.PI * r;
+        const offset = arcLen * (1 - score);
+        const deg = -90 + score * 180;
+
+        const prog = safeGetEl(`${containerId}-progress`);
+        const needle = safeGetEl(`${containerId}-needle`);
+        if (prog) prog.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        if (needle) needle.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+
+        safeSetText(`${containerId}-value`, score.toFixed(3));
+        const regEl = safeGetEl(`${containerId}-regime`);
+        if (regEl) {
+          regEl.textContent = regime.shortName;
+          regEl.style.color = regime.hex;
+        }
+      }
+
+      // =========================================================================
+      // 5. TERMÓMETRO DE REGÍMENES Y MAPA DE CALOR
+      // =========================================================================
+      function initRegimeLegendCards() {
+        const grid = safeGetEl('regime-legend-grid');
+        if (!grid) return;
+
+        grid.innerHTML = REGIMES.map((r) => `
+          <div id="regime-card-${r.id}" class="rounded-xl border border-[#1e2738] bg-[#111622] p-2.5 transition-all">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold tracking-tight" style="color: ${r.hex}">${r.shortName}</span>
+              <span class="text-[10px] font-mono text-slate-400">Media ${r.mean.toFixed(3)}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-300 mt-1 tabular-nums">${r.min.toFixed(3)} – ${r.max.toFixed(3)}</div>
+          </div>
+        `).join('');
+      }
+
+      function updateRegimeThermometer(rawScore) {
+        try {
+          const { regime, index, score } = getRegimeInfo(rawScore);
+
+          const pointer = safeGetEl('regime-pointer');
+          const pill = safeGetEl('regime-pointer-pill');
+          const arrow = safeGetEl('regime-pointer-arrow');
+          if (pointer) pointer.style.left = `clamp(24px, ${(score * 100).toFixed(2)}%, calc(100% - 24px))`;
+          if (pill) {
+            pill.textContent = score.toFixed(3);
+            pill.style.backgroundColor = regime.hex;
+            pill.style.color = '#07090e';
+          }
+          if (arrow) arrow.style.borderTopColor = regime.hex;
+
+          const badge = safeGetEl('regime-active-badge');
+          if (badge) {
+            badge.style.backgroundColor = `${regime.hex}22`;
+            badge.style.borderColor = `${regime.hex}88`;
+            badge.style.color = regime.hex;
+          }
+          safeSetText('regime-badge-text', `ESTAMOS AQUÍ: ${regime.name} · ${score.toFixed(3)}`);
+          safeSetText('regime-active-desc', regime.desc);
+
+          const prevEl = safeGetEl('regime-dist-prev');
+          const nextEl = safeGetEl('regime-dist-next');
+          if (prevEl) {
+            if (index > 0) {
+              const prevReg = REGIMES[index - 1];
+              const diffPrev = Math.max(0.001, score - regime.min);
+              prevEl.textContent = `-${diffPrev.toFixed(3)} para ${prevReg.shortName}`;
+            } else {
+              prevEl.textContent = 'En fase mínima (Capitulación)';
+            }
+          }
+          if (nextEl) {
+            if (index < REGIMES.length - 1) {
+              const nextReg = REGIMES[index + 1];
+              const diffNext = Math.max(0.001, nextReg.min - score);
+              nextEl.textContent = `+${diffNext.toFixed(3)} para ${nextReg.shortName}`;
+            } else {
+              nextEl.textContent = 'En fase máxima (Euforia)';
+            }
+          }
+
+          REGIMES.forEach((r) => {
+            const card = safeGetEl(`regime-card-${r.id}`);
+            if (!card) return;
+            if (r.id === regime.id) {
+              card.style.borderColor = r.hex;
+              card.style.backgroundColor = `${r.hex}18`;
+              card.style.opacity = '1';
+            } else {
+              card.style.borderColor = '#1e2738';
+              card.style.backgroundColor = '#111622';
+              card.style.opacity = '0.72';
+            }
+          });
+        } catch (err) {
+          console.error('[WhaleTracker] Error en updateRegimeThermometer:', err);
+        }
+      }
+
+      function getHeatmapBadgeStyle(score) {
+        const s = clamp01(score);
+        if (s >= 0.85) return 'background-color: #172554; color: #dbeafe; border: 1px solid #1d4ed8;';
+        if (s >= 0.65) return 'background-color: #1d4ed8; color: #eff6ff; border: 1px solid #3b82f6;';
+        if (s >= 0.45) return 'background-color: #38bdf8; color: #07090e; border: 1px solid #7dd3fc;';
+        if (s >= 0.25) return 'background-color: #93c5fd; color: #07090e; border: 1px solid #bfdbfe;';
+        return 'background-color: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1;';
+      }
+
+      // =========================================================================
+      // 6. MOTOR DE INTERPRETACIÓN NARRATIVA POR ZONA Y CONJUNTO
+      // =========================================================================
+      function analyzeMarketSnapshot(snap) {
+        const s = snap.scores;
+        const netInflowScore = snap.metrics.ex_net_inflow ? snap.metrics.ex_net_inflow.score : 0.35;
+        const posScore = s.positioning;
+        const txScore = s.transactions;
+        const inflowComp = s.inflow;
+
+        // Diagnóstico Zona 1: Transacciones
+        const z1 = txScore >= 0.68
+          ? { tag: 'Alta Actividad', color: '#38bdf8', text: 'Fuerte presencia de bloques de $100K+ y $1M+; las ballenas están ejecutando órdenes de tamaño institucional.' }
+          : txScore >= 0.4
+          ? { tag: 'Flujo Moderado', color: '#94a3b8', text: 'Actividad constante en bloques de $100K+, aunque sin picos extraordinarios de mega-bloques.' }
+          : { tag: 'Baja Actividad', color: '#64748b', text: 'Pocas transacciones de gran tamaño; el mercado opera mayoritariamente con flujo minorista.' };
+
+        // Diagnóstico Zona 2: Actividad Exchanges (netInflow bajo = retiros netos)
+        const z2 = netInflowScore < 0.45
+          ? { tag: 'Retiros Netos', color: '#10b981', text: 'Predominan las salidas de monedas desde exchanges hacia custodia fría: señal clara de acumulación.' }
+          : netInflowScore <= 0.65
+          ? { tag: 'Equilibrio', color: '#f59e0b', text: 'Entradas y salidas en exchanges compensadas; rotación táctica de liquidez sin presión vendedora extrema.' }
+          : { tag: 'Depósitos Altos', color: '#ef4444', text: 'Aumento de entradas hacia exchanges; las carteras grandes envían liquidez lista para vender o cubrirse.' };
+
+        // Diagnóstico Zona 3: Composición Inflows
+        const z3 = inflowComp >= 0.68
+          ? { tag: 'Bloques Grandes', color: '#f59e0b', text: 'Los depósitos que llegan a exchanges están dominados por transacciones de ballenas ($1M+).' }
+          : { tag: 'Flujo Retail', color: '#10b981', text: 'Baja proporción de ballenas en los depósitos a exchanges; las grandes carteras no están enviando monedas para vender.' };
+
+        // Diagnóstico Zona 4: Posicionamiento Holders
+        const z4 = posScore >= 0.65
+          ? { tag: 'Sumando Saldo', color: '#10b981', text: 'Las cohortes de 1K–10K y >10K muestran expansión neta a 30 días: compras nuevas y retención firme.' }
+          : posScore >= 0.42
+          ? { tag: 'Manteniendo', color: '#38bdf8', text: 'Los grandes holders mantienen sus posiciones intactas sin distribuir oferta al mercado.' }
+          : { tag: 'Reduciendo', color: '#ef4444', text: 'Ligera reducción de saldo en carteras grandes; fase de toma parcial de beneficios.' };
+
+        // Diagnóstico Maestro Conjunto
+        let master;
+        if (posScore >= 0.62 && netInflowScore < 0.48) {
+          master = {
+            biasLabel: 'ACUMULACIÓN INSTITUCIONAL',
+            biasHex: '#10b981',
+            actionHeadline: 'Ballenas comprando y retirando liquidez hacia custodia fría',
+            narrative: 'El conjunto de los 4 bloques muestra compras activas en órdenes de $100K+/$1M+ acompañadas de retiros netos en exchanges y expansión de saldo en cohortes >1K. Las manos fuertes absorben oferta mientras mantienen sus posiciones sin presión de venta.',
+            pillFlow: 'Comprador Neto',
+            pillFlowHex: '#10b981',
+            pillType: txScore >= 0.65 ? 'Institucional $1M+' : 'Ballenas $100K+',
+            pillEx: 'Retiros / Outflows',
+            pillExHex: '#10b981',
+            pillHold: 'Nuevas Compras',
+            pillHoldHex: '#10b981',
+          };
+        } else if (netInflowScore >= 0.62 && inflowComp >= 0.65) {
+          master = {
+            biasLabel: 'DISTRIBUCIÓN / TOMA DE BENEFICIOS',
+            biasHex: '#ef4444',
+            actionHeadline: 'Ballenas enviando liquidez a exchanges para distribuir posiciones',
+            narrative: 'Se observa un incremento significativo de depósitos de gran tamaño ($1M+) hacia los exchanges junto con una desaceleración en el saldo neto de holders. Conviene vigilar soportes ante posible oferta institucional.',
+            pillFlow: 'Vendedor / Oferta',
+            pillFlowHex: '#ef4444',
+            pillType: 'Top-10 Depositors',
+            pillEx: 'Inflows Elevados',
+            pillExHex: '#ef4444',
+            pillHold: 'Toma Beneficios',
+            pillHoldHex: '#f59e0b',
+          };
+        } else {
+          master = {
+            biasLabel: 'ROTACIÓN Y MANTENIMIENTO',
+            biasHex: '#38bdf8',
+            actionHeadline: 'Ballenas manteniendo posiciones con rotación selectiva de liquidez',
+            narrative: 'Las grandes carteras mantienen su núcleo de tenencias estable mientras ejecutan operaciones tácticas de rango. No hay pánico vendedor ni euforia extrema; el mercado consolida posiciones a la espera de catalizador.',
+            pillFlow: 'Equilibrado',
+            pillFlowHex: '#38bdf8',
+            pillType: 'Mixto $100K–$1M',
+            pillEx: 'Flujo Neutral',
+            pillExHex: '#94a3b8',
+            pillHold: 'Manteniendo',
+            pillHoldHex: '#38bdf8',
+          };
+        }
+
+        return { master, zones: { transactions: z1, exchange: z2, inflow: z3, positioning: z4 } };
+      }
+
+      function renderNarrativeSummaries(snap) {
+        try {
+          const analysis = analyzeMarketSnapshot(snap);
+          const m = analysis.master;
+
+          const card = safeGetEl('exec-radar-card');
+          const badge = safeGetEl('exec-bias-badge');
+          if (card) card.style.borderColor = `${m.biasHex}77`;
+          if (badge) {
+            badge.textContent = m.biasLabel;
+            badge.style.backgroundColor = `${m.biasHex}22`;
+            badge.style.borderColor = `${m.biasHex}77`;
+            badge.style.color = m.biasHex;
+          }
+
+          safeSetText('exec-action-label', m.actionHeadline);
+          safeSetText('exec-narrative-text', m.narrative);
+
+          const pFlow = safeGetEl('pill-net-flow');
+          if (pFlow) { pFlow.textContent = m.pillFlow; pFlow.style.color = m.pillFlowHex; }
+          safeSetText('pill-whale-type', m.pillType);
+          const pEx = safeGetEl('pill-exchange-pressure');
+          if (pEx) { pEx.textContent = m.pillEx; pEx.style.color = m.pillExHex; }
+          const pHold = safeGetEl('pill-holder-conviction');
+          if (pHold) { pHold.textContent = m.pillHold; pHold.style.color = m.pillHoldHex; }
+
+          Object.entries(analysis.zones).forEach(([zoneKey, z]) => {
+            const gBadge = safeGetEl(`zone-badge-${zoneKey}`);
+            const gText = safeGetEl(`zone-text-${zoneKey}`);
+            if (gBadge) {
+              gBadge.textContent = z.tag;
+              gBadge.style.backgroundColor = `${z.color}22`;
+              gBadge.style.color = z.color;
+            }
+            if (gText) gText.textContent = z.text;
+
+            const tDot = safeGetEl(`tbl-zone-dot-${zoneKey}`);
+            const tTitle = safeGetEl(`tbl-zone-title-${zoneKey}`);
+            const tDesc = safeGetEl(`tbl-zone-desc-${zoneKey}`);
+            if (tDot) tDot.style.backgroundColor = z.color;
+            if (tTitle) { tTitle.textContent = `[${z.tag}]`; tTitle.style.color = z.color; }
+            if (tDesc) tDesc.textContent = z.text;
+          });
+        } catch (err) {
+          console.error('[WhaleTracker] Error en renderNarrativeSummaries:', err);
+        }
+      }
+
+      // =========================================================================
+      // 7. CONSTRUCCIÓN DE LAS 4 TABLAS DE SCORE
+      // =========================================================================
+      function initScoreTables() {
+        const container = safeGetEl('score-tables-container');
+        if (!container) return;
+
+        container.innerHTML = TABLE_DEFINITIONS.map((tbl) => {
+          const rowsHtml = tbl.metrics.map((m) => {
+            if (m.separator) {
+              return `
+                <tr class="bg-[#0b0f19] border-y border-[#1e2738]">
+                  <td colspan="6" class="py-2 px-4 text-center text-[11px] font-semibold text-slate-400 tracking-wide">
+                    ${m.label}
+                  </td>
+                </tr>
+              `;
+            }
+            const detailClass = state.showDetails ? '' : 'hidden';
+            return `
+              <tr class="border-b border-[#1e2738]/70 hover:bg-[#161d2d]/70 transition">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-[13px] text-slate-200 font-medium">${m.name}</span>
+                    <button type="button" data-tooltip="${m.tip}" class="info-tooltip-trigger w-4 h-4 rounded-full bg-slate-700/80 text-slate-300 hover:bg-blue-600 hover:text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0 transition">i</button>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  <div class="inline-flex flex-col items-center">
+                    <span id="score-badge-${m.id}" class="inline-block min-w-[74px] py-1 px-2.5 rounded-md font-mono text-xs font-bold tabular-nums text-center" style="${getHeatmapBadgeStyle(m.initScore)}">${m.initScore.toFixed(3)}</span>
+                    <span id="score-phase-${m.id}" class="text-[10px] font-mono mt-0.5 text-slate-400">Normal</span>
+                  </div>
+                </td>
+                <td class="detail-col ${detailClass} py-2.5 px-2 text-center font-mono text-xs text-slate-400 tabular-nums">0.500</td>
+                <td id="delta-col-${m.id}" class="detail-col ${detailClass} py-2.5 px-2 text-center font-mono text-xs font-semibold tabular-nums">+0.000</td>
+                <td class="py-2.5 px-3 text-center">
+                  <button data-chart-metric="${m.id}" data-chart-mode="metric" title="Ver gráfico de valores reales" class="open-chart-btn p-1.5 rounded-md text-blue-400 hover:bg-blue-500/15 transition">
+                    <svg class="w-4 h-4 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+                  </button>
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  <button data-chart-metric="${m.id}" data-chart-mode="score" title="Ver gráfico del Score (0–1)" class="open-chart-btn p-1.5 rounded-md text-blue-400 hover:bg-blue-500/15 transition">
+                    <svg class="w-4 h-4 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          const detailClass = state.showDetails ? '' : 'hidden';
+          return `
+            <div class="bg-[#111622] border border-[#1e2738] rounded-2xl overflow-hidden shadow-lg">
+              <!-- Cabecera desplegable -->
+              <button type="button" data-toggle-table="${tbl.id}" class="toggle-table-btn w-full px-4 py-3 bg-[#182030] hover:bg-[#1d273b] border-b border-[#1e2738] flex items-center justify-between text-left transition">
+                <span class="text-sm font-semibold text-white">${tbl.title}</span>
+                <svg id="chevron-${tbl.id}" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
+              </button>
+
+              <!-- Franja siempre visible con resumen narrativo de la zona -->
+              <div class="px-4 py-2.5 bg-[#0b0f19] border-b border-[#1e2738] flex items-start gap-2">
+                <span id="tbl-zone-dot-${tbl.zoneKey}" class="w-2 h-2 rounded-full bg-blue-400 mt-1.5 shrink-0"></span>
+                <p class="text-xs text-slate-300 leading-snug">
+                  <span id="tbl-zone-title-${tbl.zoneKey}" class="font-mono font-semibold text-blue-400 mr-1">[Lectura]</span>
+                  <span id="tbl-zone-desc-${tbl.zoneKey}">Evaluando métricas de la zona...</span>
+                </p>
+              </div>
+
+              <!-- Cuerpo tabla -->
+              <div id="table-body-${tbl.id}" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#1e2738] text-[11px] font-medium text-slate-400 bg-[#0d121d]">
+                      <th class="py-2.5 px-4">Metric Name</th>
+                      <th class="py-2.5 px-3 text-center">Score</th>
+                      <th class="detail-col ${detailClass} py-2.5 px-2 text-center">Media</th>
+                      <th class="detail-col ${detailClass} py-2.5 px-2 text-center">Desv. Δ</th>
+                      <th class="py-2.5 px-3 text-center">Metric Chart</th>
+                      <th class="py-2.5 px-3 text-center">Score Chart</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 8. RENDERIZADO DEL SNAPSHOT ACTUAL + COHORTES HOLDERS
+      // =========================================================================
+      function renderHoldersView(snap) {
+        const c1 = snap.metrics.pos_1k_10k_chg ? snap.metrics.pos_1k_10k_chg.score : 0.75;
+        const c2 = snap.metrics.pos_10k_plus_chg ? snap.metrics.pos_10k_plus_chg.score : 0.72;
+        const dom = snap.metrics.pos_supply_share ? snap.metrics.pos_supply_share.score : 0.74;
+        const ticker = (ASSETS[state.asset] || ASSETS.BTC).ticker;
+
+        const cohorts = [
+          { name: 'Sharks / Ballenas Medianas', range: `100 – 1,000 ${ticker}`, delta: '+14,320', score: clamp01((c1 + dom) / 2), status: 'Acumulando' },
+          { name: 'Ballenas Institucionales', range: `1,000 – 10,000 ${ticker}`, delta: '+48,200', score: c1, status: 'Compra Fuerte' },
+          { name: 'Megaballenas & Custodios', range: `> 10,000 ${ticker}`, delta: '+21,500', score: c2, status: 'Retención Alta' },
+        ];
+
+        const grid = safeGetEl('holders-cohorts-grid');
+        if (!grid) return;
+
+        grid.innerHTML = cohorts.map((c) => {
+          const { regime } = getRegimeInfo(c.score);
+          return `
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white">${c.name}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded" style="background:${regime.hex}22; color:${regime.hex}">${c.status}</span>
+              </div>
+              <div class="text-xs font-mono text-slate-400">${c.range}</div>
+              <div class="flex items-baseline justify-between pt-2 border-t border-[#1e2738]">
+                <span class="text-xs text-slate-400">Cambio 30d: <strong class="text-emerald-400 font-mono">${c.delta} ${ticker}</strong></span>
+                <span class="text-sm font-bold font-mono text-white">${c.score.toFixed(3)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCurrentSnapshot() {
+        try {
+          if (!state.history || !state.history.length) {
+            state.history = generateHistoricalData(state.asset);
+            state.timelineIndex = state.history.length - 1;
+          }
+          const snap = state.history[state.timelineIndex] || state.history[state.history.length - 1];
+          if (!snap) return;
+          const isLive = state.timelineIndex === state.history.length - 1;
+
+          updateGauge('gauge-overall', snap.scores.overall);
+          updateGauge('gauge-transactions', snap.scores.transactions);
+          updateGauge('gauge-exchange', snap.scores.exchange);
+          updateGauge('gauge-inflow', snap.scores.inflow);
+          updateGauge('gauge-positioning', snap.scores.positioning);
+
+          updateRegimeThermometer(snap.scores.overall);
+          renderNarrativeSummaries(snap);
+
+          TABLE_DEFINITIONS.forEach((tbl) => {
+            tbl.metrics.forEach((m) => {
+              if (m.separator) return;
+              const mData = snap.metrics[m.id];
+              const badge = safeGetEl(`score-badge-${m.id}`);
+              const phaseEl = safeGetEl(`score-phase-${m.id}`);
+              const deltaEl = safeGetEl(`delta-col-${m.id}`);
+              if (!mData) return;
+
+              const { regime, score } = getRegimeInfo(mData.score);
+              if (badge) {
+                badge.textContent = score.toFixed(3);
+                badge.setAttribute('style', getHeatmapBadgeStyle(score));
+              }
+              if (phaseEl) {
+                phaseEl.textContent = regime.shortName;
+                phaseEl.style.color = regime.hex;
+              }
+              if (deltaEl) {
+                const delta = score - 0.5;
+                const sign = delta >= 0 ? '+' : '';
+                deltaEl.textContent = `${sign}${delta.toFixed(3)}`;
+                deltaEl.style.color = delta >= 0 ? '#34d399' : '#f87171';
+              }
+            });
+          });
+
+          const pct = (state.timelineIndex / Math.max(1, state.history.length - 1)) * 100;
+          const progEl = safeGetEl('timeline-progress');
+          if (progEl) progEl.style.width = `${pct}%`;
+
+          const tooltip = safeGetEl('timeline-tooltip');
+          if (tooltip) {
+            tooltip.style.left = `clamp(68px, ${pct}%, calc(100% - 68px))`;
+            tooltip.textContent = isLive ? `${snap.label} (LIVE)` : snap.label;
+          }
+
+          const modeEl = safeGetEl('mode-indicator');
+          const goLiveBtn = safeGetEl('btn-go-live');
+          if (modeEl && goLiveBtn) {
+            if (isLive) {
+              modeEl.textContent = '● MODO LIVE ACTIVO';
+              modeEl.className = 'font-mono text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+              goLiveBtn.classList.add('hidden');
+            } else {
+              modeEl.textContent = `◷ HISTÓRICO: ${snap.label}`;
+              modeEl.className = 'font-mono text-[11px] px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30';
+              goLiveBtn.classList.remove('hidden');
+            }
+          }
+
+          renderHoldersView(snap);
+        } catch (err) {
+          console.error('[WhaleTracker] Error en renderCurrentSnapshot:', err);
+        }
+      }
+
+      // =========================================================================
+      // 9. TAPE EN TIEMPO REAL, WEBSOCKET BINANCE Y MEMPOOL.SPACE
+      // =========================================================================
+      function updateLiveHeaderPrice(price) {
+        state.livePrice = price;
+        const ticker = (ASSETS[state.asset] || ASSETS.BTC).ticker;
+        safeSetText('header-asset-label', `${ticker}/USDT`);
+        safeSetText('header-live-price', `$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      }
+
+      function renderLiveFeedUI() {
+        const st = state.liveStats;
+        if (!st) return;
+
+        safeSetText('live-kpi-buys', formatUSD(st.buyVol));
+        safeSetText('live-kpi-buy-count', `${st.buyCount} órdenes`);
+        safeSetText('live-kpi-sells', formatUSD(st.sellVol));
+        safeSetText('live-kpi-sell-count', `${st.sellCount} órdenes`);
+
+        const net = st.buyVol - st.sellVol;
+        const netEl = safeGetEl('live-kpi-net');
+        if (netEl) {
+          netEl.textContent = `${net >= 0 ? '+' : '-'}${formatUSD(Math.abs(net))}`;
+          netEl.className = `text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+
+        const total = Math.max(1, st.buyVol + st.sellVol);
+        const buyRatio = Math.round((st.buyVol / total) * 100);
+        safeSetText('live-kpi-ratio', `Ratio Compra: ${buyRatio}%`);
+        safeSetText('live-kpi-1m', String(st.count1m));
+
+        safeSetText(
+          'live-tape-narrative',
+          buyRatio >= 55
+            ? `Predominio comprador (${buyRatio}%): las ballenas absorben liquidez activa en bloques grandes.`
+            : buyRatio <= 45
+            ? `Presión vendedora (${100 - buyRatio}%): ejecución de bloques institucionales a la baja.`
+            : `Flujo equilibrado (${buyRatio}% compra / ${100 - buyRatio}% venta) en órdenes de gran tamaño.`
+        );
+
+        const minFilter = Number((safeGetEl('live-min-filter') || {}).value || 100000);
+        const filtered = st.trades.filter((t) => t.usd >= minFilter).slice(0, 40);
+
+        const tbody = safeGetEl('live-tape-body');
+        if (tbody) {
+          tbody.innerHTML = filtered.map((t) => {
+            const timeStr = t.time.toTimeString().split(' ')[0];
+            const is1m = t.usd >= 1000000;
+            return `
+              <tr class="hover:bg-[#161d2d] transition ${is1m ? 'bg-blue-950/20' : ''}">
+                <td class="py-2 px-4 text-slate-400">${timeStr}</td>
+                <td class="py-2 px-3 font-semibold text-white">${t.asset}</td>
+                <td class="py-2 px-3">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.isBuy ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                    ${t.isBuy ? 'COMPRA' : 'VENTA'}
+                  </span>
+                </td>
+                <td class="py-2 px-3 text-right text-slate-300 tabular-nums">${t.qty.toFixed(2)}</td>
+                <td class="py-2 px-3 text-right font-bold tabular-nums ${is1m ? 'text-amber-300' : 'text-white'}">${formatUSD(t.usd)}</td>
+                <td class="py-2 px-4 text-right text-slate-400 tabular-nums">$${t.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      function recordLiveTrade(trade) {
+        if (!state.liveStats) state.liveStats = seedInitialLiveTrades(state.asset);
+        const st = state.liveStats;
+        st.trades.unshift(trade);
+        if (st.trades.length > 120) st.trades.pop();
+
+        if (trade.isBuy) {
+          st.buyVol += trade.usd;
+          st.buyCount++;
+        } else {
+          st.sellVol += trade.usd;
+          st.sellCount++;
+        }
+        if (trade.usd >= 100000) st.count100k++;
+        if (trade.usd >= 1000000) st.count1m++;
+
+        updateLiveHeaderPrice(trade.price);
+        renderLiveFeedUI();
+
+        // Actualizar suavemente el snapshot LIVE si estamos en el extremo derecho del timeline
+        const lastIdx = state.history.length - 1;
+        if (lastIdx >= 0) {
+          const liveSnap = state.history[lastIdx];
+          const delta = trade.isBuy ? 0.0025 : -0.002;
+          if (liveSnap.metrics.tx_count_100k) {
+            liveSnap.metrics.tx_count_100k.score = clamp01(liveSnap.metrics.tx_count_100k.score + Math.abs(delta) * 0.4);
+          }
+          if (liveSnap.metrics.pos_1k_10k_chg) {
+            liveSnap.metrics.pos_1k_10k_chg.score = clamp01(liveSnap.metrics.pos_1k_10k_chg.score + delta);
+          }
+          liveSnap.scores = computeCategoryScores(liveSnap.metrics);
+          if (state.timelineIndex === lastIdx) {
+            renderCurrentSnapshot();
+          }
+        }
+      }
+
+      function startSimulatedWhaleFeed() {
+        if (state.simTimer) clearInterval(state.simTimer);
+        state.simTimer = setInterval(() => {
+          const cfg = ASSETS[state.asset] || ASSETS.BTC;
+          const jitter = (Math.random() - 0.48) * 0.0025;
+          const price = state.livePrice * (1 + jitter);
+          const isBuy = Math.random() > 0.42;
+          const usd = Math.random() > 0.72
+            ? 1000000 + Math.random() * 2500000
+            : 120000 + Math.random() * 650000;
+
+          recordLiveTrade({
+            time: new Date(),
+            asset: cfg.ticker,
+            isBuy,
+            usd,
+            qty: usd / price,
+            price,
+          });
+        }, 4200);
+      }
+
+      function connectBinanceWS(resetRetries = false) {
+        if (resetRetries) state.wsRetries = 0;
+        if (state.ws) {
+          try { state.ws.close(); } catch (_) {}
+          state.ws = null;
+        }
+
+        const cfg = ASSETS[state.asset] || ASSETS.BTC;
+        const streamSym = cfg.symbol.toLowerCase();
+
+        // Siempre tener activo el respaldo fluido por si el entorno restringe WebSockets
+        startSimulatedWhaleFeed();
+
+        try {
+          const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamSym}@aggTrade`);
+          state.ws = ws;
+
+          ws.onopen = () => {
+            state.wsConnected = true;
+            state.wsRetries = 0;
+            if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+            safeSetText('conn-label', 'LIVE WS');
+            safeSetText('diag-ws-status', 'Conectado (Binance Stream)');
+          };
+
+          ws.onmessage = (evt) => {
+            try {
+              const d = JSON.parse(evt.data);
+              const price = parseFloat(d.p);
+              const qty = parseFloat(d.q);
+              const usd = price * qty;
+              if (!Number.isNaN(price)) updateLiveHeaderPrice(price);
+              if (usd >= 50000) {
+                recordLiveTrade({
+                  time: new Date(d.T || Date.now()),
+                  asset: cfg.ticker,
+                  isBuy: !d.m,
+                  usd,
+                  qty,
+                  price,
+                });
+              }
+            } catch (_) {}
+          };
+
+          ws.onerror = () => {
+            safeSetText('diag-ws-status', 'Modo Respaldo Activo');
+          };
+
+          ws.onclose = () => {
+            state.wsConnected = false;
+            startSimulatedWhaleFeed();
+            if (state.wsRetries < 3) {
+              state.wsRetries++;
+              setTimeout(() => connectBinanceWS(false), 2000 * state.wsRetries);
+            }
+          };
+        } catch (_) {
+          safeSetText('diag-ws-status', 'Modo Respaldo Activo');
+        }
+      }
+
+      async function fetchMempoolWhales() {
+        const listEl = safeGetEl('mempool-list');
+        const renderMempoolItems = (items) => {
+          if (!listEl) return;
+          listEl.innerHTML = items.map((tx) => `
+            <div class="p-3 rounded-xl bg-[#07090e] border border-[#1e2738] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-mono font-bold text-white">${tx.btc.toFixed(2)} BTC <span class="text-blue-400">(${formatUSD(tx.usd)})</span></div>
+                <div class="text-[11px] font-mono text-slate-500 mt-0.5">Hash: ${tx.txid.slice(0, 12)}...</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/15 text-blue-300">ON-CHAIN</span>
+            </div>
+          `).join('');
+        };
+
+        // Fallback inmediato
+        const fallbackTxs = [
+          { txid: '8f4a9c21d4e7b810', btc: 42.5, usd: 42.5 * state.livePrice },
+          { txid: '3c19e77a90b4f122', btc: 18.2, usd: 18.2 * state.livePrice },
+          { txid: '9a02d55f11c8e309', btc: 115.0, usd: 115.0 * state.livePrice },
+          { txid: '5e88b12c47a9d601', btc: 26.8, usd: 26.8 * state.livePrice },
+        ];
+        renderMempoolItems(fallbackTxs);
+
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch('https://mempool.space/api/mempool/recent', { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const data = await res.json();
+          const btcPrice = ASSETS.BTC.basePrice;
+          const whales = data
+            .map((t) => ({ txid: t.txid, btc: (t.value || 0) / 1e8, usd: ((t.value || 0) / 1e8) * btcPrice }))
+            .filter((t) => t.usd >= 100000)
+            .slice(0, 8);
+          if (whales.length > 0) {
+            renderMempoolItems(whales);
+            safeSetText('diag-mempool-status', 'Conectado (mempool.space)');
+          }
+        } catch (_) {
+          safeSetText('diag-mempool-status', 'Caché On-Chain Activa');
+        }
+      }
+
+      // =========================================================================
+      // 10. MODAL DE GRÁFICOS HISTÓRICOS CON CHART.JS
+      // =========================================================================
+      function openHistoricalChart(metricId, mode) {
+        const modal = safeGetEl('chart-modal');
+        const canvas = safeGetEl('historical-chart-canvas');
+        if (!modal || !canvas || typeof Chart === 'undefined') return;
+
+        let title = 'Whale Activity Score';
+        if (metricId === 'transactions') title = 'Whale Transactions Score';
+        else if (metricId === 'exchange') title = 'Exchange Activity Score';
+        else if (metricId === 'inflow') title = 'Exchange Inflow Composition Score';
+        else if (metricId === 'positioning') title = 'Whale Holder Positioning Score';
+        else {
+          TABLE_DEFINITIONS.forEach((t) => {
+            const found = t.metrics.find((m) => m.id === metricId);
+            if (found) title = found.name;
+          });
+        }
+
+        safeSetText('modal-chart-badge', mode === 'score' ? 'SCORE CHART (0.000 – 1.000)' : 'METRIC VALUE CHART');
+        safeSetText('modal-chart-title', title);
+        modal.classList.remove('hidden');
+
+        const labels = state.history.map((h) => h.label);
+        const values = state.history.map((h) => {
+          if (h.scores[metricId] !== undefined) return h.scores[metricId];
+          const m = h.metrics[metricId];
+          if (!m) return 0.5;
+          return mode === 'score' ? m.score : m.value;
+        });
+
+        if (state.chartInstance) {
+          state.chartInstance.destroy();
+          state.chartInstance = null;
+        }
+
+        const thresholdPlugin = {
+          id: 'regimeThresholds',
+          afterDraw(chart) {
+            if (mode !== 'score') return;
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.y) return;
+            const lines = [
+              { y: 0.85, color: 'rgba(239,68,68,0.45)', label: 'Euforia (0.85)' },
+              { y: 0.50, color: 'rgba(148,163,184,0.35)', label: 'Media (0.50)' },
+              { y: 0.15, color: 'rgba(59,130,246,0.45)', label: 'Capitulación (0.15)' },
+            ];
+            ctx.save();
+            lines.forEach((l) => {
+              const py = scales.y.getPixelForValue(l.y);
+              ctx.beginPath();
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = l.color;
+              ctx.moveTo(chartArea.left, py);
+              ctx.lineTo(chartArea.right, py);
+              ctx.stroke();
+              ctx.fillStyle = l.color;
+              ctx.font = '10px JetBrains Mono, monospace';
+              ctx.fillText(l.label, chartArea.left + 6, py - 4);
+            });
+            ctx.restore();
+          }
+        };
+
+        state.chartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: title,
+              data: values,
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              borderWidth: 2,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              fill: true,
+              tension: 0.25,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                ticks: { color: '#64748b', maxTicksLimit: 8, font: { family: 'JetBrains Mono', size: 10 } },
+                grid: { color: 'rgba(30, 39, 56, 0.4)' }
+              },
+              y: {
+                min: mode === 'score' ? 0 : undefined,
+                max: mode === 'score' ? 1 : undefined,
+                ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } },
+                grid: { color: 'rgba(30, 39, 56, 0.6)' }
+              }
+            }
+          },
+          plugins: [thresholdPlugin]
+        });
+      }
+
+      // =========================================================================
+      // 11. TOOLTIPS FLOTANTES Y EVENTOS
+      // =========================================================================
+      function setupFloatingTooltips() {
+        const tooltipEl = safeGetEl('floating-tooltip');
+        if (!tooltipEl) return;
+        let activeTrigger = null;
+
+        const showTooltip = (trigger) => {
+          const text = trigger.getAttribute('data-tooltip');
+          if (!text) return;
+          activeTrigger = trigger;
+          tooltipEl.textContent = text;
+          tooltipEl.classList.remove('hidden');
+
+          const rect = trigger.getBoundingClientRect();
+          const ttRect = tooltipEl.getBoundingClientRect();
+          let left = rect.left + rect.width / 2 - ttRect.width / 2;
+          let top = rect.top - ttRect.height - 8;
+
+          if (left < 10) left = 10;
+          if (left + ttRect.width > window.innerWidth - 10) left = window.innerWidth - ttRect.width - 10;
+          if (top < 10) top = rect.bottom + 8;
+
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${top}px`;
+        };
+
+        const hideTooltip = () => {
+          activeTrigger = null;
+          tooltipEl.classList.add('hidden');
+        };
+
+        document.addEventListener('mouseover', (e) => {
+          const trigger = e.target.closest('.info-tooltip-trigger');
+          if (trigger) showTooltip(trigger);
+        });
+
+        document.addEventListener('mouseout', (e) => {
+          const trigger = e.target.closest('.info-tooltip-trigger');
+          if (trigger && trigger === activeTrigger) hideTooltip();
+        });
+
+        document.addEventListener('click', (e) => {
+          const trigger = e.target.closest('.info-tooltip-trigger');
+          if (trigger) {
+            e.stopPropagation();
+            if (activeTrigger === trigger && !tooltipEl.classList.contains('hidden')) hideTooltip();
+            else showTooltip(trigger);
+          } else if (!tooltipEl.classList.contains('hidden')) {
+            hideTooltip();
+          }
+        });
+
+        window.addEventListener('scroll', hideTooltip, { passive: true });
+      }
+
+      function setupEvents() {
+        // Navegación por pestañas
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-tab');
+            state.activeTab = tab;
+
+            document.querySelectorAll('.nav-tab').forEach((b) => {
+              b.className = 'nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#111622] transition flex items-center gap-1.5';
+            });
+            btn.className = 'nav-tab px-3 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 transition flex items-center gap-1.5';
+
+            ['overview', 'holders', 'live'].forEach((v) => {
+              const el = safeGetEl(`view-${v}`);
+              if (el) el.classList.toggle('hidden', v !== tab);
+            });
+          });
+        });
+
+        // Toggle Data details
+        safeAddListener('toggle-data-details', 'change', (e) => {
+          state.showDetails = e.target.checked;
+          document.querySelectorAll('.detail-col').forEach((col) => {
+            col.classList.toggle('hidden', !state.showDetails);
+          });
+        });
+
+        // Selector de activo
+        safeAddListener('asset-selector', 'change', (e) => {
+          state.asset = e.target.value;
+          state.liveStats = seedInitialLiveTrades(state.asset);
+          state.history = generateHistoricalData(state.asset);
+          state.timelineIndex = state.history.length - 1;
+          const slider = safeGetEl('timeline-slider');
+          if (slider) slider.value = state.timelineIndex;
+          updateLiveHeaderPrice((ASSETS[state.asset] || ASSETS.BTC).basePrice);
+          renderCurrentSnapshot();
+          renderLiveFeedUI();
+          connectBinanceWS(true);
+        });
+
+        // Timeline Slider
+        safeAddListener('timeline-slider', 'input', (e) => {
+          state.timelineIndex = Number(e.target.value);
+          renderCurrentSnapshot();
+        });
+
+        // Botón Volver a LIVE
+        safeAddListener('btn-go-live', 'click', () => {
+          state.timelineIndex = state.history.length - 1;
+          const slider = safeGetEl('timeline-slider');
+          if (slider) slider.value = state.timelineIndex;
+          renderCurrentSnapshot();
+        });
+
+        // Play / Pause Timeline
+        safeAddListener('btn-play-timeline', 'click', () => {
+          state.isPlaying = !state.isPlaying;
+          const iconPlay = safeGetEl('icon-play');
+          const iconPause = safeGetEl('icon-pause');
+          if (iconPlay) iconPlay.classList.toggle('hidden', state.isPlaying);
+          if (iconPause) iconPause.classList.toggle('hidden', !state.isPlaying);
+
+          if (state.isPlaying) {
+            if (state.timelineIndex >= state.history.length - 1) state.timelineIndex = 0;
+            state.playTimer = setInterval(() => {
+              if (state.timelineIndex < state.history.length - 1) {
+                state.timelineIndex++;
+                const slider = safeGetEl('timeline-slider');
+                if (slider) slider.value = state.timelineIndex;
+                renderCurrentSnapshot();
+              } else {
+                state.isPlaying = false;
+                clearInterval(state.playTimer);
+                if (iconPlay) iconPlay.classList.remove('hidden');
+                if (iconPause) iconPause.classList.add('hidden');
+              }
+            }, 180);
+          } else if (state.playTimer) {
+            clearInterval(state.playTimer);
+          }
+        });
+
+        // Refresh manual
+        safeAddListener('btn-refresh', 'click', () => {
+          state.refreshSeconds = 60;
+          safeSetText('refresh-countdown', '60');
+          fetchMempoolWhales();
+          renderCurrentSnapshot();
+        });
+
+        // Filtro mínimo Live Tape
+        safeAddListener('live-min-filter', 'change', () => renderLiveFeedUI());
+
+        // Delegación de eventos para desplegar tablas y abrir gráficos
+        document.addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('.toggle-table-btn');
+          if (toggleBtn) {
+            const tblId = toggleBtn.getAttribute('data-toggle-table');
+            state.openTables[tblId] = !state.openTables[tblId];
+            const body = safeGetEl(`table-body-${tblId}`);
+            const chev = safeGetEl(`chevron-${tblId}`);
+            if (body) body.classList.toggle('hidden', !state.openTables[tblId]);
+            if (chev) chev.style.transform = state.openTables[tblId] ? 'rotate(0deg)' : 'rotate(180deg)';
+          }
+
+          const chartBtn = e.target.closest('.open-chart-btn');
+          if (chartBtn) {
+            const metric = chartBtn.getAttribute('data-chart-metric');
+            const mode = chartBtn.getAttribute('data-chart-mode') || 'score';
+            openHistoricalChart(metric, mode);
+          }
+        });
+
+        // Modales
+        safeAddListener('btn-close-modal', 'click', () => {
+          const m = safeGetEl('chart-modal');
+          if (m) m.classList.add('hidden');
+        });
+        safeAddListener('chart-modal', 'click', (e) => {
+          if (e.target.id === 'chart-modal') e.target.classList.add('hidden');
+        });
+
+        safeAddListener('btn-conn-status', 'click', () => {
+          const m = safeGetEl('conn-modal');
+          if (m) m.classList.remove('hidden');
+        });
+        safeAddListener('btn-close-conn-modal', 'click', () => {
+          const m = safeGetEl('conn-modal');
+          if (m) m.classList.add('hidden');
+        });
+      }
+
+      function startRefreshCountdown() {
+        setInterval(() => {
+          state.refreshSeconds--;
+          if (state.refreshSeconds <= 0) {
+            state.refreshSeconds = 60;
+            fetchMempoolWhales();
+          }
+          safeSetText('refresh-countdown', String(state.refreshSeconds));
+        }, 1000);
+      }
+
+      // =========================================================================
+      // 12. ARRANQUE SÍNCRONO INMEDIATO
+      // =========================================================================
+      function initDashboard() {
+        buildGaugeSVG('gauge-overall', true);
+        buildGaugeSVG('gauge-transactions', false);
+        buildGaugeSVG('gauge-exchange', false);
+        buildGaugeSVG('gauge-inflow', false);
+        buildGaugeSVG('gauge-positioning', false);
+
+        initRegimeLegendCards();
+        initScoreTables();
+        setupFloatingTooltips();
+
+        state.history = generateHistoricalData(state.asset);
+        state.timelineIndex = state.history.length - 1;
+        state.liveStats = seedInitialLiveTrades(state.asset);
+        state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
+
+        updateLiveHeaderPrice(state.livePrice);
+        renderCurrentSnapshot();
+        renderLiveFeedUI();
+
+        setupEvents();
+        startRefreshCountdown();
+        connectBinanceWS(true);
+        fetchMempoolWhales();
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initDashboard);
+      } else {
+        window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+    ASSETS.ALL.basePrice = ev.data.price;
+    ASSETS.BTC.basePrice = ev.data.price;
+    if (state.asset === 'ALL' || state.asset === 'BTC') updateLiveHeaderPrice(ev.data.price);
+  }
+});
+initDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>
