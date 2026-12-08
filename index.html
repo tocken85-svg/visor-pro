@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>TradeView Pro · VISOR v3 + On-Chain</title>
+  <title>TradeView Pro · VISOR v3 + Operador IA PRO v9</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1106,6 +1106,10 @@
         <span id="hdr-symbol" class="font-bold text-sm text-white tracking-wide">BTCUSDT</span>
         <span id="hdr-market-tag" class="text-[10px] px-1.5 py-0.5 rounded bg-tvBlue/20 text-blue-300 font-semibold">CRIPTO</span>
       </button>
+      <button id="btn-hdr-asset-tag" type="button" title="Añadir o editar etiqueta y nota de este activo" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-[11px] font-semibold text-tvMuted hover:text-white transition max-w-[160px] shrink-0">
+        <span id="hdr-asset-tag-icon" class="font-bold text-amber-300">+</span>
+        <span id="hdr-asset-tag-lbl" class="truncate">Nota</span>
+      </button>
       <div class="hidden sm:flex items-baseline gap-2 pl-1">
         <span id="hdr-price" class="font-mono font-semibold text-sm text-white">--</span>
         <span id="hdr-change" class="font-mono text-xs px-1.5 py-0.5 rounded font-medium">--</span>
@@ -1144,7 +1148,7 @@
         <div id="tools-dropdown" class="hidden fixed w-72 max-h-[82vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
           <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300 border-b border-tvBorder/60">Análisis Avanzado</div>
           <button id="btn-ai-briefing-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-fuchsia-200 border-b border-tvBorder/40">
-            <span class="flex items-center gap-2"><span>✨</span><span class="font-semibold text-white">Panel IA &amp; Estado del Mercado</span></span>
+            <span class="flex items-center gap-2"><span>✨</span><span class="font-semibold text-white">Inteligencia IA PRO</span></span>
             <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold">GEMINI</span>
           </button>
           <button id="btn-defi-liq-v2-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-indigo-200 border-b border-tvBorder/40">
@@ -1375,6 +1379,7 @@
           <button type="button" id="btn-test-sell" class="px-2 py-0.5 rounded bg-red-600/25 hover:bg-red-600/40 border border-red-500/50 text-red-300 font-semibold">▼ Short</button>
           <button type="button" id="btn-test-close-pos" class="px-2 py-0.5 rounded bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText font-semibold">Cerrar</button>
           <select id="test-strategy" title="Estrategia automática de Futuros sobre cada vela" class="bg-tvPanel border border-tvBorder rounded px-1.5 py-0.5 text-[10px] font-mono text-cyan-300 max-w-[230px]">
+            <option value="ia_pro_quant">🤖 IA PRO v9: Motor Cuantitativo Completo</option>
             <option value="fut_smart_sweep" selected>🔥 Fut 1: Sweep + RVOL + Koncorde</option>
             <option value="fut_trend_fvg_ob">🚀 Fut 2: HMA/SMA + FVG/OB + VWAP</option>
             <option value="fut_insilico_exhaust">🎯 Fut 3: InSilico + Z-Score + Keltner</option>
@@ -2982,132 +2987,313 @@
       <iframe id="money-sim-frame" data-src="visor_dinero.html" class="w-full flex-1 border-0 bg-[#0b0e14]"></iframe>
     </div>
   </div>
-  <!-- MODAL PANEL DE INTELIGENCIA IA & ESTADO DEL MERCADO (ESTILO TERMINAL DEFI) -->
-  <div id="ai-briefing-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-[#0b0e14] border border-[#242938] rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      
-      <!-- Cabecera idéntica a la captura -->
-      <div class="px-5 py-4 border-b border-[#1e2436] flex flex-wrap items-center justify-between gap-3 bg-[#111520]">
+  <!-- MODAL PANEL DE INTELIGENCIA IA PRO (CONFLUENCIA + SETUPS + CHAT) -->
+  <div id="ai-briefing-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#0b0e14] border border-[#2a3147] rounded-2xl w-full max-w-6xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+
+      <!-- Cabecera -->
+      <div class="px-5 py-3.5 border-b border-[#1e2436] flex flex-wrap items-center justify-between gap-3 bg-[#111520] shrink-0">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span>Panel de Inteligencia IA &amp; Estado del Mercado</span>
-            <span id="ai-hdr-sym-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300">BTCUSDT · 1D</span>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
+            <span>✨ Inteligencia IA PRO &amp; Confluencia Multi-Mercado</span> <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-300">v9 QUANT</span>
+            <span id="aipro-sym-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300">BTCUSDT · 1D</span>
+            <span id="aipro-spot-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">$--</span>
           </h2>
-          <p class="text-xs text-[#8a93a6] mt-0.5">Diagnóstico cuantitativo instantáneo del régimen de liquidez, nivel de Máximo Dolor (Max Pain) y briefing táctico con Gemini IA.</p>
+          <p class="text-[11px] text-[#8a93a6] mt-0.5">Scoreboard real por pilares, detector de trampas, plan de trading ejecutable y chat táctico con Gemini.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="btn-ai-run" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#4f46e5] hover:to-[#7c3aed] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition">
-            <span>✧</span><span>Generar Briefing Táctico con IA (Gemini)</span>
+            <span>✧</span><span id="aipro-run-lbl">Analizar Ahora</span>
           </button>
           <button type="button" id="btn-close-ai-briefing" class="w-8 h-8 rounded-lg bg-[#181d2c] hover:bg-red-500/20 border border-[#242938] text-[#8a93a6] hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
         </div>
       </div>
 
-      <!-- Barra de selección de mercados a analizar + API Key -->
-      <div class="px-5 py-2.5 border-b border-[#1e2436] bg-[#0e121b] flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Barra de modos + mercados + API Key -->
+      <div class="px-5 py-2.5 border-b border-[#1e2436] bg-[#0e121b] space-y-2 text-xs shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="aipro-mode-bar">
+            <span class="text-[11px] font-semibold text-[#8a93a6] mr-1">Modo:</span>
+            <button type="button" data-aimode="briefing" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px]">⚡ Briefing Ejecutivo</button>
+            <button type="button" data-aimode="setup" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🎯 Plan Trading (Setup)</button>
+            <button type="button" data-aimode="traps" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🛡️ Trampas y Riesgos</button>
+            <button type="button" data-aimode="scenarios" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">📅 3 Escenarios</button>
+            <button type="button" id="btn-aipro-operativa" data-aimode="operativa" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/45 font-semibold text-[11px]">⚔️ Operativa</button>
+            <button type="button" id="btn-aipro-spot" data-aimode="spot" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/45 font-semibold text-[11px]">🧱 Spot (3 Tramos)</button>
+            <button type="button" id="btn-aipro-backtest" data-aimode="backtest" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-400/50 font-semibold text-[11px]">🧪 Operador &amp; Backtest</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
+              <option value="auto" selected>Auto (Fallback)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+            <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (AIza...)..." class="w-40 sm:w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2.5 py-1 font-mono text-[11px] text-white" />
+            <button type="button" id="btn-ai-save-key" class="px-2.5 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-emerald-300 font-semibold">Guardar</button>
+            <button type="button" id="btn-ai-copy" title="Copiar informe" class="px-2 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-tvText">📋</button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-semibold text-[#8a93a6] mr-1">Mercados a analizar:</span>
+          <span class="text-[11px] font-semibold text-[#8a93a6] mr-1">Pilares activos:</span>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-cyan-500/50 text-cyan-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-cyan-500" value="technical" checked /><span>📊 Técnico (VISOR v3)</span>
+          </label>
           <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-purple-500/50 text-purple-200 text-[11px]">
-            <input type="checkbox" class="ai-mkt-chk accent-purple-500" value="options" checked />
-            <span>🎯 Opciones (Deribit)</span>
+            <input type="checkbox" class="ai-mkt-chk accent-purple-500" value="options" checked /><span>🎯 Opciones (Deribit)</span>
           </label>
           <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-orange-500/50 text-orange-200 text-[11px]">
-            <input type="checkbox" class="ai-mkt-chk accent-orange-500" value="futures" checked />
-            <span>🔥 Futuros y Liquidaciones</span>
+            <input type="checkbox" class="ai-mkt-chk accent-orange-500" value="futures" checked /><span>🔥 Futuros y Liq</span>
           </label>
           <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-emerald-500/50 text-emerald-200 text-[11px]">
-            <input type="checkbox" class="ai-mkt-chk accent-emerald-500" value="onchain" checked />
-            <span>⛓ On-Chain y Ciclo</span>
-          </label>
-          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-cyan-500/50 text-cyan-200 text-[11px]">
-            <input type="checkbox" class="ai-mkt-chk accent-cyan-500" value="technical" checked />
-            <span>📊 Técnico (VISOR v3)</span>
+            <input type="checkbox" class="ai-mkt-chk accent-emerald-500" value="onchain" checked /><span>⛓ On-Chain</span>
           </label>
           <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-blue-500/50 text-blue-200 text-[11px]">
-            <input type="checkbox" class="ai-mkt-chk accent-blue-500" value="orderbook" checked />
-            <span>📖 Pools Spot</span>
+            <input type="checkbox" class="ai-mkt-chk accent-blue-500" value="orderbook" checked /><span>📖 Pools Spot</span>
           </label>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (opcional)..." class="w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-white" />
-          <button type="button" id="btn-ai-save-key" class="px-2 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-emerald-300 font-semibold">Guardar</button>
-          <button type="button" id="btn-ai-copy" title="Copiar reporte" class="px-2 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-tvText">📋</button>
+          <label class="cursor-pointer select-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151a28] border border-[#242938] hover:border-sky-500/50 text-sky-200 text-[11px]">
+            <input type="checkbox" class="ai-mkt-chk accent-sky-500" value="whales" checked /><span>🐋 Ballenas</span>
+          </label>
         </div>
       </div>
 
       <!-- Cuerpo principal scrollable -->
-      <div class="p-5 overflow-y-auto space-y-4">
-        
-        <!-- 3 TARJETAS SUPERIORES (IDÉNTICAS A LA CAPTURA) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          
-          <!-- Tarjeta 1: ESTADO ACTUAL DEL MERCADO -->
-          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div id="aipro-api-warn" class="hidden px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200 text-xs font-mono"></div>
+
+        <!-- 3 Tarjetas de Confluencia y Plan -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between space-y-2.5">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6]">ESTADO ACTUAL DEL MERCADO</div>
-              <div class="mt-2.5">
-                <span id="ai-regime-badge" class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase bg-red-500/15 border border-red-500/50 text-red-400">
-                  ANALIZANDO...
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#8a93a6]">CONFLUENCIA GLOBAL</span>
+                <span id="aipro-score-num" class="font-mono text-xs font-bold text-white">0 / 100</span>
               </div>
-              <!-- Barra de progreso de riesgo/tensión -->
-              <div class="mt-3 h-2 w-full bg-[#1b2234] rounded-full overflow-hidden">
-                <div id="ai-regime-bar" class="h-full bg-red-400 rounded-full transition-all duration-500" style="width: 75%"></div>
+              <div class="mt-2 flex items-center gap-2 flex-wrap">
+                <span id="aipro-regime-badge" class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase bg-amber-500/15 border border-amber-500/50 text-amber-300">ANALIZANDO...</span>
+                <span id="aipro-conf-pill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#161b29] text-slate-300 border border-[#242938]">Confianza: --%</span>
+              </div>
+              <div class="mt-2.5 h-2 w-full bg-[#1b2234] rounded-full overflow-hidden">
+                <div id="aipro-regime-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 50%"></div>
               </div>
             </div>
-            <p id="ai-regime-desc" class="text-xs text-[#9ca3af] mt-3 leading-relaxed">
-              Evaluando concentración de liquidez, apalancamiento en futuros y estructura técnica...
-            </p>
+            <p id="aipro-regime-desc" class="text-[11px] text-[#9ca3af] leading-relaxed">Evaluando pilares activos...</p>
           </div>
 
-          <!-- Tarjeta 2: MÁXIMO DOLOR (MAX PAIN) -->
-          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
-            <div>
-              <div id="ai-maxpain-title" class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6]">MÁXIMO DOLOR (MAX PAIN)</div>
-              <div id="ai-maxpain-val" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#fbbf24] mt-2 tracking-tight">
-                $--
-              </div>
-              <div id="ai-maxpain-vol" class="text-xs font-mono font-bold text-white mt-2">
-                Volumen / OI pico: --
-              </div>
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#8a93a6]">SETUP TÁCTICO SUGERIDO</span>
+              <span id="aipro-setup-side" class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">LONG</span>
             </div>
-            <div id="ai-maxpain-dist" class="text-xs font-mono text-[#8a93a6] mt-2">
-              Distancia desde Spot: --%
+            <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+              <div class="bg-[#161b29] border border-[#222a3f] rounded-lg px-2.5 py-1.5"><span class="text-[9px] text-blue-300 block">ENTRADA</span><b id="aipro-setup-entry" class="text-white">$--</b></div>
+              <div class="bg-[#161b29] border border-red-500/30 rounded-lg px-2.5 py-1.5"><span class="text-[9px] text-red-400 block">INVALIDACIÓN (SL)</span><b id="aipro-setup-sl" class="text-red-300">$--</b></div>
+              <div class="bg-[#161b29] border border-emerald-500/30 rounded-lg px-2.5 py-1.5"><span class="text-[9px] text-emerald-400 block">OBJETIVO TP1</span><b id="aipro-setup-tp1" class="text-emerald-300">$--</b></div>
+              <div class="bg-[#161b29] border border-amber-500/30 rounded-lg px-2.5 py-1.5"><span class="text-[9px] text-amber-300 block">TP2 · RATIO R:R</span><b id="aipro-setup-tp2" class="text-amber-200">$--</b></div>
             </div>
+            <div id="aipro-setup-size" class="text-[10px] font-mono text-slate-300 bg-[#161b29] border border-[#222a3f] rounded-lg px-2.5 py-1">Riesgo: -- · Tamaño: --</div>
+            <button type="button" id="btn-aipro-plot-rr" class="w-full py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-blue-200 text-[11px] font-semibold transition">📍 Pintar Entrada / SL / TP en el Gráfico</button>
           </div>
 
-          <!-- Tarjeta 3: NIVELES CLAVE DE PRECIO A VIGILAR -->
-          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#8a93a6] mb-2">NIVELES CLAVE DE PRECIO A VIGILAR</div>
-            <div class="space-y-2 font-mono text-xs">
-              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
-                <span class="text-red-400 font-semibold">1. Primer Muro Crítico</span>
-                <span id="ai-lvl-1" class="text-white font-bold">$--</span>
-              </div>
-              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
-                <span class="text-[#fbbf24] font-semibold">2. Nivel Max Pain (Imán)</span>
-                <span id="ai-lvl-2" class="text-white font-bold">$--</span>
-              </div>
-              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161b29] border border-[#222a3f]">
-                <span class="text-blue-400 font-semibold">3. Suelo de Capitulación</span>
-                <span id="ai-lvl-3" class="text-white font-bold">$--</span>
-              </div>
+          <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 flex flex-col justify-between space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#8a93a6]">NIVELES CLAVE &amp; ALERTA DE TRAMPAS</div>
+            <div class="space-y-1.5 font-mono text-[11px]">
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#161b29] border border-[#222a3f]"><span class="text-emerald-400 font-semibold">▲ Resistencia / Techo</span><span id="aipro-lvl-res" class="text-white font-bold">$--</span></div>
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#161b29] border border-[#222a3f]"><span class="text-[#fbbf24] font-semibold">◎ Imán / Equilibrio</span><span id="aipro-lvl-mag" class="text-white font-bold">$--</span></div>
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#161b29] border border-[#222a3f]"><span class="text-red-400 font-semibold">▼ Soporte / Suelo</span><span id="aipro-lvl-sup" class="text-white font-bold">$--</span></div>
             </div>
+            <div id="aipro-trap-alert" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 leading-snug">Sin contradicciones críticas detectadas.</div>
           </div>
-
         </div>
 
-        <!-- CAJA INFERIOR: BRIEFING TÁCTICO DE MERCADO -->
-        <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-5 space-y-3">
+        <!-- MEGA OPERADOR CUANTITATIVO & MOTOR DE BACKTEST (v9) -->
+        <div id="aipro-operator-section" class="bg-[#0f1422] border border-cyan-500/40 rounded-xl p-4 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2436] pb-2.5">
-            <h3 class="text-sm font-bold text-[#a78bfa]">Briefing Táctico de Mercado</h3>
-            <span id="ai-engine-tag" class="font-mono text-[11px] text-[#8a93a6]">Motor Cuantitativo Local (Respaldo Automático)</span>
+            <div>
+              <h3 class="text-sm font-bold text-cyan-300 flex items-center gap-2 flex-wrap">
+                <span>⚡ Operador Cuantitativo LONG/SHORT &amp; Backtest Histórico</span>
+                <span id="op-grade-pill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-500/20 border border-slate-500/40 text-slate-300">CALIDAD: --</span>
+              </h3>
+              <p class="text-[11px] text-[#8a93a6] mt-0.5">Motor multifactorial (SMAs + ADX/DMI + RSI/Div + MACD + Koncorde + InSilico + Sweep/RVOL + Keltner/Bitman) con TP1/TP2/TP3, Break-Even y Trailing Stop.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-op-run-bt" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 transition">▶ Ejecutar Backtest</button>
+              <button type="button" id="btn-op-audit-ai" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-xs font-semibold transition">✨ Auditar con Gemini</button>
+            </div>
           </div>
-          <div id="ai-report-output" class="text-xs sm:text-[13px] text-[#d1d5db] leading-relaxed space-y-3 whitespace-pre-wrap font-sans select-text">
-            Calculando diagnóstico del mercado...
+
+          <!-- Parámetros del Operador y Backtest -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-[11px] font-mono bg-[#0b0e14] border border-[#1f2638] rounded-xl p-2.5">
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">Perfil Señal</label>
+              <select id="op-bt-profile" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-white">
+                <option value="conservative">Conservador (±36)</option>
+                <option value="balanced" selected>Equilibrado (±26)</option>
+                <option value="aggressive">Agresivo (±18)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">Dirección</label>
+              <select id="op-bt-dir" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-white">
+                <option value="both" selected>LONG + SHORT</option>
+                <option value="long">Solo LONG</option>
+                <option value="short">Solo SHORT</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">SL (× ATR)</label>
+              <select id="op-bt-slatr" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-white">
+                <option value="1.2">1.2× ATR</option>
+                <option value="1.5" selected>1.5× ATR</option>
+                <option value="2.0">2.0× ATR</option>
+                <option value="2.5">2.5× ATR</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">Capital ($)</label>
+              <input id="op-bt-cap" type="number" step="100" value="10000" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">Riesgo / Op (%)</label>
+              <input id="op-bt-risk" type="number" step="0.25" min="0.25" max="10" value="1.5" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-[#8a93a6] block font-sans mb-0.5">Apalanc. Máx</label>
+              <select id="op-bt-lev" class="w-full bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 text-[11px] text-amber-300">
+                <option value="1">1× Spot</option>
+                <option value="2">2× Fut</option>
+                <option value="3" selected>3× Fut</option>
+                <option value="5">5× Fut</option>
+              </select>
+            </div>
+            <div class="flex flex-col justify-center gap-1 col-span-2">
+              <label class="flex items-center gap-1.5 text-[10px] font-sans text-emerald-300 cursor-pointer">
+                <input id="op-bt-be" type="checkbox" class="accent-emerald-500" checked />
+                <span>SL a Break-Even en TP1 (40%)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-sans text-cyan-300 cursor-pointer">
+                <input id="op-bt-trail" type="checkbox" class="accent-cyan-500" checked />
+                <span>Trailing ATR tras TP2 (Runner 25%)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Ficha de Orden Ejecutable Actual (TP1 / TP2 / TP3 / SL / Sizing) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 font-mono text-[11px]">
+            <div class="lg:col-span-5 bg-[#0b0e14] border border-[#1f2638] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-sans font-bold uppercase text-[#8a93a6]">ORDEN ACTUAL DEL OPERADOR</span>
+                <span id="op-live-side" class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-500/20 text-slate-300">EN ESPERA</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="bg-[#151a28] rounded-lg px-2 py-1.5"><span class="text-[9px] text-blue-300 block">ENTRADA ÓPTIMA</span><b id="op-live-entry" class="text-white">--</b></div>
+                <div class="bg-[#151a28] rounded-lg px-2 py-1.5 border border-red-500/25"><span class="text-[9px] text-red-400 block">STOP LOSS (SL)</span><b id="op-live-sl" class="text-red-300">--</b></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="bg-[#151a28] rounded-lg px-2 py-1.5 border border-emerald-500/25"><span class="text-[9px] text-emerald-400 block">TP1 (40%·BE)</span><b id="op-live-tp1" class="text-emerald-300 text-[10px]">--</b></div>
+                <div class="bg-[#151a28] rounded-lg px-2 py-1.5 border border-cyan-500/25"><span class="text-[9px] text-cyan-300 block">TP2 (35%)</span><b id="op-live-tp2" class="text-cyan-200 text-[10px]">--</b></div>
+                <div class="bg-[#151a28] rounded-lg px-2 py-1.5 border border-amber-500/25"><span class="text-[9px] text-amber-300 block">TP3 (25%)</span><b id="op-live-tp3" class="text-amber-200 text-[10px]">--</b></div>
+              </div>
+              <div id="op-live-meta" class="text-[10px] font-sans text-[#9ca3af] leading-snug pt-0.5">Pulsa "▶ Ejecutar Backtest" o "Analizar Ahora" para generar la orden y el historial.</div>
+            </div>
+
+            <!-- KPIs Backtest + Curva de Capital -->
+            <div class="lg:col-span-7 bg-[#0b0e14] border border-[#1f2638] rounded-xl p-3 space-y-2">
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Retorno Neto</div>
+                  <div id="op-bt-ret" class="text-xs font-bold text-white">--</div>
+                </div>
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Acierto</div>
+                  <div id="op-bt-wr" class="text-xs font-bold text-emerald-300">--</div>
+                </div>
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Profit Factor</div>
+                  <div id="op-bt-pf" class="text-xs font-bold text-cyan-300">--</div>
+                </div>
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Max DD</div>
+                  <div id="op-bt-dd" class="text-xs font-bold text-red-300">--</div>
+                </div>
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Ops (L / S)</div>
+                  <div id="op-bt-ops" class="text-xs font-bold text-white">--</div>
+                </div>
+                <div class="bg-[#151a28] rounded-lg p-1.5">
+                  <div class="text-[9px] font-sans text-[#8a93a6]">Expectativa</div>
+                  <div id="op-bt-exp" class="text-xs font-bold text-amber-300">--</div>
+                </div>
+              </div>
+              <div class="w-full h-36 relative bg-[#090c12] border border-[#1f2638] rounded-lg overflow-hidden">
+                <canvas id="op-bt-equity-canvas" class="w-full h-full"></canvas>
+              </div>
+              <div id="op-bt-split-bar" class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#9ca3af]">
+                <span id="op-bt-long-stats" class="text-emerald-300">LONG: --</span>
+                <span id="op-bt-short-stats" class="text-red-300">SHORT: --</span>
+                <span id="op-bt-final-eq" class="text-white font-bold">Capital Final: --</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de últimas operaciones del Backtest -->
+          <div class="bg-[#0b0e14] border border-[#1f2638] rounded-xl overflow-hidden">
+            <div class="px-3 py-1.5 bg-[#151a28] border-b border-[#1f2638] flex items-center justify-between text-[10px]">
+              <span class="font-bold text-white uppercase tracking-wider">Historial de Operaciones del Backtest (más recientes arriba)</span>
+              <span id="op-bt-sample-info" class="font-mono text-[#8a93a6]">0 operaciones</span>
+            </div>
+            <div class="grid grid-cols-12 gap-1 px-3 py-1.5 bg-[#111520] border-b border-[#1f2638] text-[9px] font-bold text-[#8a93a6] uppercase">
+              <div class="col-span-2">Fecha Ent.</div>
+              <div class="col-span-1">Lado</div>
+              <div class="col-span-1 text-right">Score</div>
+              <div class="col-span-2 text-right">Entrada</div>
+              <div class="col-span-2 text-right">Salida</div>
+              <div class="col-span-1 text-center">Cierre</div>
+              <div class="col-span-1 text-right">PnL %</div>
+              <div class="col-span-2 text-right">Capital ($)</div>
+            </div>
+            <div id="op-bt-trades-list" class="max-h-44 overflow-y-auto divide-y divide-[#1f2638]/60 font-mono text-[10px]">
+              <div class="p-3 text-center font-sans text-[#8a93a6]">Pulsa <b>▶ Ejecutar Backtest</b> para simular las operaciones LONG y SHORT del motor IA sobre las velas cargadas.</div>
+            </div>
           </div>
         </div>
 
+        <!-- Scoreboard por Pilar -->
+        <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">📊 Desglose de Confluencia por Pilar Activo</span>
+            <span id="aipro-pillars-summary" class="font-mono text-[11px] text-[#8a93a6]">--</span>
+          </div>
+          <div id="aipro-pillars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Informe Táctico -->
+        <div class="bg-[#111520] border border-[#1f2638] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2436] pb-2.5">
+            <h3 id="aipro-report-title" class="text-sm font-bold text-[#a78bfa]">Briefing Táctico de Mercado</h3>
+            <span id="ai-engine-tag" class="font-mono text-[11px] text-[#8a93a6]">Motor Cuantitativo PRO</span>
+          </div>
+          <div id="ai-report-output" class="text-xs sm:text-[13px] text-[#d1d5db] leading-relaxed whitespace-pre-wrap font-sans select-text">Calculando análisis profundo...</div>
+        </div>
+
+        <!-- Chat Táctico -->
+        <div class="bg-[#111520] border border-indigo-500/30 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-300">💬 Pregunta al Estratega IA sobre este gráfico</span>
+            <div class="flex flex-wrap gap-1.5 text-[10px]">
+              <button type="button" data-aiq="¿Es buen punto para entrar ahora o mejor esperar retroceso?" class="aipro-quick-q px-2 py-1 rounded bg-[#161b29] hover:bg-indigo-600/25 border border-[#242938] text-slate-300">¿Entrar o esperar?</button>
+              <button type="button" data-aiq="¿Dónde están las trampas de liquidez y barridos de stops más probables?" class="aipro-quick-q px-2 py-1 rounded bg-[#161b29] hover:bg-indigo-600/25 border border-[#242938] text-slate-300">¿Dónde hay trampa?</button>
+              <button type="button" data-aiq="Dame un plan conservador con gestión de riesgo al 1% de cuenta." class="aipro-quick-q px-2 py-1 rounded bg-[#161b29] hover:bg-indigo-600/25 border border-[#242938] text-slate-300">Plan conservador 1%</button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="aipro-chat-input" type="text" placeholder="Ej: ¿Qué invalida el escenario alcista en 4h?..." class="flex-1 bg-[#0b0e14] border border-[#242938] focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none select-text" />
+            <button type="button" id="btn-aipro-chat-send" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">Preguntar</button>
+          </div>
+          <div id="aipro-chat-output" class="hidden bg-[#0b0e14] border border-[#1f2638] rounded-xl p-3 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap select-text"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3514,6 +3700,50 @@
   </main>
     </div>
   </div>
+    <!-- MODAL ETIQUETA Y NOTA RÁPIDA POR ACTIVO -->
+  <div id="asset-tag-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-tvPanel border border-tvBorder rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-tvBorder flex items-center justify-between gap-2 bg-[#161b29]">
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-white flex items-center gap-1.5 truncate">
+            <span>🏷️</span>
+            <span>Etiqueta y Nota · <span id="atag-modal-sym" class="text-amber-300 font-mono">MSTR</span></span>
+          </h2>
+          <p id="atag-modal-sub" class="text-[11px] text-tvMuted truncate">Información personalizada del activo</p>
+        </div>
+        <button type="button" id="btn-close-atag" class="text-tvMuted hover:text-white text-lg px-1">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="atag-label-input" class="font-semibold text-white">Etiqueta corta (visible en la lista)</label>
+            <span class="text-[10px] text-tvMuted">Opcional · máx 24 car.</span>
+          </div>
+          <input id="atag-label-input" type="text" maxlength="24" placeholder="Ej. Proxy BTC, Soporte $120, Resultados..." class="w-full bg-tvBg border border-tvBorder focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none select-text" />
+          <div class="flex items-center gap-1.5 pt-0.5" id="atag-color-picker">
+            <span class="text-[10px] text-tvMuted mr-1">Color:</span>
+            <button type="button" data-atag-col="amber" class="atag-col-btn w-5 h-5 rounded-full bg-amber-400 ring-2 ring-white" title="Ámbar"></button>
+            <button type="button" data-atag-col="blue" class="atag-col-btn w-5 h-5 rounded-full bg-blue-400" title="Azul"></button>
+            <button type="button" data-atag-col="emerald" class="atag-col-btn w-5 h-5 rounded-full bg-emerald-400" title="Verde"></button>
+            <button type="button" data-atag-col="rose" class="atag-col-btn w-5 h-5 rounded-full bg-rose-400" title="Rojo"></button>
+            <button type="button" data-atag-col="purple" class="atag-col-btn w-5 h-5 rounded-full bg-purple-400" title="Morado"></button>
+            <button type="button" data-atag-col="cyan" class="atag-col-btn w-5 h-5 rounded-full bg-cyan-400" title="Cian"></button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="atag-note-input" class="font-semibold text-white block">Nota / Información detallada</label>
+          <textarea id="atag-note-input" rows="6" placeholder="Escribe lo que quieras recordar sobre este activo: tesis, niveles, fechas de resultados, tramos de compra, catalizadores..." class="w-full bg-tvBg border border-tvBorder focus:border-tvBlue rounded-lg p-2.5 text-xs text-tvText focus:outline-none resize-y select-text"></textarea>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-tvBorder bg-[#111520] flex items-center justify-between gap-2 text-xs">
+        <button type="button" id="btn-atag-delete" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 font-semibold">🗑 Borrar</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-atag-cancel" class="px-3 py-1.5 rounded-lg bg-tvHover hover:bg-[#272f45] text-tvMuted hover:text-white font-semibold">Cancelar</button>
+          <button type="button" id="btn-atag-save" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
 
   <script>
@@ -3537,6 +3767,7 @@
       CACHE: 'tvpro_v3_cache',
       PINE_INDS: 'tvpro_v3_pine_inds',
       NOTES: 'tvpro_v3_notes',
+      TAGS: 'tvpro_v3_tags',
       LIQ_POOLS: 'tvpro_v3_liq_pools',
       RISK_SIM: 'tvpro_v3_risk_sim'
     };
@@ -3738,6 +3969,7 @@
       pineResults: [],
       editingPineId: null,
       notesBySymbol: loadStorage(STORAGE_KEYS.NOTES, {}),
+      tagsBySymbol: loadStorage(STORAGE_KEYS.TAGS, {}),
       liqPoolsBySymbol: loadStorage(STORAGE_KEYS.LIQ_POOLS, {}),
       liq: {
         showHeatmap: false,
@@ -5305,6 +5537,9 @@
         updateHeaderPrice();
         setOverlay(false);
         renderAllCharts();
+        if (document.getElementById('ai-briefing-modal') && !document.getElementById('ai-briefing-modal').classList.contains('hidden')) {
+          if (typeof window.__tvproSyncAiModalHeader === 'function') window.__tvproSyncAiModalHeader();
+        }
         if (state.liq.showHeatmap) computeLiquidationMap();
       } catch (err) {
         if (err.code === 'NO_TD_KEY') {
@@ -8734,11 +8969,32 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         const tagCls = showAsBtc ? 'bg-amber-500/20 text-amber-300' : w.market === 'macro' ? 'bg-emerald-500/20 text-emerald-300' : w.market === 'crypto' ? 'bg-tvBlue/20 text-blue-300' : 'bg-amber-500/20 text-amber-300';
         const tagTxt = showAsBtc ? '₿ BTC' : w.market === 'macro' ? 'MACRO' : w.market === 'crypto' ? 'USDT' : 'BOLSA';
 
+        const uTag = (state.tagsBySymbol && state.tagsBySymbol[w.symbol]) || null;
+        const uNote = ((state.notesBySymbol && state.notesBySymbol[w.symbol]) || '').trim();
+        const hasInfo = !!(uTag && uTag.label) || !!uNote;
+        const colMap = {
+          amber: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+          blue: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+          emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+          rose: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+          purple: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+          cyan: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+        };
+        const uColCls = colMap[(uTag && uTag.color) || 'amber'] || colMap.amber;
+        const tipParts = [];
+        if (uTag && uTag.label) tipParts.push('🏷️ ' + uTag.label);
+        if (uNote) tipParts.push(uNote.slice(0, 140) + (uNote.length > 140 ? '…' : ''));
+        const tagTooltip = hasInfo ? tipParts.join(' — ') : `Añadir etiqueta o nota a ${w.symbol}`;
+        const tagBtnHtml = hasInfo
+          ? `<button type="button" data-wl-tag="${w.symbol}" title="${escapeHtml(tagTooltip)}" class="inline-flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded border ${uColCls} font-semibold max-w-[110px] truncate hover:brightness-125"><span>${uTag && uTag.label ? '🏷' : '📝'}</span><span class="truncate">${escapeHtml((uTag && uTag.label) ? uTag.label : 'Nota')}</span></button>`
+          : `<button type="button" data-wl-tag="${w.symbol}" title="${escapeHtml(tagTooltip)}" class="inline-flex items-center justify-center w-4 h-4 rounded bg-tvBg hover:bg-amber-500/25 border border-tvBorder hover:border-amber-400/60 text-[11px] leading-none font-bold text-tvMuted hover:text-amber-300 transition">+</button>`;
+
         return `<div data-wl-sym="${w.symbol}" class="flex items-center justify-between px-2.5 py-2 cursor-pointer transition ${active ? 'bg-tvBlue/15 border-l-2 border-tvBlue' : 'hover:bg-tvHover/60'}">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
+          <div class="min-w-0 pr-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-xs text-white">${escapeHtml(dispSym)}</span>
               <span class="text-[9px] px-1 rounded ${tagCls}">${tagTxt}</span>
+              ${tagBtnHtml}
             </div>
             <div class="text-[10px] text-tvMuted truncate">${escapeHtml(w.name || w.symbol)}</div>
           </div>
@@ -8754,9 +9010,15 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
 
       box.querySelectorAll('[data-wl-sym]').forEach((el) => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('[data-wl-del]')) return;
+          if (e.target.closest('[data-wl-del]') || e.target.closest('[data-wl-tag]')) return;
           const w = state.watchlist.find((x) => x.symbol === el.dataset.wlSym);
           if (w) loadSymbolData(w.symbol, w.market, state.tf);
+        });
+      });
+      box.querySelectorAll('[data-wl-tag]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof openAssetTagModal === 'function') openAssetTagModal(btn.dataset.wlTag);
         });
       });
       box.querySelectorAll('[data-wl-del]').forEach((btn) => {
@@ -9107,6 +9369,7 @@ ${msg}`);
         onchain: state.onchain,
         pineIndicators: state.pineIndicators,
         notesBySymbol: state.notesBySymbol,
+        tagsBySymbol: state.tagsBySymbol,
         liqPoolsBySymbol: state.liqPoolsBySymbol,
         riskSim: state.riskSim
       };
@@ -9121,6 +9384,7 @@ ${msg}`);
       if (data.onchain && Array.isArray(data.onchain.metrics)) state.onchain = data.onchain;
       if (Array.isArray(data.pineIndicators)) state.pineIndicators = data.pineIndicators;
       if (data.notesBySymbol && typeof data.notesBySymbol === 'object') state.notesBySymbol = data.notesBySymbol;
+      if (data.tagsBySymbol && typeof data.tagsBySymbol === 'object') state.tagsBySymbol = data.tagsBySymbol;
       if (data.liqPoolsBySymbol && typeof data.liqPoolsBySymbol === 'object') state.liqPoolsBySymbol = data.liqPoolsBySymbol;
       if (data.riskSim && typeof data.riskSim === 'object') state.riskSim = Object.assign(state.riskSim, data.riskSim);
       saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
@@ -9131,6 +9395,7 @@ ${msg}`);
       saveStorage(STORAGE_KEYS.ONCHAIN, state.onchain);
       saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
       saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol);
+      saveStorage(STORAGE_KEYS.TAGS, state.tagsBySymbol);
       saveStorage(STORAGE_KEYS.LIQ_POOLS, state.liqPoolsBySymbol);
       saveStorage(STORAGE_KEYS.RISK_SIM, state.riskSim);
       updateOnChainHeaderBadge();
@@ -11385,6 +11650,7 @@ ${msg}`);
       const curNote = (state.notesBySymbol && state.notesBySymbol[sym]) || '';
       if (area && document.activeElement !== area) area.value = curNote;
       if (dot) dot.classList.toggle('hidden', !curNote.trim());
+      if (typeof updateHeaderAssetTag === 'function') updateHeaderAssetTag();
       updateRiskSimUI();
     }
 
@@ -11976,6 +12242,7 @@ ${msg}`);
         saveStorage(STORAGE_KEYS.ONCHAIN, state.onchain);
         saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
         saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol);
+        saveStorage(STORAGE_KEYS.TAGS, state.tagsBySymbol);
         saveStorage(STORAGE_KEYS.LIQ_POOLS, state.liqPoolsBySymbol);
         saveStorage(STORAGE_KEYS.RISK_SIM, state.riskSim);
         showToast('Guardado en este navegador ✓', 'ok');
@@ -12083,6 +12350,8 @@ ${msg}`);
         noteSaveTimer = setTimeout(() => {
           saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol);
           document.getElementById('notes-saved-status').textContent = 'Guardado';
+          if (typeof updateHeaderAssetTag === 'function') updateHeaderAssetTag();
+          renderWatchlist();
         }, 250);
       });
       document.getElementById('btn-clear-symbol-note').onclick = () => {
@@ -12090,6 +12359,7 @@ ${msg}`);
         delete state.notesBySymbol[state.symbol];
         saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol);
         renderNotesPanel();
+        renderWatchlist();
       };
       document.getElementById('rr-show-chart').onchange = (e) => {
         state.riskSim.enabled = e.target.checked;
@@ -12667,6 +12937,12 @@ ${msg}`);
         const konAz = ind.konAzul ? ind.konAzul[i] : 0;
 
         // === ESTRATEGIA FUTUROS 1: Sweep de Liquidez + RVOL + Koncorde + RSI ===
+        if (strat === 'ia_pro_quant' && typeof window.__tvproEvalQuantBar === 'function') {
+          const ev = window.__tvproEvalQuantBar(i, { minScore: 26 });
+          if (ev && ev.signal === 'long') return { dir: 1, reason: 'IA PRO +' + ev.score };
+          if (ev && ev.signal === 'short') return { dir: -1, reason: 'IA PRO ' + ev.score };
+          return null;
+        }
         if (strat === 'fut_smart_sweep') {
           let pHi = -Infinity, pLo = Infinity;
           for (let j = i - 20; j < i; j++) { if (c[j].h > pHi) pHi = c[j].h; if (c[j].l < pLo) pLo = c[j].l; }
@@ -13032,284 +13308,1546 @@ ${msg}`);
   <script>
     (function initAiBriefingPanel() {
       const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
+      const AI_MODEL_STORAGE = 'tvpro_v3_gemini_model';
+      const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      let currentMode = 'briefing';
+      let lastAnalysis = null;
+      let isGenerating = false;
 
       function getGeminiKey() {
+        const inpVal = (document.getElementById('ai-gemini-key')?.value || '').trim();
+        if (inpVal) {
+          try { localStorage.setItem(AI_KEY_STORAGE, inpVal); } catch (e) {}
+          return inpVal;
+        }
         try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function getSelectedModelOrder() {
+        const selVal = (document.getElementById('ai-gemini-model')?.value || '').trim();
+        let saved = selVal;
+        if (!saved) {
+          try { saved = (localStorage.getItem(AI_MODEL_STORAGE) || 'auto').trim(); } catch (e) { saved = 'auto'; }
+        }
+        if (saved && saved !== 'auto') {
+          return [saved, ...DEFAULT_MODELS.filter((m) => m !== saved)];
+        }
+        return DEFAULT_MODELS.slice();
       }
 
       function getSelectedScopes() {
         return Array.from(document.querySelectorAll('.ai-mkt-chk:checked')).map((el) => el.value);
       }
 
-      function analyzeMarketsData(scopes) {
-        const c = state.candles || [];
-        const last = c.length ? c[c.length - 1] : null;
-        const spot = last ? last.c : 0;
-        const ind = state.ind || {};
-        const i = c.length - 1;
+      function getActiveBaseAsset() {
+        const sym = String(state.symbol || '').toUpperCase();
+        if (sym.endsWith('USDT')) return sym.slice(0, -4);
+        if (sym.endsWith('BTC') && sym.length > 3) return sym.slice(0, -3);
+        return sym;
+      }
 
-        // Datos Técnicos
-        const trendNum = ind.trendArr ? ind.trendArr[i] : 0;
-        const trendStr = trendNum === 1 ? 'ALCISTA' : trendNum === -1 ? 'BAJISTA' : 'NEUTRAL';
-        const rsiVal = (ind.rsi && ind.rsi[i] != null) ? ind.rsi[i] : 50;
-        const bvolVal = (ind.bvolPct && ind.bvolPct[i] != null) ? ind.bvolPct[i] : 50;
-        const poc = ind.vp ? ind.vp.poc : spot;
-        const val = ind.vp ? ind.vp.val : spot * 0.94;
-        const vah = ind.vp ? ind.vp.vah : spot * 1.06;
-        const supIns = (ind.sup && ind.sup[i]) ? ind.sup[i] : val;
-        const resIns = (ind.res && ind.res[i]) ? ind.res[i] : vah;
+      function isOptionsSupportedForSymbol() {
+        const base = getActiveBaseAsset();
+        return state.market === 'crypto' && (base === 'BTC' || base === 'ETH');
+      }
 
-        // Datos Opciones Deribit
-        const opt = state.options || {};
-        const optMaxPain = opt.maxPain || null;
-        const optCallWall = opt.callWall ? opt.callWall.strike : null;
-        const optPutWall = opt.putWall ? opt.putWall.strike : null;
-        const optOiTotal = opt.totalOiCoins || 0;
+      function fmtVal(p) {
+        if (p == null || !isFinite(p)) return '--';
+        const sym = String(state.symbol || '').toUpperCase();
+        if (state.market === 'macro' || sym === 'USDT.D' || sym === 'USDC.D' || sym.startsWith('TOTAL')) {
+          if (typeof formatMacroVal === 'function') return formatMacroVal(sym, p);
+          return sym.endsWith('.D') ? p.toFixed(2) + '%' : '$' + p.toFixed(1) + 'B';
+        }
+        const isBtcQ = (typeof isDirectBtcPair === 'function' && isDirectBtcPair(sym)) || (state.quoteUnit === 'BTC' && sym !== 'BTCUSDT');
+        return (isBtcQ ? '₿' : '$') + formatPrice(p);
+      }
 
-        // Datos Futuros y Liquidaciones
+      function buildOperativaPlan(d) {
+        const spot = d.spot || 0;
+        const atr = d.atr || (spot * 0.02);
+        const opt = d.optionsValid ? (state.options || {}) : {};
         const liq = state.liq || {};
-        const buckets = liq.buckets || [];
-        const longBuckets = buckets.filter((b) => b.side === 'long' && b.price < spot).sort((a, b) => b.total - a.total);
-        const shortBuckets = buckets.filter((b) => b.side === 'short' && b.price > spot).sort((a, b) => b.total - a.total);
-        const topLongPool = longBuckets[0] || null;
-        const topShortPool = shortBuckets[0] || null;
+        const ob = state.orderBook || {};
+        const ind = state.ind || {};
+        const i = (state.candles || []).length - 1;
+        const ocSum = typeof computeOnChainSummary === 'function' ? computeOnChainSummary() : { avg: null, phase: { short: 'Sin datos' } };
         const fundM = (state.onchain?.metrics || []).find((m) => m.id === 'funding');
         const oiM = (state.onchain?.metrics || []).find((m) => m.id === 'oi');
-        const fundingVal = fundM?.value != null ? Number(fundM.value) : 0.01;
-        const oiBillions = oiM?.value != null ? Number(oiM.value) : (liq.oiUsd ? liq.oiUsd / 1e9 : 0);
+        const fundingVal = (fundM && fundM.value != null && isFinite(Number(fundM.value))) ? Number(fundM.value) : null;
+        const oiBillions = (oiM && oiM.value != null && isFinite(Number(oiM.value)))
+          ? Number(oiM.value)
+          : (liq.oiUsd ? liq.oiUsd / 1e9 : null);
 
-        // Cascada estimada si cae -10% y -20%
-        const drop10Price = spot * 0.90;
-        const drop20Price = spot * 0.80;
-        const liq10Usd = buckets.filter((b) => b.side === 'long' && b.price >= drop10Price && b.price <= spot).reduce((s, b) => s + b.total, 0);
-        const liq20Usd = buckets.filter((b) => b.side === 'long' && b.price >= drop20Price && b.price <= spot).reduce((s, b) => s + b.total, 0);
+        const dirScore = d.avgScore;
+        const isWait = !d.validPillarsCount || Math.abs(dirScore) < 15;
+        const isLong = dirScore >= 0;
+        const side = isWait ? 'wait' : (isLong ? 'long' : 'short');
+        const sideLbl = isWait ? 'ESPERAR / RANGO' : (isLong ? 'LONG (COMPRA)' : 'SHORT (VENTA)');
 
-        // Datos On-Chain
-        const ocSum = typeof computeOnChainSummary === 'function' ? computeOnChainSummary() : { avg: null, phase: { short: 'N/D', label: 'SIN DATOS' } };
-        const rp = state.onchain?.realizedPrices || {};
+        const callWall = (d.optionsValid && opt.callWall?.strike && isFinite(opt.callWall.strike)) ? Number(opt.callWall.strike) : null;
+        const putWall = (d.optionsValid && opt.putWall?.strike && isFinite(opt.putWall.strike)) ? Number(opt.putWall.strike) : null;
+        const maxPain = (d.optionsValid && opt.maxPain && isFinite(opt.maxPain)) ? Number(opt.maxPain) : null;
+        const vpPoc = (ind.vp && isFinite(ind.vp.poc)) ? Number(ind.vp.poc) : null;
+        const vpVal = (ind.vp && isFinite(ind.vp.val)) ? Number(ind.vp.val) : null;
+        const vpVah = (ind.vp && isFinite(ind.vp.vah)) ? Number(ind.vp.vah) : null;
+        const insSup = (i >= 0 && ind.sup && isFinite(ind.sup[i])) ? Number(ind.sup[i]) : null;
+        const insRes = (i >= 0 && ind.res && isFinite(ind.res[i])) ? Number(ind.res[i]) : null;
+        const topBuyPool = ob.buyPools?.[0]?.price && isFinite(ob.buyPools[0].price) ? Number(ob.buyPools[0].price) : null;
+        const topSellPool = ob.sellPools?.[0]?.price && isFinite(ob.sellPools[0].price) ? Number(ob.sellPools[0].price) : null;
 
-        // Pools Spot
-        const ob = state.orderBook || {};
-        const topBuySpot = (ob.buyPools || [])[0] || null;
-        const topSellSpot = (ob.sellPools || [])[0] || null;
+        let entry, sl, tp1, tp2, invalidationPrice, invalidationNote;
 
-        // Determinar Max Pain / Imán principal según mercados marcados
-        let maxPainPrice = spot * 0.95;
-        let maxPainVolStr = '--';
-        let maxPainSource = 'Técnico / Volume Profile';
+        if (isLong) {
+          const rawEntry = spot - atr * 0.35;
+          const supportRef = [vpVal, insSup, topBuyPool, putWall].filter((p) => p && p > 0 && p < spot && p >= spot - atr * 1.6);
+          entry = supportRef.length ? Math.max(rawEntry, Math.min(...supportRef)) : Math.max(1e-8, rawEntry);
 
-        if (scopes.includes('options') && optMaxPain) {
-          maxPainPrice = optMaxPain;
-          maxPainVolStr = `${formatVol(optOiTotal)} ${opt.currency || 'BTC'} OI`;
-          maxPainSource = 'Opciones Deribit';
-        } else if (scopes.includes('futures') && topLongPool) {
-          maxPainPrice = topLongPool.price;
-          maxPainVolStr = `$${formatVol(topLongPool.total)}`;
-          maxPainSource = 'Liquidaciones Futuros';
-        } else if (ind.vp) {
-          maxPainPrice = poc;
-          maxPainVolStr = `POC Volumen`;
-          maxPainSource = 'Volume Profile';
+          const floorRef = [insSup, vpVal, putWall].filter((p) => p && p > 0 && p < entry);
+          const candidateSl = entry - atr * 1.35;
+          sl = floorRef.length ? Math.max(1e-8, Math.min(candidateSl, Math.max(...floorRef) - atr * 0.25)) : Math.max(1e-8, candidateSl);
+          if (sl >= entry) sl = Math.max(1e-8, entry * 0.975);
+
+          const riskDist = Math.max(atr * 0.4, entry - sl);
+          const ups1 = [vpPoc, maxPain, vpVah].filter((p) => p && p > entry + riskDist * 0.8);
+          tp1 = ups1.length ? Math.min(entry + riskDist * 1.8, Math.min(...ups1)) : (entry + riskDist * 1.5);
+          if (tp1 <= entry) tp1 = entry + riskDist * 1.5;
+
+          const ups2 = [callWall, insRes, vpVah].filter((p) => p && p > tp1 + riskDist * 0.5);
+          tp2 = ups2.length ? Math.max(entry + riskDist * 2.4, Math.min(...ups2)) : (entry + riskDist * 2.8);
+          if (tp2 <= tp1) tp2 = tp1 + riskDist * 1.2;
+
+          invalidationPrice = sl;
+          invalidationNote = `Cierre de vela en ${d.tf} por debajo de ${fmtVal(sl)} o pérdida de soporte con volumen.`;
+        } else {
+          const rawEntry = spot + atr * 0.35;
+          const resRef = [vpVah, insRes, topSellPool, callWall].filter((p) => p && p > spot && p <= spot + atr * 1.6);
+          entry = resRef.length ? Math.min(rawEntry, Math.max(...resRef)) : rawEntry;
+
+          // FIX v7: En SHORT el Stop Loss debe colocarse POR ENCIMA de la resistencia inmediata + margen ATR
+          const ceilRef = [insRes, vpVah, callWall].filter((p) => p && p > entry);
+          const candidateSl = entry + atr * 1.35;
+          sl = ceilRef.length ? Math.max(candidateSl, Math.min(...ceilRef) + atr * 0.25) : candidateSl;
+          if (sl <= entry) sl = entry * 1.025;
+
+          const riskDist = Math.max(atr * 0.4, sl - entry);
+          const dns1 = [vpPoc, maxPain, vpVal].filter((p) => p && p < entry - riskDist * 0.8);
+          tp1 = dns1.length ? Math.max(1e-8, Math.max(entry - riskDist * 1.8, Math.max(...dns1))) : Math.max(1e-8, entry - riskDist * 1.5);
+          if (tp1 >= entry) tp1 = Math.max(1e-8, entry - riskDist * 1.5);
+
+          const dns2 = [putWall, insSup, vpVal].filter((p) => p && p < tp1 - riskDist * 0.5);
+          tp2 = dns2.length ? Math.max(1e-8, Math.min(entry - riskDist * 2.4, Math.max(...dns2))) : Math.max(1e-8, entry - riskDist * 2.8);
+          if (tp2 >= tp1) tp2 = Math.max(1e-8, tp1 - riskDist * 1.2);
+
+          invalidationPrice = sl;
+          invalidationNote = `Cierre de vela en ${d.tf} por encima de ${fmtVal(sl)} o ruptura alcista limpia de resistencia.`;
         }
 
-        const distMaxPainPct = spot > 0 ? ((maxPainPrice - spot) / spot) * 100 : 0;
+        const riskDist = Math.max(1e-8, Math.abs(entry - sl));
+        const rr1 = Math.abs(tp1 - entry) / riskDist;
+        const rr2 = Math.abs(tp2 - entry) / riskDist;
+        const slPct = ((Math.abs(entry - sl) / (entry || 1)) * 100).toFixed(2);
+        const tp1Pct = ((Math.abs(tp1 - entry) / (entry || 1)) * 100).toFixed(2);
+        const tp2Pct = ((Math.abs(tp2 - entry) / (entry || 1)) * 100).toFixed(2);
 
-        // 3 Niveles clave dinámicos
-        const lvl1 = (scopes.includes('futures') && longBuckets.length)
-          ? (longBuckets.find((b) => b.price >= spot * 0.94)?.price || longBuckets[0].price)
-          : (scopes.includes('orderbook') && topBuySpot ? topBuySpot.price : Math.min(spot * 0.97, supIns || val));
+        // Posición sugerida vinculada al Simulador de Riesgo
+        const cap = Number(state.riskSim?.capital) || 10000;
+        const rPct = Number(state.riskSim?.riskPct) || 1;
+        const riskUsd = cap * (rPct / 100);
+        const posUnits = riskDist > 0 ? (riskUsd / riskDist) : 0;
+        const posUsd = posUnits * entry;
 
-        const lvl2 = maxPainPrice;
+        // Plan de acumulación SPOT en 3 tramos escalonados (30% / 35% / 35%)
+        const t1 = Math.max(1e-8, spot - atr * 0.4);
+        const supPoolMid = [vpVal, insSup, topBuyPool, putWall].filter((p) => p && p > 0 && p < t1);
+        const t2 = supPoolMid.length ? Math.max(1e-8, Math.max(...supPoolMid)) : Math.max(1e-8, spot - atr * 1.35);
+        const t3 = Math.max(1e-8, Math.min(t2 - atr * 1.1, spot - atr * 2.6));
+        const avgSpotEntry = t1 * 0.30 + t2 * 0.35 + t3 * 0.35;
+        const tranches = [
+          { n: 1, weightPct: 30, price: t1, note: 'Primer apoyo / retroceso corto (-0.4 ATR)' },
+          { n: 2, weightPct: 35, price: t2, note: 'Soporte estructural (VAL / InSilico / Pool)' },
+          { n: 3, weightPct: 35, price: t3, note: 'Capitulación / barrido profundo (-2.6 ATR)' }
+        ];
 
-        const lvl3 = (scopes.includes('options') && optPutWall)
-          ? optPutWall
-          : (rp.global && rp.global > 0 ? rp.global : Math.min(lvl1 * 0.88, drop20Price));
+        const triggerLong = d.keyRes;
+        const triggerShort = d.keySup;
 
-        // Calcular Régimen de Riesgo / Estado del Mercado
-        let riskScore = 45;
-        if (trendNum === -1) riskScore += 18;
-        if (rsiVal < 38 || rsiVal > 72) riskScore += 12;
-        if (Math.abs(fundingVal) > 0.025) riskScore += 15;
-        if (liq10Usd > 5e7) riskScore += 15;
-        if (distMaxPainPct < -4 && distMaxPainPct > -16) riskScore += 10;
-        riskScore = Math.max(15, Math.min(96, riskScore));
+        const factorLines = d.pillars.map((p) => {
+          const tag = !p.hasData ? 'SIN DATOS' : (p.score >= 15 ? 'ALCISTA' : p.score <= -15 ? 'BAJISTA' : 'NEUTRAL');
+          return `• ${p.icon} ${p.name} [${tag}${p.hasData ? ' ' + (p.score >= 0 ? '+' : '') + p.score : ''}]: ${p.summary} — ${p.detail}`;
+        });
 
-        let regimeLabel = 'EQUILIBRIO / RANGO';
-        let regimeDesc = 'Distribución balanceada entre compradores y vendedores. Sin concentración extrema de liquidaciones inmediatas.';
-        let badgeCls = 'bg-amber-500/15 border-amber-500/50 text-amber-300';
-        let barCls = 'bg-amber-400';
-
-        if (riskScore >= 72) {
-          regimeLabel = 'RIESGO DE CASCADA';
-          regimeDesc = 'Alta concentración de colateral vulnerable y apalancamiento a pocos puntos porcentuales. Una vela bajista puede disparar ventas forzadas en cadena.';
-          badgeCls = 'bg-red-500/15 border-red-500/50 text-red-400';
-          barCls = 'bg-red-400';
-        } else if (riskScore >= 55) {
-          regimeLabel = 'TENSIÓN ELEVADA / IMÁN ACTIVO';
-          regimeDesc = 'Acumulación relevante de liquidez en niveles cercanos. Alta probabilidad de barrido de stops antes de definir dirección.';
-          badgeCls = 'bg-orange-500/15 border-orange-500/50 text-orange-300';
-          barCls = 'bg-orange-400';
-        } else if (trendNum === 1 && riskScore < 45) {
-          regimeLabel = 'TENDENCIA SALUDABLE';
-          regimeDesc = 'Estructura alcista ordenada con apalancamiento contenido y soportes institucionales bien defendidos.';
-          badgeCls = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400';
-          barCls = 'bg-emerald-400';
+        const contextBits = [];
+        if (d.scopes.includes('options') && d.optionsValid) {
+          contextBits.push(`Opciones Deribit (${opt.currency || getActiveBaseAsset()}): Max Pain ${fmtVal(maxPain)}, Call Wall ${fmtVal(callWall)}, Put Wall ${fmtVal(putWall)}, PCR ${opt.pcr != null ? Number(opt.pcr).toFixed(2) : '--'}.`);
         }
+        if (d.scopes.includes('futures') && (fundingVal != null || oiBillions != null)) {
+          contextBits.push(`Futuros: Funding ${fundingVal != null ? (fundingVal >= 0 ? '+' : '') + fundingVal.toFixed(4) + '%' : '--'}, OI ${oiBillions != null ? oiBillions.toFixed(2) + 'B$' : '--'}.`);
+        }
+        if (d.scopes.includes('onchain') && ocSum.avg != null) {
+          contextBits.push(`On-Chain: ${Math.round(ocSum.avg)}/100 (${ocSum.phase.short}).`);
+        }
+        if (d.scopes.includes('orderbook') && (ob.buyPools?.length || ob.sellPools?.length)) {
+          const bTop = ob.buyPools?.[0];
+          const sTop = ob.sellPools?.[0];
+          contextBits.push(`Pools Spot: Mayor compra ${fmtVal(bTop?.price)} ($${formatVol(bTop?.val)}) · Mayor venta ${fmtVal(sTop?.price)} ($${formatVol(sTop?.val)}).`);
+        }
+
+        const trapText = d.traps.length ? d.traps.join(' | ') : 'Sin trampas críticas activas, pero respeta siempre la invalidación.';
 
         return {
-          spot, trendStr, rsiVal, bvolVal, poc, vah, val, supIns, resIns,
-          optMaxPain, optCallWall, optPutWall, optOiTotal, optPcr: opt.pcr, optCurrency: opt.currency || 'BTC', optExpiry: opt.expiry || 'ALL',
-          topLongPool, topShortPool, fundingVal, oiBillions, drop10Price, drop20Price, liq10Usd, liq20Usd,
-          ocAvg: ocSum.avg, ocPhase: ocSum.phase?.label || 'SIN DATOS', rp,
-          topBuySpot, topSellSpot,
-          maxPainPrice, maxPainVolStr, maxPainSource, distMaxPainPct,
-          lvl1, lvl2, lvl3,
-          riskScore, regimeLabel, regimeDesc, badgeCls, barCls,
-          scopes
+          side, sideLbl,
+          plotSide: isLong ? 'long' : 'short',
+          entry, sl, tp1, tp2, rr1, rr2, slPct, tp1Pct, tp2Pct,
+          invalidationPrice, invalidationNote,
+          triggerLong, triggerShort,
+          sizing: { capital: cap, riskPct: rPct, riskUsd, posUsd, posUnits },
+          tranches, avgSpotEntry,
+          factorLines, contextBits, trapText
         };
       }
 
-      function renderCardsAndLocalBriefing(d) {
-        document.getElementById('ai-hdr-sym-badge').textContent = `${state.symbol} · ${state.tf}`;
+      function analyzeMarketsPro(scopes) {
+        const c = state.candles || [];
+        const n = c.length;
+        const i = n - 1;
+        const last = n ? c[i] : null;
+        const spot = last ? last.c : 0;
+        const ind = state.ind || {};
 
-        // Card 1
-        const badge = document.getElementById('ai-regime-badge');
+        const atr = (ind.atr14 && ind.atr14[i] > 0) ? ind.atr14[i] : (spot * 0.02);
+        const atrPct = spot > 0 ? (atr / spot) * 100 : 2;
+        const sma50 = (ind.sma2 && ind.sma2[i] != null) ? ind.sma2[i] : null;
+        const sma200 = (ind.sma4 && ind.sma4[i] != null) ? ind.sma4[i] : null;
+        const trendNum = ind.trendArr ? ind.trendArr[i] : 0;
+        const trendStr = trendNum === 1 ? 'ALCISTA' : trendNum === -1 ? 'BAJISTA' : 'LATERAL / TRANSICIÓN';
+        const rsi = (ind.rsi && ind.rsi[i] != null) ? ind.rsi[i] : null;
+        const macdVal = (ind.macd && ind.macd[i] != null) ? ind.macd[i] : null;
+        const macdSigVal = (ind.macdSig && ind.macdSig[i] != null) ? ind.macdSig[i] : null;
+        const bvolVal = (ind.bvolPct && ind.bvolPct[i] != null) ? ind.bvolPct[i] : null;
+
+        const baseAsset = getActiveBaseAsset();
+        const opt = state.options || {};
+        const optionsValid = isOptionsSupportedForSymbol() && (!opt.currency || opt.currency === baseAsset) && (opt.maxPain != null || opt.pcr != null);
+
+        const pillars = [];
+        const traps = [];
+
+        if (scopes.includes('technical')) {
+          const hasData = n > 10 && spot > 0;
+          let sc = 0;
+          const notes = [];
+          if (hasData) {
+            if (trendNum === 1) { sc += 25; notes.push('Estructura SMA alcista'); }
+            else if (trendNum === -1) { sc -= 25; notes.push('Estructura SMA bajista'); }
+            else { notes.push('Medias en rango'); }
+            if (sma200) {
+              sc += spot > sma200 ? 15 : -15;
+              notes.push(spot > sma200 ? 'Sobre SMA200' : 'Bajo SMA200');
+            }
+            if (macdVal != null && macdSigVal != null) {
+              sc += macdVal >= macdSigVal ? 10 : -10;
+              notes.push(macdVal >= macdSigVal ? 'MACD sobre señal' : 'MACD bajo señal');
+            }
+            if (rsi != null) {
+              if (rsi <= 30) {
+                sc += 18;
+                notes.push(`RSI ${rsi.toFixed(1)} sobreventa`);
+              } else if (rsi >= 72) {
+                sc -= 14;
+                notes.push(`RSI ${rsi.toFixed(1)} sobrecompra`);
+                traps.push(`RSI sobreextendido (${rsi.toFixed(1)}): riesgo de rechazo rápido o barrido de máximos.`);
+              } else {
+                sc += rsi > 54 ? 8 : rsi < 46 ? -8 : 0;
+              }
+            }
+            if (bvolVal != null && bvolVal >= 85) {
+              traps.push(`Volatilidad Bitman alta (${bvolVal.toFixed(0)}%): mechas amplias y mayor riesgo de caza de stops.`);
+            }
+            sc = Math.max(-100, Math.min(100, Math.round(sc)));
+          }
+          pillars.push({
+            id: 'technical', icon: '📊', name: 'Técnico (VISOR v3)', hasData,
+            score: sc,
+            summary: hasData ? `${trendStr} · RSI ${rsi != null ? rsi.toFixed(1) : '--'}` : 'Sin velas suficientes',
+            detail: hasData ? notes.join(' | ') : 'Espera a que cargue el gráfico'
+          });
+        }
+
+        if (scopes.includes('options')) {
+          if (!isOptionsSupportedForSymbol()) {
+            pillars.push({
+              id: 'options', icon: '🎯', name: 'Opciones (Deribit)', hasData: false,
+              score: 0,
+              summary: 'Solo BTC / ETH',
+              detail: `No aplica a ${state.symbol} (excluido del score)`
+            });
+          } else if (!optionsValid) {
+            pillars.push({
+              id: 'options', icon: '🎯', name: `Opciones (${baseAsset})`, hasData: false,
+              score: 0,
+              summary: 'Sin datos Deribit',
+              detail: 'Abre Opciones Deribit o reintenta análisis'
+            });
+          } else {
+            const mp = opt.maxPain;
+            const pcr = opt.pcr != null && isFinite(opt.pcr) ? Number(opt.pcr) : null;
+            let sc = 0;
+            if (pcr != null) {
+              sc = pcr > 1.15 ? 24 : pcr < 0.65 ? -22 : Math.round((pcr - 0.9) * 35);
+            } else if (spot > 0 && mp > 0) {
+              sc = mp >= spot ? 14 : -12;
+            }
+            sc = Math.max(-100, Math.min(100, sc));
+            const pcrTxt = pcr != null ? `PCR ${pcr.toFixed(2)}` : `MaxPain ${fmtVal(mp)}`;
+            const detTxt = opt.callWall || opt.putWall
+              ? `Call Wall ${fmtVal(opt.callWall?.strike)} · Put Wall ${fmtVal(opt.putWall?.strike)}`
+              : `Imán MaxPain ${fmtVal(mp)} (${opt.expiry || 'ALL'})`;
+            pillars.push({
+              id: 'options', icon: '🎯', name: `Opciones (${baseAsset})`, hasData: true,
+              score: sc, summary: pcrTxt, detail: detTxt
+            });
+          }
+        }
+
+        if (scopes.includes('futures')) {
+          const liq = state.liq || {};
+          const fundM = (state.onchain?.metrics || []).find((m) => m.id === 'funding');
+          const oiM = (state.onchain?.metrics || []).find((m) => m.id === 'oi');
+          const fundingVal = (fundM && fundM.value != null && isFinite(Number(fundM.value))) ? Number(fundM.value) : null;
+          const oiBillions = (oiM && oiM.value != null && isFinite(Number(oiM.value)))
+            ? Number(oiM.value)
+            : (liq.oiUsd ? liq.oiUsd / 1e9 : null);
+          const hasBuckets = Array.isArray(liq.buckets) && liq.buckets.length > 0;
+          const hasData = fundingVal != null || oiBillions != null || hasBuckets;
+
+          let sc = 0;
+          if (fundingVal != null) {
+            if (fundingVal > 0.03) {
+              sc -= 28;
+              traps.push(`Funding positivo elevado (${fundingVal.toFixed(4)}%): longs saturados y propensos a squeeze bajista.`);
+            } else if (fundingVal < -0.01) {
+              sc += 24;
+              traps.push(`Funding negativo (${fundingVal.toFixed(4)}%): shorts cargados, posible squeeze alcista.`);
+            } else {
+              sc += fundingVal >= 0 ? 6 : -6;
+            }
+          }
+          sc = Math.max(-100, Math.min(100, Math.round(sc)));
+
+          const drop10Price = spot * 0.90;
+          const liq10Usd = (liq.buckets || [])
+            .filter((b) => b.side === 'long' && b.price >= drop10Price && b.price <= spot)
+            .reduce((s, b) => s + b.total, 0);
+          pillars.push({
+            id: 'futures', icon: '🔥', name: 'Futuros y Liq', hasData,
+            score: sc,
+            summary: hasData
+              ? `Fund ${fundingVal != null ? (fundingVal >= 0 ? '+' : '') + fundingVal.toFixed(3) + '%' : '--'}${oiBillions ? ' · OI ' + oiBillions.toFixed(2) + 'B$' : ''}`
+              : 'Sin lecturas de Futuros',
+            detail: liq10Usd > 0 ? `Liq. est. -10%: $${formatVol(liq10Usd)}` : (hasData ? `Zona -10% en ${fmtVal(drop10Price)}` : 'Actualiza On-Chain o Liquidaciones')
+          });
+        }
+
+        if (scopes.includes('onchain')) {
+          const ocSum = typeof computeOnChainSummary === 'function' ? computeOnChainSummary() : { avg: null, phase: { short: 'Sin datos' } };
+          const hasData = ocSum.avg != null;
+          let sc = 0;
+          let sumStr = 'Sin lecturas';
+          let detStr = 'Abre On-Chain y Ciclo para actualizar';
+          if (hasData) {
+            sc = Math.max(-100, Math.min(100, Math.round((50 - ocSum.avg) * 1.4)));
+            sumStr = `${Math.round(ocSum.avg)}/100 · ${ocSum.phase.short}`;
+            detStr = `${ocSum.count} indicadores activos en termómetro`;
+            if (ocSum.avg >= 78) {
+              traps.push(`Ciclo On-Chain en zona caliente/euforia (${Math.round(ocSum.avg)}/100): toma de ganancias y distribución probable.`);
+            } else if (ocSum.avg <= 22) {
+              traps.push(`Ciclo On-Chain en capitulación (${Math.round(ocSum.avg)}/100): cuidado con ventas por pánico en suelos.`);
+            }
+          }
+          pillars.push({
+            id: 'onchain', icon: '⛓', name: 'On-Chain y Ciclo', hasData,
+            score: sc, summary: sumStr, detail: detStr
+          });
+        }
+
+        if (scopes.includes('orderbook')) {
+          const ob = state.orderBook || {};
+          const buyTot = (ob.buyPools || []).reduce((s, p) => s + (p.val || 0), 0);
+          const sellTot = (ob.sellPools || []).reduce((s, p) => s + (p.val || 0), 0);
+          let hasData = false;
+          let sc = 0;
+          let sumStr = 'Sin profundidad Spot';
+          let detStr = 'Disponible en pares Cripto Binance';
+          if (buyTot + sellTot > 0) {
+            hasData = true;
+            const imb = (buyTot - sellTot) / (buyTot + sellTot);
+            sc = Math.max(-100, Math.min(100, Math.round(imb * 110)));
+            const bidPct = Math.round((buyTot / (buyTot + sellTot)) * 100);
+            sumStr = `${bidPct}% Compras / ${100 - bidPct}% Ventas`;
+            const topB = ob.buyPools?.[0];
+            const topS = ob.sellPools?.[0];
+            detStr = `Soporte ${fmtVal(topB?.price)} · Resist. ${fmtVal(topS?.price)}`;
+          } else if (ob.bids?.length && ob.asks?.length) {
+            const bVol = ob.bids.slice(0, 15).reduce((s, x) => s + x[0] * x[1], 0);
+            const aVol = ob.asks.slice(0, 15).reduce((s, x) => s + x[0] * x[1], 0);
+            if (bVol + aVol > 0) {
+              hasData = true;
+              sc = Math.max(-100, Math.min(100, Math.round(((bVol - aVol) / (bVol + aVol)) * 100)));
+              sumStr = `Bids $${formatVol(bVol)} vs Asks $${formatVol(aVol)}`;
+              detStr = `Profundidad inmediata en ${state.symbol}`;
+            }
+          }
+          pillars.push({
+            id: 'orderbook', icon: '📖', name: 'Pools Spot', hasData,
+            score: sc, summary: sumStr, detail: detStr
+          });
+        }
+
+        if (scopes.includes('whales')) {
+          const wl = state.watchlist || [];
+          const curW = wl.find((w) => w.symbol === state.symbol);
+          const pct = curW?.changePct != null && isFinite(curW.changePct) ? Number(curW.changePct) : null;
+          const whaleBadgeTxt = (document.getElementById('hdr-whale-score')?.textContent || '').trim();
+          const whaleNum = parseFloat(whaleBadgeTxt);
+          const hasData = pct != null || isFinite(whaleNum);
+          const sc = hasData ? Math.max(-100, Math.min(100, Math.round((pct || 0) * 5 + (trendNum * 12)))) : 0;
+          pillars.push({
+            id: 'whales', icon: '🐋', name: 'Ballenas / Flujo', hasData,
+            score: sc,
+            summary: `${isFinite(whaleNum) ? 'Score ' + whaleNum.toFixed(3) : 'Flujo 24h'}${pct != null ? ' · ' + formatSignedPct(pct) : ''}`,
+            detail: 'Momentum institucional y variación relativa'
+          });
+        }
+
+        const activePillars = pillars.filter((p) => p.hasData);
+        const validPillarsCount = activePillars.length;
+        const bullCnt = activePillars.filter((p) => p.score >= 15).length;
+        const bearCnt = activePillars.filter((p) => p.score <= -15).length;
+        const neutCnt = validPillarsCount - bullCnt - bearCnt;
+        const avgScore = validPillarsCount ? Math.round(activePillars.reduce((s, p) => s + p.score, 0) / validPillarsCount) : 0;
+        const norm0_100 = Math.max(0, Math.min(100, Math.round((avgScore + 100) / 2)));
+        const confidence = validPillarsCount ? Math.round((Math.max(bullCnt, bearCnt, neutCnt) / validPillarsCount) * 100) : 0;
+
+        if (bullCnt > 0 && bearCnt > 0) {
+          traps.unshift(`Divergencia entre pilares: ${bullCnt} alcista(s) chocan contra ${bearCnt} bajista(s).`);
+        }
+
+        let regimeLabel = 'EQUILIBRIO / RANGO TÁCTICO';
+        let regimeDesc = 'Fuerzas compensadas entre compradores y vendedores. Mejor esperar confirmación en extremos de rango.';
+        let badgeCls = 'bg-amber-500/15 border-amber-500/50 text-amber-300';
+        let barCls = 'bg-amber-400';
+
+        if (!validPillarsCount) {
+          regimeLabel = 'SIN DATOS SUFICIENTES';
+          regimeDesc = 'Ninguno de los pilares marcados tiene lecturas activas para este activo.';
+          badgeCls = 'bg-slate-500/15 border-slate-500/40 text-slate-300';
+          barCls = 'bg-slate-400';
+        } else if (avgScore >= 25) {
+          regimeLabel = 'CONFLUENCIA ALCISTA';
+          regimeDesc = 'La mayoría de pilares con datos apuntan al alza. Priorizar compras escalonadas en retrocesos.';
+          badgeCls = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
+          barCls = 'bg-emerald-400';
+        } else if (avgScore <= -25) {
+          regimeLabel = 'PRESIÓN BAJISTA';
+          regimeDesc = 'Alineación bajista dominante. Cautela con compras prematuras; respetar invalidación.';
+          badgeCls = 'bg-red-500/15 border-red-500/50 text-red-400';
+          barCls = 'bg-red-400';
+        }
+
+        const vpPoc = (ind.vp && ind.vp.poc) ? ind.vp.poc : null;
+        const keyRes = (ind.res && ind.res[i] && ind.res[i] > spot) ? ind.res[i] : (spot + atr * 2.0);
+        const keySup = (ind.sup && ind.sup[i] && ind.sup[i] < spot) ? ind.sup[i] : Math.max(1e-8, spot - atr * 2.0);
+        const keyMagnet = vpPoc || sma50 || spot;
+
+        const baseObj = {
+          symbol: state.symbol, market: state.market, tf: state.tf,
+          spot, atr, atrPct, rsi, scopes, pillars, validPillarsCount, optionsValid, traps,
+          bullCnt, bearCnt, neutCnt, avgScore, norm0_100, confidence,
+          regimeLabel, regimeDesc, badgeCls, barCls,
+          keyRes, keySup, keyMagnet
+        };
+        const opPlan = buildOperativaPlan(baseObj);
+
+        return Object.assign(baseObj, {
+          opPlan,
+          setup: {
+            side: opPlan.side,
+            plotSide: opPlan.plotSide,
+            entry: opPlan.entry,
+            sl: opPlan.sl,
+            tp1: opPlan.tp1,
+            tp2: opPlan.tp2,
+            rr1: opPlan.rr1,
+            rr2: opPlan.rr2,
+            sizing: opPlan.sizing
+          }
+        });
+      }
+
+      function buildCompactAiPayload(d) {
+        return {
+          activo: d.symbol,
+          mercado: d.market,
+          temporalidad: d.tf,
+          precio_actual: fmtVal(d.spot),
+          atr14: `${fmtVal(d.atr)} (${d.atrPct.toFixed(2)}%)`,
+          rsi14: d.rsi != null ? Number(d.rsi.toFixed(1)) : null,
+          regimen: d.regimeLabel,
+          score_0_100: d.norm0_100,
+          confianza_pct: d.confidence,
+          pilares: d.pillars.map((p) => ({
+            nombre: p.name,
+            con_datos: p.hasData,
+            score: p.score,
+            resumen: p.summary,
+            detalle: p.detail
+          })),
+          niveles_clave: {
+            resistencia: fmtVal(d.keyRes),
+            iman_equilibrio: fmtVal(d.keyMagnet),
+            soporte: fmtVal(d.keySup)
+          },
+          operativa: {
+            estado: d.opPlan.sideLbl,
+            entrada: fmtVal(d.opPlan.entry),
+            stop_loss: `${fmtVal(d.opPlan.sl)} (-${d.opPlan.slPct}%)`,
+            tp1: `${fmtVal(d.opPlan.tp1)} (1:${d.opPlan.rr1.toFixed(2)})`,
+            tp2: `${fmtVal(d.opPlan.tp2)} (1:${d.opPlan.rr2.toFixed(2)})`,
+            gatillo_alcista: fmtVal(d.opPlan.triggerLong),
+            gatillo_bajista: fmtVal(d.opPlan.triggerShort),
+            riesgo_usd: `$${d.opPlan.sizing.riskUsd.toFixed(0)} (${d.opPlan.sizing.riskPct}% de $${d.opPlan.sizing.capital})`,
+            tamano_posicion_usd: `$${d.opPlan.sizing.posUsd.toFixed(0)}`
+          },
+          spot_3_tramos: {
+            tramos: d.opPlan.tranches.map((t) => `T${t.n} (${t.weightPct}%): ${fmtVal(t.price)} [${t.note}]`),
+            precio_medio_ponderado: fmtVal(d.opPlan.avgSpotEntry)
+          },
+          trampas: d.traps
+        };
+      }
+
+      function buildRichLocalReport(d, mode) {
+        const lines = [];
+        const fmtD = (p) => `${fmtVal(p)} (${formatSignedPct(((p - d.spot) / (d.spot || 1)) * 100)})`;
+        const op = d.opPlan || buildOperativaPlan(d);
+
+        if (mode === 'spot') {
+          lines.push(`🧱 PLAN DE ACUMULACIÓN SPOT (3 TRAMOS) · ${d.symbol} (${d.tf}) · Score ${d.norm0_100}/100`);
+          lines.push(`• Precio Actual: ${fmtVal(d.spot)} | ATR(14): ${fmtVal(d.atr)} (${d.atrPct.toFixed(2)}%)`);
+          lines.push('');
+          op.tranches.forEach((t) => {
+            lines.push(`• Tramo ${t.n} (${t.weightPct}%): ${fmtD(t.price)} — ${t.note}`);
+          });
+          lines.push(`• Precio Medio Ponderado (si entran los 3): ${fmtD(op.avgSpotEntry)}`);
+          lines.push(`• Zona de toma de beneficios / descarga: TP1 ${fmtD(d.keyMagnet)} · TP2 ${fmtD(d.keyRes)}`);
+          lines.push('');
+          lines.push('📊 Pilares evaluados:');
+          op.factorLines.forEach((fl) => lines.push(fl));
+          lines.push('⚠️ Alertas: ' + op.trapText);
+          return lines.join('\n');
+        }
+
+        if (mode === 'operativa') {
+          lines.push(`⚔️ OPERATIVA · ${d.symbol} (${d.tf}) · ${op.sideLbl} · Confluencia ${d.norm0_100}/100 (Confianza ${d.confidence}%)`);
+          lines.push(`• Precio Actual: ${fmtVal(d.spot)} | ATR(14): ${fmtVal(d.atr)} (${d.atrPct.toFixed(2)}%)`);
+          if (op.side === 'wait') {
+            lines.push(`• Acción recomendada: ESPERAR CONFIRMACIÓN (sesgo neutral/divergente, no forzar entrada).`);
+            lines.push(`• Gatillo Alcista: cierre sobre ${fmtD(op.triggerLong)}`);
+            lines.push(`• Gatillo Bajista: pérdida de ${fmtD(op.triggerShort)}`);
+          } else {
+            lines.push(`• Zona de Entrada: ${fmtD(op.entry)}`);
+            lines.push(`• Stop Loss (SL): ${fmtVal(op.sl)} (-${op.slPct}% desde entrada)`);
+            lines.push(`• Take Profit 1 (TP1): ${fmtVal(op.tp1)} (+${op.tp1Pct}% · R:R 1:${op.rr1.toFixed(2)})`);
+            lines.push(`• Take Profit 2 (TP2): ${fmtVal(op.tp2)} (+${op.tp2Pct}% · R:R 1:${op.rr2.toFixed(2)})`);
+            lines.push(`• Tamaño sugerido (${op.sizing.riskPct}% de $${op.sizing.capital}): Riesgo $${op.sizing.riskUsd.toFixed(0)} → Posición ~$${op.sizing.posUsd.toFixed(0)}`);
+            lines.push(`• Invalidación: ${op.invalidationNote}`);
+          }
+          lines.push('');
+          lines.push('📊 Lectura de pilares activos:');
+          op.factorLines.forEach((fl) => lines.push(fl));
+          if (op.contextBits.length) {
+            lines.push('');
+            lines.push('🧭 Contexto cuantitativo: ' + op.contextBits.join(' '));
+          }
+          lines.push('⚠️ Riesgos / Trampas: ' + op.trapText);
+          return lines.join('\n');
+        }
+
+        if (mode === 'setup') {
+          lines.push(`🎯 PLAN TÁCTICO · ${d.symbol} (${d.tf}) · ${op.sideLbl}`);
+          lines.push(`• Precio Actual: ${fmtVal(d.spot)} | ATR(14): ${fmtVal(d.atr)} (${d.atrPct.toFixed(2)}%)`);
+          lines.push(`• Entrada ref.: ${fmtD(d.setup.entry)}`);
+          lines.push(`• Stop Loss (SL): ${fmtD(d.setup.sl)}`);
+          lines.push(`• Take Profit 1: ${fmtD(d.setup.tp1)} (R:R 1:${d.setup.rr1.toFixed(2)})`);
+          lines.push(`• Take Profit 2: ${fmtD(d.setup.tp2)} (R:R 1:${d.setup.rr2.toFixed(2)})`);
+          lines.push(`• Riesgo (${op.sizing.riskPct}%): $${op.sizing.riskUsd.toFixed(0)} · Posición est.: $${op.sizing.posUsd.toFixed(0)}`);
+          return lines.join('\n');
+        }
+        if (mode === 'traps') {
+          lines.push(`🛡️ AUDITORÍA DE TRAMPAS Y RIESGOS · ${d.symbol} (${d.tf})`);
+          if (d.traps.length) d.traps.forEach((t, idx) => lines.push(`• [Alerta ${idx + 1}] ${t}`));
+          else lines.push('• Sin contradicciones ni trampas críticas detectadas.');
+          lines.push(`• Evita colocar stops pegados a ${fmtVal(d.keySup)} o ${fmtVal(d.keyRes)}; deja margen por ATR (${d.atrPct.toFixed(2)}%).`);
+          return lines.join('\n');
+        }
+        if (mode === 'scenarios') {
+          lines.push(`📅 MAPA DE 3 ESCENARIOS · ${d.symbol} (${d.tf})`);
+          lines.push(`🟢 Alcista: ruptura y cierre sobre ${fmtVal(d.keyRes)}.`);
+          lines.push(`🟡 Lateral: consolidación entre ${fmtVal(d.keySup)} y ${fmtVal(d.keyRes)} (imán ${fmtVal(d.keyMagnet)}).`);
+          lines.push(`🔴 Bajista: pérdida de soporte en ${fmtVal(d.keySup)}.`);
+          return lines.join('\n');
+        }
+        lines.push(`1) DIAGNÓSTICO GLOBAL (${d.regimeLabel} · Score ${d.norm0_100}/100 · Confianza ${d.confidence}%):`);
+        lines.push(`${d.symbol} (${d.tf}) cotiza en ${fmtVal(d.spot)} con ${d.bullCnt} alcistas, ${d.neutCnt} neutrales y ${d.bearCnt} bajistas (${d.validPillarsCount} pilares con datos reales). ${d.regimeDesc}`);
+        lines.push('');
+        lines.push(`2) PILARES ACTIVOS:`);
+        op.factorLines.forEach((fl) => lines.push(fl));
+        lines.push('');
+        lines.push(`3) NIVELES CLAVE:`);
+        lines.push(`• Resistencia: ${fmtD(d.keyRes)} | Imán: ${fmtD(d.keyMagnet)} | Soporte: ${fmtD(d.keySup)}`);
+        return lines.join('\n');
+      }
+
+      function renderProCards(d) {
+        document.getElementById('aipro-sym-badge').textContent = `${d.symbol} · ${d.tf}`;
+        document.getElementById('aipro-spot-badge').textContent = fmtVal(d.spot);
+        document.getElementById('aipro-score-num').textContent = `${d.norm0_100} / 100`;
+        document.getElementById('aipro-conf-pill').textContent = `Confianza: ${d.confidence}%`;
+
+        const badge = document.getElementById('aipro-regime-badge');
         badge.textContent = d.regimeLabel;
         badge.className = `inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase border ${d.badgeCls}`;
-        const bar = document.getElementById('ai-regime-bar');
-        bar.style.width = `${d.riskScore}%`;
+        const bar = document.getElementById('aipro-regime-bar');
+        bar.style.width = `${d.norm0_100}%`;
         bar.className = `h-full rounded-full transition-all duration-500 ${d.barCls}`;
-        document.getElementById('ai-regime-desc').textContent = d.regimeDesc;
+        document.getElementById('aipro-regime-desc').textContent = d.regimeDesc;
 
-        // Card 2
-        document.getElementById('ai-maxpain-title').textContent = `MÁXIMO DOLOR (${d.maxPainSource.toUpperCase()})`;
-        document.getElementById('ai-maxpain-val').textContent = `$${formatPrice(d.maxPainPrice)}`;
-        document.getElementById('ai-maxpain-vol').textContent = `Volumen / OI pico: ${d.maxPainVolStr}`;
-        document.getElementById('ai-maxpain-dist').textContent = `Distancia desde Spot: ${d.distMaxPainPct >= 0 ? '+' : ''}${d.distMaxPainPct.toFixed(2)}%`;
+        const sideEl = document.getElementById('aipro-setup-side');
+        const stSide = d.setup.side;
+        if (stSide === 'wait') {
+          sideEl.textContent = '⏸ ESPERAR';
+          sideEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        } else if (stSide === 'long') {
+          sideEl.textContent = '▲ LONG';
+          sideEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          sideEl.textContent = '▼ SHORT';
+          sideEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40';
+        }
 
-        // Card 3
-        document.getElementById('ai-lvl-1').textContent = `$${formatPrice(d.lvl1)}`;
-        document.getElementById('ai-lvl-2').textContent = `$${formatPrice(d.lvl2)}`;
-        document.getElementById('ai-lvl-3').textContent = `$${formatPrice(d.lvl3)}`;
+        document.getElementById('aipro-setup-entry').textContent = fmtVal(d.setup.entry);
+        document.getElementById('aipro-setup-sl').textContent = fmtVal(d.setup.sl);
+        document.getElementById('aipro-setup-tp1').textContent = `${fmtVal(d.setup.tp1)} (1:${d.setup.rr1.toFixed(1)})`;
+        document.getElementById('aipro-setup-tp2').textContent = `${fmtVal(d.setup.tp2)} (1:${d.setup.rr2.toFixed(1)})`;
 
-        // Local Structured Report (mismo formato numerado 1..4 de tu captura)
-        const sec1 = `1) EN QUÉ ESTADO ESTAMOS (${d.regimeLabel}):\nEl activo ${state.symbol} (${state.tf}) cotiza en $${formatPrice(d.spot)} con estructura técnica ${d.trendStr} (RSI ${d.rsiVal.toFixed(1)}, Volatilidad Bitman ${d.bvolVal.toFixed(1)}%).` +
-          (d.scopes.includes('onchain') && d.ocAvg != null ? ` El termómetro On-Chain marca ${d.ocAvg.toFixed(1)}/100 (${d.ocPhase}).` : '');
+        const sz = d.setup.sizing;
+        const szEl = document.getElementById('aipro-setup-size');
+        if (szEl && sz) {
+          szEl.textContent = `Riesgo (${sz.riskPct}%): $${sz.riskUsd.toFixed(0)} · Posición est.: $${sz.posUsd.toFixed(0)}`;
+        }
 
-        const sec2 = `2) MÁXIMO DOLOR (MAX PAIN) Y EFECTO IMÁN:\nEl mayor foco de atracción institucional (${d.maxPainSource}) se sitúa en $${formatPrice(d.maxPainPrice)} (${d.distMaxPainPct >= 0 ? '+' : ''}${d.distMaxPainPct.toFixed(2)}% desde Spot) con ${d.maxPainVolStr}.` +
-          (d.scopes.includes('options') && d.optCallWall ? ` En opciones Deribit, el Call Wall frena en $${formatPrice(d.optCallWall)} y el Put Wall sostiene en $${formatPrice(d.optPutWall)}.` : '');
+        document.getElementById('aipro-lvl-res').textContent = fmtVal(d.keyRes);
+        document.getElementById('aipro-lvl-mag').textContent = fmtVal(d.keyMagnet);
+        document.getElementById('aipro-lvl-sup').textContent = fmtVal(d.keySup);
+        const trapBox = document.getElementById('aipro-trap-alert');
+        trapBox.textContent = d.traps.length ? `⚠️ ${d.traps[0]}` : '✓ Sin contradicciones ni trampas críticas detectadas.';
 
-        const sec3 = `3) IMPACTO DE CASCADA SI ROMPE SOPORTES:\nUna caída del -10% hasta $${formatPrice(d.drop10Price)} liquidaría aproximadamente $${formatVol(d.liq10Usd)} en posiciones largas apalancadas.` +
-          ` Si el movimiento se extiende al -20% ($${formatPrice(d.drop20Price)}), el volumen acumulado de liquidaciones asciende a $${formatVol(d.liq20Usd)}.` +
-          (d.scopes.includes('futures') ? ` Open Interest actual: ${d.oiBillions ? d.oiBillions.toFixed(2) + 'B$' : '--'} | Funding Rate: ${d.fundingVal.toFixed(4)}%.` : '');
+        document.getElementById('aipro-pillars-summary').textContent = `🟢 ${d.bullCnt} Alcistas · 🟡 ${d.neutCnt} Neutrales · 🔴 ${d.bearCnt} Bajistas (${d.validPillarsCount}/${d.pillars.length} activos)`;
+        document.getElementById('aipro-pillars-grid').innerHTML = d.pillars.map((p) => {
+          if (!p.hasData) {
+            return `<div class="bg-[#161b29]/60 border border-[#242938] rounded-lg p-2.5 space-y-1 opacity-65">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-slate-300 truncate">${p.icon} ${p.name}</span>
+                <span class="font-mono text-[10px] text-[#8a93a6]">SIN DATOS</span>
+              </div>
+              <div class="h-1.5 w-full bg-[#0b0e14] rounded-full overflow-hidden"></div>
+              <div class="text-[10px] font-mono text-[#8a93a6] truncate">${escapeHtml(p.summary)}</div>
+              <div class="text-[10px] text-[#64748b] truncate">${escapeHtml(p.detail)}</div>
+            </div>`;
+          }
+          const isB = p.score >= 15, isS = p.score <= -15;
+          const col = isB ? 'text-emerald-400 border-emerald-500/30' : isS ? 'text-red-400 border-red-500/30' : 'text-amber-300 border-amber-500/25';
+          const barC = isB ? 'bg-emerald-400' : isS ? 'bg-red-400' : 'bg-amber-400';
+          const wPct = Math.max(8, Math.min(100, Math.round((p.score + 100) / 2)));
+          return `<div class="bg-[#161b29] border ${col.split(' ')[1]} rounded-lg p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-white truncate">${p.icon} ${p.name}</span>
+              <span class="font-mono font-bold ${col.split(' ')[0]}">${p.score >= 0 ? '+' : ''}${p.score}</span>
+            </div>
+            <div class="h-1.5 w-full bg-[#0b0e14] rounded-full overflow-hidden"><div class="h-full ${barC}" style="width:${wPct}%"></div></div>
+            <div class="text-[10px] font-mono text-slate-300 truncate">${escapeHtml(p.summary)}</div>
+            <div class="text-[10px] text-[#8a93a6] truncate">${escapeHtml(p.detail)}</div>
+          </div>`;
+        }).join('');
+      }
 
-        const sec4 = `4) NIVELES CLAVE DE PRECIO A VIGILAR:\n• Primer Muro Crítico: $${formatPrice(d.lvl1)}\n• Nivel Max Pain (Imán): $${formatPrice(d.lvl2)}\n• Suelo de Capitulación: $${formatPrice(d.lvl3)}`;
-
-        return [sec1, sec2, sec3, sec4].join('\n\n');
+      async function callGeminiWithFallback(apiKey, prompt, systemInstruction) {
+        const models = getSelectedModelOrder();
+        let lastErr = 'Error desconocido';
+        for (const model of models) {
+          try {
+            const bodyObj = {
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.3, maxOutputTokens: 1300 }
+            };
+            if (systemInstruction) {
+              bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bodyObj)
+            });
+            const json = await resp.json();
+            if (!resp.ok) {
+              lastErr = `${model}: ${json?.error?.message || ('HTTP ' + resp.status)}`;
+              continue;
+            }
+            const parts = json?.candidates?.[0]?.content?.parts;
+            const text = Array.isArray(parts) ? parts.map((p) => p.text || '').join('').trim() : '';
+            if (text) return { ok: true, model, text };
+            lastErr = `${model}: respuesta vacía`;
+          } catch (e) {
+            lastErr = `${model}: ${e.message || 'error de red'}`;
+          }
+        }
+        return { ok: false, error: lastErr };
       }
 
       async function generateBriefing() {
+        if (isGenerating) return;
         const scopes = getSelectedScopes();
         const outEl = document.getElementById('ai-report-output');
         const engineTag = document.getElementById('ai-engine-tag');
+        const warnEl = document.getElementById('aipro-api-warn');
+        const runBtn = document.getElementById('btn-ai-run');
+        const runLbl = document.getElementById('aipro-run-lbl');
+        warnEl.classList.add('hidden');
 
         if (!scopes.length) {
-          outEl.textContent = '⚠️ Marca al menos un mercado arriba para generar el análisis.';
+          outEl.textContent = '⚠️ Marca al menos un pilar arriba para generar el análisis.';
           return;
         }
 
-        engineTag.textContent = 'Sincronizando datos en tiempo real...';
-        outEl.textContent = '⏳ Recopilando métricas en vivo de los mercados seleccionados...';
+        isGenerating = true;
+        if (runBtn) runBtn.disabled = true;
+        if (runLbl) runLbl.textContent = 'Analizando...';
 
-        // Precargar datos en vivo si faltan
-        if (scopes.includes('options') && (!state.options || !state.options.maxPain) && typeof fetchDeribitOptions === 'function') {
-          try { await fetchDeribitOptions(); } catch (e) {}
+        try {
+          if (scopes.includes('options') && isOptionsSupportedForSymbol() && (!state.options || !state.options.maxPain || state.options.currency !== getActiveBaseAsset()) && typeof fetchDeribitOptions === 'function') {
+            try { await fetchDeribitOptions(); } catch (e) {}
+          }
+          if (scopes.includes('futures') && state.market === 'crypto' && (!state.liq || !state.liq.buckets || !state.liq.buckets.length) && typeof computeLiquidationMap === 'function') {
+            try { await computeLiquidationMap(); } catch (e) {}
+          }
+
+          const d = analyzeMarketsPro(scopes);
+          lastAnalysis = d;
+          renderProCards(d);
+          const localReport = buildRichLocalReport(d, currentMode);
+
+          const apiKey = getGeminiKey();
+          if (!apiKey) {
+            engineTag.textContent = 'Motor Cuantitativo PRO Local';
+            outEl.textContent = localReport;
+            return;
+          }
+
+          engineTag.textContent = 'Consultando Gemini IA...';
+          outEl.textContent = '✨ Generando análisis profundo con Gemini IA...';
+
+          const sysInst = 'Eres un estratega cuantitativo de mercados cripto y acciones. Responde en español, con rigor, concisión y estructura numerada clara. Usa EXCLUSIVAMENTE los datos proporcionados; si un pilar indica con_datos=false, menciónalo brevemente sin inventar cifras. No uses tablas markdown complejas.';
+          const modeMap = {
+            operativa: 'Construye una OPERATIVA ejecutable respetando el estado calculado (LONG, SHORT o ESPERAR/RANGO). Detalla Entrada, Stop Loss, Invalidación, TP1, TP2, gestión de riesgo y trampas.',
+            spot: 'Construye un PLAN DE ACUMULACIÓN SPOT en 3 tramos escalonados (30%/35%/35%) usando los niveles y el precio medio ponderado, indicando cuándo acelerar o pausar compras.',
+            setup: 'Presenta el plan táctico de trading (Entrada, SL, TP1, TP2, ratio R:R y tamaño de posición) de forma directa y accionable.',
+            traps: 'Haz una auditoría directa de trampas de liquidez, divergencias entre pilares y riesgos de barrido de stops.',
+            scenarios: 'Presenta 3 escenarios concretos (Alcista, Lateral, Bajista) con niveles exactos de activación e invalidación.',
+            briefing: 'Redacta un briefing ejecutivo en 4 puntos: 1) Diagnóstico y confluencia, 2) Pilares clave, 3) Niveles y trampas, 4) Plan de acción recomendado.'
+          };
+
+          const compactData = buildCompactAiPayload(d);
+          const prompt = `${modeMap[currentMode] || modeMap.briefing}\n\nDatos del mercado:\n${JSON.stringify(compactData)}`;
+          const res = await callGeminiWithFallback(apiKey, prompt, sysInst);
+          if (res.ok) {
+            engineTag.textContent = `${res.model} · En Vivo ✓`;
+            outEl.textContent = res.text;
+          } else {
+            engineTag.textContent = 'Motor Cuantitativo PRO (Respaldo tras error API)';
+            warnEl.textContent = `⚠️ Gemini devolvió error (${res.error}). Se muestra el informe del Motor Cuantitativo PRO.`;
+            warnEl.classList.remove('hidden');
+            outEl.textContent = localReport;
+          }
+        } finally {
+          isGenerating = false;
+          if (runBtn) runBtn.disabled = false;
+          if (runLbl) runLbl.textContent = 'Analizar Ahora';
         }
-        if (scopes.includes('futures') && (!state.liq || !state.liq.buckets || !state.liq.buckets.length) && typeof computeLiquidationMap === 'function') {
-          try { await computeLiquidationMap(); } catch (e) {}
+      }
+
+      async function askTacticalQuestion(question) {
+        const q = String(question || '').trim();
+        if (!q) return;
+        if (!lastAnalysis || lastAnalysis.symbol !== state.symbol || lastAnalysis.tf !== state.tf) {
+          lastAnalysis = analyzeMarketsPro(getSelectedScopes());
+          renderProCards(lastAnalysis);
+        }
+        const out = document.getElementById('aipro-chat-output');
+        out.classList.remove('hidden');
+        const apiKey = getGeminiKey();
+        if (!apiKey) {
+          out.textContent = `🤖 Respuesta Local (${lastAnalysis.symbol} · ${lastAnalysis.tf}): ${lastAnalysis.opPlan.sideLbl} | Score ${lastAnalysis.norm0_100}/100 | Entrada ${fmtVal(lastAnalysis.setup.entry)}, SL ${fmtVal(lastAnalysis.setup.sl)}, TP1 ${fmtVal(lastAnalysis.setup.tp1)} | Spot 3 tramos: ${lastAnalysis.opPlan.tranches.map((t) => fmtVal(t.price)).join(' / ')}.`;
+          return;
+        }
+        out.textContent = '⏳ Consultando a Gemini con contexto completo...';
+        const sysInst = 'Eres un estratega cuantitativo. Responde en español, de forma directa y práctica, basándote en el contexto JSON del gráfico actual.';
+        const ctxJson = JSON.stringify(buildCompactAiPayload(lastAnalysis));
+        const res = await callGeminiWithFallback(apiKey, `Pregunta del trader: "${q}"\n\nContexto actual:\n${ctxJson}`, sysInst);
+        out.textContent = res.ok ? `✨ ${res.model}:\n${res.text}` : `⚠️ ${res.error}`;
+      }
+
+      let lastBacktestRes = null;
+
+      function getProfileThreshold(profile) {
+        if (profile === 'conservative') return 36;
+        if (profile === 'aggressive') return 18;
+        return 26;
+      }
+
+      function evaluateQuantBar(i, opts = {}) {
+        const c = state.candles || [];
+        const ind = state.ind || {};
+        if (!c.length || i < 25 || i >= c.length) return null;
+        const bar = c[i];
+        const prev = c[i - 1];
+        const spot = bar.c;
+        if (!spot || !isFinite(spot)) return null;
+
+        const minScore = Number(opts.minScore) || 26;
+        let score = 0;
+        const reasons = [];
+
+        // 1. Estructura Tendencial (SMAs 20/50/100/200) -> ±22
+        const tr = ind.trendArr ? ind.trendArr[i] : 0;
+        const sma50 = ind.sma2 ? ind.sma2[i] : null;
+        const sma200 = ind.sma4 ? ind.sma4[i] : null;
+        if (tr === 1) { score += 14; reasons.push('SMA Alcista'); }
+        else if (tr === -1) { score -= 14; reasons.push('SMA Bajista'); }
+        if (sma200 != null) {
+          score += spot > sma200 ? 8 : -8;
         }
 
-        const d = analyzeMarketsData(scopes);
-        const localReport = renderCardsAndLocalBriefing(d);
+        // 2. Fuerza Direccional (ADX + DI+/DI-) -> ±16
+        const adx = ind.dmi?.adx ? ind.dmi.adx[i] : null;
+        const diP = ind.dmi?.diP ? ind.dmi.diP[i] : null;
+        const diM = ind.dmi?.diM ? ind.dmi.diM[i] : null;
+        if (adx != null && diP != null && diM != null) {
+          if (adx >= 20) {
+            const dBias = diP > diM ? 1 : -1;
+            score += dBias * (adx >= 28 ? 16 : 10);
+            reasons.push(`ADX ${adx.toFixed(0)} ${dBias > 0 ? 'DI+' : 'DI-'}`);
+          }
+        }
+
+        // 3. Momentum (RSI + MACD Hist + Divergencias) -> ±18
+        const rsi = ind.rsi ? ind.rsi[i] : null;
+        const macdH = ind.macdHist ? ind.macdHist[i] : null;
+        const macdHPrev = ind.macdHist ? ind.macdHist[i - 1] : null;
+        if (rsi != null) {
+          if (rsi <= 30) { score += 10; reasons.push(`RSI ${rsi.toFixed(0)} SV`); }
+          else if (rsi >= 72) { score -= 10; reasons.push(`RSI ${rsi.toFixed(0)} SC`); }
+          else if (rsi > 55) score += 4;
+          else if (rsi < 45) score -= 4;
+        }
+        if (macdH != null && macdHPrev != null) {
+          if (macdH > 0 && macdH > macdHPrev) score += 6;
+          else if (macdH < 0 && macdH < macdHPrev) score -= 6;
+        }
+        if (ind.divBull && (ind.divBull[i] || ind.divBull[i - 1] || ind.divBull[i - 2])) {
+          score += 12; reasons.push('Div RSI+');
+        }
+        if (ind.divBear && (ind.divBear[i] || ind.divBear[i - 1] || ind.divBear[i - 2])) {
+          score -= 12; reasons.push('Div RSI-');
+        }
+
+        // 4. Manos Fuertes (Blai5 Koncorde + Patrón Espejo) -> ±18
+        const kAz = ind.konAzul ? ind.konAzul[i] : null;
+        const kMa = ind.konMarron ? ind.konMarron[i] : null;
+        const kMd = ind.konMedia ? ind.konMedia[i] : null;
+        const kOsc = ind.konOscPArr ? ind.konOscPArr[i] : 0;
+        if (kAz != null && kMa != null && kMd != null) {
+          if (kAz > 0 && kOsc < 0) {
+            score += 14; reasons.push('Koncorde Espejo');
+          } else if (kAz > 0 && kMa > kMd) {
+            score += 10; reasons.push('Koncorde MF+');
+          } else if (kAz < 0 && kMa < kMd) {
+            score -= 10; reasons.push('Koncorde MF-');
+          }
+        }
+
+        // 5. Agotamiento InSilico -> ±12
+        const lele = ind.lele ? ind.lele[i] : 0;
+        if (lele === 1) { score += 12; reasons.push('InSilico ▲'); }
+        else if (lele === -1) { score -= 12; reasons.push('InSilico ▼'); }
+
+        // 6. Sweep de Liquidez (20 velas) + RVOL -> ±14
+        let pHi = -Infinity, pLo = Infinity;
+        for (let j = Math.max(0, i - 20); j < i; j++) {
+          if (c[j].h > pHi) pHi = c[j].h;
+          if (c[j].l < pLo) pLo = c[j].l;
+        }
+        const vAvg = ind.volSma20 ? ind.volSma20[i - 1] : null;
+        const rvol = (vAvg && vAvg > 0) ? (bar.v / vAvg) : 1;
+        const sweepLow = bar.l < pLo && bar.c > pLo;
+        const sweepHigh = bar.h > pHi && bar.c < pHi;
+        if (sweepLow && rvol >= 1.1) { score += 14; reasons.push(`Sweep Low (${rvol.toFixed(1)}×)`); }
+        if (sweepHigh && rvol >= 1.1) { score -= 14; reasons.push(`Sweep High (${rvol.toFixed(1)}×)`); }
+
+        // 7. Keltner + Volatilidad Bitman (filtro anti-clímax)
+        const kcUp = ind.kcUp ? ind.kcUp[i] : null;
+        const kcDn = ind.kcDn ? ind.kcDn[i] : null;
+        const bvol = ind.bvolPct ? ind.bvolPct[i] : null;
+        if (kcUp != null && bar.c > kcUp && rsi != null && rsi > 75) score -= 6;
+        if (kcDn != null && bar.c < kcDn && rsi != null && rsi < 25) score += 6;
+
+        score = Math.max(-100, Math.min(100, Math.round(score)));
+        const absS = Math.abs(score);
+        let signal = 'wait';
+        if (score >= minScore) signal = 'long';
+        else if (score <= -minScore) signal = 'short';
+
+        const grade = absS >= 52 ? 'A+' : absS >= 38 ? 'A' : absS >= minScore ? 'B' : 'C';
+        const atr = (ind.atr14 && ind.atr14[i] > 0) ? ind.atr14[i] : (spot * 0.02);
+        const volMult = (bvol != null && bvol >= 82) ? 1.25 : 1.0;
+
+        return { i, spot, atr, volMult, bvol, adx, rsi, rvol, score, signal, grade, reasons };
+      }
+
+      window.__tvproEvalQuantBar = evaluateQuantBar;
+
+      function buildOperatorLevelsForBar(ev, slAtrMult = 1.5, liveCtx = null) {
+        const spot = ev.spot;
+        const atr = ev.atr * (ev.volMult || 1.0);
+        const isLong = ev.score >= 0;
+        const ind = state.ind || {};
+        const i = ev.i;
+        const insSup = (ind.sup && isFinite(ind.sup[i])) ? ind.sup[i] : null;
+        const insRes = (ind.res && isFinite(ind.res[i])) ? ind.res[i] : null;
+
+        let entry = spot;
+        let sl, tp1, tp2, tp3;
+        const slDistBase = atr * slAtrMult;
+
+        if (isLong) {
+          sl = spot - slDistBase;
+          if (insSup && insSup < spot && insSup >= spot - slDistBase * 1.4) {
+            sl = Math.min(sl, insSup - atr * 0.2);
+          }
+          if (sl <= 0 || sl >= entry) sl = Math.max(1e-8, entry * 0.97);
+          const R = Math.max(atr * 0.5, entry - sl);
+          tp1 = entry + R * 1.35;
+          tp2 = entry + R * 2.50;
+          tp3 = entry + R * 3.80;
+        } else {
+          sl = spot + slDistBase;
+          if (insRes && insRes > spot && insRes <= spot + slDistBase * 1.4) {
+            sl = Math.max(sl, insRes + atr * 0.2);
+          }
+          if (sl <= entry) sl = entry * 1.03;
+          const R = Math.max(atr * 0.5, sl - entry);
+          tp1 = Math.max(1e-8, entry - R * 1.35);
+          tp2 = Math.max(1e-8, entry - R * 2.50);
+          tp3 = Math.max(1e-8, entry - R * 3.80);
+        }
+
+        const R = Math.max(1e-8, Math.abs(entry - sl));
+        const slPct = (R / (entry || 1)) * 100;
+        return {
+          side: ev.signal,
+          plotSide: isLong ? 'long' : 'short',
+          entry, sl, tp1, tp2, tp3,
+          rr1: Math.abs(tp1 - entry) / R,
+          rr2: Math.abs(tp2 - entry) / R,
+          rr3: Math.abs(tp3 - entry) / R,
+          slPct
+        };
+      }
+
+      function renderEquityCurveCanvas(equityCurve, initCap) {
+        const canvas = document.getElementById('op-bt-equity-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = '#090c12';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!equityCurve || equityCurve.length < 2) {
+          ctx.fillStyle = '#787b86';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Sin curva de capital (0 operaciones cerradas)', w / 2, h / 2);
+          ctx.textAlign = 'left';
+          return;
+        }
+
+        const padL = 46, padR = 12, padT = 14, padB = 18;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(24, h - padT - padB);
+        let minV = Math.min(initCap, ...equityCurve);
+        let maxV = Math.max(initCap, ...equityCurve);
+        if (maxV === minV) { maxV *= 1.02; minV *= 0.98; }
+        const span = maxV - minV;
+
+        const xAt = (idx) => padL + (idx / (equityCurve.length - 1)) * plotW;
+        const yAt = (v) => padT + plotH - ((v - minV) / span) * plotH;
+
+        // Baseline initCap
+        const yBase = yAt(initCap);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(padL + plotW, yBase); ctx.stroke();
+        ctx.restore();
+
+        // Fill under curve
+        const lastEq = equityCurve[equityCurve.length - 1];
+        const isPos = lastEq >= initCap;
+        ctx.save();
+        ctx.beginPath();
+        equityCurve.forEach((v, idx) => {
+          const x = xAt(idx), y = yAt(v);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xAt(equityCurve.length - 1), padT + plotH);
+        ctx.lineTo(xAt(0), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = isPos ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)';
+        ctx.fill();
+        ctx.restore();
+
+        // Line
+        ctx.strokeStyle = isPos ? '#10b981' : '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        equityCurve.forEach((v, idx) => {
+          const x = xAt(idx), y = yAt(v);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '9px JetBrains Mono, monospace';
+        ctx.fillText('$' + Math.round(maxV).toLocaleString(), 4, padT + 7);
+        ctx.fillText('$' + Math.round(initCap).toLocaleString(), 4, Math.min(h - 16, Math.max(padT + 14, yBase + 3)));
+        ctx.fillText('$' + Math.round(minV).toLocaleString(), 4, h - 6);
+      }
+
+      function runQuantOperatorBacktest() {
+        const c = state.candles || [];
+        const n = c.length;
+        if (n < 40 || !state.ind) {
+          if (typeof showToast === 'function') showToast('Se necesitan al menos 40 velas cargadas para hacer Backtest', 'alert');
+          return null;
+        }
+
+        const profile = document.getElementById('op-bt-profile')?.value || 'balanced';
+        const dirMode = document.getElementById('op-bt-dir')?.value || 'both';
+        const slAtrMult = parseFloat(document.getElementById('op-bt-slatr')?.value || '1.5') || 1.5;
+        const initCap = Math.max(100, parseFloat(document.getElementById('op-bt-cap')?.value || '10000') || 10000);
+        const riskPct = Math.max(0.1, Math.min(10, parseFloat(document.getElementById('op-bt-risk')?.value || '1.5') || 1.5));
+        const maxLev = Math.max(1, parseFloat(document.getElementById('op-bt-lev')?.value || '3') || 3);
+        const useBe = !!document.getElementById('op-bt-be')?.checked;
+        const useTrail = !!document.getElementById('op-bt-trail')?.checked;
+        const minScore = getProfileThreshold(profile);
+        const feeRate = 0.0008; // 0.08% ida+vuelta
+
+        let equity = initCap;
+        let peakEq = initCap;
+        let maxDdPct = 0;
+        const equityCurve = [initCap];
+        const trades = [];
+        let pos = null;
+
+        const startIdx = Math.min(Math.max(35, n - 450), n - 10);
+
+        for (let i = startIdx; i < n; i++) {
+          const bar = c[i];
+          const ev = evaluateQuantBar(i, { minScore });
+
+          if (pos) {
+            let exitPrice = null;
+            let exitReason = null;
+            let realizedPnlUsd = 0;
+
+            if (pos.side === 'long') {
+              // Check SL first (conservative intrabar assumption)
+              if (bar.l <= pos.sl) {
+                exitPrice = pos.sl;
+                exitReason = pos.tp1Hit ? 'BE/TRAIL' : 'SL';
+              } else {
+                if (!pos.tp1Hit && bar.h >= pos.tp1) {
+                  pos.tp1Hit = true;
+                  const takeQty = pos.origQty * 0.40;
+                  realizedPnlUsd += (pos.tp1 - pos.entry) * takeQty - (pos.tp1 * takeQty * feeRate * 0.5);
+                  pos.remQty -= takeQty;
+                  if (useBe) pos.sl = Math.max(pos.sl, pos.entry * 1.0005);
+                }
+                if (!pos.tp2Hit && bar.h >= pos.tp2) {
+                  pos.tp2Hit = true;
+                  const takeQty = pos.origQty * 0.35;
+                  realizedPnlUsd += (pos.tp2 - pos.entry) * takeQty - (pos.tp2 * takeQty * feeRate * 0.5);
+                  pos.remQty -= takeQty;
+                  if (useTrail && ev) pos.sl = Math.max(pos.sl, pos.tp1);
+                }
+                if (pos.tp2Hit && useTrail && ev) {
+                  pos.sl = Math.max(pos.sl, bar.c - ev.atr * 1.25);
+                }
+                if (bar.h >= pos.tp3) {
+                  exitPrice = pos.tp3;
+                  exitReason = 'TP3';
+                } else if (ev && ev.score <= -minScore) {
+                  exitPrice = bar.c;
+                  exitReason = 'REV';
+                }
+              }
+            } else {
+              // SHORT
+              if (bar.h >= pos.sl) {
+                exitPrice = pos.sl;
+                exitReason = pos.tp1Hit ? 'BE/TRAIL' : 'SL';
+              } else {
+                if (!pos.tp1Hit && bar.l <= pos.tp1) {
+                  pos.tp1Hit = true;
+                  const takeQty = pos.origQty * 0.40;
+                  realizedPnlUsd += (pos.entry - pos.tp1) * takeQty - (pos.tp1 * takeQty * feeRate * 0.5);
+                  pos.remQty -= takeQty;
+                  if (useBe) pos.sl = Math.min(pos.sl, pos.entry * 0.9995);
+                }
+                if (!pos.tp2Hit && bar.l <= pos.tp2) {
+                  pos.tp2Hit = true;
+                  const takeQty = pos.origQty * 0.35;
+                  realizedPnlUsd += (pos.entry - pos.tp2) * takeQty - (pos.tp2 * takeQty * feeRate * 0.5);
+                  pos.remQty -= takeQty;
+                  if (useTrail && ev) pos.sl = Math.min(pos.sl, pos.tp1);
+                }
+                if (pos.tp2Hit && useTrail && ev) {
+                  pos.sl = Math.min(pos.sl, bar.c + ev.atr * 1.25);
+                }
+                if (bar.l <= pos.tp3) {
+                  exitPrice = pos.tp3;
+                  exitReason = 'TP3';
+                } else if (ev && ev.score >= minScore) {
+                  exitPrice = bar.c;
+                  exitReason = 'REV';
+                }
+              }
+            }
+
+            if (realizedPnlUsd !== 0) {
+              pos.partialPnlUsd += realizedPnlUsd;
+            }
+
+            if (exitPrice != null) {
+              const remPnl = pos.side === 'long'
+                ? (exitPrice - pos.entry) * pos.remQty
+                : (pos.entry - exitPrice) * pos.remQty;
+              const closeFee = exitPrice * pos.remQty * (feeRate * 0.5);
+              const totalPnlUsd = pos.partialPnlUsd + remPnl - closeFee - pos.openFee;
+              const pnlPctOnEq = (totalPnlUsd / (pos.eqAtEntry || 1)) * 100;
+              equity = Math.max(1, equity + totalPnlUsd);
+              if (equity > peakEq) peakEq = equity;
+              const dd = ((peakEq - equity) / (peakEq || 1)) * 100;
+              if (dd > maxDdPct) maxDdPct = dd;
+              equityCurve.push(equity);
+
+              trades.push({
+                entryTime: pos.entryTime,
+                exitTime: bar.t,
+                side: pos.side,
+                score: pos.score,
+                entry: pos.entry,
+                exit: exitPrice,
+                reason: exitReason,
+                pnlUsd: totalPnlUsd,
+                pnlPct: pnlPctOnEq,
+                equityAfter: equity
+              });
+              pos = null;
+            }
+          }
+
+          // Open new position if flat and signal matches direction filter
+          if (!pos && ev && i < n - 1 && ev.signal !== 'wait') {
+            if ((ev.signal === 'long' && dirMode !== 'short') || (ev.signal === 'short' && dirMode !== 'long')) {
+              const lv = buildOperatorLevelsForBar(ev, slAtrMult);
+              const riskUsd = equity * (riskPct / 100);
+              const stopDist = Math.max(1e-8, Math.abs(lv.entry - lv.sl));
+              let qty = riskUsd / stopDist;
+              const maxNotional = equity * maxLev;
+              if (qty * lv.entry > maxNotional) qty = maxNotional / lv.entry;
+              const openFee = lv.entry * qty * (feeRate * 0.5);
+              pos = {
+                side: ev.signal,
+                score: ev.score,
+                entryTime: bar.t,
+                entry: lv.entry,
+                sl: lv.sl,
+                tp1: lv.tp1,
+                tp2: lv.tp2,
+                tp3: lv.tp3,
+                origQty: qty,
+                remQty: qty,
+                tp1Hit: false,
+                tp2Hit: false,
+                partialPnlUsd: 0,
+                openFee,
+                eqAtEntry: equity
+              };
+            }
+          }
+        }
+
+        // Compute live bar operator order
+        const liveEv = evaluateQuantBar(n - 1, { minScore });
+        const liveOrd = liveEv ? buildOperatorLevelsForBar(liveEv, slAtrMult) : null;
+
+        // Stats
+        const totalOps = trades.length;
+        const wins = trades.filter((t) => t.pnlUsd > 0);
+        const losses = trades.filter((t) => t.pnlUsd <= 0);
+        const grossWin = wins.reduce((s, t) => s + t.pnlUsd, 0);
+        const grossLoss = Math.abs(losses.reduce((s, t) => s + t.pnlUsd, 0));
+        const pf = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? 99.9 : 0);
+        const winRate = totalOps ? (wins.length / totalOps) * 100 : 0;
+        const netRetPct = ((equity - initCap) / initCap) * 100;
+        const avgPct = totalOps ? (trades.reduce((s, t) => s + t.pnlPct, 0) / totalOps) : 0;
+
+        const longs = trades.filter((t) => t.side === 'long');
+        const shorts = trades.filter((t) => t.side === 'short');
+        const longWr = longs.length ? (longs.filter((t) => t.pnlUsd > 0).length / longs.length) * 100 : 0;
+        const shortWr = shorts.length ? (shorts.filter((t) => t.pnlUsd > 0).length / shorts.length) * 100 : 0;
+        const longPnl = longs.reduce((s, t) => s + t.pnlUsd, 0);
+        const shortPnl = shorts.reduce((s, t) => s + t.pnlUsd, 0);
+
+        const res = {
+          symbol: state.symbol, tf: state.tf, barsTested: n - startIdx,
+          profile, minScore, dirMode, slAtrMult, initCap, riskPct, maxLev, useBe, useTrail,
+          equity, netRetPct, winRate, pf, maxDdPct, avgPct, totalOps,
+          longsCount: longs.length, shortsCount: shorts.length, longWr, shortWr, longPnl, shortPnl,
+          equityCurve, trades, liveEv, liveOrd
+        };
+        lastBacktestRes = res;
+
+        // Render UI
+        if (liveEv && liveOrd) {
+          const gPill = document.getElementById('op-grade-pill');
+          if (gPill) {
+            gPill.textContent = `CALIDAD: ${liveEv.grade} (${liveEv.score >= 0 ? '+' : ''}${liveEv.score})`;
+            gPill.className = `font-mono text-[10px] px-2 py-0.5 rounded font-bold border ${liveEv.grade === 'A+' || liveEv.grade === 'A' ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : liveEv.grade === 'B' ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-slate-500/20 border-slate-500/40 text-slate-300'}`;
+          }
+          const sideEl = document.getElementById('op-live-side');
+          if (sideEl) {
+            if (liveOrd.side === 'long') {
+              sideEl.textContent = '▲ LONG EJECUTABLE';
+              sideEl.className = 'px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else if (liveOrd.side === 'short') {
+              sideEl.textContent = '▼ SHORT EJECUTABLE';
+              sideEl.className = 'px-2 py-0.5 rounded text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40';
+            } else {
+              sideEl.textContent = '⏸ ESPERAR (SIN GATILLO)';
+              sideEl.className = 'px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            }
+          }
+          document.getElementById('op-live-entry').textContent = fmtVal(liveOrd.entry);
+          document.getElementById('op-live-sl').textContent = `${fmtVal(liveOrd.sl)} (-${liveOrd.slPct.toFixed(2)}%)`;
+          document.getElementById('op-live-tp1').textContent = `${fmtVal(liveOrd.tp1)} (1:${liveOrd.rr1.toFixed(1)})`;
+          document.getElementById('op-live-tp2').textContent = `${fmtVal(liveOrd.tp2)} (1:${liveOrd.rr2.toFixed(1)})`;
+          document.getElementById('op-live-tp3').textContent = `${fmtVal(liveOrd.tp3)} (1:${liveOrd.rr3.toFixed(1)})`;
+          document.getElementById('op-live-meta').textContent = `Factores vela actual: ${liveEv.reasons.length ? liveEv.reasons.join(' · ') : 'Rango neutral'} | Velas testeadas: ${res.barsTested}.`;
+        }
+
+        const retEl = document.getElementById('op-bt-ret');
+        retEl.textContent = `${netRetPct >= 0 ? '+' : ''}${netRetPct.toFixed(2)}%`;
+        retEl.className = `text-xs font-bold ${netRetPct >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+        document.getElementById('op-bt-wr').textContent = `${winRate.toFixed(1)}%`;
+        document.getElementById('op-bt-pf').textContent = pf >= 99 ? '∞' : pf.toFixed(2);
+        document.getElementById('op-bt-dd').textContent = `-${maxDdPct.toFixed(1)}%`;
+        document.getElementById('op-bt-ops').textContent = `${totalOps} (${longs.length}L/${shorts.length}S)`;
+        document.getElementById('op-bt-exp').textContent = `${avgPct >= 0 ? '+' : ''}${avgPct.toFixed(2)}%`;
+
+        document.getElementById('op-bt-long-stats').textContent = `LONG: ${longs.length} ops · ${longWr.toFixed(0)}% acierto · ${longPnl >= 0 ? '+' : ''}$${longPnl.toFixed(0)}`;
+        document.getElementById('op-bt-short-stats').textContent = `SHORT: ${shorts.length} ops · ${shortWr.toFixed(0)}% acierto · ${shortPnl >= 0 ? '+' : ''}$${shortPnl.toFixed(0)}`;
+        document.getElementById('op-bt-final-eq').textContent = `Capital Final: $${equity.toFixed(0)} (Base $${initCap.toFixed(0)})`;
+        document.getElementById('op-bt-sample-info').textContent = `${totalOps} operaciones cerradas en ${res.barsTested} velas`;
+
+        renderEquityCurveCanvas(equityCurve, initCap);
+
+        const listEl = document.getElementById('op-bt-trades-list');
+        if (!trades.length) {
+          listEl.innerHTML = '<div class="p-3 text-center font-sans text-[#8a93a6]">Sin operaciones cerradas con este umbral. Prueba el perfil "Agresivo" o cambia la temporalidad.</div>';
+        } else {
+          listEl.innerHTML = trades.slice().reverse().slice(0, 40).map((t) => {
+            const isW = t.pnlUsd > 0;
+            const sideCls = t.side === 'long' ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold';
+            const pnlCls = isW ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold';
+            return `<div class="grid grid-cols-12 gap-1 px-3 py-1.5 hover:bg-[#151a28]/80 items-center">
+              <div class="col-span-2 text-[#9ca3af] truncate">${formatDateAxis(t.entryTime, state.tf)}</div>
+              <div class="col-span-1 ${sideCls}">${t.side === 'long' ? 'LONG' : 'SHORT'}</div>
+              <div class="col-span-1 text-right text-slate-300">${t.score >= 0 ? '+' : ''}${t.score}</div>
+              <div class="col-span-2 text-right text-white">${fmtVal(t.entry)}</div>
+              <div class="col-span-2 text-right text-slate-200">${fmtVal(t.exit)}</div>
+              <div class="col-span-1 text-center"><span class="px-1 py-0.5 rounded bg-[#151a28] text-[9px] text-cyan-200">${t.reason}</span></div>
+              <div class="col-span-1 text-right ${pnlCls}">${t.pnlPct >= 0 ? '+' : ''}${t.pnlPct.toFixed(2)}%</div>
+              <div class="col-span-2 text-right text-white">$${t.equityAfter.toFixed(0)}</div>
+            </div>`;
+          }).join('');
+        }
+        return res;
+      }
+
+      async function auditBacktestWithGemini() {
+        const bt = lastBacktestRes || runQuantOperatorBacktest();
+        if (!bt) return;
+        const outEl = document.getElementById('ai-report-output');
+        const engineTag = document.getElementById('ai-engine-tag');
+        const warnEl = document.getElementById('aipro-api-warn');
+        warnEl.classList.add('hidden');
+
+        const localTxt = [
+          `🧪 AUDITORÍA DEL OPERADOR CUANTITATIVO · ${bt.symbol} (${bt.tf})`,
+          `• Configuración: Perfil ${bt.profile.toUpperCase()} (±${bt.minScore}) | Dirección: ${bt.dirMode.toUpperCase()} | SL ${bt.slAtrMult}×ATR | Apalanc. máx ${bt.maxLev}×`,
+          `• Resultados (${bt.totalOps} ops en ${bt.barsTested} velas): Retorno ${bt.netRetPct >= 0 ? '+' : ''}${bt.netRetPct.toFixed(2)}% | Win Rate ${bt.winRate.toFixed(1)}% | Profit Factor ${bt.pf.toFixed(2)} | Max DD -${bt.maxDdPct.toFixed(1)}%`,
+          `• Desglose: LONG (${bt.longsCount} ops, ${bt.longWr.toFixed(0)}% acierto, ${bt.longPnl >= 0 ? '+' : ''}$${bt.longPnl.toFixed(0)}) vs SHORT (${bt.shortsCount} ops, ${bt.shortWr.toFixed(0)}% acierto, ${bt.shortPnl >= 0 ? '+' : ''}$${bt.shortPnl.toFixed(0)})`,
+          `• Señal Actual: ${bt.liveOrd ? bt.liveOrd.side.toUpperCase() : '--'} (Score ${bt.liveEv?.score ?? '--'}, Calidad ${bt.liveEv?.grade ?? '--'}) | Entrada ${fmtVal(bt.liveOrd?.entry)} | SL ${fmtVal(bt.liveOrd?.sl)} | TP1 ${fmtVal(bt.liveOrd?.tp1)} | TP2 ${fmtVal(bt.liveOrd?.tp2)} | TP3 ${fmtVal(bt.liveOrd?.tp3)}`
+        ].join('\n');
 
         const apiKey = getGeminiKey();
         if (!apiKey) {
-          engineTag.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
-          outEl.textContent = localReport;
+          engineTag.textContent = 'Auditoría Local (Sin Gemini API Key)';
+          outEl.textContent = localTxt;
           return;
         }
 
-        engineTag.textContent = 'Consultando Gemini 2.5 Flash...';
-        outEl.textContent = '✨ Generando Briefing Táctico con IA (Gemini)...';
-
-        const prompt = `Eres un estratega cuantitativo institucional. Redacta un "Briefing Táctico de Mercado" en español para ${state.symbol} (${state.tf}) usando EXACTAMENTE esta estructura limpia con 4 bloques numerados (sin markdown con asteriscos innecesarios, claro y directo):
-
-1) EN QUÉ ESTADO ESTAMOS (${d.regimeLabel}):
-2) MÁXIMO DOLOR (MAX PAIN) Y EFECTO IMÁN:
-3) IMPACTO DE CASCADA SI ROMPE SOPORTES:
-4) NIVELES CLAVE DE PRECIO A VIGILAR:
-
-Analiza únicamente los mercados seleccionados (${scopes.join(', ')}) con estos datos en vivo:
-${JSON.stringify(d, null, 2)}`;
-
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1100 }
-            })
-          });
-          const json = await resp.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error(json?.error?.message || 'Sin respuesta de Gemini');
-          engineTag.textContent = 'Gemini 2.5 Flash · Análisis en Vivo ✓';
-          outEl.textContent = text.trim();
-        } catch (err) {
-          engineTag.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
-          outEl.textContent = localReport;
+        engineTag.textContent = 'Auditando Backtest con Gemini IA...';
+        outEl.textContent = '✨ Gemini está auditando la ventaja estadística del operador y la señal actual...';
+        const sysInst = 'Eres un gestor cuantitativo institucional especializado en sistemas algorítmicos LONG/SHORT. Evalúa con rigor estadístico el backtest y la orden actual en 4 puntos claros: 1) ¿Tiene ventaja real? (PF, Win Rate, DD, LONG vs SHORT), 2) Validación de la orden actual (Entrada, SL, TP1/TP2/TP3), 3) Principal riesgo de sobreajuste o trampa, 4) Ajuste concreto recomendado.';
+        const compactBt = {
+          activo: bt.symbol, tf: bt.tf, velas: bt.barsTested, perfil: bt.profile, direccion: bt.dirMode,
+          sl_atr: bt.slAtrMult, riesgo_pct: bt.riskPct, apalancamiento_max: bt.maxLev,
+          retorno_neto_pct: Number(bt.netRetPct.toFixed(2)), win_rate_pct: Number(bt.winRate.toFixed(1)),
+          profit_factor: Number(bt.pf.toFixed(2)), max_dd_pct: Number(bt.maxDdPct.toFixed(1)),
+          total_ops: bt.totalOps,
+          longs: { ops: bt.longsCount, win_rate: Number(bt.longWr.toFixed(1)), pnl_usd: Math.round(bt.longPnl) },
+          shorts: { ops: bt.shortsCount, win_rate: Number(bt.shortWr.toFixed(1)), pnl_usd: Math.round(bt.shortPnl) },
+          orden_actual: bt.liveOrd ? {
+            lado: bt.liveOrd.side, score: bt.liveEv.score, calidad: bt.liveEv.grade,
+            factores: bt.liveEv.reasons,
+            entrada: fmtVal(bt.liveOrd.entry), sl: fmtVal(bt.liveOrd.sl),
+            tp1: fmtVal(bt.liveOrd.tp1), tp2: fmtVal(bt.liveOrd.tp2), tp3: fmtVal(bt.liveOrd.tp3)
+          } : null
+        };
+        const res = await callGeminiWithFallback(apiKey, `Audita este backtest y la orden actual:\n${JSON.stringify(compactBt)}`, sysInst);
+        if (res.ok) {
+          engineTag.textContent = `${res.model} · Auditoría Backtest ✓`;
+          outEl.textContent = res.text;
+        } else {
+          engineTag.textContent = 'Auditoría Local (Respaldo tras error API)';
+          warnEl.textContent = `⚠️ Gemini devolvió error (${res.error}).`;
+          warnEl.classList.remove('hidden');
+          outEl.textContent = localTxt;
         }
       }
 
-      function openAiBriefingModal() {
-        const dd = document.getElementById('tools-dropdown');
-        if (dd) dd.classList.add('hidden');
-        const keyInp = document.getElementById('ai-gemini-key');
-        if (keyInp) keyInp.value = getGeminiKey();
-        document.getElementById('ai-briefing-modal').classList.remove('hidden');
-        generateBriefing();
+      function preparePendingAiState() {
+        const sym = state.symbol || 'BTCUSDT';
+        const tf = state.tf || '1D';
+        const last = (state.candles && state.candles.length) ? state.candles[state.candles.length - 1] : null;
+        const spot = last ? last.c : null;
+        if (document.getElementById('aipro-sym-badge')) document.getElementById('aipro-sym-badge').textContent = `${sym} · ${tf}`;
+        if (document.getElementById('aipro-spot-badge')) document.getElementById('aipro-spot-badge').textContent = spot != null ? fmtVal(spot) : '--';
+        if (document.getElementById('aipro-score-num')) document.getElementById('aipro-score-num').textContent = '-- / 100';
+        if (document.getElementById('aipro-conf-pill')) document.getElementById('aipro-conf-pill').textContent = 'Confianza: --%';
+        const badge = document.getElementById('aipro-regime-badge');
+        if (badge) {
+          badge.textContent = 'LISTO PARA ANALIZAR';
+          badge.className = 'inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide uppercase bg-slate-500/15 border border-slate-500/40 text-slate-300';
+        }
+        const bar = document.getElementById('aipro-regime-bar');
+        if (bar) {
+          bar.style.width = '0%';
+          bar.className = 'h-full bg-indigo-400 rounded-full transition-all duration-300';
+        }
+        if (document.getElementById('aipro-regime-desc')) {
+          document.getElementById('aipro-regime-desc').textContent = `Selecciona pestaña y pilares, y pulsa "Analizar Ahora" para analizar ${sym} (${tf}).`;
+        }
+        if (document.getElementById('aipro-setup-side')) {
+          document.getElementById('aipro-setup-side').textContent = '--';
+          document.getElementById('aipro-setup-side').className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-500/20 text-slate-300';
+        }
+        if (document.getElementById('aipro-setup-entry')) document.getElementById('aipro-setup-entry').textContent = '--';
+        if (document.getElementById('aipro-setup-sl')) document.getElementById('aipro-setup-sl').textContent = '--';
+        if (document.getElementById('aipro-setup-tp1')) document.getElementById('aipro-setup-tp1').textContent = '--';
+        if (document.getElementById('aipro-setup-tp2')) document.getElementById('aipro-setup-tp2').textContent = '--';
+        if (document.getElementById('aipro-setup-size')) document.getElementById('aipro-setup-size').textContent = 'Riesgo: -- · Tamaño: --';
+        if (document.getElementById('aipro-lvl-res')) document.getElementById('aipro-lvl-res').textContent = '--';
+        if (document.getElementById('aipro-lvl-mag')) document.getElementById('aipro-lvl-mag').textContent = '--';
+        if (document.getElementById('aipro-lvl-sup')) document.getElementById('aipro-lvl-sup').textContent = '--';
+        if (document.getElementById('aipro-trap-alert')) document.getElementById('aipro-trap-alert').textContent = 'Pendiente de pulsar "Analizar Ahora".';
+        if (document.getElementById('aipro-pillars-summary')) document.getElementById('aipro-pillars-summary').textContent = 'Pendiente';
+        if (document.getElementById('aipro-pillars-grid')) {
+          document.getElementById('aipro-pillars-grid').innerHTML = '<div class="col-span-full text-[11px] text-[#8a93a6] py-2">Pulsa <b>Analizar Ahora</b> para calcular los pilares seleccionados.</div>';
+        }
+        const modeLabels = {
+          briefing: '⚡ Briefing Ejecutivo',
+          setup: '🎯 Plan Trading (Setup)',
+          traps: '🛡️ Trampas y Riesgos',
+          scenarios: '📅 3 Escenarios',
+          operativa: '⚔️ Operativa',
+          spot: '🧱 Spot (3 Tramos)',
+          backtest: '🧪 Operador & Backtest'
+        };
+        if (document.getElementById('aipro-report-title')) {
+          document.getElementById('aipro-report-title').textContent = modeLabels[currentMode] || 'Briefing Táctico de Mercado';
+        }
+        if (document.getElementById('ai-engine-tag')) {
+          document.getElementById('ai-engine-tag').textContent = 'En espera · Pulsa "Analizar Ahora"';
+        }
+        if (document.getElementById('ai-report-output')) {
+          document.getElementById('ai-report-output').textContent = `Pestaña activa: ${modeLabels[currentMode] || 'Briefing Ejecutivo'}. Pulsa "Analizar Ahora" para lanzar el análisis.`;
+        }
       }
+
+      window.__tvproSyncAiModalHeader = preparePendingAiState;
 
       document.addEventListener('click', (e) => {
         if (e.target.closest('#btn-ai-briefing-modal')) {
-          openAiBriefingModal();
+          const dd = document.getElementById('tools-dropdown');
+          if (dd) dd.classList.add('hidden');
+          document.getElementById('ai-briefing-modal')?.classList.remove('hidden');
+          preparePendingAiState();
         }
       });
       document.getElementById('btn-close-ai-briefing')?.addEventListener('click', () => {
-        document.getElementById('ai-briefing-modal').classList.add('hidden');
+        document.getElementById('ai-briefing-modal')?.classList.add('hidden');
       });
-      document.getElementById('btn-ai-run')?.addEventListener('click', generateBriefing);
+      document.getElementById('ai-briefing-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'ai-briefing-modal') e.currentTarget.classList.add('hidden');
+      });
+      document.getElementById('btn-ai-run')?.addEventListener('click', () => {
+        if (currentMode === 'backtest') {
+          runQuantOperatorBacktest();
+          auditBacktestWithGemini();
+        } else {
+          generateBriefing();
+        }
+      });
+      document.getElementById('ai-gemini-model')?.addEventListener('change', (e) => {
+        try { localStorage.setItem(AI_MODEL_STORAGE, e.target.value); } catch (err) {}
+      });
+      document.querySelectorAll('.aipro-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMode = btn.dataset.aimode || 'briefing';
+          document.querySelectorAll('.aipro-mode-btn').forEach((b) => {
+            const isSel = b === btn;
+            if (b.dataset.aimode === 'operativa') {
+              b.className = isSel
+                ? 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold text-[11px]'
+                : 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/45 font-semibold text-[11px]';
+            } else if (b.dataset.aimode === 'spot') {
+              b.className = isSel
+                ? 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold text-[11px]'
+                : 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/45 font-semibold text-[11px]';
+            } else if (b.dataset.aimode === 'backtest') {
+              b.className = isSel
+                ? 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-semibold text-[11px]'
+                : 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-400/50 font-semibold text-[11px]';
+            } else {
+              b.className = isSel
+                ? 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px]'
+                : 'aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]';
+            }
+          });
+          preparePendingAiState();
+        });
+      });
+      document.querySelectorAll('.ai-mkt-chk').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          preparePendingAiState();
+        });
+      });
+      document.getElementById('btn-aipro-plot-rr')?.addEventListener('click', () => {
+        if (!lastAnalysis?.setup) {
+          if (typeof showToast === 'function') showToast('Pulsa "Analizar Ahora" antes de pintar el setup', 'alert');
+          return;
+        }
+        const s = lastAnalysis.setup;
+        state.riskSim = Object.assign({}, state.riskSim, {
+          enabled: true,
+          side: s.plotSide || 'long',
+          entry: s.entry,
+          stop: s.sl,
+          target: s.tp1
+        });
+        if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined') {
+          saveStorage(STORAGE_KEYS.RISK_SIM, state.riskSim);
+        }
+        const rrChk = document.getElementById('rr-show-chart');
+        if (rrChk) rrChk.checked = true;
+        if (typeof renderAllCharts === 'function') renderAllCharts();
+        if (typeof showToast === 'function') showToast(`Setup ${(s.plotSide || 'long').toUpperCase()} pintado en el gráfico ✓`, 'ok');
+      });
+      document.getElementById('btn-aipro-chat-send')?.addEventListener('click', () => {
+        const inp = document.getElementById('aipro-chat-input');
+        if (inp?.value.trim()) askTacticalQuestion(inp.value);
+      });
+      document.getElementById('aipro-chat-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.value.trim()) {
+          e.preventDefault();
+          askTacticalQuestion(e.target.value);
+        }
+      });
+      document.querySelectorAll('.aipro-quick-q').forEach((b) => {
+        b.addEventListener('click', () => {
+          const inp = document.getElementById('aipro-chat-input');
+          if (inp) inp.value = b.dataset.aiq;
+          askTacticalQuestion(b.dataset.aiq);
+        });
+      });
       document.getElementById('btn-ai-save-key')?.addEventListener('click', () => {
         const val = (document.getElementById('ai-gemini-key')?.value || '').trim();
         try {
           if (val) localStorage.setItem(AI_KEY_STORAGE, val);
           else localStorage.removeItem(AI_KEY_STORAGE);
-          if (typeof showToast === 'function') showToast(val ? 'Gemini API Key guardada ✓' : 'Gemini API Key eliminada', 'ok');
         } catch (e) {}
+        if (typeof showToast === 'function') showToast(val ? 'Gemini API Key guardada ✓' : 'Gemini API Key eliminada', 'ok');
       });
       document.getElementById('btn-ai-copy')?.addEventListener('click', () => {
         const txt = document.getElementById('ai-report-output')?.textContent || '';
-        if (navigator.clipboard && txt) {
-          navigator.clipboard.writeText(txt);
-          if (typeof showToast === 'function') showToast('Briefing copiado al portapapeles ✓', 'ok');
+        if (txt) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(() => {});
+          }
+          const ta = document.createElement('textarea');
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+          if (typeof showToast === 'function') showToast('Informe copiado ✓', 'ok');
         }
       });
-      document.getElementById('ai-briefing-modal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'ai-briefing-modal') e.currentTarget.classList.add('hidden');
+
+      document.getElementById('btn-op-run-bt')?.addEventListener('click', () => {
+        runQuantOperatorBacktest();
+        if (typeof showToast === 'function') showToast('Backtest del Operador IA completado ✓', 'ok');
       });
-    })();
-  </script>
+      document.getElementById('btn-op-audit-ai')?.addEventListener('click', auditBacktestWithGemini);
+
+      try {
+        const savedKey = localStorage.getItem(AI_KEY_STORAGE);
+        if (savedKey && document.getElementById('ai-gemini-key')) document.getElementById('ai-gemini-key').value = savedKey;
+        const savedModel = localStorage.getItem(AI_MODEL_STORAGE);
+        if (savedModel && document.getElementById('ai-gemini-model')) document.getElementById('ai-gemini-model').value = savedModel;
+      } catch (e) {}
+    })();</script>
 <script>
 
 (function () {
@@ -14414,8 +15952,8 @@ ${JSON.stringify(d, null, 2)}`;
         btn.disabled = true;
         lbl.textContent = 'Analizando Liquidez con Gemini IA...';
         box.classList.add('visible');
-        srcEl.textContent = 'Consultando gemini-3-flash-preview...';
-        contentEl.textContent = 'Procesando muros de liquidación, Health Factors y matriz de estrés...';
+        srcEl.textContent = 'Consultando gemini-3.5-flash-lite...';
+        contentEl.textContent = 'Procesando muros de liquidez, Health Factors y matriz de estrés...';
 
         const scenarioText = m.scenarios.map(s =>
           `-${s.dropPct}% (${fmtUsd(s.targetPrice)}): ${fmtUsd(s.liqUsd, true)} (${fmtQty(s.liqQty, m.asset)}, ${s.count} cuentas)`
@@ -14430,56 +15968,83 @@ ${JSON.stringify(d, null, 2)}`;
 - Activo: ${m.asset} | Protocolo: ${m.protocol} | Precio Spot: ${fmtUsd(m.spotPrice)}
 - Régimen Cuantitativo: ${m.regime} | Health Factor Promedio: ${m.avgHf.toFixed(2)}
 - Nivel Max Pain DeFi: ${fmtUsd(m.maxPainPrice)} (-${m.maxPainDist}% del Spot) con ${fmtUsd(m.maxPainVol, true)} en ese escalón
-- Primer Muro Crítico: ${fmtUsd(m.firstWall)} | Suelo Capitulación: ${fmtUsd(m.capitulation)}
-- Matriz de Stress Test: ${scenarioText}
-- Top 5 Ballenas: ${whaleText}
+- Primer Muro Crítico: ${fmtUsd(m.firstWall)} | Suelo de Capitulación: ${fmtUsd(m.capitulation)}
+- Riesgo Inmediato (<10% caída): ${fmtUsd(m.riskVol, true)} en ${m.riskCount} posiciones
+- Escenarios Stress Test: ${scenarioText}
+- Mayores Ballenas: ${whaleText}
 
-Entrega un briefing táctico estructurado con exactamente estos 4 apartados:
-1) En qué estado estamos
-2) Dónde está el máximo dolor y si actúa como imán
+Redacta el briefing en 4 bloques numerados:
+1) En qué estado estamos (${m.regime})
+2) Máximo dolor (Max Pain) y efecto imán
 3) Impacto de cascada si rompe soportes
 4) Niveles clave de precio a vigilar`;
 
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const payload = {
-          contents: [{ parts: [{ text: userPrompt }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
-        };
+        let apiKey = '';
+        try { apiKey = (localStorage.getItem('tvpro_v3_gemini_key') || '').trim(); } catch (e) {}
 
-        let aiText = null;
-        const delays = [1000, 2000, 4000];
+        if (!apiKey) {
+          srcEl.textContent = 'Motor Cuantitativo Local (Sin API Key · Respaldo)';
+          contentEl.textContent = buildLocalQuantBriefing(m);
+          btn.disabled = false;
+          lbl.textContent = 'Generar Briefing Táctico con IA (Gemini)';
+          return;
+        }
 
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            const res = await fetchTimeout(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            }, 9000);
+        let prefModel = 'auto';
+        try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (e) {}
+        const baseModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+        const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter(x => x !== prefModel)] : baseModels;
+        let aiText = '';
+        let usedModel = '';
+        let lastErr = '';
 
-            if (res.ok) {
-              const data = await res.json();
-              const text = data && data.candidates && data.candidates[0] &&
-                data.candidates[0].content && data.candidates[0].content.parts &&
-                data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-              if (text) {
-                aiText = text.trim();
+        for (const model of models) {
+          srcEl.textContent = `Consultando ${model}...`;
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: userPrompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { temperature: 0.35, maxOutputTokens: 1000 }
+          };
+
+          const delays = [0, 500];
+          for (let attempt = 0; attempt < delays.length; attempt++) {
+            if (delays[attempt] > 0) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            }
+            try {
+              const resp = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const data = await resp.json();
+              if (!resp.ok) {
+                lastErr = `${model}: ${data?.error?.message || ('HTTP ' + resp.status)}`;
                 break;
               }
+              const cand = data && data.candidates && data.candidates[0];
+              const parts = cand && cand.content && cand.content.parts;
+              const txt = parts ? parts.map(p => p.text || '').join('').trim() : '';
+              if (txt) {
+                aiText = txt;
+                usedModel = model;
+                break;
+              }
+              lastErr = `${model}: respuesta vacía`;
+            } catch (err) {
+              lastErr = `${model}: ${err.message || 'error de red'}`;
             }
-          } catch (_) {}
-          if (attempt < 2) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
           }
+          if (aiText) break;
         }
 
         if (aiText) {
-          srcEl.textContent = 'Gemini 3 Flash Preview (En Vivo)';
+          srcEl.textContent = `${usedModel} · En Vivo ✓`;
           contentEl.textContent = aiText;
         } else {
-          srcEl.textContent = 'Motor Cuantitativo Local (Respaldo Automático)';
-          contentEl.textContent = buildLocalQuantBriefing(m);
+          srcEl.textContent = 'Motor Cuantitativo Local (Respaldo tras error API)';
+          contentEl.textContent = `⚠️ Gemini devolvió error (${lastErr}). Mostrando análisis cuantitativo local:\n\n` + buildLocalQuantBriefing(m);
         }
 
         btn.disabled = false;
@@ -14786,6 +16351,146 @@ Entrega un briefing táctico estructurado con exactamente estos 4 apartados:
   });
 })();
 
+  </script>
+
+  <script>
+    (function initAssetTagModal() {
+      const COL_STYLES = {
+        amber:   'bg-amber-500/20 text-amber-300 border-amber-500/50 hover:bg-amber-500/30',
+        blue:    'bg-blue-500/20 text-blue-300 border-blue-500/50 hover:bg-blue-500/30',
+        emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30',
+        rose:    'bg-rose-500/20 text-rose-300 border-rose-500/50 hover:bg-rose-500/30',
+        purple:  'bg-purple-500/20 text-purple-300 border-purple-500/50 hover:bg-purple-500/30',
+        cyan:    'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 hover:bg-cyan-500/30'
+      };
+      let editingSym = null;
+      let selectedColor = 'amber';
+
+      function setSelectedColor(col) {
+        selectedColor = COL_STYLES[col] ? col : 'amber';
+        document.querySelectorAll('.atag-col-btn').forEach((b) => {
+          b.classList.toggle('ring-2', b.dataset.atagCol === selectedColor);
+          b.classList.toggle('ring-white', b.dataset.atagCol === selectedColor);
+        });
+      }
+
+      window.updateHeaderAssetTag = function updateHeaderAssetTag() {
+        const btn = document.getElementById('btn-hdr-asset-tag');
+        const ic = document.getElementById('hdr-asset-tag-icon');
+        const lbl = document.getElementById('hdr-asset-tag-lbl');
+        if (!btn || !ic || !lbl) return;
+        const sym = state.symbol;
+        const t = (state.tagsBySymbol && state.tagsBySymbol[sym]) || null;
+        const note = ((state.notesBySymbol && state.notesBySymbol[sym]) || '').trim();
+        const hasInfo = !!(t && t.label) || !!note;
+        if (hasInfo) {
+          const colCls = COL_STYLES[(t && t.color) || 'amber'] || COL_STYLES.amber;
+          btn.className = `flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition max-w-[165px] shrink-0 ${colCls}`;
+          ic.textContent = (t && t.label) ? '🏷' : '📝';
+          ic.className = '';
+          lbl.textContent = (t && t.label) ? t.label : 'Ver nota';
+          btn.title = `${t && t.label ? '🏷️ ' + t.label + (note ? ' — ' : '') : ''}${note || 'Editar etiqueta/nota'}`;
+        } else {
+          btn.className = 'flex items-center gap-1 px-2 py-1 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-[11px] font-semibold text-tvMuted hover:text-white transition max-w-[165px] shrink-0';
+          ic.textContent = '+';
+          ic.className = 'font-bold text-amber-300';
+          lbl.textContent = 'Nota';
+          btn.title = `Añadir etiqueta o nota a ${sym}`;
+        }
+      };
+
+      window.openAssetTagModal = function openAssetTagModal(sym) {
+        editingSym = sym || state.symbol;
+        const wlItem = (state.watchlist || []).find((w) => w.symbol === editingSym);
+        const t = (state.tagsBySymbol && state.tagsBySymbol[editingSym]) || null;
+        const note = (state.notesBySymbol && state.notesBySymbol[editingSym]) || '';
+
+        document.getElementById('atag-modal-sym').textContent = editingSym;
+        document.getElementById('atag-modal-sub').textContent = wlItem && wlItem.name ? wlItem.name : 'Información y nota personalizada';
+        document.getElementById('atag-label-input').value = (t && t.label) ? t.label : '';
+        document.getElementById('atag-note-input').value = note;
+        setSelectedColor((t && t.color) || 'amber');
+
+        document.getElementById('asset-tag-modal').classList.remove('hidden');
+        setTimeout(() => {
+          const inp = document.getElementById('atag-label-input');
+          if (inp) inp.focus();
+        }, 30);
+      };
+
+      function closeAssetTagModal() {
+        document.getElementById('asset-tag-modal')?.classList.add('hidden');
+        editingSym = null;
+      }
+
+      function saveAssetTagModal() {
+        if (!editingSym) return;
+        const label = (document.getElementById('atag-label-input')?.value || '').trim();
+        const note = (document.getElementById('atag-note-input')?.value || '').trim();
+
+        state.tagsBySymbol ||= {};
+        state.notesBySymbol ||= {};
+
+        if (label) {
+          state.tagsBySymbol[editingSym] = { label, color: selectedColor };
+        } else {
+          delete state.tagsBySymbol[editingSym];
+        }
+
+        if (note) {
+          state.notesBySymbol[editingSym] = note;
+        } else {
+          delete state.notesBySymbol[editingSym];
+        }
+
+        saveStorage(STORAGE_KEYS.TAGS, state.tagsBySymbol);
+        saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol);
+
+        if (typeof renderWatchlist === 'function') renderWatchlist();
+        if (typeof updateHeaderAssetTag === 'function') updateHeaderAssetTag();
+        if (editingSym === state.symbol && typeof renderNotesPanel === 'function') renderNotesPanel();
+        if (typeof showToast === 'function') showToast(`Etiqueta/nota guardada en ${editingSym} ✓`, 'ok');
+        closeAssetTagModal();
+      }
+
+      function deleteAssetTagModal() {
+        if (!editingSym) return;
+        if (state.tagsBySymbol) delete state.tagsBySymbol[editingSym];
+        if (state.notesBySymbol) delete state.notesBySymbol[editingSym];
+        saveStorage(STORAGE_KEYS.TAGS, state.tagsBySymbol || {});
+        saveStorage(STORAGE_KEYS.NOTES, state.notesBySymbol || {});
+        if (typeof renderWatchlist === 'function') renderWatchlist();
+        if (typeof updateHeaderAssetTag === 'function') updateHeaderAssetTag();
+        if (editingSym === state.symbol && typeof renderNotesPanel === 'function') renderNotesPanel();
+        if (typeof showToast === 'function') showToast(`Etiqueta y nota borradas en ${editingSym}`, 'info');
+        closeAssetTagModal();
+      }
+
+      document.getElementById('btn-hdr-asset-tag')?.addEventListener('click', () => openAssetTagModal(state.symbol));
+      document.getElementById('btn-close-atag')?.addEventListener('click', closeAssetTagModal);
+      document.getElementById('btn-atag-cancel')?.addEventListener('click', closeAssetTagModal);
+      document.getElementById('btn-atag-save')?.addEventListener('click', saveAssetTagModal);
+      document.getElementById('btn-atag-delete')?.addEventListener('click', deleteAssetTagModal);
+      document.getElementById('asset-tag-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'asset-tag-modal') closeAssetTagModal();
+      });
+      document.querySelectorAll('.atag-col-btn').forEach((b) => {
+        b.addEventListener('click', () => setSelectedColor(b.dataset.atagCol));
+      });
+      document.getElementById('atag-note-input')?.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          saveAssetTagModal();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('asset-tag-modal')?.classList.contains('hidden')) {
+          closeAssetTagModal();
+        }
+      });
+
+      updateHeaderAssetTag();
+    })();
   </script>
 </body>
 </html>
