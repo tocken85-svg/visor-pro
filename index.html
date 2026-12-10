@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>TradeView Pro · VISOR v3 + Operador IA PRO v9</title>
+  <title>TradeView Pro · VISOR v3 + Operador IA PRO v10</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,6 +34,9 @@
     ::-webkit-scrollbar-thumb { background: #2a3142; border-radius: 999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* === Scoped DeFi Monitor v2 CSS === */
+
   
 
     :root {
@@ -58,13 +61,13 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
-    * {
+    #defi-liq-v2-modal * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    body {
+    #defi-liq-v2-modal .dlm-body {
       background-color: var(--bg-app);
       color: var(--text-main);
       font-family: var(--font-sans);
@@ -75,12 +78,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .mono {
+    #defi-liq-v2-modal .mono {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .container {
+    #defi-liq-v2-modal .container {
       max-width: 1360px;
       width: 100%;
       margin: 0 auto;
@@ -88,7 +91,7 @@
     }
 
     /* Header */
-    header {
+    #defi-liq-v2-modal header {
       background: rgba(17, 24, 39, 0.95);
       border-bottom: 1px solid var(--border-subtle);
       position: sticky;
@@ -97,7 +100,7 @@
       backdrop-filter: blur(10px);
     }
 
-    .header-inner {
+    #defi-liq-v2-modal .header-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -106,13 +109,13 @@
       padding: 0.8rem 0;
     }
 
-    .brand {
+    #defi-liq-v2-modal .brand {
       display: flex;
       align-items: center;
       gap: 0.75rem;
     }
 
-    .brand-icon {
+    #defi-liq-v2-modal .brand-icon {
       width: 40px;
       height: 40px;
       border-radius: 10px;
@@ -125,21 +128,21 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
     }
 
-    .brand-title-row {
+    #defi-liq-v2-modal .brand-title-row {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       flex-wrap: wrap;
     }
 
-    h1 {
+    #defi-liq-v2-modal h1 {
       font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: #ffffff;
     }
 
-    .badge-v2 {
+    #defi-liq-v2-modal .badge-v2 {
       font-size: 0.66rem;
       font-weight: 700;
       padding: 0.14rem 0.5rem;
@@ -151,19 +154,19 @@
       letter-spacing: 0.03em;
     }
 
-    .subtitle {
+    #defi-liq-v2-modal .subtitle {
       font-size: 0.74rem;
       color: var(--text-muted);
     }
 
-    .status-bar {
+    #defi-liq-v2-modal .status-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
     }
 
-    .status-pill {
+    #defi-liq-v2-modal .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
@@ -177,25 +180,25 @@
       color: var(--text-main);
     }
 
-    .status-pill.live {
+    #defi-liq-v2-modal .status-pill.live {
       background: rgba(16, 185, 129, 0.12);
       border-color: rgba(16, 185, 129, 0.45);
       color: #34d399;
     }
 
-    .status-pill.hybrid {
+    #defi-liq-v2-modal .status-pill.hybrid {
       background: rgba(59, 130, 246, 0.14);
       border-color: rgba(59, 130, 246, 0.45);
       color: #93c5fd;
     }
 
-    .status-pill.sim {
+    #defi-liq-v2-modal .status-pill.sim {
       background: rgba(245, 158, 11, 0.14);
       border-color: rgba(245, 158, 11, 0.45);
       color: #fbbf24;
     }
 
-    .dot {
+    #defi-liq-v2-modal .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -204,7 +207,7 @@
     }
 
     /* Buttons */
-    button {
+    #defi-liq-v2-modal button {
       font-family: inherit;
       cursor: pointer;
       border: none;
@@ -212,7 +215,7 @@
       transition: all 0.15s ease;
     }
 
-    .btn-secondary {
+    #defi-liq-v2-modal .btn-secondary {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       color: var(--text-main);
@@ -225,12 +228,12 @@
       gap: 0.4rem;
     }
 
-    .btn-secondary:hover {
+    #defi-liq-v2-modal .btn-secondary:hover {
       background: var(--bg-hover);
       border-color: #475569;
     }
 
-    .btn-primary {
+    #defi-liq-v2-modal .btn-primary {
       background: var(--accent-blue);
       color: #ffffff;
       padding: 0.6rem 1rem;
@@ -244,11 +247,11 @@
       gap: 0.45rem;
     }
 
-    .btn-primary:hover {
+    #defi-liq-v2-modal .btn-primary:hover {
       background: var(--accent-blue-hover);
     }
 
-    .btn-ai {
+    #defi-liq-v2-modal .btn-ai {
       background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: #ffffff;
       padding: 0.56rem 1.05rem;
@@ -262,18 +265,18 @@
       box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
     }
 
-    .btn-ai:hover:not(:disabled) {
+    #defi-liq-v2-modal .btn-ai:hover:not(:disabled) {
       filter: brightness(1.1);
       transform: translateY(-1px);
     }
 
-    .btn-ai:disabled {
+    #defi-liq-v2-modal .btn-ai:disabled {
       opacity: 0.65;
       cursor: wait;
     }
 
     /* Main Layout */
-    main {
+    #defi-liq-v2-modal main {
       flex: 1;
       padding: 1.2rem 0 2.5rem;
       display: flex;
@@ -282,7 +285,7 @@
     }
 
     /* Protocol Tabs */
-    .tabs-row {
+    #defi-liq-v2-modal .tabs-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -290,7 +293,7 @@
       gap: 0.75rem;
     }
 
-    .tabs-group {
+    #defi-liq-v2-modal .tabs-group {
       display: inline-flex;
       padding: 4px;
       border-radius: 10px;
@@ -299,7 +302,7 @@
       gap: 4px;
     }
 
-    .tab-btn {
+    #defi-liq-v2-modal .tab-btn {
       padding: 0.5rem 0.9rem;
       border-radius: 7px;
       font-size: 0.8rem;
@@ -311,35 +314,35 @@
       gap: 0.45rem;
     }
 
-    .tab-btn:hover {
+    #defi-liq-v2-modal .tab-btn:hover {
       color: #ffffff;
     }
 
-    .tab-btn.active-morpho {
+    #defi-liq-v2-modal .tab-btn.active-morpho {
       background: var(--accent-blue);
       color: #ffffff;
     }
 
-    .tab-btn.active-aave {
+    #defi-liq-v2-modal .tab-btn.active-aave {
       background: var(--accent-purple);
       color: #ffffff;
     }
 
-    .tab-tag {
+    #defi-liq-v2-modal .tab-tag {
       font-size: 0.64rem;
       padding: 0.1rem 0.4rem;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.16);
     }
 
-    .toggles-right {
+    #defi-liq-v2-modal .toggles-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 1rem;
     }
 
-    .chk-label {
+    #defi-liq-v2-modal .chk-label {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
@@ -349,21 +352,21 @@
       user-select: none;
     }
 
-    .chk-label input {
+    #defi-liq-v2-modal .chk-label input {
       accent-color: var(--accent-blue);
       width: 14px;
       height: 14px;
     }
 
     /* Panel */
-    .panel {
+    #defi-liq-v2-modal .panel {
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 1rem;
     }
 
-    .controls-grid {
+    #defi-liq-v2-modal .controls-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.85rem;
@@ -371,18 +374,18 @@
     }
 
     @media (max-width: 1024px) {
-      .controls-grid {
+      #defi-liq-v2-modal .controls-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 560px) {
-      .controls-grid {
+      #defi-liq-v2-modal .controls-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .field label {
+    #defi-liq-v2-modal .field label {
       display: block;
       font-size: 0.72rem;
       font-weight: 600;
@@ -390,7 +393,7 @@
       margin-bottom: 0.35rem;
     }
 
-    select, input[type="text"] {
+    #defi-liq-v2-modal select, #defi-liq-v2-modal input[type="text"] {
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -402,22 +405,22 @@
       font-family: inherit;
     }
 
-    select:focus, input[type="text"]:focus {
+    #defi-liq-v2-modal select:focus, #defi-liq-v2-modal input[type="text"]:focus {
       border-color: var(--accent-blue);
     }
 
-    .aave-bar {
+    #defi-liq-v2-modal .aave-bar {
       margin-top: 0.9rem;
       padding-top: 0.9rem;
       border-top: 1px solid var(--border-subtle);
       display: none;
     }
 
-    .aave-bar.visible {
+    #defi-liq-v2-modal .aave-bar.visible {
       display: block;
     }
 
-    .aave-note {
+    #defi-liq-v2-modal .aave-note {
       margin-bottom: 0.65rem;
       padding: 0.55rem 0.75rem;
       border-radius: 8px;
@@ -427,21 +430,21 @@
       color: #ddd6fe;
     }
 
-    .aave-input-row {
+    #defi-liq-v2-modal .aave-input-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       margin-top: 0.35rem;
     }
 
-    .aave-input-row input {
+    #defi-liq-v2-modal .aave-input-row input {
       flex: 1;
       min-width: 240px;
       font-family: var(--font-mono);
       font-size: 0.78rem;
     }
 
-    .btn-purple {
+    #defi-liq-v2-modal .btn-purple {
       background: var(--accent-purple);
       color: #ffffff;
       padding: 0.56rem 1rem;
@@ -450,11 +453,11 @@
       font-weight: 600;
     }
 
-    .btn-purple:hover {
+    #defi-liq-v2-modal .btn-purple:hover {
       background: #7c3aed;
     }
 
-    .meta-strip {
+    #defi-liq-v2-modal .meta-strip {
       margin-top: 0.85rem;
       padding-top: 0.75rem;
       border-top: 1px solid var(--border-subtle);
@@ -466,43 +469,43 @@
       color: var(--text-muted);
     }
 
-    .meta-items {
+    #defi-liq-v2-modal .meta-items {
       display: flex;
       flex-wrap: wrap;
       gap: 1.1rem;
     }
 
     /* KPI Cards */
-    .kpi-grid {
+    #defi-liq-v2-modal .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.9rem;
     }
 
     @media (max-width: 1024px) {
-      .kpi-grid {
+      #defi-liq-v2-modal .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 560px) {
-      .kpi-grid {
+      #defi-liq-v2-modal .kpi-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .kpi-card {
+    #defi-liq-v2-modal .kpi-card {
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 0.95rem 1rem;
     }
 
-    .kpi-card.danger {
+    #defi-liq-v2-modal .kpi-card.danger {
       border-color: rgba(239, 68, 68, 0.35);
     }
 
-    .kpi-top {
+    #defi-liq-v2-modal .kpi-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -510,7 +513,7 @@
       margin-bottom: 0.3rem;
     }
 
-    .kpi-label {
+    #defi-liq-v2-modal .kpi-label {
       font-size: 0.69rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -518,34 +521,34 @@
       color: var(--text-muted);
     }
 
-    .kpi-pill {
+    #defi-liq-v2-modal .kpi-pill {
       font-size: 0.67rem;
       font-weight: 700;
       padding: 0.12rem 0.45rem;
       border-radius: 5px;
     }
 
-    .kpi-val {
+    #defi-liq-v2-modal .kpi-val {
       font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       margin: 0.12rem 0;
     }
 
-    .kpi-sub {
+    #defi-liq-v2-modal .kpi-sub {
       font-size: 0.74rem;
       color: var(--text-muted);
     }
 
     /* AI Quant Panel */
-    .ai-panel {
+    #defi-liq-v2-modal .ai-panel {
       background: linear-gradient(180deg, rgba(22, 31, 51, 0.95), rgba(17, 24, 39, 0.98));
       border: 1px solid rgba(139, 92, 246, 0.35);
       border-radius: 12px;
       padding: 1.1rem;
     }
 
-    .ai-header {
+    #defi-liq-v2-modal .ai-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -556,26 +559,26 @@
       border-bottom: 1px solid rgba(51, 65, 85, 0.6);
     }
 
-    .ai-grid {
+    #defi-liq-v2-modal .ai-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr 1.15fr;
       gap: 0.9rem;
     }
 
     @media (max-width: 980px) {
-      .ai-grid {
+      #defi-liq-v2-modal .ai-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .ai-box {
+    #defi-liq-v2-modal .ai-box {
       background: rgba(9, 13, 22, 0.55);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 0.85rem;
     }
 
-    .regime-badge {
+    #defi-liq-v2-modal .regime-badge {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
@@ -587,7 +590,7 @@
       margin: 0.35rem 0 0.5rem;
     }
 
-    .regime-meter {
+    #defi-liq-v2-modal .regime-meter {
       height: 8px;
       border-radius: 999px;
       background: #1e293b;
@@ -595,20 +598,20 @@
       margin-bottom: 0.45rem;
     }
 
-    .regime-meter-fill {
+    #defi-liq-v2-modal .regime-meter-fill {
       height: 100%;
       border-radius: 999px;
       transition: width 0.3s ease;
     }
 
-    .levels-list {
+    #defi-liq-v2-modal .levels-list {
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
       margin-top: 0.35rem;
     }
 
-    .level-row {
+    #defi-liq-v2-modal .level-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -618,7 +621,7 @@
       background: rgba(22, 31, 51, 0.65);
     }
 
-    .ai-briefing-box {
+    #defi-liq-v2-modal .ai-briefing-box {
       margin-top: 0.95rem;
       padding: 0.95rem 1.05rem;
       border-radius: 10px;
@@ -629,11 +632,11 @@
       display: none;
     }
 
-    .ai-briefing-box.visible {
+    #defi-liq-v2-modal .ai-briefing-box.visible {
       display: block;
     }
 
-    .ai-briefing-box h3 {
+    #defi-liq-v2-modal .ai-briefing-box h3 {
       font-size: 0.84rem;
       color: #c4b5fd;
       margin-bottom: 0.55rem;
@@ -643,20 +646,20 @@
       gap: 0.5rem;
     }
 
-    .ai-briefing-content {
+    #defi-liq-v2-modal .ai-briefing-content {
       white-space: pre-wrap;
       line-height: 1.62;
     }
 
     /* Stress Test Simulator */
-    .stress-panel {
+    #defi-liq-v2-modal .stress-panel {
       background: var(--bg-panel);
       border: 1px solid rgba(239, 68, 68, 0.28);
       border-radius: 12px;
       padding: 1.1rem;
     }
 
-    .stress-top {
+    #defi-liq-v2-modal .stress-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -665,13 +668,13 @@
       margin-bottom: 0.9rem;
     }
 
-    .preset-group {
+    #defi-liq-v2-modal .preset-group {
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
     }
 
-    .preset-btn {
+    #defi-liq-v2-modal .preset-btn {
       padding: 0.36rem 0.7rem;
       border-radius: 7px;
       font-size: 0.75rem;
@@ -681,18 +684,18 @@
       border: 1px solid var(--border-strong);
     }
 
-    .preset-btn:hover {
+    #defi-liq-v2-modal .preset-btn:hover {
       color: #ffffff;
       border-color: #ef4444;
     }
 
-    .preset-btn.active {
+    #defi-liq-v2-modal .preset-btn.active {
       background: rgba(239, 68, 68, 0.2);
       color: #fca5a5;
       border-color: #ef4444;
     }
 
-    .slider-wrap {
+    #defi-liq-v2-modal .slider-wrap {
       display: flex;
       align-items: center;
       gap: 1rem;
@@ -703,14 +706,14 @@
       border: 1px solid var(--border-subtle);
     }
 
-    .slider-wrap input[type="range"] {
+    #defi-liq-v2-modal .slider-wrap input[type="range"] {
       flex: 1;
       accent-color: #ef4444;
       cursor: pointer;
       height: 6px;
     }
 
-    .stress-kpis {
+    #defi-liq-v2-modal .stress-kpis {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.75rem;
@@ -718,25 +721,25 @@
     }
 
     @media (max-width: 1024px) {
-      .stress-kpis {
+      #defi-liq-v2-modal .stress-kpis {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 560px) {
-      .stress-kpis {
+      #defi-liq-v2-modal .stress-kpis {
         grid-template-columns: 1fr;
       }
     }
 
-    .stress-mini {
+    #defi-liq-v2-modal .stress-mini {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 9px;
       padding: 0.7rem 0.85rem;
     }
 
-    .stress-mini-lbl {
+    #defi-liq-v2-modal .stress-mini-lbl {
       font-size: 0.67rem;
       text-transform: uppercase;
       font-weight: 700;
@@ -744,14 +747,14 @@
       letter-spacing: 0.03em;
     }
 
-    .stress-mini-val {
+    #defi-liq-v2-modal .stress-mini-val {
       font-size: 1.15rem;
       font-weight: 700;
       margin-top: 0.2rem;
     }
 
     /* Chart Section */
-    .chart-header {
+    #defi-liq-v2-modal .chart-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -760,18 +763,18 @@
       margin-bottom: 0.85rem;
     }
 
-    .section-title {
+    #defi-liq-v2-modal .section-title {
       font-size: 0.96rem;
       font-weight: 700;
       color: #ffffff;
     }
 
-    .section-desc {
+    #defi-liq-v2-modal .section-desc {
       font-size: 0.75rem;
       color: var(--text-muted);
     }
 
-    .chart-mode-group {
+    #defi-liq-v2-modal .chart-mode-group {
       display: inline-flex;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -780,7 +783,7 @@
       gap: 3px;
     }
 
-    .chart-mode-btn {
+    #defi-liq-v2-modal .chart-mode-btn {
       padding: 0.34rem 0.72rem;
       border-radius: 6px;
       font-size: 0.74rem;
@@ -789,12 +792,12 @@
       color: var(--text-muted);
     }
 
-    .chart-mode-btn.active {
+    #defi-liq-v2-modal .chart-mode-btn.active {
       background: var(--accent-blue);
       color: #ffffff;
     }
 
-    .legend {
+    #defi-liq-v2-modal .legend {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -804,20 +807,20 @@
       margin-bottom: 0.7rem;
     }
 
-    .legend-item {
+    #defi-liq-v2-modal .legend-item {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
     }
 
-    .swatch {
+    #defi-liq-v2-modal .swatch {
       width: 11px;
       height: 11px;
       border-radius: 3px;
       display: inline-block;
     }
 
-    .canvas-container {
+    #defi-liq-v2-modal .canvas-container {
       position: relative;
       width: 100%;
       height: 370px;
@@ -828,19 +831,19 @@
     }
 
     @media (max-width: 640px) {
-      .canvas-container {
+      #defi-liq-v2-modal .canvas-container {
         height: 295px;
       }
     }
 
-    canvas#liquidationCanvas {
+    #defi-liq-v2-modal canvas#liquidationCanvas {
       display: block;
       width: 100%;
       height: 100%;
       cursor: crosshair;
     }
 
-    .chart-tooltip {
+    #defi-liq-v2-modal .chart-tooltip {
       position: absolute;
       pointer-events: none;
       background: rgba(17, 24, 39, 0.97);
@@ -856,14 +859,14 @@
     }
 
     /* Tables */
-    .table-panel {
+    #defi-liq-v2-modal .table-panel {
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       overflow: hidden;
     }
 
-    .table-header {
+    #defi-liq-v2-modal .table-header {
       padding: 0.95rem 1rem;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
@@ -873,14 +876,14 @@
       gap: 0.75rem;
     }
 
-    .sort-controls {
+    #defi-liq-v2-modal .sort-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
     }
 
-    .sort-btn {
+    #defi-liq-v2-modal .sort-btn {
       padding: 0.36rem 0.68rem;
       border-radius: 7px;
       font-size: 0.74rem;
@@ -890,24 +893,24 @@
       border: 1px solid var(--border-subtle);
     }
 
-    .sort-btn.active {
+    #defi-liq-v2-modal .sort-btn.active {
       background: rgba(59, 130, 246, 0.18);
       color: #60a5fa;
       border-color: rgba(59, 130, 246, 0.45);
     }
 
-    .table-scroll {
+    #defi-liq-v2-modal .table-scroll {
       width: 100%;
       overflow-x: auto;
     }
 
-    table {
+    #defi-liq-v2-modal table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
     }
 
-    th {
+    #defi-liq-v2-modal th {
       background: rgba(22, 31, 51, 0.8);
       padding: 0.66rem 0.88rem;
       font-size: 0.67rem;
@@ -919,32 +922,32 @@
       white-space: nowrap;
     }
 
-    td {
+    #defi-liq-v2-modal td {
       padding: 0.72rem 0.88rem;
       font-size: 0.81rem;
       border-bottom: 1px solid rgba(31, 41, 55, 0.65);
       white-space: nowrap;
     }
 
-    tr:hover td {
+    #defi-liq-v2-modal tr:hover td {
       background: rgba(30, 41, 59, 0.55);
     }
 
-    tr.wiped-row td {
+    #defi-liq-v2-modal tr.wiped-row td {
       background: rgba(239, 68, 68, 0.06);
     }
 
-    .text-right {
+    #defi-liq-v2-modal .text-right {
       text-align: right;
     }
 
-    .wallet-cell {
+    #defi-liq-v2-modal .wallet-cell {
       display: flex;
       align-items: center;
       gap: 0.45rem;
     }
 
-    .addr-tag {
+    #defi-liq-v2-modal .addr-tag {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       padding: 0.2rem 0.48rem;
@@ -953,7 +956,7 @@
       color: #e2e8f0;
     }
 
-    .debank-link {
+    #defi-liq-v2-modal .debank-link {
       display: inline-flex;
       align-items: center;
       padding: 0.2rem 0.48rem;
@@ -966,11 +969,11 @@
       border: 1px solid rgba(99, 102, 241, 0.35);
     }
 
-    .debank-link:hover {
+    #defi-liq-v2-modal .debank-link:hover {
       background: rgba(99, 102, 241, 0.28);
     }
 
-    .badge-wiped {
+    #defi-liq-v2-modal .badge-wiped {
       display: inline-block;
       padding: 0.14rem 0.45rem;
       border-radius: 5px;
@@ -982,7 +985,7 @@
       letter-spacing: 0.02em;
     }
 
-    .dist-badge {
+    #defi-liq-v2-modal .dist-badge {
       display: inline-block;
       padding: 0.18rem 0.48rem;
       border-radius: 5px;
@@ -990,13 +993,13 @@
       font-weight: 600;
     }
 
-    .hf-wrap {
+    #defi-liq-v2-modal .hf-wrap {
       display: flex;
       align-items: center;
       gap: 0.55rem;
     }
 
-    .hf-bar-bg {
+    #defi-liq-v2-modal .hf-bar-bg {
       width: 72px;
       height: 7px;
       border-radius: 999px;
@@ -1004,13 +1007,13 @@
       overflow: hidden;
     }
 
-    .hf-bar-fill {
+    #defi-liq-v2-modal .hf-bar-fill {
       height: 100%;
       border-radius: 999px;
     }
 
     /* Toast */
-    #toast-box {
+    #defi-liq-v2-modal #toast-box {
       position: fixed;
       bottom: 1rem;
       right: 1rem;
@@ -1021,7 +1024,7 @@
       pointer-events: none;
     }
 
-    .toast-msg {
+    #defi-liq-v2-modal .toast-msg {
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       color: #f8fafc;
@@ -1032,7 +1035,7 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
-    footer {
+    #defi-liq-v2-modal footer {
       font-size: 0.72rem;
       color: var(--text-dim);
       display: flex;
@@ -1042,7 +1045,7 @@
       padding-top: 0.3rem;
     }
 
-    code {
+    #defi-liq-v2-modal code {
       background: var(--bg-panel);
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
@@ -1050,7 +1053,8 @@
       font-family: var(--font-mono);
     }
   
-  </style>
+
+    </style>
   <link id="pwa-manifest-link" rel="manifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TradeView Pro" />
@@ -1402,10 +1406,23 @@
         </div>
       </div>
 
-      <!-- SUBVENTANA INFERIOR: RSI / MACD / KONCORDE -->
-      <div id="sub-chart-wrap" class="relative flex-[1.35] min-h-[120px] w-full overflow-hidden bg-tvBg">
+      <!-- SUBVENTANA INFERIOR: RSI / MACD / KONCORDE (ZOOM INDEPENDIENTE) -->
+      <div id="sub-chart-wrap" class="relative flex-[1.35] min-h-[135px] w-full overflow-hidden bg-tvBg">
         <canvas id="sub-canvas"></canvas>
-        <div id="sub-legend" class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-mono bg-tvBg/75 px-2 py-0.5 rounded border border-tvBorder/60 flex flex-wrap gap-2"></div>
+        <div id="sub-legend" class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-mono bg-tvBg/80 px-2 py-0.5 rounded border border-tvBorder/60 flex flex-wrap gap-2 max-w-[60%]"></div>
+        <div id="sub-controls" class="absolute top-1 right-16 z-20 flex items-center gap-1 text-[10px] font-mono bg-tvPanel/85 backdrop-blur px-1.5 py-0.5 rounded-lg border border-tvBorder shadow-lg">
+          <select id="sub-solo-select" title="Ver todos o aislar un indicador en grande" class="bg-tvBg border border-tvBorder rounded px-1.5 py-0.5 text-[10px] text-white cursor-pointer focus:outline-none">
+            <option value="all">Todos</option>
+            <option value="rsi">Solo RSI</option>
+            <option value="macd">Solo MACD</option>
+            <option value="kon">Solo Koncorde</option>
+            <option value="bvol">Solo Bitman Vol</option>
+          </select>
+          <button id="btn-sub-link" type="button" title="Libre: zoom y desplazamiento independientes del precio | Sync: sincronizado con el gráfico principal" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold">🔓 Libre</button>
+          <button id="btn-sub-zoom-in" type="button" title="Acercar indicadores (Zoom +)" class="px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">+</button>
+          <button id="btn-sub-zoom-out" type="button" title="Alejar indicadores (Zoom −)" class="px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">−</button>
+          <button id="btn-sub-autofit" type="button" title="Restablecer zoom X e Y de indicadores (Doble clic)" class="px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-cyan-300 font-semibold">Auto ⤢</button>
+        </div>
       </div>
     </main>
 
@@ -2995,7 +3012,7 @@
       <div class="px-5 py-3.5 border-b border-[#1e2436] flex flex-wrap items-center justify-between gap-3 bg-[#111520] shrink-0">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
-            <span>✨ Inteligencia IA PRO &amp; Confluencia Multi-Mercado</span> <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-300">v9 QUANT</span>
+            <span>✨ Inteligencia IA PRO &amp; Confluencia Multi-Mercado</span> <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-300">v10 QUANT</span>
             <span id="aipro-sym-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-300">BTCUSDT · 1D</span>
             <span id="aipro-spot-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">$--</span>
           </h2>
@@ -3025,9 +3042,8 @@
           <div class="flex items-center gap-1.5">
             <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
               <option value="auto" selected>Auto (Fallback)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
               <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             </select>
             <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (AIza...)..." class="w-40 sm:w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2.5 py-1 font-mono text-[11px] text-white" />
@@ -3140,6 +3156,7 @@
                 <option value="both" selected>LONG + SHORT</option>
                 <option value="long">Solo LONG</option>
                 <option value="short">Solo SHORT</option>
+                <option value="spot_3tramos">🧱 Spot 3 Tramos (1×)</option>
               </select>
             </div>
             <div>
@@ -3176,6 +3193,10 @@
               <label class="flex items-center gap-1.5 text-[10px] font-sans text-cyan-300 cursor-pointer">
                 <input id="op-bt-trail" type="checkbox" class="accent-cyan-500" checked />
                 <span>Trailing ATR tras TP2 (Runner 25%)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-sans text-amber-300 cursor-pointer" title="Reduce señales falsas cuando ADX < 16 o Volatilidad Bitman < 12%">
+                <input id="op-bt-antichop" type="checkbox" class="accent-amber-500" checked />
+                <span>Filtro Anti-Rango (ADX/Vol)</span>
               </label>
             </div>
           </div>
@@ -4069,6 +4090,7 @@
       editingDrawingId: null,
       hover: { active: false, pane: null, x: 0, y: 0, idx: -1, price: null },
       view: { scrollIndex: 0, visibleCount: 110, rightOffset: 10, autoScale: true, minP: 0, maxP: 100 },
+      subView: { linked: false, scrollIndex: 0, visibleCount: 110, rightOffset: 10, soloPane: 'all', yZoom: {}, yPan: {}, paneBounds: [] },
       drag: { mode: null, startX: 0, startY: 0, startScroll: 0, startVisible: 110, startMinP: 0, startMaxP: 100, drawId: null, handle: null, origDraw: null },
       pinch: { active: false, dist: 0, startVisible: 110 }
     };
@@ -5378,9 +5400,11 @@
         const ref = state.btcRefMap;
         const fallbackBtc = getLiveBtcPrice() || (ref && ref.lastBtc && ref.lastBtc.c) || null;
         if (ref && ref.map && ref.map.size > 0) {
-          state.candles = raw.map((c) => {
+          const liveBtcNow = getLiveBtcPrice();
+          state.candles = raw.map((c, idx) => {
             const b = ref.map.get(c.t);
-            const btcC = b ? b.c : fallbackBtc;
+            const isLastBar = idx === raw.length - 1;
+            const btcC = (isLastBar && liveBtcNow > 0) ? liveBtcNow : (b ? b.c : fallbackBtc);
             const btcO = b ? b.o : btcC;
             const btcH = b ? b.h : btcC;
             const btcL = b ? b.l : btcC;
@@ -6813,6 +6837,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       };
     }
 
+    const pineCompiledCache = new Map();
     function recomputePineIndicators() {
       const results = [];
       const candles = state.candles || [];
@@ -6820,7 +6845,12 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         item.error = null;
         if (!item.enabled) return;
         try {
-          const compiled = compilePineScript(item.code);
+          let compiled = pineCompiledCache.get(item.code);
+          if (!compiled) {
+            compiled = compilePineScript(item.code);
+            if (pineCompiledCache.size > 60) pineCompiledCache.clear();
+            pineCompiledCache.set(item.code, compiled);
+          }
           item.name = compiled.title || item.name || 'Indicador Pine';
           item.overlay = compiled.overlay;
           const res = executePineScript(compiled, candles);
@@ -7439,12 +7469,45 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       state.view.maxP = maxP + pad;
     }
 
+    function getActiveSubView() {
+      return (state.subView && state.subView.linked) ? state.view : state.subView;
+    }
+
+    function subIdxToX(idx, plotW) {
+      const sv = getActiveSubView();
+      const step = plotW / sv.visibleCount;
+      return (idx - sv.scrollIndex + 0.5) * step;
+    }
+
+    function subXToIdx(x, plotW) {
+      const sv = getActiveSubView();
+      const step = plotW / sv.visibleCount;
+      return sv.scrollIndex + x / step - 0.5;
+    }
+
+    function getScaledSubRange(paneId, rawMin, rawMax) {
+      const z = Math.max(0.25, Math.min(8, (state.subView.yZoom && state.subView.yZoom[paneId]) || 1));
+      const pan = (state.subView.yPan && state.subView.yPan[paneId]) || 0;
+      const mid = (rawMin + rawMax) / 2 + pan;
+      const half = Math.max(1e-6, ((rawMax - rawMin) / 2) / z);
+      return { min: mid - half, max: mid + half, zoom: z };
+    }
+
+    function resetSubView() {
+      const n = state.candles.length;
+      state.subView.visibleCount = Math.min(120, Math.max(40, n));
+      state.subView.scrollIndex = Math.max(-10, n - state.subView.visibleCount + state.subView.rightOffset);
+      state.subView.yZoom = {};
+      state.subView.yPan = {};
+    }
+
     function resetView() {
       const n = state.candles.length;
       state.view.visibleCount = Math.min(120, Math.max(40, n));
       state.view.scrollIndex = Math.max(-10, n - state.view.visibleCount + state.view.rightOffset);
       state.view.autoScale = true;
       computeAutoScale();
+      resetSubView();
     }
 
     function setupCanvas(canvas) {
@@ -8262,9 +8325,10 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       const ind = state.ind;
       const cfg = state.visor;
       const n = state.candles.length;
+      state.subView.paneBounds = [];
       if (!n || !ind) return;
 
-      const activeBands = [];
+      let activeBands = [];
       if (cfg.rsiShow) activeBands.push('rsi');
       if (cfg.macdShow) activeBands.push('macd');
       if (cfg.konShow) activeBands.push('kon');
@@ -8272,15 +8336,24 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       (state.pineResults || []).filter((p) => !p.overlay).forEach((pRes) => activeBands.push({ type: 'pine', pine: pRes }));
       if (!activeBands.length) return;
 
-      const start = Math.max(0, Math.floor(state.view.scrollIndex) - 2);
-      const end = Math.min(n - 1, Math.ceil(state.view.scrollIndex + state.view.visibleCount) + 2);
+      const solo = state.subView.soloPane || 'all';
+      if (solo !== 'all') {
+        const filtered = activeBands.filter((b) => (typeof b === 'string' ? b === solo : false));
+        if (filtered.length) activeBands = filtered;
+      }
+
+      const sv = getActiveSubView();
+      const start = Math.max(0, Math.floor(sv.scrollIndex) - 2);
+      const end = Math.min(n - 1, Math.ceil(sv.scrollIndex + sv.visibleCount) + 2);
       const bandH = h / activeBands.length;
-      const step = plotW / state.view.visibleCount;
+      const step = plotW / sv.visibleCount;
 
       activeBands.forEach((band, bIdx) => {
         const yTop = bIdx * bandH;
         const yBot = yTop + bandH;
         const pad = 6;
+        const paneId = typeof band === 'string' ? band : ('pine_' + (band.pine.id || bIdx));
+
         if (bIdx > 0) {
           ctx.strokeStyle = '#242938'; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(w, yTop); ctx.stroke();
@@ -8289,7 +8362,9 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         ctx.beginPath(); ctx.rect(0, yTop, plotW, bandH); ctx.clip();
 
         if (band === 'rsi') {
-          const mapY = (v) => yBot - pad - ((v / 100) * (bandH - pad * 2));
+          const rng = getScaledSubRange(paneId, 0, 100);
+          state.subView.paneBounds.push({ id: paneId, y0: yTop, y1: yBot, min: rng.min, max: rng.max });
+          const mapY = (v) => yBot - pad - (((v - rng.min) / (rng.max - rng.min)) * (bandH - pad * 2));
           ctx.fillStyle = 'rgba(239,83,80,0.08)'; ctx.fillRect(0, mapY(100), plotW, mapY(70) - mapY(100));
           ctx.fillStyle = 'rgba(38,166,154,0.08)'; ctx.fillRect(0, mapY(30), plotW, mapY(0) - mapY(30));
           [70, 50, 30].forEach((lv) => {
@@ -8302,7 +8377,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             let st = false;
             for (let i = start; i <= end; i++) {
               if (arr[i] == null) { st = false; continue; }
-              const x = idxToX(i, plotW), y = mapY(arr[i]);
+              const x = subIdxToX(i, plotW), y = mapY(arr[i]);
               if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
             }
             ctx.stroke();
@@ -8313,30 +8388,35 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             ctx.font = 'bold 8px Inter, sans-serif';
             for (let i = start; i <= end; i++) {
               if (ind.divBull[i]) {
-                const x = idxToX(i, plotW), y = mapY(ind.rsi[i]) + 10;
+                const x = subIdxToX(i, plotW), y = mapY(ind.rsi[i]) + 10;
                 ctx.fillStyle = '#22c55e'; ctx.fillRect(x - 10, y - 8, 20, 10);
                 ctx.fillStyle = '#000'; ctx.fillText('DIV', x - 8, y);
               }
               if (ind.divBear[i]) {
-                const x = idxToX(i, plotW), y = mapY(ind.rsi[i]) - 4;
+                const x = subIdxToX(i, plotW), y = mapY(ind.rsi[i]) - 4;
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 10, y - 8, 20, 10);
                 ctx.fillStyle = '#fff'; ctx.fillText('DIV', x - 8, y);
               }
             }
           }
           ctx.restore();
+          ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 9px JetBrains Mono, monospace';
+          ctx.fillText(rng.zoom > 1.05 || rng.zoom < 0.95 ? `RSI ${rng.zoom.toFixed(1)}×` : 'RSI', plotW + 4, yTop + 11);
           ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
-          ctx.fillText('70', plotW + 5, mapY(70) + 3);
-          ctx.fillText('30', plotW + 5, mapY(30) + 3);
+          const y70 = mapY(70), y30 = mapY(30);
+          if (y70 > yTop + 14 && y70 < yBot - 4) ctx.fillText('70', plotW + 5, y70 + 3);
+          if (y30 > yTop + 14 && y30 < yBot - 4) ctx.fillText('30', plotW + 5, y30 + 3);
         } else if (band === 'macd') {
           let maxA = 1e-6;
           for (let i = start; i <= end; i++) {
             maxA = Math.max(maxA, Math.abs(ind.macd[i] || 0), Math.abs(ind.macdSig[i] || 0), Math.abs(ind.macdHist[i] || 0));
           }
-          const midY = yTop + bandH / 2;
-          const mapY = (v) => midY - (v / maxA) * (bandH / 2 - pad);
+          const rng = getScaledSubRange(paneId, -maxA, maxA);
+          state.subView.paneBounds.push({ id: paneId, y0: yTop, y1: yBot, min: rng.min, max: rng.max });
+          const mapY = (v) => yBot - pad - (((v - rng.min) / (rng.max - rng.min)) * (bandH - pad * 2));
+          const zeroY = mapY(0);
           ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-          ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(plotW, midY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, zeroY); ctx.lineTo(plotW, zeroY); ctx.stroke();
           const bw = Math.max(1.5, step * 0.65);
           for (let i = start; i <= end; i++) {
             const hVal = ind.macdHist[i];
@@ -8344,14 +8424,14 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             const prev = i > 0 ? (ind.macdHist[i - 1] || 0) : 0;
             ctx.fillStyle = hVal >= 0 ? (hVal >= prev ? '#26a69a' : '#80cbc4') : (hVal <= prev ? '#ef5350' : '#ef9a9a');
             const y = mapY(hVal);
-            ctx.fillRect(idxToX(i, plotW) - bw / 2, Math.min(midY, y), bw, Math.abs(y - midY));
+            ctx.fillRect(subIdxToX(i, plotW) - bw / 2, Math.min(zeroY, y), bw, Math.abs(y - zeroY));
           }
           const drawM = (arr, col, lw) => {
             ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
             let st = false;
             for (let i = start; i <= end; i++) {
               if (arr[i] == null) { st = false; continue; }
-              const x = idxToX(i, plotW), y = mapY(arr[i]);
+              const x = subIdxToX(i, plotW), y = mapY(arr[i]);
               if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
             }
             ctx.stroke();
@@ -8364,24 +8444,26 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             const bear = ind.macd[i - 1] >= ind.macdSig[i - 1] && ind.macd[i] < ind.macdSig[i];
             if (bull || bear) {
               ctx.fillStyle = bull ? '#22c55e' : '#ef4444';
-              ctx.beginPath(); ctx.arc(idxToX(i, plotW), mapY(ind.macd[i]), 3.2, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(subIdxToX(i, plotW), mapY(ind.macd[i]), 3.2, 0, Math.PI * 2); ctx.fill();
             }
           }
           ctx.restore();
-          ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
-          ctx.fillText('MACD', plotW + 5, midY + 3);
+          ctx.fillStyle = '#22c55e'; ctx.font = 'bold 9px JetBrains Mono, monospace';
+          ctx.fillText(rng.zoom > 1.05 || rng.zoom < 0.95 ? `MACD ${rng.zoom.toFixed(1)}×` : 'MACD', plotW + 4, yTop + 11);
         } else if (band === 'kon') {
           let maxA = 1;
           for (let i = start; i <= end; i++) {
             maxA = Math.max(maxA, Math.abs(ind.konVerde[i] || 0), Math.abs(ind.konMarron[i] || 0), Math.abs(ind.konAzul[i] || 0));
           }
-          const midY = yTop + bandH / 2;
-          const mapY = (v) => midY - (v / maxA) * (bandH / 2 - pad);
+          const rng = getScaledSubRange(paneId, -maxA, maxA);
+          state.subView.paneBounds.push({ id: paneId, y0: yTop, y1: yBot, min: rng.min, max: rng.max });
+          const mapY = (v) => yBot - pad - (((v - rng.min) / (rng.max - rng.min)) * (bandH - pad * 2));
+          const zeroY = mapY(0);
           if (cfg.konPat) {
             for (let i = start; i <= end; i++) {
               if (ind.konAzul[i] > 0 && ind.konOscPArr[i] < 0) {
                 ctx.fillStyle = 'rgba(0,229,255,0.12)';
-                ctx.fillRect(idxToX(i, plotW) - step / 2, yTop, step, bandH);
+                ctx.fillRect(subIdxToX(i, plotW) - step / 2, yTop, step, bandH);
               }
             }
           }
@@ -8390,13 +8472,13 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             let firstX = null, lastX = null;
             for (let i = start; i <= end; i++) {
               if (arr[i] == null) continue;
-              const x = idxToX(i, plotW), y = mapY(arr[i]);
-              if (firstX === null) { firstX = x; ctx.moveTo(x, midY); ctx.lineTo(x, y); }
+              const x = subIdxToX(i, plotW), y = mapY(arr[i]);
+              if (firstX === null) { firstX = x; ctx.moveTo(x, zeroY); ctx.lineTo(x, y); }
               else ctx.lineTo(x, y);
               lastX = x;
             }
             if (firstX !== null) {
-              ctx.lineTo(lastX, midY); ctx.closePath();
+              ctx.lineTo(lastX, zeroY); ctx.closePath();
               ctx.fillStyle = fillCol; ctx.fill();
               ctx.strokeStyle = lineCol; ctx.lineWidth = 1.2; ctx.stroke();
             }
@@ -8408,17 +8490,19 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           let st = false;
           for (let i = start; i <= end; i++) {
             if (ind.konMedia[i] == null) { st = false; continue; }
-            const x = idxToX(i, plotW), y = mapY(ind.konMedia[i]);
+            const x = subIdxToX(i, plotW), y = mapY(ind.konMedia[i]);
             if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
           }
           ctx.stroke();
           ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(plotW, midY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, zeroY); ctx.lineTo(plotW, zeroY); ctx.stroke();
           ctx.restore();
-          ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
-          ctx.fillText('KON', plotW + 5, midY + 3);
+          ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px JetBrains Mono, monospace';
+          ctx.fillText(rng.zoom > 1.05 || rng.zoom < 0.95 ? `KON ${rng.zoom.toFixed(1)}×` : 'KON', plotW + 4, yTop + 11);
         } else if (band === 'bvol') {
-          const mapY = (v) => yBot - pad - ((Math.max(0, Math.min(100, v)) / 100) * (bandH - pad * 2));
+          const rng = getScaledSubRange(paneId, 0, 100);
+          state.subView.paneBounds.push({ id: paneId, y0: yTop, y1: yBot, min: rng.min, max: rng.max });
+          const mapY = (v) => yBot - pad - (((v - rng.min) / (rng.max - rng.min)) * (bandH - pad * 2));
           ctx.fillStyle = 'rgba(239,68,68,0.07)'; ctx.fillRect(0, mapY(100), plotW, mapY(70) - mapY(100));
           ctx.fillStyle = 'rgba(59,130,246,0.08)'; ctx.fillRect(0, mapY(20), plotW, mapY(0) - mapY(20));
           [100, 70, 50, 20, 0].forEach((lv) => {
@@ -8432,16 +8516,17 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             if (v0 == null || v1 == null) continue;
             ctx.strokeStyle = ind.bvolColor[i] || '#22c55e';
             ctx.beginPath();
-            ctx.moveTo(idxToX(i - 1, plotW), mapY(v0));
-            ctx.lineTo(idxToX(i, plotW), mapY(v1));
+            ctx.moveTo(subIdxToX(i - 1, plotW), mapY(v0));
+            ctx.lineTo(subIdxToX(i, plotW), mapY(v1));
             ctx.stroke();
           }
           ctx.restore();
           ctx.fillStyle = '#34d399'; ctx.font = 'bold 9px JetBrains Mono, monospace';
-          ctx.fillText('VOL%', plotW + 4, yTop + 11);
+          ctx.fillText(rng.zoom > 1.05 || rng.zoom < 0.95 ? `VOL ${rng.zoom.toFixed(1)}×` : 'VOL%', plotW + 4, yTop + 11);
           ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
-          ctx.fillText('70%', plotW + 4, mapY(70) + 3);
-          ctx.fillText('20%', plotW + 4, mapY(20) + 3);
+          const y70 = mapY(70), y20 = mapY(20);
+          if (y70 > yTop + 14 && y70 < yBot - 4) ctx.fillText('70%', plotW + 4, y70 + 3);
+          if (y20 > yTop + 14 && y20 < yBot - 4) ctx.fillText('20%', plotW + 4, y20 + 3);
         } else if (typeof band === 'object' && band.type === 'pine') {
           const pRes = band.pine;
           let minV = Infinity, maxV = -Infinity;
@@ -8455,34 +8540,31 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           if (!isFinite(minV) || !isFinite(maxV)) { minV = 0; maxV = 100; }
           if (maxV === minV) { maxV += 1; minV -= 1; }
           const vPad = (maxV - minV) * 0.1;
-          minV -= vPad; maxV += vPad;
-          const mapY = (v) => yBot - pad - (((v - minV) / (maxV - minV)) * (bandH - pad * 2));
+          const rng = getScaledSubRange(paneId, minV - vPad, maxV + vPad);
+          state.subView.paneBounds.push({ id: paneId, y0: yTop, y1: yBot, min: rng.min, max: rng.max });
+          const mapY = (v) => yBot - pad - (((v - rng.min) / (rng.max - rng.min)) * (bandH - pad * 2));
 
-          // Bgcolors
           for (let i = start; i <= end; i++) {
             if (pRes.bgcolors[i]) {
               ctx.fillStyle = pRes.bgcolors[i];
-              ctx.fillRect(idxToX(i, plotW) - step / 2, yTop, step, bandH);
+              ctx.fillRect(subIdxToX(i, plotW) - step / 2, yTop, step, bandH);
             }
           }
-          // Fills
           pRes.fills.forEach((fl) => {
             const pl1 = pRes.plotsMap[fl.p1], pl2 = pRes.plotsMap[fl.p2];
             if (!pl1 || !pl2) return;
             for (let i = Math.max(1, start); i <= end; i++) {
               const a1 = pl1.values[i - 1], b1 = pl1.values[i], a2 = pl2.values[i - 1], b2 = pl2.values[i];
-              if (a1 == null || b1 == null || a2 == null || b2 == null) continue;
-              if (!fl.colors[i]) continue;
+              if (a1 == null || b1 == null || a2 == null || b2 == null || !fl.colors[i]) continue;
               ctx.fillStyle = fl.colors[i];
               ctx.beginPath();
-              ctx.moveTo(idxToX(i - 1, plotW), mapY(a1));
-              ctx.lineTo(idxToX(i, plotW), mapY(b1));
-              ctx.lineTo(idxToX(i, plotW), mapY(b2));
-              ctx.lineTo(idxToX(i - 1, plotW), mapY(a2));
+              ctx.moveTo(subIdxToX(i - 1, plotW), mapY(a1));
+              ctx.lineTo(subIdxToX(i, plotW), mapY(b1));
+              ctx.lineTo(subIdxToX(i, plotW), mapY(b2));
+              ctx.lineTo(subIdxToX(i - 1, plotW), mapY(a2));
               ctx.closePath(); ctx.fill();
             }
           });
-          // Hlines
           pRes.hlines.forEach((hl) => {
             const y = mapY(hl.price);
             ctx.save();
@@ -8491,22 +8573,21 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
             ctx.restore();
           });
-          // Plots
           const bw = Math.max(1.5, step * 0.65);
-          const zeroY = mapY(Math.max(minV, Math.min(maxV, 0)));
+          const zeroY = mapY(Math.max(rng.min, Math.min(rng.max, 0)));
           pRes.plots.forEach((pl) => {
             if (pl.style === 'style_histogram' || pl.style === 'style_columns') {
               for (let i = start; i <= end; i++) {
                 if (pl.values[i] == null) continue;
                 const y = mapY(pl.values[i]);
                 ctx.fillStyle = pl.colors[i] || pl.color || '#2962ff';
-                ctx.fillRect(idxToX(i, plotW) - bw / 2, Math.min(zeroY, y), bw, Math.abs(y - zeroY));
+                ctx.fillRect(subIdxToX(i, plotW) - bw / 2, Math.min(zeroY, y), bw, Math.abs(y - zeroY));
               }
             } else if (pl.style === 'style_circles' || pl.style === 'style_cross') {
               for (let i = start; i <= end; i++) {
                 if (pl.values[i] == null) continue;
                 ctx.fillStyle = pl.colors[i] || pl.color || '#2962ff';
-                ctx.beginPath(); ctx.arc(idxToX(i, plotW), mapY(pl.values[i]), Math.max(2, pl.linewidth || 2), 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(subIdxToX(i, plotW), mapY(pl.values[i]), Math.max(2, pl.linewidth || 2), 0, Math.PI * 2); ctx.fill();
               }
             } else {
               ctx.lineWidth = pl.linewidth || 1.6;
@@ -8514,8 +8595,8 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
                 if (pl.values[i - 1] == null || pl.values[i] == null) continue;
                 ctx.strokeStyle = pl.colors[i] || pl.color || '#2962ff';
                 ctx.beginPath();
-                ctx.moveTo(idxToX(i - 1, plotW), mapY(pl.values[i - 1]));
-                ctx.lineTo(idxToX(i, plotW), mapY(pl.values[i]));
+                ctx.moveTo(subIdxToX(i - 1, plotW), mapY(pl.values[i - 1]));
+                ctx.lineTo(subIdxToX(i, plotW), mapY(pl.values[i]));
                 ctx.stroke();
               }
             }
@@ -8524,16 +8605,19 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           ctx.fillStyle = '#a7f3d0'; ctx.font = '9px JetBrains Mono, monospace';
           ctx.fillText((pRes.title || 'PINE').slice(0, 8), plotW + 4, yTop + 12);
           ctx.fillStyle = '#787b86';
-          ctx.fillText(maxV.toFixed(1), plotW + 4, yTop + 23);
-          ctx.fillText(minV.toFixed(1), plotW + 4, yBot - 4);
+          ctx.fillText(rng.max.toFixed(1), plotW + 4, yTop + 23);
+          ctx.fillText(rng.min.toFixed(1), plotW + 4, yBot - 4);
         }
       });
 
-      if (state.hover.active && state.hover.x <= plotW) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(209,212,220,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(state.hover.x, 0); ctx.lineTo(state.hover.x, h); ctx.stroke();
-        ctx.restore();
+      if (state.hover.active) {
+        const hx = state.hover.pane === 'sub' ? state.hover.x : subIdxToX(state.hover.idx, plotW);
+        if (hx >= 0 && hx <= plotW) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(209,212,220,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, h); ctx.stroke();
+          ctx.restore();
+        }
       }
       ctx.strokeStyle = '#242938'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(plotW, 0); ctx.lineTo(plotW, h); ctx.stroke();
@@ -8692,15 +8776,41 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         return { x: pt.clientX - r.left, y: pt.clientY - r.top, isTouch: !!e.touches };
       };
 
+      const findSubPaneAtY = (y) => (state.subView.paneBounds || []).find((b) => y >= b.y0 && y <= b.y1);
+
       const onDown = (canvas, pane, e) => {
         if (e.touches && e.touches.length === 2) {
+          const targetView = pane === 'sub' ? getActiveSubView() : state.view;
           state.pinch.active = true;
+          state.pinch.pane = pane;
           state.pinch.dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          state.pinch.startVisible = state.view.visibleCount;
+          state.pinch.startVisible = targetView.visibleCount;
           return;
         }
         const { x, y, isTouch } = getXY(canvas, e);
         const { plotW, plotH } = getPlotDims(canvas);
+
+        if (pane === 'sub') {
+          const subPane = findSubPaneAtY(y);
+          if (x > plotW && subPane) {
+            state.drag = {
+              mode: 'sub_yaxis', pane: 'sub', subPaneId: subPane.id,
+              startX: x, startY: y, startZoom: (state.subView.yZoom[subPane.id] || 1)
+            };
+            return;
+          }
+          const sv = getActiveSubView();
+          state.drag = {
+            mode: 'sub_pan', pane: 'sub',
+            subPaneId: subPane ? subPane.id : null,
+            startX: x, startY: y,
+            startScroll: sv.scrollIndex, startVisible: sv.visibleCount,
+            startYPan: subPane ? (state.subView.yPan[subPane.id] || 0) : 0,
+            paneSpan: subPane ? (subPane.max - subPane.min) : 0,
+            paneH: subPane ? Math.max(20, subPane.y1 - subPane.y0) : 100
+          };
+          return;
+        }
 
         if (pane === 'main' && x > plotW && y < plotH) {
           state.view.autoScale = false;
@@ -8768,24 +8878,28 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           e.preventDefault();
           const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           if (dist > 10) {
+            const targetView = state.pinch.pane === 'sub' ? getActiveSubView() : state.view;
             const ratio = state.pinch.dist / dist;
-            const prevV = state.view.visibleCount;
+            const prevV = targetView.visibleCount;
             const nextV = Math.max(15, Math.min(800, state.pinch.startVisible * ratio));
-            state.view.scrollIndex += (prevV - nextV) * 0.5;
-            state.view.visibleCount = nextV;
-            renderAllCharts();
+            targetView.scrollIndex += (prevV - nextV) * 0.5;
+            targetView.visibleCount = nextV;
+            if (state.subView.linked) renderAllCharts();
+            else if (state.pinch.pane === 'sub') renderSubChart();
+            else renderMainChart();
           }
           return;
         }
         const { x, y } = getXY(canvas, e);
         const { plotW, plotH } = getPlotDims(canvas);
-        state.hover = { active: true, pane, x, y, idx: Math.round(xToIdx(x, plotW)), price: pane === 'main' ? yToPrice(y, plotH) : null };
+        const hIdx = pane === 'sub' ? Math.round(subXToIdx(x, plotW)) : Math.round(xToIdx(x, plotW));
+        state.hover = { active: true, pane, x, y, idx: hIdx, price: pane === 'main' ? yToPrice(y, plotH) : null };
         updateHeaderPrice();
 
         if (state.activeDraw && pane === 'main') {
           const mIdx = xToIdx(x, plotW);
           state.activeDraw.p2 = { idx: mIdx, t: idxToTime(mIdx), price: yToPrice(y, plotH) };
-          renderAllCharts();
+          renderMainChart();
           return;
         }
 
@@ -8795,11 +8909,33 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             if (x > plotW && y < plotH) canvas.style.cursor = 'ns-resize';
             else if (y > plotH && x < plotW) canvas.style.cursor = 'ew-resize';
             else canvas.style.cursor = state.tool === 'select' ? 'crosshair' : 'cell';
+          } else {
+            canvas.style.cursor = x > plotW ? 'ns-resize' : 'crosshair';
           }
           renderAllCharts();
           return;
         }
         e.preventDefault();
+
+        if (dg.mode === 'sub_yaxis') {
+          const dy = y - dg.startY;
+          state.subView.yZoom[dg.subPaneId] = Math.max(0.25, Math.min(8, dg.startZoom * Math.exp(-dy * 0.008)));
+          renderSubChart();
+          return;
+        } else if (dg.mode === 'sub_pan') {
+          const sv = getActiveSubView();
+          const dx = x - dg.startX;
+          const step = plotW / dg.startVisible;
+          sv.scrollIndex = dg.startScroll - dx / step;
+          if (dg.subPaneId && (state.subView.yZoom[dg.subPaneId] || 1) > 1.02) {
+            const dy = y - dg.startY;
+            state.subView.yPan[dg.subPaneId] = dg.startYPan + (dy / dg.paneH) * dg.paneSpan;
+          }
+          if (sv.scrollIndex < 15) loadOlderBinanceHistory();
+          if (state.subView.linked) renderAllCharts();
+          else renderSubChart();
+          return;
+        }
 
         if (dg.mode === 'pan') {
           const dx = x - dg.startX;
@@ -8822,7 +8958,8 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             }
           }
           if (state.view.scrollIndex < 15) loadOlderBinanceHistory();
-          renderAllCharts();
+          if (state.subView.linked) renderAllCharts();
+          else renderMainChart();
         } else if (dg.mode === 'yaxis') {
           const factor = Math.max(0.08, Math.min(18, Math.exp((y - dg.startY) * 0.0065)));
           if (state.scaleMode === 'LOG') {
@@ -8835,18 +8972,17 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           } else {
             const mid = (dg.startMinP + dg.startMaxP) / 2;
             const half = Math.max(Math.abs(mid) * 1e-5, ((dg.startMaxP - dg.startMinP) / 2) * factor);
-            const nextMin = mid - half;
-            const nextMax = mid + half;
-            state.view.minP = nextMin;
-            state.view.maxP = nextMax;
+            state.view.minP = mid - half;
+            state.view.maxP = mid + half;
           }
-          renderAllCharts();
+          renderMainChart();
         } else if (dg.mode === 'xaxis') {
           const factor = Math.exp((dg.startX - x) * 0.006);
           const nextV = Math.max(15, Math.min(800, dg.startVisible * factor));
           state.view.scrollIndex = dg.startScroll + (dg.startVisible - nextV);
           state.view.visibleCount = nextV;
-          renderAllCharts();
+          if (state.subView.linked) renderAllCharts();
+          else renderMainChart();
         } else if (dg.mode === 'draw') {
           const d = (state.drawingsBySymbol[state.symbol] || []).find((o) => o.id === dg.drawId);
           if (!d) return;
@@ -8866,7 +9002,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             d.p1 = { idx: ni1, t: idxToTime(ni1), price: dg.origDraw.p1.price + dPrice };
             d.p2 = { idx: ni2, t: idxToTime(ni2), price: dg.origDraw.p2.price + dPrice };
           }
-          renderAllCharts();
+          renderMainChart();
         }
       };
 
@@ -8885,7 +9021,29 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         const { plotW, plotH } = getPlotDims(canvas);
         const factor = e.deltaY > 0 ? 1.12 : 0.89;
 
-        // Si la rueda está sobre el eje de precios (derecha), hacer zoom vertical al precio
+        if (pane === 'sub') {
+          if (x > plotW || e.shiftKey) {
+            const subPane = findSubPaneAtY(y);
+            if (subPane) {
+              const cur = state.subView.yZoom[subPane.id] || 1;
+              state.subView.yZoom[subPane.id] = Math.max(0.25, Math.min(8, cur * (e.deltaY > 0 ? 0.88 : 1.14)));
+              renderSubChart();
+            }
+            return;
+          }
+          const sv = getActiveSubView();
+          const prevV = sv.visibleCount;
+          const nextV = Math.max(15, Math.min(900, prevV * factor));
+          const anchor = Math.max(0, Math.min(1, x / plotW));
+          sv.scrollIndex += (prevV - nextV) * anchor;
+          sv.visibleCount = nextV;
+          if (sv.scrollIndex < 15) loadOlderBinanceHistory();
+          if (state.subView.linked) renderAllCharts();
+          else renderSubChart();
+          return;
+        }
+
+        // Eje de precios (derecha) en gráfico principal -> zoom vertical al precio
         if (pane === 'main' && x > plotW && y < plotH) {
           state.view.autoScale = false;
           const anchorRatio = Math.max(0, Math.min(1, 1 - y / plotH));
@@ -8903,7 +9061,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
             state.view.minP = anchorP - anchorRatio * nextSpan;
             state.view.maxP = anchorP + (1 - anchorRatio) * nextSpan;
           }
-          renderAllCharts();
+          renderMainChart();
           return;
         }
 
@@ -8913,7 +9071,8 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         state.view.scrollIndex += (prevV - nextV) * anchor;
         state.view.visibleCount = nextV;
         if (state.view.scrollIndex < 15) loadOlderBinanceHistory();
-        renderAllCharts();
+        if (state.subView.linked) renderAllCharts();
+        else renderMainChart();
       };
 
       [['main', mainC], ['sub', subC]].forEach(([pane, c]) => {
@@ -8926,17 +9085,93 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         c.addEventListener('touchend', onUp);
       });
       window.addEventListener('mouseup', onUp);
+
       mainC.addEventListener('dblclick', (e) => {
         const { x, y } = getXY(mainC, e);
         const { plotW, plotH } = getPlotDims(mainC);
         if (x > plotW && y < plotH) {
           state.view.autoScale = true;
           computeAutoScale();
+          renderMainChart();
         } else {
-          resetView();
+          const n = state.candles.length;
+          state.view.visibleCount = Math.min(120, Math.max(40, n));
+          state.view.scrollIndex = Math.max(-10, n - state.view.visibleCount + state.view.rightOffset);
+          state.view.autoScale = true;
+          computeAutoScale();
+          if (state.subView.linked) renderAllCharts();
+          else renderMainChart();
         }
-        renderAllCharts();
       });
+
+      subC.addEventListener('dblclick', (e) => {
+        const { x, y } = getXY(subC, e);
+        const { plotW } = getPlotDims(subC);
+        const subPane = findSubPaneAtY(y);
+        if (x > plotW && subPane) {
+          delete state.subView.yZoom[subPane.id];
+          delete state.subView.yPan[subPane.id];
+        } else {
+          resetSubView();
+        }
+        renderSubChart();
+      });
+
+      // Controles flotantes del panel de indicadores
+      const btnSubLink = document.getElementById('btn-sub-link');
+      if (btnSubLink) {
+        btnSubLink.onclick = () => {
+          state.subView.linked = !state.subView.linked;
+          if (!state.subView.linked) {
+            state.subView.scrollIndex = state.view.scrollIndex;
+            state.subView.visibleCount = state.view.visibleCount;
+          }
+          btnSubLink.textContent = state.subView.linked ? '🔗 Sync' : '🔓 Libre';
+          btnSubLink.className = state.subView.linked
+            ? 'px-1.5 py-0.5 rounded bg-tvBlue/25 hover:bg-tvBlue/35 border border-tvBlue/60 text-blue-300 font-bold'
+            : 'px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold';
+          renderAllCharts();
+        };
+      }
+      const soloSel = document.getElementById('sub-solo-select');
+      if (soloSel) {
+        soloSel.onchange = (e) => {
+          state.subView.soloPane = e.target.value;
+          renderSubChart();
+        };
+      }
+      const btnSubIn = document.getElementById('btn-sub-zoom-in');
+      if (btnSubIn) {
+        btnSubIn.onclick = () => {
+          const sv = getActiveSubView();
+          const prevV = sv.visibleCount;
+          const nextV = Math.max(15, prevV * 0.78);
+          sv.scrollIndex += (prevV - nextV) * 0.5;
+          sv.visibleCount = nextV;
+          if (state.subView.linked) renderAllCharts();
+          else renderSubChart();
+        };
+      }
+      const btnSubOut = document.getElementById('btn-sub-zoom-out');
+      if (btnSubOut) {
+        btnSubOut.onclick = () => {
+          const sv = getActiveSubView();
+          const prevV = sv.visibleCount;
+          const nextV = Math.min(900, prevV * 1.28);
+          sv.scrollIndex += (prevV - nextV) * 0.5;
+          sv.visibleCount = nextV;
+          if (sv.scrollIndex < 15) loadOlderBinanceHistory();
+          if (state.subView.linked) renderAllCharts();
+          else renderSubChart();
+        };
+      }
+      const btnSubAuto = document.getElementById('btn-sub-autofit');
+      if (btnSubAuto) {
+        btnSubAuto.onclick = () => {
+          resetSubView();
+          renderSubChart();
+        };
+      }
     }
 
     /* ==================== WATCHLIST Y BUSCADOR ==================== */
@@ -13309,7 +13544,7 @@ ${msg}`);
     (function initAiBriefingPanel() {
       const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
       const AI_MODEL_STORAGE = 'tvpro_v3_gemini_model';
-      const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
       let currentMode = 'briefing';
       let lastAnalysis = null;
       let isGenerating = false;
@@ -14210,6 +14445,14 @@ ${msg}`);
         if (kcUp != null && bar.c > kcUp && rsi != null && rsi > 75) score -= 6;
         if (kcDn != null && bar.c < kcDn && rsi != null && rsi < 25) score += 6;
 
+        // 8. Filtro Anti-Rango (evita sobreoperar en compresión muerta salvo Sweep/InSilico)
+        const hasReversalTrigger = (lele !== 0) || (sweepLow && rvol >= 1.1) || (sweepHigh && rvol >= 1.1);
+        const isChopRegime = (adx != null && adx < 16) || (bvol != null && bvol < 12);
+        if (opts.antiChop && isChopRegime && !hasReversalTrigger) {
+          score = score * 0.55;
+          reasons.push('Filtro Rango');
+        }
+
         score = Math.max(-100, Math.min(100, Math.round(score)));
         const absS = Math.abs(score);
         let signal = 'wait';
@@ -14358,8 +14601,10 @@ ${msg}`);
         const maxLev = Math.max(1, parseFloat(document.getElementById('op-bt-lev')?.value || '3') || 3);
         const useBe = !!document.getElementById('op-bt-be')?.checked;
         const useTrail = !!document.getElementById('op-bt-trail')?.checked;
+        const antiChop = document.getElementById('op-bt-antichop') ? !!document.getElementById('op-bt-antichop').checked : true;
+        const isSpot3Mode = dirMode === 'spot_3tramos';
         const minScore = getProfileThreshold(profile);
-        const feeRate = 0.0008; // 0.08% ida+vuelta
+        const feeRate = isSpot3Mode ? 0.0010 : 0.0008; // 0.10% spot / 0.08% futuros
 
         let equity = initCap;
         let peakEq = initCap;
@@ -14372,7 +14617,7 @@ ${msg}`);
 
         for (let i = startIdx; i < n; i++) {
           const bar = c[i];
-          const ev = evaluateQuantBar(i, { minScore });
+          const ev = evaluateQuantBar(i, { minScore, antiChop });
 
           if (pos) {
             let exitPrice = null;
@@ -14476,9 +14721,62 @@ ${msg}`);
             }
           }
 
+          // Spot 3 Tramos: añadir tramo 2 (35%) o tramo 3 (40%) si el precio retrocede a soportes
+          if (pos && pos.isSpot3 && pos.remQty > 0) {
+            if (!pos.t2Filled && bar.l <= pos.t2Price) {
+              const addUsd = pos.spotBudget * 0.35;
+              const addQty = addUsd / pos.t2Price;
+              const totCost = pos.entry * pos.remQty + pos.t2Price * addQty;
+              pos.remQty += addQty;
+              pos.origQty += addQty;
+              pos.entry = totCost / pos.remQty;
+              pos.openFee += addUsd * (feeRate * 0.5);
+              pos.t2Filled = true;
+            }
+            if (!pos.t3Filled && bar.l <= pos.t3Price) {
+              const addUsd = pos.spotBudget * 0.40;
+              const addQty = addUsd / pos.t3Price;
+              const totCost = pos.entry * pos.remQty + pos.t3Price * addQty;
+              pos.remQty += addQty;
+              pos.origQty += addQty;
+              pos.entry = totCost / pos.remQty;
+              pos.openFee += addUsd * (feeRate * 0.5);
+              pos.t3Filled = true;
+            }
+          }
+
           // Open new position if flat and signal matches direction filter
           if (!pos && ev && i < n - 1 && ev.signal !== 'wait') {
-            if ((ev.signal === 'long' && dirMode !== 'short') || (ev.signal === 'short' && dirMode !== 'long')) {
+            if (isSpot3Mode && ev.signal === 'long') {
+              const atr = ev.atr || (bar.c * 0.03);
+              const t1 = bar.c;
+              const t2 = Math.max(1e-8, t1 - atr * 1.4);
+              const t3 = Math.max(1e-8, t2 - atr * 1.6);
+              const spotBudget = equity * 0.95; // 1x Spot sin apalancamiento
+              const q1 = (spotBudget * 0.25) / t1;
+              const openFee = (spotBudget * 0.25) * (feeRate * 0.5);
+              pos = {
+                side: 'long',
+                isSpot3: true,
+                spotBudget,
+                t2Price: t2, t3Price: t3,
+                t2Filled: false, t3Filled: false,
+                score: ev.score,
+                entryTime: bar.t,
+                entry: t1,
+                sl: Math.max(1e-8, t3 - atr * 2.0), // invalidación estructural amplia
+                tp1: t1 + atr * 2.2,
+                tp2: t1 + atr * 4.0,
+                tp3: t1 + atr * 6.5,
+                origQty: q1,
+                remQty: q1,
+                tp1Hit: false,
+                tp2Hit: false,
+                partialPnlUsd: 0,
+                openFee,
+                eqAtEntry: equity
+              };
+            } else if (!isSpot3Mode && ((ev.signal === 'long' && dirMode !== 'short') || (ev.signal === 'short' && dirMode !== 'long'))) {
               const lv = buildOperatorLevelsForBar(ev, slAtrMult);
               const riskUsd = equity * (riskPct / 100);
               const stopDist = Math.max(1e-8, Math.abs(lv.entry - lv.sl));
@@ -14508,7 +14806,7 @@ ${msg}`);
         }
 
         // Compute live bar operator order
-        const liveEv = evaluateQuantBar(n - 1, { minScore });
+        const liveEv = evaluateQuantBar(n - 1, { minScore, antiChop });
         const liveOrd = liveEv ? buildOperatorLevelsForBar(liveEv, slAtrMult) : null;
 
         // Stats
@@ -15952,7 +16250,7 @@ ${msg}`);
         btn.disabled = true;
         lbl.textContent = 'Analizando Liquidez con Gemini IA...';
         box.classList.add('visible');
-        srcEl.textContent = 'Consultando gemini-3.5-flash-lite...';
+        srcEl.textContent = 'Consultando gemini-2.5-flash...';
         contentEl.textContent = 'Procesando muros de liquidez, Health Factors y matriz de estrés...';
 
         const scenarioText = m.scenarios.map(s =>
@@ -15992,7 +16290,7 @@ Redacta el briefing en 4 bloques numerados:
 
         let prefModel = 'auto';
         try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (e) {}
-        const baseModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+        const baseModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
         const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter(x => x !== prefModel)] : baseModels;
         let aiText = '';
         let usedModel = '';
