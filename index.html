@@ -3042,9 +3042,10 @@
           <div class="flex items-center gap-1.5">
             <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
               <option value="auto" selected>Auto (Fallback)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             </select>
             <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (AIza...)..." class="w-40 sm:w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2.5 py-1 font-mono text-[11px] text-white" />
             <button type="button" id="btn-ai-save-key" class="px-2.5 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-emerald-300 font-semibold">Guardar</button>
@@ -13544,7 +13545,7 @@ ${msg}`);
     (function initAiBriefingPanel() {
       const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
       const AI_MODEL_STORAGE = 'tvpro_v3_gemini_model';
-      const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       let currentMode = 'briefing';
       let lastAnalysis = null;
       let isGenerating = false;
@@ -15142,7 +15143,8 @@ ${msg}`);
       try {
         const savedKey = localStorage.getItem(AI_KEY_STORAGE);
         if (savedKey && document.getElementById('ai-gemini-key')) document.getElementById('ai-gemini-key').value = savedKey;
-        const savedModel = localStorage.getItem(AI_MODEL_STORAGE);
+        let savedModel = localStorage.getItem(AI_MODEL_STORAGE);
+        if (savedModel === 'gemini-2.0-flash') { savedModel = 'auto'; localStorage.setItem(AI_MODEL_STORAGE, 'auto'); }
         if (savedModel && document.getElementById('ai-gemini-model')) document.getElementById('ai-gemini-model').value = savedModel;
       } catch (e) {}
     })();</script>
@@ -16250,7 +16252,7 @@ ${msg}`);
         btn.disabled = true;
         lbl.textContent = 'Analizando Liquidez con Gemini IA...';
         box.classList.add('visible');
-        srcEl.textContent = 'Consultando gemini-2.5-flash...';
+        srcEl.textContent = 'Consultando gemini-3.8-flash...';
         contentEl.textContent = 'Procesando muros de liquidez, Health Factors y matriz de estrés...';
 
         const scenarioText = m.scenarios.map(s =>
@@ -16290,7 +16292,8 @@ Redacta el briefing en 4 bloques numerados:
 
         let prefModel = 'auto';
         try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (e) {}
-        const baseModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+        if (prefModel === 'gemini-2.0-flash') prefModel = 'auto';
+        const baseModels = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
         const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter(x => x !== prefModel)] : baseModels;
         let aiText = '';
         let usedModel = '';
