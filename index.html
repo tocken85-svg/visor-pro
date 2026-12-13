@@ -1127,16 +1127,25 @@
 
     <!-- Temporalidades -->
     <div id="tf-bar" class="flex items-center gap-0.5 overflow-x-auto no-scrollbar bg-tvBg/70 p-0.5 rounded-lg border border-tvBorder">
-      <button data-tf="1m" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1m</button>
-      <button data-tf="5m" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">5m</button>
-      <button data-tf="15m" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">15m</button>
-      <button data-tf="1h" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1h</button>
-      <button data-tf="4h" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">4h</button>
-      <button data-tf="1D" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1D</button>
-      <button data-tf="1S" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1S</button>
-      <button data-tf="15D" title="Velas quincenales (15 días)" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">15D</button>
-      <button data-tf="1M" title="Velas mensuales" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1M</button>
-      <button data-tf="1A" title="Velas anuales" class="tf-btn px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1A</button>
+      <button data-tf="1m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1m</button>
+      <button data-tf="5m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">5m</button>
+      <button data-tf="15m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">15m</button>
+      <button data-tf="1h" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1h</button>
+      <button data-tf="2h" title="Velas de 2 horas" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">2h</button>
+      <button data-tf="3h" title="Velas de 3 horas" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">3h</button>
+      <button data-tf="4h" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">4h</button>
+      <button data-tf="8h" title="Velas de 8 horas" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">8h</button>
+      <button data-tf="1D" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1D</button>
+      <button data-tf="1S" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1S</button>
+      <button data-tf="10D" title="Velas de 10 días" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">10D</button>
+      <button data-tf="15D" title="Velas quincenales (15 días)" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">15D</button>
+      <button data-tf="1M" title="Velas mensuales" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1M</button>
+      <button data-tf="45D" title="Velas de 45 días" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">45D</button>
+      <button data-tf="2M" title="Velas bimestrales (2 meses)" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">2M</button>
+      <button data-tf="3M" title="Velas trimestrales (3 meses)" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">3M</button>
+      <button data-tf="5M" title="Velas de 5 meses" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">5M</button>
+      <button data-tf="6M" title="Velas semestrales (6 meses)" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">6M</button>
+      <button data-tf="1A" title="Velas anuales" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1A</button>
     </div>
 
     <!-- Controles derechos -->
@@ -4142,8 +4151,8 @@
       const mon = months[d.getMonth()];
       const yr = String(d.getFullYear()).slice(-2);
       if (tf === '1A') return String(d.getFullYear());
-      if (tf === '1M') return `${mon} ${yr}`;
-      if (tf === '1D' || tf === '1S' || tf === '15D') return `${day} ${mon} ${yr}`;
+      if (tf === '1M' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M') return `${mon} ${yr}`;
+      if (tf === '1D' || tf === '1S' || tf === '10D' || tf === '15D' || tf === '45D') return `${day} ${mon} ${yr}`;
       return `${day} ${mon} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     }
 
@@ -4992,7 +5001,7 @@
     }
 
     async function buildMacroSeries(sym, tf, limit = 500) {
-      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400, '1S': 604800, '15D': 1296000, '1M': 2592000, '1A': 31536000 };
+      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
       const stepMs = (tfSec[tf] || 86400) * 1000;
       const binLimit = Math.min(1000, Math.max(120, limit));
 
@@ -5118,14 +5127,52 @@
     }
 
     /* ==================== MOTOR DE DATOS REALES ==================== */
-    const BINANCE_TF = { '1m':'1m', '5m':'5m', '15m':'15m', '1h':'1h', '4h':'4h', '1D':'1d', '1S':'1w', '15D':'1d', '1M':'1M', '1A':'1M' };
-    const TD_TF = { '1m':'1min', '5m':'5min', '15m':'15min', '1h':'1h', '4h':'4h', '1D':'1day', '1S':'1week', '15D':'1day', '1M':'1month', '1A':'1month' };
+    const BINANCE_TF = {
+      '1m':'1m', '5m':'5m', '15m':'15m',
+      '1h':'1h', '2h':'2h', '3h':'1h', '4h':'4h', '8h':'8h',
+      '1D':'1d', '1S':'1w', '10D':'1d', '15D':'1d', '45D':'1d',
+      '1M':'1M', '2M':'1M', '3M':'1M', '5M':'1M', '6M':'1M', '1A':'1M'
+    };
+    const TD_TF = {
+      '1m':'1min', '5m':'5min', '15m':'15min',
+      '1h':'1h', '2h':'2h', '3h':'1h', '4h':'4h', '8h':'8h',
+      '1D':'1day', '1S':'1week', '10D':'1day', '15D':'1day', '45D':'1day',
+      '1M':'1month', '2M':'1month', '3M':'1month', '5M':'1month', '6M':'1month', '1A':'1month'
+    };
+    const AGG_TFS = new Set(['3h', '10D', '15D', '45D', '2M', '3M', '5M', '6M', '1A']);
+    const LONG_TFS = new Set(['1D', '1S', '10D', '15D', '1M', '45D', '2M', '3M', '5M', '6M', '1A']);
 
     function getBucketStartTs(ts, tf) {
+      if (tf === '3h') {
+        const step = 3 * 3600 * 1000;
+        return Math.floor(ts / step) * step;
+      }
+      if (tf === '10D') {
+        const step = 10 * 86400 * 1000;
+        return Math.floor(ts / step) * step;
+      }
+      if (tf === '45D') {
+        const step = 45 * 86400 * 1000;
+        return Math.floor(ts / step) * step;
+      }
       const d = new Date(ts);
       if (tf === '15D') {
         const halfDay = d.getUTCDate() <= 15 ? 1 : 16;
         return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), halfDay);
+      }
+      if (tf === '2M') {
+        return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 2) * 2, 1);
+      }
+      if (tf === '3M') {
+        return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1);
+      }
+      if (tf === '5M') {
+        const totalM = d.getUTCFullYear() * 12 + d.getUTCMonth();
+        const bM = Math.floor(totalM / 5) * 5;
+        return Date.UTC(Math.floor(bM / 12), bM % 12, 1);
+      }
+      if (tf === '6M') {
+        return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 6) * 6, 1);
       }
       if (tf === '1A') {
         return Date.UTC(d.getUTCFullYear(), 0, 1);
@@ -5134,7 +5181,7 @@
     }
 
     function aggregateCandlesByTf(candles, tf) {
-      if ((tf !== '15D' && tf !== '1A') || !Array.isArray(candles) || !candles.length) return candles;
+      if (!AGG_TFS.has(tf) || !Array.isArray(candles) || !candles.length) return candles;
       const out = [];
       let cur = null;
       for (let i = 0; i < candles.length; i++) {
@@ -5247,7 +5294,7 @@
             const arr = state.rawCandles;
             if (!arr.length) return;
             const last = arr[arr.length - 1];
-            if (tf === '15D' || tf === '1A') {
+            if (AGG_TFS.has(tf)) {
               const bTs = getBucketStartTs(bar.t, tf);
               if (last.t === bTs) {
                 last.h = Math.max(last.h, bar.h);
@@ -5302,14 +5349,14 @@
       }
       const cache = loadStorage(STORAGE_KEYS.CACHE, {});
       const cKey = `${symbol}_${tf}`;
-      const ttl = (tf === '1D' || tf === '1S' || tf === '15D' || tf === '1M' || tf === '1A') ? 300000 : 45000;
+      const ttl = LONG_TFS.has(tf) ? 300000 : 45000;
       if (!force && cache[cKey] && Date.now() - cache[cKey].ts < ttl && cache[cKey].data.length) {
         updateSourceBadge('REAL · TWELVE DATA (CACHÉ)', false);
         return cache[cKey].data;
       }
       if (!canSpendTdCredit()) throw new Error('Límite de 8 req/min de Twelve Data alcanzado. Espera unos segundos y pulsa Reintentar.');
       recordTdCredit();
-      const outSize = (tf === '1D' || tf === '1S' || tf === '15D' || tf === '1M' || tf === '1A') ? 2000 : 1000;
+      const outSize = (LONG_TFS.has(tf) || tf === '3h') ? 2000 : 1000;
       const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${TD_TF[tf] || '1day'}&outputsize=${outSize}&apikey=${encodeURIComponent(state.tdKey)}`;
       const r = await fetch(url);
       const j = await r.json();
@@ -5519,7 +5566,7 @@
       mTag.className = `text-[10px] px-1.5 py-0.5 rounded font-semibold ${market === 'crypto' ? 'bg-tvBlue/20 text-blue-300' : 'bg-amber-500/20 text-amber-300'}`;
       document.querySelectorAll('.tf-btn').forEach((b) => {
         const active = b.dataset.tf === tf;
-        b.className = `tf-btn px-2 py-1 text-xs rounded font-medium ${active ? 'bg-tvBlue text-white' : 'text-tvMuted hover:text-white'}`;
+        b.className = `tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium ${active ? 'bg-tvBlue text-white' : 'text-tvMuted hover:text-white'}`;
       });
       renderWatchlist();
       connectOrderBook(symbol, market);
@@ -5589,7 +5636,7 @@
         const older = await fetchBinanceKlines(state.symbol, state.tf, 1000, queryEnd);
         if (!older.length) { state.noMoreHistory = true; return; }
         const prevLen = state.rawCandles.length;
-        if (state.tf === '15D' || state.tf === '1A') {
+        if (AGG_TFS.has(state.tf)) {
           const validOlder = older.filter((c) => c.t <= firstCandle.t);
           if (!validOlder.length) { state.noMoreHistory = true; return; }
           const merged = aggregateCandlesByTf(validOlder.concat(state.rawCandles), state.tf);
@@ -7411,7 +7458,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         const dt = c[c.length - 1].t - c[c.length - 2].t;
         if (dt > 0) return dt;
       }
-      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400, '1S': 604800, '15D': 1296000, '1M': 2592000, '1A': 31536000 };
+      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
       return (tfSec[state.tf] || 86400) * 1000;
     }
 
@@ -11133,7 +11180,7 @@ ${msg}`);
       const atr = (ind.atr14 && ind.atr14[i] > 0) ? ind.atr14[i] : price * 0.02;
 
       // Convertir ATR de la temporalidad actual a volatilidad diaria equivalente y escalar al horizonte elegido
-      const tfDaysMap = { '1m': 1/1440, '5m': 5/1440, '15m': 15/1440, '1h': 1/24, '4h': 4/24, '1D': 1, '1S': 7, '15D': 15, '1M': 30, '1A': 365 };
+      const tfDaysMap = { '1m': 1/1440, '5m': 5/1440, '15m': 15/1440, '1h': 1/24, '2h': 2/24, '3h': 3/24, '4h': 4/24, '8h': 8/24, '1D': 1, '1S': 7, '10D': 10, '15D': 15, '1M': 30, '45D': 45, '2M': 60, '3M': 90, '5M': 150, '6M': 180, '1A': 365 };
       const tfDays = tfDaysMap[state.tf] || 1;
       const dailyAtr = atr / Math.sqrt(tfDays);
       const hzMove = Math.min(price * (diagHorizon === '1y' ? 1.65 : diagHorizon === '1m' ? 0.45 : 0.30), dailyAtr * Math.sqrt(hz.days) * hz.volMult);
