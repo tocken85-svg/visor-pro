@@ -5342,80 +5342,178 @@
     }
 
 
+    async function fetchWithCorsFallback(url) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) return await r.text();
+      } catch (e) {}
+
+      // Proxies públicos con CORS abierto (soporta respuesta directa o JSON envuelto)
+      const proxies = [
+        async (u) => {
+          const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('allorigins raw');
+          return await r.text();
+        },
+        async (u) => {
+          const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('allorigins get');
+          const j = await r.json();
+          if (j && typeof j.contents === 'string' && j.contents.length) return j.contents;
+          throw new Error('allorigins empty');
+        },
+        async (u) => {
+          const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('corsproxy');
+          return await r.text();
+        },
+        async (u) => {
+          const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
+          if (!r.ok) throw new Error('codetabs');
+          return await r.text();
+        }
+      ];
+
+      for (const runProxy of proxies) {
+        try {
+          const out = await runProxy(url);
+          if (typeof out === 'string' && out.trim().length > 0) return out;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function parseStooqCsvCandles(csv, tf) {
+      if (!csv || typeof csv !== 'string') return null;
+      const clean = csv.trim();
+      if (!clean || /no data|exceeded|error/i.test(clean)) return null;
+      const lines = clean.split(/\r?\n/);
+      if (lines.length < 2) return null;
+      const header = lines[0].toLowerCase();
+      if (!header.includes('date') || !header.includes('close')) return null;
+
+      const raw = [];
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const parts = line.split(',');
+        if (parts.length < 5) continue;
+        const dt = Date.parse(parts[0].trim() + 'T00:00:00Z');
+        const o = parseFloat(parts[1]);
+        const h = parseFloat(parts[2]);
+        const l = parseFloat(parts[3]);
+        const c = parseFloat(parts[4]);
+        const v = parts[5] ? parseFloat(parts[5]) : 0;
+        if (!isNaN(dt) && isFinite(c) && c > 0) {
+          raw.push({
+            t: dt,
+            o: isFinite(o) && o > 0 ? o : c,
+            h: isFinite(h) && h > 0 ? h : Math.max(o || c, c),
+            l: isFinite(l) && l > 0 ? l : Math.min(o || c, c),
+            c,
+            v: isFinite(v) && v >= 0 ? v : 0
+          });
+        }
+      }
+      if (raw.length < 2) return null;
+      raw.sort((a, b) => a.t - b.t);
+      return aggregateCandlesByTf(raw, tf);
+    }
+
+    function parseYahooChartCandles(txtData, tf) {
+      if (!txtData || typeof txtData !== 'string') return null;
+      const j = JSON.parse(txtData);
+      const res = j && j.chart && j.chart.result && j.chart.result[0];
+      const ts = res && res.timestamp;
+      const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+      if (!Array.isArray(ts) || !ts.length || !q || !Array.isArray(q.close)) return null;
+
+      const raw = [];
+      for (let i = 0; i < ts.length; i++) {
+        const cVal = q.close[i];
+        if (cVal == null || !isFinite(cVal) || cVal <= 0) continue;
+        const oVal = (q.open && q.open[i] != null && isFinite(q.open[i]) && q.open[i] > 0) ? q.open[i] : cVal;
+        const hVal = (q.high && q.high[i] != null && isFinite(q.high[i]) && q.high[i] > 0) ? q.high[i] : Math.max(oVal, cVal);
+        const lVal = (q.low && q.low[i] != null && isFinite(q.low[i]) && q.low[i] > 0) ? q.low[i] : Math.min(oVal, cVal);
+        const vVal = (q.volume && q.volume[i] != null && isFinite(q.volume[i]) && q.volume[i] >= 0) ? q.volume[i] : 0;
+        raw.push({ t: ts[i] * 1000, o: oVal, h: hVal, l: lVal, c: cVal, v: vVal });
+      }
+      if (raw.length < 2) return null;
+      raw.sort((a, b) => a.t - b.t);
+      return aggregateCandlesByTf(raw, tf);
+    }
+
     async function fetchFallbackStockSeries(symbol, tf, force = false) {
+      const cleanSym = String(symbol || '').trim().toUpperCase();
       const cache = loadStorage(STORAGE_KEYS.CACHE, {});
-      const cKey = `FB_${symbol}_${tf}`;
-      if (!force && cache[cKey] && Date.now() - cache[cKey].ts < 300000 && cache[cKey].data.length) {
-        updateSourceBadge('REAL · RESPalDO ETF/BOLSA (CACHÉ)', false);
+      const cKey = `FB_${cleanSym}_${tf}`;
+      if (!force && cache[cKey] && Date.now() - cache[cKey].ts < 300000 && Array.isArray(cache[cKey].data) && cache[cKey].data.length) {
+        updateSourceBadge('REAL · ETF/BOLSA (CACHÉ)', false);
         return cache[cKey].data;
       }
-      const candidates = [symbol];
-      if (!symbol.includes('.')) {
-        candidates.push(`${symbol}.DE`, `${symbol}.L`, `${symbol}.MC`, `${symbol}.PA`, `${symbol}.SW`, `${symbol}.AS`);
+
+      const candidates = [cleanSym];
+      if (!cleanSym.includes('.')) {
+        candidates.push(
+          `${cleanSym}.DE`, `${cleanSym}.L`, `${cleanSym}.MC`,
+          `${cleanSym}.PA`, `${cleanSym}.SW`, `${cleanSym}.AS`, `${cleanSym}.MI`
+        );
       }
 
-      // 1. Intentar Yahoo Finance chart endpoint (v8) con distintos sufijos si aplica
+      const range = (tf === '1m' || tf === '5m' || tf === '15m')
+        ? '5d'
+        : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h')
+          ? '3mo'
+          : '5y';
+      const interval = tf === '1m'
+        ? '1m'
+        : tf === '5m'
+          ? '5m'
+          : tf === '15m'
+            ? '15m'
+            : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h')
+              ? '1h'
+              : (tf === '1S' || tf === '10D' || tf === '15D')
+                ? '1wk'
+                : (tf === '1M' || tf === '45D' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M' || tf === '1A')
+                  ? '1mo'
+                  : '1d';
+
+      // 1. Yahoo Finance v8 (query1 / query2 + múltiples proxies CORS)
       for (const cand of candidates) {
-        try {
-          const range = (tf === '1m' || tf === '5m' || tf === '15m') ? '5d' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '3mo' : '5y';
-          const interval = tf === '1m' ? '1m' : tf === '5m' ? '5m' : tf === '15m' ? '15m' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '1h' : (tf === '1S' || tf === '10D' || tf === '15D') ? '1wk' : (tf === '1M' || tf === '45D' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M' || tf === '1A') ? '1mo' : '1d';
-          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
-          const r = await fetch(url);
-          if (!r.ok) continue;
-          const j = await r.json();
-          const res = j && j.chart && j.chart.result && j.chart.result[0];
-          const ts = res && res.timestamp;
-          const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
-          if (Array.isArray(ts) && ts.length && q && Array.isArray(q.close)) {
-            const raw = [];
-            for (let i = 0; i < ts.length; i++) {
-              const cVal = q.close[i];
-              if (cVal == null || !isFinite(cVal)) continue;
-              const oVal = (q.open && q.open[i] != null && isFinite(q.open[i])) ? q.open[i] : cVal;
-              const hVal = (q.high && q.high[i] != null && isFinite(q.high[i])) ? q.high[i] : Math.max(oVal, cVal);
-              const lVal = (q.low && q.low[i] != null && isFinite(q.low[i])) ? q.low[i] : Math.min(oVal, cVal);
-              const vVal = (q.volume && q.volume[i] != null && isFinite(q.volume[i])) ? q.volume[i] : 0;
-              raw.push({ t: ts[i] * 1000, o: oVal, h: hVal, l: lVal, c: cVal, v: vVal });
-            }
-            if (raw.length >= 2) {
-              const agg = aggregateCandlesByTf(raw, tf);
+        const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+        for (const host of hosts) {
+          try {
+            const url = `https://${host}/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
+            const txtData = await fetchWithCorsFallback(url);
+            const agg = parseYahooChartCandles(txtData, tf);
+            if (agg && agg.length >= 2) {
               cache[cKey] = { ts: Date.now(), data: agg };
               saveStorage(STORAGE_KEYS.CACHE, cache);
               updateSourceBadge(`REAL · YAHOO (${cand})`, false);
               return agg;
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
 
-      // 2. Intentar Stooq diario CSV (soporta tickers europeos como SEC0.DE)
-      const stooqCands = candidates.map((s) => s.toLowerCase());
-      for (const sc of stooqCands) {
+      // 2. Stooq diario CSV (directo + múltiples proxies CORS)
+      for (const cand of candidates) {
         try {
-          const r = await fetch(`https://stooq.com/q/d/l/?s=${encodeURIComponent(sc)}&i=d`);
-          if (!r.ok) continue;
-          const csv = await r.text();
-          const rows = csv.trim().split(/\r?\n/).slice(1);
-          const raw = [];
-          for (const line of rows) {
-            const parts = line.split(',');
-            if (parts.length < 5) continue;
-            const dt = Date.parse(parts[0] + 'T00:00:00Z');
-            const o = parseFloat(parts[1]), h = parseFloat(parts[2]), l = parseFloat(parts[3]), c = parseFloat(parts[4]);
-            const v = parts[5] ? parseFloat(parts[5]) : 0;
-            if (!isNaN(dt) && isFinite(c)) raw.push({ t: dt, o: isFinite(o) ? o : c, h: isFinite(h) ? h : c, l: isFinite(l) ? l : c, c, v: isFinite(v) ? v : 0 });
-          }
-          if (raw.length >= 2) {
-            const agg = aggregateCandlesByTf(raw, tf);
+          const sc = cand.toLowerCase();
+          const url = `https://stooq.com/q/d/l/?s=${encodeURIComponent(sc)}&i=d`;
+          const csv = await fetchWithCorsFallback(url);
+          const agg = parseStooqCsvCandles(csv, tf);
+          if (agg && agg.length >= 2) {
             cache[cKey] = { ts: Date.now(), data: agg };
             saveStorage(STORAGE_KEYS.CACHE, cache);
-            updateSourceBadge(`REAL · STOOQ (${sc.toUpperCase()})`, false);
+            updateSourceBadge(`REAL · STOOQ (${cand})`, false);
             return agg;
           }
         } catch (e) {}
       }
 
-      throw new Error(`No se encontraron datos de velas para ${symbol} en Twelve Data ni en fuentes alternativas.`);
+      throw new Error(`No se encontraron datos de velas para ${cleanSym} (ni con sufijos .DE/.L/.MC/.PA/.SW/.AS/.MI). Comprueba su ticker exacto de mercado.`);
     }
 
     async function fetchTwelveData(symbol, tf, force = false) {
