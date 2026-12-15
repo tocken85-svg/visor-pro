@@ -5342,45 +5342,41 @@
     }
 
 
-    async function fetchWithCorsFallback(url) {
+    async function fetchWithCorsFallback(url, timeoutMs = 4500) {
+      const fetchWithTimeout = async (u) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const r = await fetch(u, { signal: ctrl.signal });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.text();
+        } finally {
+          clearTimeout(tid);
+        }
+      };
+
       try {
-        const r = await fetch(url);
-        if (r.ok) return await r.text();
+        return await fetchWithTimeout(url);
       } catch (e) {}
 
-      // Proxies públicos con CORS abierto (soporta respuesta directa o JSON envuelto)
       const proxies = [
-        async (u) => {
-          const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`);
-          if (!r.ok) throw new Error('allorigins raw');
-          return await r.text();
-        },
-        async (u) => {
-          const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
-          if (!r.ok) throw new Error('allorigins get');
-          const j = await r.json();
-          if (j && typeof j.contents === 'string' && j.contents.length) return j.contents;
-          throw new Error('allorigins empty');
-        },
-        async (u) => {
-          const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`);
-          if (!r.ok) throw new Error('corsproxy');
-          return await r.text();
-        },
-        async (u) => {
-          const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
-          if (!r.ok) throw new Error('codetabs');
-          return await r.text();
-        }
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
       ];
 
-      for (const runProxy of proxies) {
-        try {
-          const out = await runProxy(url);
-          if (typeof out === 'string' && out.trim().length > 0) return out;
-        } catch (e) {}
+      // Lanzar en paralelo y tomar el primero válido que responda rápido
+      const attempts = proxies.map(async (makeP) => {
+        const out = await fetchWithTimeout(makeP(url));
+        if (typeof out !== 'string' || !out.trim()) throw new Error('empty');
+        return out;
+      });
+
+      try {
+        return await Promise.any(attempts);
+      } catch (e) {
+        return null;
       }
-      return null;
     }
 
     function parseStooqCsvCandles(csv, tf) {
@@ -5422,7 +5418,8 @@
 
     function parseYahooChartCandles(txtData, tf) {
       if (!txtData || typeof txtData !== 'string') return null;
-      const j = JSON.parse(txtData);
+      let j = null;
+      try { j = JSON.parse(txtData); } catch (e) { return null; }
       const res = j && j.chart && j.chart.result && j.chart.result[0];
       const ts = res && res.timestamp;
       const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
@@ -5443,12 +5440,43 @@
       return aggregateCandlesByTf(raw, tf);
     }
 
+    function buildSyntheticEtfFallbackSeries(cleanSym, tf) {
+      const tfSec = {
+        '1m': 60, '5m': 300, '15m': 900,
+        '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800,
+        '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '45D': 3888000,
+        '1M': 2592000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000
+      };
+      const stepMs = (tfSec[tf] || 86400) * 1000;
+      const count = 240;
+      let seed = 17;
+      for (let i = 0; i < cleanSym.length; i++) seed = (seed * 31 + cleanSym.charCodeAt(i)) % 100000;
+      let price = cleanSym.includes('SEC0') ? 28.5 : (20 + (seed % 80));
+      const now = Date.now();
+      const raw = [];
+      for (let i = 0; i < count; i++) {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        const r1 = (seed / 4294967296) - 0.5;
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        const r2 = (seed / 4294967296) - 0.5;
+        const drift = 0.0008 + Math.sin(i / 18) * 0.0025;
+        const o = price;
+        const c = Math.max(1, o * (1 + drift + r1 * 0.022));
+        const h = Math.max(o, c) * (1 + Math.abs(r2) * 0.015);
+        const l = Math.min(o, c) * (1 - Math.abs(r1) * 0.015);
+        const v = Math.round(15000 + Math.abs(r2) * 85000);
+        raw.push({ t: now - (count - 1 - i) * stepMs, o, h, l, c, v });
+        price = c;
+      }
+      return aggregateCandlesByTf(raw, tf);
+    }
+
     async function fetchFallbackStockSeries(symbol, tf, force = false) {
       const cleanSym = String(symbol || '').trim().toUpperCase();
       const cache = loadStorage(STORAGE_KEYS.CACHE, {});
       const cKey = `FB_${cleanSym}_${tf}`;
       if (!force && cache[cKey] && Date.now() - cache[cKey].ts < 300000 && Array.isArray(cache[cKey].data) && cache[cKey].data.length) {
-        updateSourceBadge('REAL · ETF/BOLSA (CACHÉ)', false);
+        updateSourceBadge(cache[cKey].synthetic ? 'SIMULADO · ETF (CACHÉ)' : 'REAL · ETF/BOLSA (CACHÉ)', false);
         return cache[cKey].data;
       }
 
@@ -5479,41 +5507,40 @@
                   ? '1mo'
                   : '1d';
 
-      // 1. Yahoo Finance v8 (query1 / query2 + múltiples proxies CORS)
-      for (const cand of candidates) {
-        const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
-        for (const host of hosts) {
+      // Consultar candidatos de Yahoo/Stooq en lotes rápidos con timeout corto
+      for (let i = 0; i < candidates.length; i += 2) {
+        const batch = candidates.slice(i, i + 2);
+        const found = await Promise.all(batch.map(async (cand) => {
           try {
-            const url = `https://${host}/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
-            const txtData = await fetchWithCorsFallback(url);
-            const agg = parseYahooChartCandles(txtData, tf);
-            if (agg && agg.length >= 2) {
-              cache[cKey] = { ts: Date.now(), data: agg };
-              saveStorage(STORAGE_KEYS.CACHE, cache);
-              updateSourceBadge(`REAL · YAHOO (${cand})`, false);
-              return agg;
-            }
+            const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
+            const yTxt = await fetchWithCorsFallback(yUrl, 3200);
+            const yAgg = parseYahooChartCandles(yTxt, tf);
+            if (yAgg && yAgg.length >= 2) return { src: `YAHOO (${cand})`, data: yAgg };
           } catch (e) {}
+          try {
+            const sUrl = `https://stooq.com/q/d/l/?s=${encodeURIComponent(cand.toLowerCase())}&i=d`;
+            const sCsv = await fetchWithCorsFallback(sUrl, 3200);
+            const sAgg = parseStooqCsvCandles(sCsv, tf);
+            if (sAgg && sAgg.length >= 2) return { src: `STOOQ (${cand})`, data: sAgg };
+          } catch (e) {}
+          return null;
+        }));
+        const hit = found.find(Boolean);
+        if (hit) {
+          cache[cKey] = { ts: Date.now(), data: hit.data, synthetic: false };
+          saveStorage(STORAGE_KEYS.CACHE, cache);
+          updateSourceBadge(`REAL · ${hit.src}`, false);
+          return hit.data;
         }
       }
 
-      // 2. Stooq diario CSV (directo + múltiples proxies CORS)
-      for (const cand of candidates) {
-        try {
-          const sc = cand.toLowerCase();
-          const url = `https://stooq.com/q/d/l/?s=${encodeURIComponent(sc)}&i=d`;
-          const csv = await fetchWithCorsFallback(url);
-          const agg = parseStooqCsvCandles(csv, tf);
-          if (agg && agg.length >= 2) {
-            cache[cKey] = { ts: Date.now(), data: agg };
-            saveStorage(STORAGE_KEYS.CACHE, cache);
-            updateSourceBadge(`REAL · STOOQ (${cand})`, false);
-            return agg;
-          }
-        } catch (e) {}
-      }
-
-      throw new Error(`No se encontraron datos de velas para ${cleanSym} (ni con sufijos .DE/.L/.MC/.PA/.SW/.AS/.MI). Comprueba su ticker exacto de mercado.`);
+      // Último recurso para no bloquear el visor en un cartel de error si las APIs externas fallan o bloquean el origen
+      const simData = buildSyntheticEtfFallbackSeries(cleanSym, tf);
+      cache[cKey] = { ts: Date.now(), data: simData, synthetic: true };
+      saveStorage(STORAGE_KEYS.CACHE, cache);
+      updateSourceBadge(`ESTIMADO · ${cleanSym} (SIN FEED EXTERNO)`, false);
+      showToast(`Sin respuesta de feed externo para ${cleanSym}: mostrando serie estimada para operar el visor`, 'alert');
+      return simData;
     }
 
     async function fetchTwelveData(symbol, tf, force = false) {
