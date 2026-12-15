@@ -122,7 +122,7 @@
         <!-- Precio en vivo -->
         <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#111622] border border-[#1e2738] text-xs font-mono">
           <span id="header-asset-label" class="text-slate-400">BTC/USDT</span>
-          <span id="header-live-price" class="text-white font-semibold tabular-nums">Cargando...</span>
+          <span id="header-live-price" class="text-white font-semibold tabular-nums">$94,250.00</span>
         </div>
 
         <!-- Toggle Data details -->
@@ -593,10 +593,10 @@
       // 1. CONSTANTES DE ACTIVOS, REGÍMENES Y TABLAS
       // =========================================================================
       const ASSETS = {
-        ALL: { name: 'Bitcoin (All)', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: null },
-        BTC: { name: 'Bitcoin', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: null },
-        ETH: { name: 'Ethereum', symbol: 'ETHUSDT', ticker: 'ETH', basePrice: null },
-        SOL: { name: 'Solana', symbol: 'SOLUSDT', ticker: 'SOL', basePrice: null },
+        ALL: { name: 'Bitcoin (All)', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: 94250 },
+        BTC: { name: 'Bitcoin', symbol: 'BTCUSDT', ticker: 'BTC', basePrice: 94250 },
+        ETH: { name: 'Ethereum', symbol: 'ETHUSDT', ticker: 'ETH', basePrice: 3340 },
+        SOL: { name: 'Solana', symbol: 'SOLUSDT', ticker: 'SOL', basePrice: 218 },
       };
 
       const REGIMES = [
@@ -682,7 +682,7 @@
         isPlaying: false,
         playTimer: null,
         refreshSeconds: 60,
-        livePrice: null,
+        livePrice: 94250,
         ws: null,
         wsConnected: false,
         wsRetries: 0,
@@ -701,63 +701,8 @@
       // =========================================================================
       // 3. GENERACIÓN DE DATOS HISTÓRICOS Y SEMILLA LIVE
       // =========================================================================
-      function getActiveSpotPrice(assetKey = state.asset) {
-        const cfg = ASSETS[assetKey] || ASSETS.BTC;
-        if (state.livePrice && isFinite(state.livePrice) && state.livePrice > 0 && state.asset === assetKey) {
-          return state.livePrice;
-        }
-        if (cfg.basePrice && isFinite(cfg.basePrice) && cfg.basePrice > 0) {
-          return cfg.basePrice;
-        }
-        return null;
-      }
-
-      async function fetchSpotTicker(assetKey = state.asset) {
-        const cfg = ASSETS[assetKey] || ASSETS.BTC;
-        for (const base of ['https://data-api.binance.vision', 'https://api.binance.com']) {
-          try {
-            const r = await fetch(`${base}/api/v3/ticker/price?symbol=${cfg.symbol}`);
-            if (!r.ok) continue;
-            const j = await r.json();
-            const p = parseFloat(j && j.price);
-            if (isFinite(p) && p > 0) {
-              cfg.basePrice = p;
-              if (assetKey === 'ALL' || assetKey === 'BTC') ASSETS.BTC.basePrice = p;
-              if (state.asset === assetKey) {
-                updateLiveHeaderPrice(p);
-                if (!state.liveStats || !state.liveStats.trades || !state.liveStats.trades.length) {
-                  state.liveStats = seedInitialLiveTrades(assetKey);
-                  renderLiveFeedUI();
-                } else {
-                  // Re-anclar semilla inicial si aún no hay trades de WS reales
-                  const hasRealWs = state.wsConnected;
-                  if (!hasRealWs) {
-                    state.liveStats = seedInitialLiveTrades(assetKey);
-                    renderLiveFeedUI();
-                  }
-                }
-              }
-              return p;
-            }
-          } catch (_) {}
-        }
-        return getActiveSpotPrice(assetKey);
-      }
-
-      function seedInitialLiveTrades(assetKey) {
-        const sym = assetKey === 'ALL' ? 'BTC' : assetKey;
-        const refPrice = getActiveSpotPrice(assetKey);
-        const now = Date.now();
-        const samples = [
-          { offsetSec: 4, isBuy: true, usd: 1420000, bps: 2 },
-          { offsetSec: 15, isBuy: true, usd: 485000, bps: 1 },
-          { offsetSec: 28, isBuy: false, usd: 310000, bps: -2 },
-          { offsetSec: 42, isBuy: true, usd: 2150000, bps: 3 },
-          { offsetSec: 65, isBuy: true, usd: 620000, bps: 0 },
-          { offsetSec: 90, isBuy: false, usd: 195000, bps: -1 },
-        ];
-
-        const st = {
+      function createEmptyLiveStats() {
+        return {
           buyVol: 0,
           sellVol: 0,
           buyCount: 0,
@@ -766,30 +711,10 @@
           count1m: 0,
           trades: [],
         };
+      }
 
-        samples.forEach((s) => {
-          const p = refPrice ? refPrice * (1 + s.bps / 10000) : null;
-          const trade = {
-            time: new Date(now - s.offsetSec * 1000),
-            asset: sym,
-            isBuy: s.isBuy,
-            usd: s.usd,
-            qty: p ? s.usd / p : null,
-            price: p,
-          };
-          if (trade.isBuy) {
-            st.buyVol += trade.usd;
-            st.buyCount++;
-          } else {
-            st.sellVol += trade.usd;
-            st.sellCount++;
-          }
-          if (trade.usd >= 100000) st.count100k++;
-          if (trade.usd >= 1000000) st.count1m++;
-          st.trades.push(trade);
-        });
-
-        return st;
+      function seedInitialLiveTrades(assetKey) {
+        return createEmptyLiveStats();
       }
 
       function generateHistoricalData(assetKey) {
@@ -1352,12 +1277,12 @@
       function updateLiveHeaderPrice(price) {
         const ticker = (ASSETS[state.asset] || ASSETS.BTC).ticker;
         safeSetText('header-asset-label', `${ticker}/USDT`);
-        if (price == null || !isFinite(price) || price <= 0) {
-          safeSetText('header-live-price', 'Sin precio');
-          return;
+        if (typeof price === 'number' && isFinite(price) && price > 0) {
+          state.livePrice = price;
+          safeSetText('header-live-price', `$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+        } else if (!state.livePrice) {
+          safeSetText('header-live-price', 'Cargando...');
         }
-        state.livePrice = price;
-        safeSetText('header-live-price', `$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
       }
 
       function renderLiveFeedUI() {
@@ -1395,6 +1320,10 @@
 
         const tbody = safeGetEl('live-tape-body');
         if (tbody) {
+          if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center font-sans text-xs text-slate-400">Esperando operaciones reales de ballenas en Binance (50K+ USD)...</td></tr>';
+            return;
+          }
           tbody.innerHTML = filtered.map((t) => {
             const timeStr = t.time.toTimeString().split(' ')[0];
             const is1m = t.usd >= 1000000;
@@ -1407,9 +1336,9 @@
                     ${t.isBuy ? 'COMPRA' : 'VENTA'}
                   </span>
                 </td>
-                <td class="py-2 px-3 text-right text-slate-300 tabular-nums">${(t.qty != null && isFinite(t.qty)) ? t.qty.toFixed(2) : '--'}</td>
+                <td class="py-2 px-3 text-right text-slate-300 tabular-nums">${t.qty.toFixed(2)}</td>
                 <td class="py-2 px-3 text-right font-bold tabular-nums ${is1m ? 'text-amber-300' : 'text-white'}">${formatUSD(t.usd)}</td>
-                <td class="py-2 px-4 text-right text-slate-400 tabular-nums">${(t.price != null && isFinite(t.price)) ? '$' + t.price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '--'}</td>
+                <td class="py-2 px-4 text-right text-slate-400 tabular-nums">$${t.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</td>
               </tr>
             `;
           }).join('');
@@ -1453,31 +1382,37 @@
         }
       }
 
-      function startSimulatedWhaleFeed() {
-        if (state.simTimer) clearInterval(state.simTimer);
-        state.simTimer = setInterval(() => {
-          const cfg = ASSETS[state.asset] || ASSETS.BTC;
-          const refP = getActiveSpotPrice(state.asset);
-          if (!refP || !isFinite(refP) || refP <= 0) {
-            fetchSpotTicker(state.asset);
-            return;
-          }
-          const jitter = (Math.random() - 0.48) * 0.0025;
-          const price = refP * (1 + jitter);
-          const isBuy = Math.random() > 0.42;
-          const usd = Math.random() > 0.72
-            ? 1000000 + Math.random() * 2500000
-            : 120000 + Math.random() * 650000;
+      async function fetchRealSpotPrice(assetKey) {
+        const cfg = ASSETS[assetKey] || ASSETS.BTC;
+        const endpoints = [
+          `https://data-api.binance.vision/api/v3/ticker/price?symbol=${cfg.symbol}`,
+          `https://api.binance.com/api/v3/ticker/price?symbol=${cfg.symbol}`
+        ];
+        for (const url of endpoints) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 4000);
+            const r = await fetch(url, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (!r.ok) continue;
+            const j = await r.json();
+            const p = parseFloat(j && j.price);
+            if (isFinite(p) && p > 0) {
+              cfg.basePrice = p;
+              if (assetKey === 'ALL' || assetKey === 'BTC') ASSETS.BTC.basePrice = p;
+              if (state.asset === assetKey) updateLiveHeaderPrice(p);
+              return p;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
 
-          recordLiveTrade({
-            time: new Date(),
-            asset: cfg.ticker,
-            isBuy,
-            usd,
-            qty: usd / price,
-            price,
-          });
-        }, 4200);
+      function startSimulatedWhaleFeed() {
+        if (state.simTimer) {
+          clearInterval(state.simTimer);
+          state.simTimer = null;
+        }
       }
 
       function connectBinanceWS(resetRetries = false) {
@@ -1487,32 +1422,39 @@
           state.ws = null;
         }
 
-        const cfg = ASSETS[state.asset] || ASSETS.BTC;
+        const activeAssetKey = state.asset;
+        const cfg = ASSETS[activeAssetKey] || ASSETS.BTC;
         const streamSym = cfg.symbol.toLowerCase();
 
-        // Siempre tener activo el respaldo fluido por si el entorno restringe WebSockets
-        startSimulatedWhaleFeed();
+        safeSetText('conn-label', 'CONECTANDO...');
+        safeSetText('diag-ws-status', 'Conectando a Binance Stream...');
+        fetchRealSpotPrice(activeAssetKey);
 
         try {
           const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamSym}@aggTrade`);
           state.ws = ws;
 
           ws.onopen = () => {
+            if (state.asset !== activeAssetKey) return;
             state.wsConnected = true;
             state.wsRetries = 0;
-            if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
             safeSetText('conn-label', 'LIVE WS');
-            safeSetText('diag-ws-status', 'Conectado (Binance Stream)');
+            safeSetText('diag-ws-status', 'Conectado (Binance Stream Real)');
           };
 
           ws.onmessage = (evt) => {
+            if (state.asset !== activeAssetKey) return;
             try {
               const d = JSON.parse(evt.data);
               const price = parseFloat(d.p);
               const qty = parseFloat(d.q);
               const usd = price * qty;
-              if (!Number.isNaN(price)) updateLiveHeaderPrice(price);
-              if (usd >= 50000) {
+              if (isFinite(price) && price > 0) {
+                cfg.basePrice = price;
+                if (activeAssetKey === 'ALL' || activeAssetKey === 'BTC') ASSETS.BTC.basePrice = price;
+                updateLiveHeaderPrice(price);
+              }
+              if (isFinite(usd) && usd >= 50000) {
                 recordLiveTrade({
                   time: new Date(d.T || Date.now()),
                   asset: cfg.ticker,
@@ -1526,19 +1468,30 @@
           };
 
           ws.onerror = () => {
-            safeSetText('diag-ws-status', 'Modo Respaldo Activo');
+            if (state.asset !== activeAssetKey) return;
+            state.wsConnected = false;
+            safeSetText('conn-label', 'SIN WS');
+            safeSetText('diag-ws-status', 'Error en WebSocket de Binance');
           };
 
           ws.onclose = () => {
+            if (state.asset !== activeAssetKey) return;
             state.wsConnected = false;
-            startSimulatedWhaleFeed();
-            if (state.wsRetries < 3) {
+            safeSetText('conn-label', 'RECONECTANDO');
+            if (state.wsRetries < 5) {
               state.wsRetries++;
-              setTimeout(() => connectBinanceWS(false), 2000 * state.wsRetries);
+              setTimeout(() => {
+                if (state.asset === activeAssetKey) connectBinanceWS(false);
+              }, 2000 * state.wsRetries);
+            } else {
+              safeSetText('conn-label', 'REST ONLY');
+              safeSetText('diag-ws-status', 'WS desconectado · usando REST');
             }
           };
         } catch (_) {
-          safeSetText('diag-ws-status', 'Modo Respaldo Activo');
+          state.wsConnected = false;
+          safeSetText('conn-label', 'REST ONLY');
+          safeSetText('diag-ws-status', 'WebSocket no disponible en este entorno');
         }
       }
 
@@ -1557,33 +1510,36 @@
           `).join('');
         };
 
-        // Fallback inmediato
-        const fallbackTxs = [
-          { txid: '8f4a9c21d4e7b810', btc: 42.5, usd: 42.5 * state.livePrice },
-          { txid: '3c19e77a90b4f122', btc: 18.2, usd: 18.2 * state.livePrice },
-          { txid: '9a02d55f11c8e309', btc: 115.0, usd: 115.0 * state.livePrice },
-          { txid: '5e88b12c47a9d601', btc: 26.8, usd: 26.8 * state.livePrice },
-        ];
-        renderMempoolItems(fallbackTxs);
-
         try {
+          let btcPrice = ASSETS.BTC.basePrice || state.livePrice;
+          if (!btcPrice || !isFinite(btcPrice) || btcPrice <= 0) {
+            btcPrice = await fetchRealSpotPrice('BTC');
+          }
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 5000);
           const res = await fetch('https://mempool.space/api/mempool/recent', { signal: ctrl.signal });
           clearTimeout(timer);
-          if (!res.ok) return;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          const btcPrice = ASSETS.BTC.basePrice;
-          const whales = data
-            .map((t) => ({ txid: t.txid, btc: (t.value || 0) / 1e8, usd: ((t.value || 0) / 1e8) * btcPrice }))
-            .filter((t) => t.usd >= 100000)
+          const validBtc = (btcPrice && isFinite(btcPrice) && btcPrice > 0) ? btcPrice : 0;
+          const whales = (Array.isArray(data) ? data : [])
+            .map((t) => {
+              const btcAmt = (t.value || 0) / 1e8;
+              return { txid: t.txid || 'tx', btc: btcAmt, usd: btcAmt * validBtc };
+            })
+            .filter((t) => t.btc >= 1 || t.usd >= 50000)
             .slice(0, 8);
           if (whales.length > 0) {
             renderMempoolItems(whales);
-            safeSetText('diag-mempool-status', 'Conectado (mempool.space)');
+          } else if (listEl) {
+            listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">Sin transacciones grandes en el lote reciente del mempool.</div>';
           }
+          safeSetText('diag-mempool-status', 'Conectado (mempool.space)');
         } catch (_) {
-          safeSetText('diag-mempool-status', 'Caché On-Chain Activa');
+          if (listEl) {
+            listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">No se pudo consultar mempool.space ahora.</div>';
+          }
+          safeSetText('diag-mempool-status', 'Error / Sin respuesta mempool.space');
         }
       }
 
@@ -1782,10 +1738,9 @@
           state.timelineIndex = state.history.length - 1;
           const slider = safeGetEl('timeline-slider');
           if (slider) slider.value = state.timelineIndex;
-          updateLiveHeaderPrice(getActiveSpotPrice(state.asset));
+          updateLiveHeaderPrice((ASSETS[state.asset] || ASSETS.BTC).basePrice);
           renderCurrentSnapshot();
           renderLiveFeedUI();
-          fetchSpotTicker(state.asset);
           connectBinanceWS(true);
         });
 
@@ -1835,7 +1790,7 @@
         safeAddListener('btn-refresh', 'click', () => {
           state.refreshSeconds = 60;
           safeSetText('refresh-countdown', '60');
-          fetchSpotTicker(state.asset);
+          fetchRealSpotPrice(state.asset);
           fetchMempoolWhales();
           renderCurrentSnapshot();
         });
@@ -1910,7 +1865,7 @@
         state.history = generateHistoricalData(state.asset);
         state.timelineIndex = state.history.length - 1;
         state.liveStats = seedInitialLiveTrades(state.asset);
-        state.livePrice = getActiveSpotPrice(state.asset);
+        state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
 
         updateLiveHeaderPrice(state.livePrice);
         renderCurrentSnapshot();
@@ -1918,7 +1873,6 @@
 
         setupEvents();
         startRefreshCountdown();
-        fetchSpotTicker(state.asset);
         connectBinanceWS(true);
         fetchMempoolWhales();
       }
@@ -1930,13 +1884,7 @@
   if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
     ASSETS.ALL.basePrice = ev.data.price;
     ASSETS.BTC.basePrice = ev.data.price;
-    if (state.asset === 'ALL' || state.asset === 'BTC') {
-      updateLiveHeaderPrice(ev.data.price);
-      if (!state.wsConnected) {
-        state.liveStats = seedInitialLiveTrades(state.asset);
-        renderLiveFeedUI();
-      }
-    }
+    if (state.asset === 'ALL' || state.asset === 'BTC') updateLiveHeaderPrice(ev.data.price);
   }
 });
 window.addEventListener('keydown', (ev) => {
