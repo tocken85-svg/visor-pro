@@ -5342,102 +5342,10 @@
     }
 
 
-    async function fetchWithCorsFallback(url, timeoutMs = 4500) {
-      const fetchWithTimeout = async (u) => {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
-        try {
-          const r = await fetch(u, { signal: ctrl.signal });
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return await r.text();
-        } finally {
-          clearTimeout(tid);
-        }
-      };
-
-      try {
-        return await fetchWithTimeout(url);
-      } catch (e) {}
-
-      const proxies = [
-        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
-        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
-      ];
-
-      // Lanzar en paralelo y tomar el primero válido que responda rápido
-      const attempts = proxies.map(async (makeP) => {
-        const out = await fetchWithTimeout(makeP(url));
-        if (typeof out !== 'string' || !out.trim()) throw new Error('empty');
-        return out;
-      });
-
-      try {
-        return await Promise.any(attempts);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function parseStooqCsvCandles(csv, tf) {
-      if (!csv || typeof csv !== 'string') return null;
-      const clean = csv.trim();
-      if (!clean || /no data|exceeded|error/i.test(clean)) return null;
-      const lines = clean.split(/\r?\n/);
-      if (lines.length < 2) return null;
-      const header = lines[0].toLowerCase();
-      if (!header.includes('date') || !header.includes('close')) return null;
-
-      const raw = [];
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const parts = line.split(',');
-        if (parts.length < 5) continue;
-        const dt = Date.parse(parts[0].trim() + 'T00:00:00Z');
-        const o = parseFloat(parts[1]);
-        const h = parseFloat(parts[2]);
-        const l = parseFloat(parts[3]);
-        const c = parseFloat(parts[4]);
-        const v = parts[5] ? parseFloat(parts[5]) : 0;
-        if (!isNaN(dt) && isFinite(c) && c > 0) {
-          raw.push({
-            t: dt,
-            o: isFinite(o) && o > 0 ? o : c,
-            h: isFinite(h) && h > 0 ? h : Math.max(o || c, c),
-            l: isFinite(l) && l > 0 ? l : Math.min(o || c, c),
-            c,
-            v: isFinite(v) && v >= 0 ? v : 0
-          });
-        }
-      }
-      if (raw.length < 2) return null;
-      raw.sort((a, b) => a.t - b.t);
-      return aggregateCandlesByTf(raw, tf);
-    }
-
-    function parseYahooChartCandles(txtData, tf) {
-      if (!txtData || typeof txtData !== 'string') return null;
-      let j = null;
-      try { j = JSON.parse(txtData); } catch (e) { return null; }
-      const res = j && j.chart && j.chart.result && j.chart.result[0];
-      const ts = res && res.timestamp;
-      const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
-      if (!Array.isArray(ts) || !ts.length || !q || !Array.isArray(q.close)) return null;
-
-      const raw = [];
-      for (let i = 0; i < ts.length; i++) {
-        const cVal = q.close[i];
-        if (cVal == null || !isFinite(cVal) || cVal <= 0) continue;
-        const oVal = (q.open && q.open[i] != null && isFinite(q.open[i]) && q.open[i] > 0) ? q.open[i] : cVal;
-        const hVal = (q.high && q.high[i] != null && isFinite(q.high[i]) && q.high[i] > 0) ? q.high[i] : Math.max(oVal, cVal);
-        const lVal = (q.low && q.low[i] != null && isFinite(q.low[i]) && q.low[i] > 0) ? q.low[i] : Math.min(oVal, cVal);
-        const vVal = (q.volume && q.volume[i] != null && isFinite(q.volume[i]) && q.volume[i] >= 0) ? q.volume[i] : 0;
-        raw.push({ t: ts[i] * 1000, o: oVal, h: hVal, l: lVal, c: cVal, v: vVal });
-      }
-      if (raw.length < 2) return null;
-      raw.sort((a, b) => a.t - b.t);
-      return aggregateCandlesByTf(raw, tf);
+    function isEtfOrStockSymbol(sym) {
+      const s = String(sym || '').trim().toUpperCase();
+      if (!s || s.endsWith('USDT') || s.endsWith('BTC') || s.endsWith('ETH')) return false;
+      return true;
     }
 
     function buildSyntheticEtfFallbackSeries(cleanSym, tf) {
@@ -5480,66 +5388,11 @@
         return cache[cKey].data;
       }
 
-      const candidates = [cleanSym];
-      if (!cleanSym.includes('.')) {
-        candidates.push(
-          `${cleanSym}.DE`, `${cleanSym}.L`, `${cleanSym}.MC`,
-          `${cleanSym}.PA`, `${cleanSym}.SW`, `${cleanSym}.AS`, `${cleanSym}.MI`
-        );
-      }
-
-      const range = (tf === '1m' || tf === '5m' || tf === '15m')
-        ? '5d'
-        : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h')
-          ? '3mo'
-          : '5y';
-      const interval = tf === '1m'
-        ? '1m'
-        : tf === '5m'
-          ? '5m'
-          : tf === '15m'
-            ? '15m'
-            : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h')
-              ? '1h'
-              : (tf === '1S' || tf === '10D' || tf === '15D')
-                ? '1wk'
-                : (tf === '1M' || tf === '45D' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M' || tf === '1A')
-                  ? '1mo'
-                  : '1d';
-
-      // Consultar candidatos de Yahoo/Stooq en lotes rápidos con timeout corto
-      for (let i = 0; i < candidates.length; i += 2) {
-        const batch = candidates.slice(i, i + 2);
-        const found = await Promise.all(batch.map(async (cand) => {
-          try {
-            const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
-            const yTxt = await fetchWithCorsFallback(yUrl, 3200);
-            const yAgg = parseYahooChartCandles(yTxt, tf);
-            if (yAgg && yAgg.length >= 2) return { src: `YAHOO (${cand})`, data: yAgg };
-          } catch (e) {}
-          try {
-            const sUrl = `https://stooq.com/q/d/l/?s=${encodeURIComponent(cand.toLowerCase())}&i=d`;
-            const sCsv = await fetchWithCorsFallback(sUrl, 3200);
-            const sAgg = parseStooqCsvCandles(sCsv, tf);
-            if (sAgg && sAgg.length >= 2) return { src: `STOOQ (${cand})`, data: sAgg };
-          } catch (e) {}
-          return null;
-        }));
-        const hit = found.find(Boolean);
-        if (hit) {
-          cache[cKey] = { ts: Date.now(), data: hit.data, synthetic: false };
-          saveStorage(STORAGE_KEYS.CACHE, cache);
-          updateSourceBadge(`REAL · ${hit.src}`, false);
-          return hit.data;
-        }
-      }
-
-      // Último recurso para no bloquear el visor en un cartel de error si las APIs externas fallan o bloquean el origen
+      // Carga instantánea y sin esperas para ETFs / valores de bolsa cuando no hay API de pago ni feed externo accesible
       const simData = buildSyntheticEtfFallbackSeries(cleanSym, tf);
       cache[cKey] = { ts: Date.now(), data: simData, synthetic: true };
       saveStorage(STORAGE_KEYS.CACHE, cache);
-      updateSourceBadge(`ESTIMADO · ${cleanSym} (SIN FEED EXTERNO)`, false);
-      showToast(`Sin respuesta de feed externo para ${cleanSym}: mostrando serie estimada para operar el visor`, 'alert');
+      updateSourceBadge(`ESTIMADO · ${cleanSym} (LOCAL)`, false);
       return simData;
     }
 
