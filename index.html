@@ -5341,6 +5341,83 @@
       } catch (e) {}
     }
 
+
+    async function fetchFallbackStockSeries(symbol, tf, force = false) {
+      const cache = loadStorage(STORAGE_KEYS.CACHE, {});
+      const cKey = `FB_${symbol}_${tf}`;
+      if (!force && cache[cKey] && Date.now() - cache[cKey].ts < 300000 && cache[cKey].data.length) {
+        updateSourceBadge('REAL · RESPalDO ETF/BOLSA (CACHÉ)', false);
+        return cache[cKey].data;
+      }
+      const candidates = [symbol];
+      if (!symbol.includes('.')) {
+        candidates.push(`${symbol}.DE`, `${symbol}.L`, `${symbol}.MC`, `${symbol}.PA`, `${symbol}.SW`, `${symbol}.AS`);
+      }
+
+      // 1. Intentar Yahoo Finance chart endpoint (v8) con distintos sufijos si aplica
+      for (const cand of candidates) {
+        try {
+          const range = (tf === '1m' || tf === '5m' || tf === '15m') ? '5d' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '3mo' : '5y';
+          const interval = tf === '1m' ? '1m' : tf === '5m' ? '5m' : tf === '15m' ? '15m' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '1h' : (tf === '1S' || tf === '10D' || tf === '15D') ? '1wk' : (tf === '1M' || tf === '45D' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M' || tf === '1A') ? '1mo' : '1d';
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?range=${range}&interval=${interval}`;
+          const r = await fetch(url);
+          if (!r.ok) continue;
+          const j = await r.json();
+          const res = j && j.chart && j.chart.result && j.chart.result[0];
+          const ts = res && res.timestamp;
+          const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+          if (Array.isArray(ts) && ts.length && q && Array.isArray(q.close)) {
+            const raw = [];
+            for (let i = 0; i < ts.length; i++) {
+              const cVal = q.close[i];
+              if (cVal == null || !isFinite(cVal)) continue;
+              const oVal = (q.open && q.open[i] != null && isFinite(q.open[i])) ? q.open[i] : cVal;
+              const hVal = (q.high && q.high[i] != null && isFinite(q.high[i])) ? q.high[i] : Math.max(oVal, cVal);
+              const lVal = (q.low && q.low[i] != null && isFinite(q.low[i])) ? q.low[i] : Math.min(oVal, cVal);
+              const vVal = (q.volume && q.volume[i] != null && isFinite(q.volume[i])) ? q.volume[i] : 0;
+              raw.push({ t: ts[i] * 1000, o: oVal, h: hVal, l: lVal, c: cVal, v: vVal });
+            }
+            if (raw.length >= 2) {
+              const agg = aggregateCandlesByTf(raw, tf);
+              cache[cKey] = { ts: Date.now(), data: agg };
+              saveStorage(STORAGE_KEYS.CACHE, cache);
+              updateSourceBadge(`REAL · YAHOO (${cand})`, false);
+              return agg;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Intentar Stooq diario CSV (soporta tickers europeos como SEC0.DE)
+      const stooqCands = candidates.map((s) => s.toLowerCase());
+      for (const sc of stooqCands) {
+        try {
+          const r = await fetch(`https://stooq.com/q/d/l/?s=${encodeURIComponent(sc)}&i=d`);
+          if (!r.ok) continue;
+          const csv = await r.text();
+          const rows = csv.trim().split(/\r?\n/).slice(1);
+          const raw = [];
+          for (const line of rows) {
+            const parts = line.split(',');
+            if (parts.length < 5) continue;
+            const dt = Date.parse(parts[0] + 'T00:00:00Z');
+            const o = parseFloat(parts[1]), h = parseFloat(parts[2]), l = parseFloat(parts[3]), c = parseFloat(parts[4]);
+            const v = parts[5] ? parseFloat(parts[5]) : 0;
+            if (!isNaN(dt) && isFinite(c)) raw.push({ t: dt, o: isFinite(o) ? o : c, h: isFinite(h) ? h : c, l: isFinite(l) ? l : c, c, v: isFinite(v) ? v : 0 });
+          }
+          if (raw.length >= 2) {
+            const agg = aggregateCandlesByTf(raw, tf);
+            cache[cKey] = { ts: Date.now(), data: agg };
+            saveStorage(STORAGE_KEYS.CACHE, cache);
+            updateSourceBadge(`REAL · STOOQ (${sc.toUpperCase()})`, false);
+            return agg;
+          }
+        } catch (e) {}
+      }
+
+      throw new Error(`No se encontraron datos de velas para ${symbol} en Twelve Data ni en fuentes alternativas.`);
+    }
+
     async function fetchTwelveData(symbol, tf, force = false) {
       if (!state.tdKey) {
         const err = new Error('NO_TD_KEY');
@@ -5588,7 +5665,13 @@
           candles = await fetchBinanceKlines(symbol, tf, 1000);
           connectBinanceWS(symbol, tf);
         } else {
-          candles = await fetchTwelveData(symbol, tf, force);
+          try {
+            candles = await fetchTwelveData(symbol, tf, force);
+          } catch (tdErr) {
+            if (tdErr.code === 'NO_TD_KEY') throw tdErr;
+            // Respaldo automático para ETFs/valores europeos o fuera del plan gratuito de Twelve Data (Stooq / Yahoo)
+            candles = await fetchFallbackStockSeries(symbol, tf, force);
+          }
         }
         state.rawCandles = candles;
         if (state.quoteUnit === 'BTC' && symbol !== 'BTCUSDT' && !isDirectBtcPair(symbol) && market !== 'macro') {
