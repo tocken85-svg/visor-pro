@@ -1467,6 +1467,11 @@
             <button type="button" data-macro-sym="TOTAL3" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-cyan-300 font-semibold" title="Capitalización cripto excluyendo BTC y ETH">TOTAL3</button>
             <button type="button" data-macro-sym="USDT.D" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-amber-300 font-semibold" title="Dominancia de USDT (%)">USDT.D</button>
             <button type="button" data-macro-sym="USDC.D" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-amber-300 font-semibold" title="Dominancia de USDC (%)">USDC.D</button>
+            <button type="button" data-macro-sym="BTC/ETH" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-emerald-300 font-semibold" title="Ratio BTC / ETH en vivo (Binance)">BTC/ETH</button>
+            <button type="button" data-macro-sym="BTC/GOLD" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-yellow-300 font-semibold" title="Ratio BTC / Oro (PAXGUSDT en Binance)">BTC/GOLD</button>
+            <button type="button" data-macro-sym="BTC/SPX" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-blue-300 font-semibold" title="Ratio BTC / S&amp;P 500 (SPY)">BTC/SPX</button>
+            <button type="button" data-macro-sym="BTC/NDX" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-purple-300 font-semibold" title="Ratio BTC / Nasdaq 100 (QQQ)">BTC/NDX</button>
+            <button type="button" data-macro-sym="BTC/DXY" class="macro-sym-btn px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-orange-300 font-semibold" title="Ratio BTC / Índice Dólar (UUP)">BTC/DXY</button>
           </div>
           <div id="wl-search-results" class="hidden max-h-44 overflow-y-auto bg-tvBg border border-tvBorder rounded-lg divide-y divide-tvBorder text-xs"></div>
           <div class="flex items-center justify-between gap-1 text-[11px]">
@@ -3808,6 +3813,11 @@
       { symbol: 'TOTAL3', name: 'Total Cap ex-BTC & ETH ($B)', market: 'macro', price: null, changePct: null },
       { symbol: 'USDT.D', name: 'USDT Dominance (%)', market: 'macro', price: null, changePct: null },
       { symbol: 'USDC.D', name: 'USDC Dominance (%)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/ETH', name: 'BTC / ETH Ratio (Binance)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/GOLD', name: 'BTC / Gold Ratio (PAXG)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/SPX', name: 'BTC / S&P 500 Proxy (SPY)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/NDX', name: 'BTC / Nasdaq 100 Proxy (QQQ)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/DXY', name: 'BTC / US Dollar Proxy (UUP)', market: 'macro', price: null, changePct: null },
       { symbol: 'BTCUSDT', name: 'Bitcoin', market: 'crypto', price: null, changePct: null },
       { symbol: 'ETHUSDT', name: 'Ethereum', market: 'crypto', price: null, changePct: null },
       { symbol: 'SOLUSDT', name: 'Solana', market: 'crypto', price: null, changePct: null },
@@ -4915,14 +4925,49 @@
     setInterval(pruneTdCredits, 1000);
 
     /* ==================== MOTOR MACRO CRIPTO (TOTAL / TOTAL2 / TOTAL3 / USDT.D / USDC.D) ==================== */
-    const MACRO_SYMBOLS = new Set(['TOTAL', 'TOTAL2', 'TOTAL3', 'USDT.D', 'USDC.D']);
+    const MACRO_SYMBOLS = new Set(['TOTAL', 'TOTAL2', 'TOTAL3', 'USDT.D', 'USDC.D', 'BTC/ETH', 'BTC/GOLD', 'BTC/SPX', 'BTC/NDX', 'BTC/DXY']);
     const MACRO_META = {
-      'TOTAL':  { name: 'Total Crypto Market Cap ($B)', unit: '$B' },
-      'TOTAL2': { name: 'Total Cap ex-BTC ($B)', unit: '$B' },
-      'TOTAL3': { name: 'Total Cap ex-BTC & ETH ($B)', unit: '$B' },
-      'USDT.D': { name: 'USDT Dominance (%)', unit: '%' },
-      'USDC.D': { name: 'USDC Dominance (%)', unit: '%' }
+      'TOTAL':    { name: 'Total Crypto Market Cap ($B)', unit: '$B' },
+      'TOTAL2':   { name: 'Total Cap ex-BTC ($B)', unit: '$B' },
+      'TOTAL3':   { name: 'Total Cap ex-BTC & ETH ($B)', unit: '$B' },
+      'USDT.D':   { name: 'USDT Dominance (%)', unit: '%' },
+      'USDC.D':   { name: 'USDC Dominance (%)', unit: '%' },
+      'BTC/ETH':  { name: 'BTC / ETH Ratio (Binance)', unit: 'x' },
+      'BTC/GOLD': { name: 'BTC / Gold Ratio (PAXG)', unit: 'oz' },
+      'BTC/SPX':  { name: 'BTC / S&P 500 Proxy (SPY)', unit: 'x' },
+      'BTC/NDX':  { name: 'BTC / Nasdaq 100 Proxy (QQQ)', unit: 'x' },
+      'BTC/DXY':  { name: 'BTC / US Dollar Proxy (UUP)', unit: 'x' }
     };
+
+    const BTC_RATIO_CONFIG = {
+      'BTC/ETH':  { directInverseBinance: 'ETHBTC',  binanceQuote: null, proxyTicker: null,  yahooCandidates: ['ETH-USD'],                     scale: 1.0,  decimals: 2 },
+      'BTC/GOLD': { directInverseBinance: 'PAXGBTC', binanceQuote: null, proxyTicker: 'GLD', yahooCandidates: ['GC=F', 'XAUUSD=X', 'GLD'],       scale: 1.0,  decimals: 2 },
+      'BTC/SPX':  { directInverseBinance: null,      binanceQuote: null, proxyTicker: 'SPY', yahooCandidates: ['^GSPC', 'SPY'],                 scale: 10.0, decimals: 2 },
+      'BTC/NDX':  { directInverseBinance: null,      binanceQuote: null, proxyTicker: 'QQQ', yahooCandidates: ['^NDX', 'QQQ'],                  scale: 1.0,  decimals: 2 },
+      'BTC/DXY':  { directInverseBinance: null,      binanceQuote: null, proxyTicker: 'UUP', yahooCandidates: ['DX-Y.NYB', 'DX=F', 'UUP'],      scale: 1.0,  decimals: 2 }
+    };
+
+    function invertCandlesOhlc(candles, scale = 1.0) {
+      if (!Array.isArray(candles) || !candles.length) return null;
+      const out = [];
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        if (!c || !c.c || c.c <= 0 || !c.o || c.o <= 0) continue;
+        const hi = (c.h && c.h > 0) ? c.h : Math.max(c.o, c.c);
+        const lo = (c.l && c.l > 0) ? c.l : Math.min(c.o, c.c);
+        const o = (1 / c.o) * scale;
+        const cl = (1 / c.c) * scale;
+        const h = Math.max(o, cl, (1 / lo) * scale);
+        const l = Math.max(1e-9, Math.min(o, cl, (1 / hi) * scale));
+        if (isFinite(o) && isFinite(h) && isFinite(l) && isFinite(cl) && cl > 0) {
+          out.push({ t: c.t, o, h, l, c: cl, v: c.v || 0 });
+        }
+      }
+      return out.length >= 3 ? out : null;
+    }
+
+    // Worker / endpoint autónomo configurable para índices y ETFs sin CORS (por defecto vacío -> usa Twelve Data si hay clave)
+    const AUTONOMOUS_PROXY_BASE = '';
 
     function normalizeMacroSymbol(raw) {
       const s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -4931,15 +4976,149 @@
       if (s === 'TOTAL3' || s === 'CRYPTOCAP:TOTAL3') return 'TOTAL3';
       if (s === 'USDT.D' || s === 'USDTD' || s === 'USDT_D' || s === 'CRYPTOCAP:USDT.D') return 'USDT.D';
       if (s === 'USDC.D' || s === 'USDCD' || s === 'USDC_D' || s === 'CRYPTOCAP:USDC.D') return 'USDC.D';
+      if (s === 'BTC/ETH' || s === 'BTCETH' || s === 'BTCE') return 'BTC/ETH';
+      if (s === 'BTC/GOLD' || s === 'BTCGOLD' || s === 'BTC/XAU' || s === 'BTCXAU' || s === 'XTVXAU') return 'BTC/GOLD';
+      if (s === 'BTC/SPX' || s === 'BTCSPX' || s === 'BTC/SPY' || s === 'BTCSPY' || s === 'BTC/SP500' || s === 'BTCSP500') return 'BTC/SPX';
+      if (s === 'BTC/NDX' || s === 'BTCNDX' || s === 'BTC/QQQ' || s === 'BTCQQQ' || s === 'BTC/NASDAQ' || s === 'BTCNASDAQ') return 'BTC/NDX';
+      if (s === 'BTC/DXY' || s === 'BTCDXY' || s === 'BTC/USD' || s === 'BTC/UUP' || s === 'BTCUUP') return 'BTC/DXY';
       return null;
     }
 
     function formatMacroVal(sym, v) {
       if (v == null || !isFinite(v)) return '--';
       if (sym === 'USDT.D' || sym === 'USDC.D') return v.toFixed(2) + '%';
+      if (BTC_RATIO_CONFIG[sym]) {
+        const dec = BTC_RATIO_CONFIG[sym].decimals || 2;
+        return v.toFixed(dec);
+      }
       const abs = Math.abs(v);
       if (abs >= 1000) return '$' + (v / 1000).toFixed(2) + 'T';
       return '$' + v.toFixed(1) + 'B';
+    }
+
+    function parseYahooPayloadJson(pj, tf) {
+      const res = pj && pj.chart && pj.chart.result && pj.chart.result[0];
+      const ts = res && res.timestamp;
+      const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+      if (!Array.isArray(ts) || !ts.length || !q || !Array.isArray(q.close)) return null;
+      const raw = [];
+      for (let i = 0; i < ts.length; i++) {
+        const cVal = q.close[i];
+        if (cVal == null || !isFinite(cVal) || cVal <= 0) continue;
+        const oVal = (q.open && q.open[i] != null && isFinite(q.open[i]) && q.open[i] > 0) ? q.open[i] : cVal;
+        const hVal = (q.high && q.high[i] != null && isFinite(q.high[i]) && q.high[i] > 0) ? q.high[i] : Math.max(oVal, cVal);
+        const lVal = (q.low && q.low[i] != null && isFinite(q.low[i]) && q.low[i] > 0) ? q.low[i] : Math.min(oVal, cVal);
+        const vVal = (q.volume && q.volume[i] != null && isFinite(q.volume[i]) && q.volume[i] >= 0) ? q.volume[i] : 0;
+        raw.push({ t: ts[i] * 1000, o: oVal, h: hVal, l: lVal, c: cVal, v: vVal });
+      }
+      if (raw.length < 5) return null;
+      raw.sort((a, b) => a.t - b.t);
+      return aggregateCandlesByTf(raw, tf);
+    }
+
+    async function fetchAutonomousAssetSeries(ticker, tf, binLimit, yahooCandidates = []) {
+      if (!ticker && (!Array.isArray(yahooCandidates) || !yahooCandidates.length)) return null;
+      if (ticker) {
+        const isDirectPair = ticker.endsWith('USDT') || ticker.endsWith('BTC') || ticker.endsWith('ETH');
+        const bSym = isDirectPair ? ticker : (ticker + 'USDT');
+        try {
+          const bCandles = await fetchBinanceKlines(bSym, tf, binLimit);
+          if (Array.isArray(bCandles) && bCandles.length >= 5) return { source: 'BINANCE ' + bSym, candles: bCandles };
+        } catch (e) {}
+      }
+
+      const range = (tf === '1m' || tf === '5m' || tf === '15m') ? '5d' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '3mo' : '5y';
+      const interval = tf === '1m' ? '1m' : tf === '5m' ? '5m' : tf === '15m' ? '15m' : (tf === '1h' || tf === '2h' || tf === '3h' || tf === '4h' || tf === '8h') ? '1h' : (tf === '1S' || tf === '10D' || tf === '15D') ? '1wk' : (tf === '1M' || tf === '45D' || tf === '2M' || tf === '3M' || tf === '5M' || tf === '6M' || tf === '1A') ? '1mo' : '1d';
+
+      const yList = (Array.isArray(yahooCandidates) && yahooCandidates.length) ? yahooCandidates : (ticker ? [ticker] : []);
+      for (const ySym of yList) {
+        if (AUTONOMOUS_PROXY_BASE) {
+          try {
+            const sep = AUTONOMOUS_PROXY_BASE.includes('?') ? '&' : '?';
+            const pUrl = `${AUTONOMOUS_PROXY_BASE}${sep}symbol=${encodeURIComponent(ySym)}&range=${range}&interval=${interval}`;
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 4000);
+            const pr = await fetch(pUrl, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (pr.ok) {
+              const pj = await pr.json();
+              const parsed = parseYahooPayloadJson(pj, tf);
+              if (parsed) return { source: 'WORKER ' + ySym, candles: parsed };
+            }
+          } catch (e) {}
+        }
+
+        // Intento directo + proxies CORS rápidos
+        const yDirect = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ySym)}?range=${range}&interval=${interval}`;
+        const corsTargets = [
+          yDirect,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(yDirect)}`,
+          `https://corsproxy.io/?${encodeURIComponent(yDirect)}`
+        ];
+        for (const u of corsTargets) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 3200);
+            const r = await fetch(u, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (!r.ok) continue;
+            const pj = await r.json();
+            const parsed = parseYahooPayloadJson(pj, tf);
+            if (parsed) return { source: 'YAHOO ' + ySym, candles: parsed };
+          } catch (e) {}
+        }
+      }
+
+      if (state.tdKey && canSpendTdCredit() && ticker) {
+        try {
+          recordTdCredit();
+          const outSize = (LONG_TFS.has(tf) || tf === '3h') ? 1000 : 500;
+          const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ticker)}&interval=${TD_TF[tf] || '1day'}&outputsize=${outSize}&apikey=${encodeURIComponent(state.tdKey)}`;
+          const r = await fetch(url);
+          const j = await r.json();
+          if (j && j.status !== 'error' && Array.isArray(j.values) && j.values.length >= 5) {
+            const parsed = j.values.slice().reverse().map((v) => ({
+              t: new Date(v.datetime.replace(' ', 'T') + (v.datetime.includes(':') ? 'Z' : 'T00:00:00Z')).getTime(),
+              o: parseFloat(v.open), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close), v: parseFloat(v.volume || 0)
+            })).filter((c) => isFinite(c.c) && c.c > 0);
+            if (parsed.length >= 5) return { source: 'TWELVE DATA', candles: aggregateCandlesByTf(parsed, tf) };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function buildRatioCandles(btcCandles, denomCandles, scale = 1.0) {
+      if (!Array.isArray(btcCandles) || !btcCandles.length || !Array.isArray(denomCandles) || !denomCandles.length) return null;
+      const dMap = new Map(denomCandles.map((d) => [d.t, d]));
+      let lastD = denomCandles[denomCandles.length - 1];
+      let dIdx = 0;
+
+      const out = [];
+      for (let i = 0; i < btcCandles.length; i++) {
+        const b = btcCandles[i];
+        let d = dMap.get(b.t);
+        if (!d) {
+          while (dIdx < denomCandles.length - 1 && denomCandles[dIdx + 1].t <= b.t) dIdx++;
+          d = denomCandles[dIdx] || lastD;
+        } else {
+          while (dIdx < denomCandles.length - 1 && denomCandles[dIdx].t < b.t) dIdx++;
+        }
+        if (!d || !d.c || d.c <= 0) continue;
+        lastD = d;
+        const dOpen = (d.o && d.o > 0) ? d.o : d.c;
+        const dHigh = (d.h && d.h > 0) ? d.h : Math.max(dOpen, d.c);
+        const dLow  = (d.l && d.l > 0) ? d.l : Math.min(dOpen, d.c);
+
+        const o = (b.o / dOpen) * scale;
+        const c = (b.c / d.c) * scale;
+        const h = Math.max(o, c, (b.h / dLow) * scale);
+        const l = Math.max(1e-9, Math.min(o, c, (b.l / dHigh) * scale));
+        if (isFinite(o) && isFinite(h) && isFinite(l) && isFinite(c) && c > 0) {
+          out.push({ t: b.t, o, h, l, c, v: b.v || 0 });
+        }
+      }
+      return out.length >= 3 ? out : null;
     }
 
     let macroSnapshotCache = null;
@@ -5007,6 +5186,44 @@
 
       const btcCandles = await fetchBinanceKlines('BTCUSDT', tf, binLimit);
       if (!btcCandles || btcCandles.length < 5) throw new Error('Sin velas de referencia para ' + sym);
+
+      const canonSym = normalizeMacroSymbol(sym) || sym;
+      const ratioCfg = BTC_RATIO_CONFIG[canonSym];
+      if (ratioCfg) {
+        if (ratioCfg.directInverseBinance) {
+          try {
+            const invCandles = await fetchBinanceKlines(ratioCfg.directInverseBinance, tf, binLimit);
+            const directRatio = invertCandlesOhlc(invCandles, ratioCfg.scale || 1.0);
+            if (directRatio && directRatio.length >= 3) {
+              const lastC = directRatio[directRatio.length - 1].c;
+              const prevC = directRatio.length > 1 ? directRatio[directRatio.length - 2].c : lastC;
+              const pct = prevC ? ((lastC - prevC) / prevC) * 100 : 0;
+              updateWatchlistItemPrice(sym, lastC, pct, false);
+              updateSourceBadge(`NATIVO · 1/${ratioCfg.directInverseBinance}`, false);
+              return directRatio;
+            }
+          } catch (e) {}
+        }
+
+        let denomRes = null;
+        if (ratioCfg.binanceQuote) {
+          denomRes = await fetchAutonomousAssetSeries(ratioCfg.binanceQuote, tf, binLimit, ratioCfg.yahooCandidates || []);
+        }
+        if (!denomRes && (ratioCfg.proxyTicker || (ratioCfg.yahooCandidates && ratioCfg.yahooCandidates.length))) {
+          denomRes = await fetchAutonomousAssetSeries(ratioCfg.proxyTicker || '', tf, binLimit, ratioCfg.yahooCandidates || []);
+        }
+        if (denomRes && Array.isArray(denomRes.candles) && denomRes.candles.length) {
+          const ratioCandles = buildRatioCandles(btcCandles, denomRes.candles, ratioCfg.scale || 1.0);
+          if (ratioCandles && ratioCandles.length >= 3) {
+            const lastC = ratioCandles[ratioCandles.length - 1].c;
+            const prevC = ratioCandles.length > 1 ? ratioCandles[ratioCandles.length - 2].c : lastC;
+            const pct = prevC ? ((lastC - prevC) / prevC) * 100 : 0;
+            updateWatchlistItemPrice(sym, lastC, pct, false);
+            updateSourceBadge(`AUTÓNOMO · ${canonSym} (${denomRes.source})`, false);
+            return ratioCandles;
+          }
+        }
+      }
 
       let ethCandles = null;
       let ethMap = null;
@@ -5121,6 +5338,19 @@
           else if (s === 'TOTAL3') updateWatchlistItemPrice(m.symbol, snap.total3B, snap.chg24, false);
           else if (s === 'USDT.D' && snap.usdtDom != null) updateWatchlistItemPrice(m.symbol, snap.usdtDom, snap.usdtDomChg, false);
           else if (s === 'USDC.D' && snap.usdcDom != null) updateWatchlistItemPrice(m.symbol, snap.usdcDom, snap.usdcDomChg, false);
+          else if (BTC_RATIO_CONFIG[s]) {
+            const rc = BTC_RATIO_CONFIG[s];
+            const btcItem = state.watchlist.find((x) => x.symbol === 'BTCUSDT');
+            const btcP = btcItem && btcItem.price > 0 ? btcItem.price : null;
+            if (rc.binanceQuote && btcP) {
+              const qItem = state.watchlist.find((x) => x.symbol === rc.binanceQuote);
+              if (qItem && qItem.price > 0) {
+                const val = (btcP / qItem.price) * (rc.scale || 1.0);
+                const chg = (btcItem.changePct || 0) - (qItem.changePct || 0);
+                updateWatchlistItemPrice(m.symbol, val, chg, false);
+              }
+            }
+          }
         });
         renderWatchlist();
       } catch (e) {}
