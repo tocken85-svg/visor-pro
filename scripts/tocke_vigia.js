@@ -79,7 +79,7 @@ const CONFIG = {
   maxLev: 5,
   targetRiskPerTradePct: 6.0,
 
-  // Escribir snapshot para el visor (Paso 1) sin mezclar con el estado de dedup del bot
+  // Escribir snapshot para el visor sin mezclar con el estado de dedup del bot
   snapshotFile: process.env.SNAPSHOT_FILE || 'data/market_snapshot.json',
   writeSnapshot: (process.env.WRITE_SNAPSHOT || 'true') !== 'false'
 };
@@ -445,9 +445,10 @@ async function sendTelegram(text) {
 
   let sentMap = {};
   try { sentMap = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (_) {}
+  if (!sentMap || typeof sentMap !== 'object') sentMap = {};
   let changed = false;
 
-  const diagStats = { checked: 0, sent: 0, skipped: {} };
+  const diagStats = { checked: 0, sent: 0, ready: 0, skipped: {} };
   const diagSkip = (reason, sym, frKey, extra = '') => {
     diagStats.skipped[reason] = (diagStats.skipped[reason] || 0) + 1;
     if (DIAG_SKIP) console.log(`[DIAG] skip ${sym} [${frKey}] reason=${reason} ${extra}`.trim());
@@ -455,6 +456,8 @@ async function sendTelegram(text) {
 
   const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
   const snapshotSymbols = {};
+  const readySignals = [];
+  const launchedThisRun = [];
 
   for (const sym of CONFIG.symbols) {
     const tfSummary = {};
@@ -482,28 +485,75 @@ async function sendTelegram(text) {
           const hT = mTrigPre[mTrigPre.length - 1] || 0;
           d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
         }
-        if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
-        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
+
+        const baseInfo = {
+          spot,
+          dir: d1.dir,
+          masterBadge: d1.badge,
+          minScore: fr.minScore,
+          adxMin: fr.adxMin,
+          status: 'ESPERA',
+          reason: ''
+        };
+
+        if (!d1.gateOpen) {
+          baseInfo.reason = 'd1_gate';
+          tfSummary[fr.key] = baseInfo;
+          diagSkip('d1_gate', sym, fr.key, d1.badge);
+          continue;
+        }
+        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) {
+          baseInfo.reason = 'dir_filter';
+          tfSummary[fr.key] = baseInfo;
+          diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`);
+          continue;
+        }
 
         let supNote = 'OFF';
         let supMult = 1.0;
         if (cSup) {
           const supGate = evalSuperiorGate(calcMacdHist(cSup), d1.dir, fr.supTf);
-          if (!supGate.allowed) { diagSkip('sup_gate', sym, fr.key, supGate.note); continue; }
           supNote = supGate.note;
+          if (!supGate.allowed) {
+            baseInfo.supNote = supNote;
+            baseInfo.reason = 'sup_gate';
+            tfSummary[fr.key] = baseInfo;
+            diagSkip('sup_gate', sym, fr.key, supGate.note);
+            continue;
+          }
           supMult = supGate.mult;
         }
+        baseInfo.supNote = supNote;
 
         const adxArr = calcADX(cTrig, 14);
         const adxVal = adxArr[adxArr.length - 1];
+        baseInfo.adx = adxVal != null ? Number(adxVal.toFixed(1)) : null;
+
+        const mTrig = calcMacdHist(cTrig);
+        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
+        baseInfo.trigBadge = p1.badge;
+
         if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
+          baseInfo.reason = 'adx';
+          if (adxVal != null && adxVal >= fr.adxMin * 0.85) {
+            baseInfo.status = 'PREPARADA';
+            diagStats.ready++;
+            readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `ADX ${adxVal.toFixed(1)}/${fr.adxMin}`, spot });
+          }
+          tfSummary[fr.key] = baseInfo;
           diagSkip('adx', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} min=${fr.adxMin}`);
           continue;
         }
 
-        const mTrig = calcMacdHist(cTrig);
-        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
-        if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
+        if (!p1.ready) {
+          baseInfo.reason = 'trig_macd';
+          baseInfo.status = 'PREPARADA';
+          diagStats.ready++;
+          readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `Esperando giro ${fr.trigTf}`, spot });
+          tfSummary[fr.key] = baseInfo;
+          diagSkip('trig_macd', sym, fr.key, p1.badge);
+          continue;
+        }
 
         const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-1)[0];
         const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-1)[0];
@@ -516,16 +566,29 @@ async function sendTelegram(text) {
         const p3 = evalBitmanSoft(bv[bv.length - 1], bv[bv.length - 2]);
 
         const score = Math.min(100, Math.round(d1.score * supMult) + p1.score + p2 + p3);
-        tfSummary[fr.key] = {
-          spot, dir: d1.dir, score, supNote,
-          adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
-          rsiDiv: div ? `${div.type}_${div.age}b` : null
-        };
-        if (score < fr.minScore) { diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`); continue; }
+        baseInfo.score = score;
+        baseInfo.rsiDiv = div ? `${div.type}_${div.age}b` : null;
+
+        if (score < fr.minScore) {
+          baseInfo.reason = 'min_score';
+          baseInfo.status = 'PREPARADA';
+          diagStats.ready++;
+          readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `Score ${score}/${fr.minScore}`, spot });
+          tfSummary[fr.key] = baseInfo;
+          diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`);
+          continue;
+        }
 
         const trigTs = cTrig[cTrig.length - 1].t;
         const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
-        if (sentMap[dedupKey]) { diagSkip('dedup', sym, fr.key, dedupKey); continue; }
+        if (sentMap[dedupKey]) {
+          baseInfo.status = 'DEDUP';
+          baseInfo.reason = 'dedup';
+          baseInfo.sentAt = new Date(sentMap[dedupKey]).toISOString();
+          tfSummary[fr.key] = baseInfo;
+          diagSkip('dedup', sym, fr.key, dedupKey);
+          continue;
+        }
 
         const atrArr = calcATR(cTrig, 14);
         const atr = atrArr[atrArr.length - 1] || spot * 0.012;
@@ -564,11 +627,42 @@ async function sendTelegram(text) {
 
         const sent = await sendTelegram(msg);
         if (sent) {
-          sentMap[dedupKey] = Date.now();
+          const nowTs = Date.now();
+          const sentIso = new Date(nowTs).toISOString();
+          sentMap[dedupKey] = nowTs;
+          const sigRecord = {
+            symbol: sym,
+            fractal: fr.key,
+            fractalName: fr.name,
+            dir: d1.dir,
+            score,
+            spot,
+            entry1: Number(fmtPrice(entry1)),
+            entry2: Number(fmtPrice(entry2)),
+            sl: Number(fmtPrice(sl)),
+            tp: Number(fmtPrice(tp)),
+            sugLev,
+            rr: Number(rr.toFixed(2)),
+            sentAt: sentIso,
+            dedupKey
+          };
+          sentMap.__lastSent = sigRecord;
+          launchedThisRun.push(sigRecord);
+          baseInfo.status = 'LANZADA';
+          baseInfo.reason = 'sent';
+          baseInfo.sentAt = sentIso;
+          baseInfo.entry1 = sigRecord.entry1;
+          baseInfo.sl = sigRecord.sl;
+          baseInfo.tp = sigRecord.tp;
+          baseInfo.sugLev = sugLev;
+          tfSummary[fr.key] = baseInfo;
           changed = true;
           diagStats.sent++;
           console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
         } else {
+          baseInfo.status = 'PREPARADA';
+          baseInfo.reason = 'tg_error';
+          tfSummary[fr.key] = baseInfo;
           console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
         }
       } catch (e) {
@@ -585,12 +679,19 @@ async function sendTelegram(text) {
     fs.mkdirSync(path.dirname(snapPath), { recursive: true });
     fs.writeFileSync(snapPath, JSON.stringify({
       generatedAt: new Date().toISOString(),
+      cronMinutes: 5,
+      checked: diagStats.checked,
+      sentThisRun: diagStats.sent,
+      readyCount: readySignals.length,
+      readySignals,
+      launchedThisRun,
+      lastSent: sentMap.__lastSent || null,
       symbols: snapshotSymbols
     }, null, 2) + '\n');
   }
 
   if (changed) {
-    const keys = Object.keys(sentMap);
+    const keys = Object.keys(sentMap).filter((k) => !k.startsWith('__'));
     if (keys.length > 200) {
       keys.sort((a, b) => sentMap[a] - sentMap[b]).slice(0, keys.length - 200).forEach((k) => delete sentMap[k]);
     }
