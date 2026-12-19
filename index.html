@@ -4010,6 +4010,7 @@
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" id="btn-tocke-tg-test" class="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 text-[10px] font-semibold">✈️ Probar Telegram</button>
+              <button type="button" id="btn-tocke-random-signal" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-semibold" title="Genera una señal ficticia aleatoria de TOCKE FRACTAL v10 y la envía a Telegram">🎲 Señal aleatoria</button>
               <button type="button" id="btn-tocke-tg-api" class="px-2 py-1 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvMuted hover:text-white text-[10px]" title="Configurar Bot Token y Chat ID en API">⚙ Token</button>
             </div>
           </div>
@@ -19466,6 +19467,72 @@ Redacta el briefing en 4 bloques numerados:
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ chat_id: state.tgChat, text: txtMsg })
             });
+        document.getElementById('btn-tocke-random-signal')?.addEventListener('click', async () => {
+          const btn = document.getElementById('btn-tocke-random-signal');
+          if (!state.tgToken || !state.tgChat) {
+            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
+            openApiModal();
+            return;
+          }
+          const modeKey = document.getElementById('tocke-fractal-mode')?.value || 'swing';
+          const modeMap = {
+            swing: { name: '🏔️ SWING / SEMANAL (1D → 4h)', masterTf: '1d', trigTf: '4h', sup: '1S ✓ a favor' },
+            intraday: { name: '⚡ 2 DÍAS / INTRADÍA (4h → 1h)', masterTf: '4h', trigTf: '1h', sup: '1D ✓ a favor' },
+            h2_m45: { name: '📐 30m (Maestro 2h · Sup 4h)', masterTf: '2h', trigTf: '30m', sup: '4h ✓ a favor' },
+            daytrade: { name: '🎯 DAYTRADING (1h → 15m)', masterTf: '1h', trigTf: '15m', sup: '4h ✓ a favor' }
+          };
+          const mInfo = modeMap[modeKey] || modeMap.swing;
+          const sym = (state.symbol && state.symbol.endsWith('USDT')) ? state.symbol : 'BTCUSDT';
+          const isLong = Math.random() >= 0.5;
+          const dirLabel = isLong ? '🟢 LONG' : '🔴 SHORT';
+          const basePrice = (state.candles && state.candles.length && state.symbol === sym && state.market === 'crypto')
+            ? state.candles[state.candles.length - 1].c
+            : (sym === 'ETHUSDT' ? 2550 : sym === 'SOLUSDT' ? 145 : sym === 'LINKUSDT' ? 18 : 88000);
+          const spot = basePrice * (0.994 + Math.random() * 0.012);
+          const slPct = 0.85 + Math.random() * 0.85;
+          const tpPct = slPct * (1.8 + Math.random() * 1.2);
+          const sugLev = Math.floor(2 + Math.random() * 4);
+          const score = Math.floor(76 + Math.random() * 21);
+          const adx = (22 + Math.random() * 18).toFixed(1);
+          const e1 = isLong ? spot * 0.998 : spot * 1.002;
+          const e2 = isLong ? spot * 0.993 : spot * 1.007;
+          const avg = (e1 + e2) / 2;
+          const sl = isLong ? avg * (1 - slPct / 100) : avg * (1 + slPct / 100);
+          const tp = isLong ? e1 * (1 + tpPct / 100) : e1 * (1 - tpPct / 100);
+          const be = isLong ? avg * (1 + (slPct * 0.6) / 100) : avg * (1 - (slPct * 0.6) / 100);
+          const rr = (tpPct / slPct).toFixed(2);
+          const hora = new Date().toLocaleString('es-ES', {
+            timeZone: 'Europe/Madrid',
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          const msg = [
+            `🎲 SEÑAL FICTICIA TOCKE FRACTAL v10 · ${hora}`,
+            `Escala: ${mInfo.name}`,
+            `Activo: ${sym} · ${dirLabel} · Apalanc. sugerido: ${sugLev}× (rango 2×–5×)`,
+            `Puntaje: ${score}/100 · ADX ${mInfo.trigTf}: ${adx} · Superior: ${mInfo.sup}`,
+            `Maestro (${mInfo.masterTf}): ${isLong ? '🟢 BOLA VERDE' : '🔴 BOLA ROJA'} | Gatillo (${mInfo.trigTf}): ${isLong ? 'LONG ✓ ROJO→VERDE' : 'SHORT ✓ VERDE→ROJO'}`,
+            `────────────────────`,
+            `🎯 E1/E2: $${formatPrice(e1)} / $${formatPrice(e2)} (avg $${formatPrice(avg)})`,
+            `🛑 Stop Loss: $${formatPrice(sl)} (-${slPct.toFixed(2)}% | -${(slPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `✅ Take Profit: $${formatPrice(tp)} (+${tpPct.toFixed(2)}% | +${(tpPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `🛡️ Break-Even en: $${formatPrice(be)}`,
+            `📐 Ratio R:R: 1:${rr}`
+          ].join('\n');
+
+          if (btn) btn.disabled = true;
+          showToast('Enviando señal aleatoria a Telegram...', 'info');
+          const res = await sendTelegramAlert(msg);
+          if (btn) btn.disabled = false;
+          if (res && res.ok) {
+            showToast('Señal aleatoria enviada a Telegram ✓', 'ok');
+          } else {
+            showToast(`Error Telegram: ${(res && res.error) || 'fallo'}`, 'err');
+          }
+        });
             const j = await r.json().catch(() => ({}));
             if (r.ok && j.ok) showToast('Telegram verificado: mensaje entregado ✓ ✈️', 'ok');
             else showToast('Error Telegram: ' + (j.description || `HTTP ${r.status}`), 'err');
