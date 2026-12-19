@@ -84,9 +84,11 @@ const CONFIG = {
   writeSnapshot: (process.env.WRITE_SNAPSHOT || 'true') !== 'false'
 };
 
-const TG_TOKEN = process.env.TG_BOT_TOKEN || '';
-const TG_CHAT = process.env.TG_CHAT_ID || '';
+const TG_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
+const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const STATE_FILE = process.env.STATE_FILE || 'tocke_state.json';
+const DIAG_SKIP = (process.env.DIAG_SKIP || 'true') !== 'false';
+const FORCE_TEST_TG = process.env.FORCE_TEST_TG === '1';
 
 // Caché en memoria por ejecución para no descargar la misma temporalidad dos veces
 const klineCache = new Map();
@@ -402,7 +404,7 @@ function formatTimeES() {
 
 async function sendTelegram(text) {
   if (!TG_TOKEN || !TG_CHAT) {
-    console.log('[SIN TELEGRAM CONFIGURADO]\n' + text + '\n---');
+    console.log('[DIAG] tgSkip missing creds', { hasToken: Boolean(TG_TOKEN), hasChat: Boolean(TG_CHAT) });
     return false;
   }
   try {
@@ -413,21 +415,43 @@ async function sendTelegram(text) {
       signal: AbortSignal.timeout(12000)
     });
     const j = await r.json().catch(() => ({}));
+    console.log('[DIAG] tgResp', { status: r.status, ok: Boolean(r.ok && j.ok), description: j.description || '' });
     if (!r.ok || !j.ok) {
       console.error('Error Telegram:', j.description || r.status);
       return false;
     }
     return true;
   } catch (e) {
-    console.error('Error de red Telegram:', e.message);
+    console.error('[DIAG] tgErr', e.message);
     return false;
   }
 }
 
 (async () => {
+  console.log('[DIAG] tgEnv', {
+    hasToken: Boolean(TG_TOKEN),
+    tokenLen: TG_TOKEN.length,
+    hasChat: Boolean(TG_CHAT),
+    chatId: TG_CHAT,
+    forceTest: FORCE_TEST_TG,
+    stateFile: STATE_FILE
+  });
+
+  if (FORCE_TEST_TG) {
+    const ok = await sendTelegram(`🧪 Test TOCKE FRACTAL v10 · ${formatTimeES()}`);
+    console.log('[DIAG] forceTestResult', ok);
+    return;
+  }
+
   let sentMap = {};
   try { sentMap = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (_) {}
   let changed = false;
+
+  const diagStats = { checked: 0, sent: 0, skipped: {} };
+  const diagSkip = (reason, sym, frKey, extra = '') => {
+    diagStats.skipped[reason] = (diagStats.skipped[reason] || 0) + 1;
+    if (DIAG_SKIP) console.log(`[DIAG] skip ${sym} [${frKey}] reason=${reason} ${extra}`.trim());
+  };
 
   const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
   const snapshotSymbols = {};
@@ -435,6 +459,7 @@ async function sendTelegram(text) {
   for (const sym of CONFIG.symbols) {
     const tfSummary = {};
     for (const fr of activeFractals) {
+      diagStats.checked++;
       try {
         const reqs = [
           fetchKlines(sym, fr.masterTf, 120),
@@ -457,25 +482,28 @@ async function sendTelegram(text) {
           const hT = mTrigPre[mTrigPre.length - 1] || 0;
           d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
         }
-        if (!d1.gateOpen) continue;
-        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) continue;
+        if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
+        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
 
         let supNote = 'OFF';
         let supMult = 1.0;
         if (cSup) {
           const supGate = evalSuperiorGate(calcMacdHist(cSup), d1.dir, fr.supTf);
-          if (!supGate.allowed) continue;
+          if (!supGate.allowed) { diagSkip('sup_gate', sym, fr.key, supGate.note); continue; }
           supNote = supGate.note;
           supMult = supGate.mult;
         }
 
         const adxArr = calcADX(cTrig, 14);
         const adxVal = adxArr[adxArr.length - 1];
-        if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) continue;
+        if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
+          diagSkip('adx', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} min=${fr.adxMin}`);
+          continue;
+        }
 
         const mTrig = calcMacdHist(cTrig);
         const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
-        if (!p1.ready) continue;
+        if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
 
         const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-1)[0];
         const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-1)[0];
@@ -493,11 +521,11 @@ async function sendTelegram(text) {
           adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
           rsiDiv: div ? `${div.type}_${div.age}b` : null
         };
-        if (score < fr.minScore) continue;
+        if (score < fr.minScore) { diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`); continue; }
 
         const trigTs = cTrig[cTrig.length - 1].t;
         const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
-        if (sentMap[dedupKey]) continue;
+        if (sentMap[dedupKey]) { diagSkip('dedup', sym, fr.key, dedupKey); continue; }
 
         const atrArr = calcATR(cTrig, 14);
         const atr = atrArr[atrArr.length - 1] || spot * 0.012;
@@ -538,6 +566,7 @@ async function sendTelegram(text) {
         if (sent) {
           sentMap[dedupKey] = Date.now();
           changed = true;
+          diagStats.sent++;
           console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
         } else {
           console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
@@ -548,6 +577,8 @@ async function sendTelegram(text) {
     }
     snapshotSymbols[sym] = { updatedAt: new Date().toISOString(), fractals: tfSummary };
   }
+
+  console.log('[DIAG] summary', diagStats);
 
   if (CONFIG.writeSnapshot) {
     const snapPath = path.resolve(CONFIG.snapshotFile);
