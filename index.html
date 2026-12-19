@@ -19463,6 +19463,116 @@ Redacta el briefing en 4 bloques numerados:
           }
           syncTockeWatcherTimer();
 
+        };
+        chk?.addEventListener('change', onChange);
+        selInt?.addEventListener('change', onChange);
+        selSc?.addEventListener('change', onChange);
+        document.getElementById('btn-tocke-tg-test')?.addEventListener('click', async () => {
+          if (!state.tgToken || !state.tgChat) {
+            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
+            openApiModal();
+            return;
+          }
+          const cfg = readTockeUiCfg();
+          const txtMsg = `✅ Prueba TOCKE (Majin Vegeta) conectada.\nActivo: ${state.symbol}\nReglas: 1D=${cfg.d1Mode} | Score≥${cfg.minScore} | ADX≥${cfg.adxMin}`;
+          try {
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(state.tgToken)}/sendMessage`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: state.tgChat, text: txtMsg })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.ok) showToast('Telegram verificado: mensaje entregado ✓ ✈️', 'ok');
+            else showToast('Error Telegram: ' + (j.description || `HTTP ${r.status}`), 'err');
+          } catch (e) {
+            showToast('Error de red al conectar con Telegram', 'err');
+          }
+        });
+        document.getElementById('btn-tocke-random-signal')?.addEventListener('click', async () => {
+          const btn = document.getElementById('btn-tocke-random-signal');
+          const token = (state.tgToken || localStorage.getItem(STORAGE_KEYS.TG_TOKEN) || '').trim();
+          const chatId = (state.tgChat || localStorage.getItem(STORAGE_KEYS.TG_CHAT) || '').trim();
+          if (!token || !chatId) {
+            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
+            if (typeof openApiModal === 'function') openApiModal();
+            return;
+          }
+          const modeKey = document.getElementById('tocke-fractal-mode')?.value || 'swing';
+          const modeMap = {
+            swing: { name: '🏔️ SWING / SEMANAL (1D → 4h)', masterTf: '1d', trigTf: '4h', sup: '1S ✓ a favor' },
+            intraday: { name: '⚡ 2 DÍAS / INTRADÍA (4h → 1h)', masterTf: '4h', trigTf: '1h', sup: '1D ✓ a favor' },
+            h2_m45: { name: '📐 30m (Maestro 2h · Sup 4h)', masterTf: '2h', trigTf: '30m', sup: '4h ✓ a favor' },
+            daytrade: { name: '🎯 DAYTRADING (1h → 15m)', masterTf: '1h', trigTf: '15m', sup: '4h ✓ a favor' }
+          };
+          const mInfo = modeMap[modeKey] || modeMap.swing;
+          const sym = (state.symbol && state.symbol.endsWith('USDT')) ? state.symbol : 'BTCUSDT';
+          const isLong = Math.random() >= 0.5;
+          const dirLabel = isLong ? '🟢 LONG' : '🔴 SHORT';
+          const basePrice = (state.candles && state.candles.length && state.symbol === sym && state.market === 'crypto')
+            ? state.candles[state.candles.length - 1].c
+            : (sym === 'ETHUSDT' ? 2550 : sym === 'SOLUSDT' ? 145 : sym === 'LINKUSDT' ? 18 : 88000);
+          const spot = basePrice * (0.994 + Math.random() * 0.012);
+          const slPct = 0.85 + Math.random() * 0.85;
+          const tpPct = slPct * (1.8 + Math.random() * 1.2);
+          const sugLev = Math.floor(2 + Math.random() * 4);
+          const score = Math.floor(76 + Math.random() * 21);
+          const adx = (22 + Math.random() * 18).toFixed(1);
+          const e1 = isLong ? spot * 0.998 : spot * 1.002;
+          const e2 = isLong ? spot * 0.993 : spot * 1.007;
+          const avg = (e1 + e2) / 2;
+          const sl = isLong ? avg * (1 - slPct / 100) : avg * (1 + slPct / 100);
+          const tp = isLong ? e1 * (1 + tpPct / 100) : e1 * (1 - tpPct / 100);
+          const be = isLong ? avg * (1 + (slPct * 0.6) / 100) : avg * (1 - (slPct * 0.6) / 100);
+          const rr = (tpPct / slPct).toFixed(2);
+          const fmt = (typeof formatPrice === 'function') ? formatPrice : (v) => Number(v).toFixed(2);
+          const hora = new Date().toLocaleString('es-ES', {
+            timeZone: 'Europe/Madrid',
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          const msg = [
+            `🎲 SEÑAL FICTICIA TOCKE FRACTAL v10 · ${hora}`,
+            `Escala: ${mInfo.name}`,
+            `Activo: ${sym} · ${dirLabel} · Apalanc. sugerido: ${sugLev}× (rango 2×–5×)`,
+            `Puntaje: ${score}/100 · ADX ${mInfo.trigTf}: ${adx} · Superior: ${mInfo.sup}`,
+            `Maestro (${mInfo.masterTf}): ${isLong ? '🟢 BOLA VERDE' : '🔴 BOLA ROJA'} | Gatillo (${mInfo.trigTf}): ${isLong ? 'LONG ✓ ROJO→VERDE' : 'SHORT ✓ VERDE→ROJO'}`,
+            `────────────────────`,
+            `🎯 E1/E2: $${fmt(e1)} / $${fmt(e2)} (avg $${fmt(avg)})`,
+            `🛑 Stop Loss: $${fmt(sl)} (-${slPct.toFixed(2)}% | -${(slPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `✅ Take Profit: $${fmt(tp)} (+${tpPct.toFixed(2)}% | +${(tpPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `🛡️ Break-Even en: $${fmt(be)}`,
+            `📐 Ratio R:R: 1:${rr}`
+          ].join('\n');
+
+          if (btn) btn.disabled = true;
+          showToast('Enviando señal aleatoria a Telegram...', 'info');
+          try {
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: chatId, text: msg })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j && j.ok) {
+              showToast('Señal aleatoria enviada a Telegram ✓', 'ok');
+            } else {
+              showToast(`Error Telegram: ${(j && j.description) || r.status || 'fallo'}`, 'err');
+            }
+          } catch (err) {
+            showToast(`Error de red Telegram: ${err && err.message ? err.message : err}`, 'err');
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+        document.getElementById('btn-tocke-tg-api')?.addEventListener('click', () => {
+          document.getElementById('tocke-modal').classList.add('hidden');
+          openApiModal();
+        });
+        if (wc.enabled) setTimeout(syncTockeWatcherTimer, 4000);
+      })();
+
       /* ==================== CHIVATO EN VIVO TOCKE 24/7 (SNAPSHOT GH ACTIONS) ==================== */
       let tockeGuardSnap = null;
       let tockeGuardTimer = null;
@@ -19575,115 +19685,6 @@ Redacta el briefing en 4 bloques numerados:
       fetchTockeGuardSnapshot(false);
       tockeGuardTimer = setInterval(() => fetchTockeGuardSnapshot(false), 60000);
 
-        };
-        chk?.addEventListener('change', onChange);
-        selInt?.addEventListener('change', onChange);
-        selSc?.addEventListener('change', onChange);
-        document.getElementById('btn-tocke-tg-test')?.addEventListener('click', async () => {
-          if (!state.tgToken || !state.tgChat) {
-            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
-            openApiModal();
-            return;
-          }
-          const cfg = readTockeUiCfg();
-          const txtMsg = `✅ Prueba TOCKE (Majin Vegeta) conectada.\nActivo: ${state.symbol}\nReglas: 1D=${cfg.d1Mode} | Score≥${cfg.minScore} | ADX≥${cfg.adxMin}`;
-          try {
-            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(state.tgToken)}/sendMessage`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: state.tgChat, text: txtMsg })
-            });
-            const j = await r.json().catch(() => ({}));
-            if (r.ok && j.ok) showToast('Telegram verificado: mensaje entregado ✓ ✈️', 'ok');
-            else showToast('Error Telegram: ' + (j.description || `HTTP ${r.status}`), 'err');
-          } catch (e) {
-            showToast('Error de red al conectar con Telegram', 'err');
-          }
-        });
-        document.getElementById('btn-tocke-random-signal')?.addEventListener('click', async () => {
-          const btn = document.getElementById('btn-tocke-random-signal');
-          const token = (state.tgToken || localStorage.getItem(STORAGE_KEYS.TG_TOKEN) || '').trim();
-          const chatId = (state.tgChat || localStorage.getItem(STORAGE_KEYS.TG_CHAT) || '').trim();
-          if (!token || !chatId) {
-            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
-            if (typeof openApiModal === 'function') openApiModal();
-            return;
-          }
-          const modeKey = document.getElementById('tocke-fractal-mode')?.value || 'swing';
-          const modeMap = {
-            swing: { name: '🏔️ SWING / SEMANAL (1D → 4h)', masterTf: '1d', trigTf: '4h', sup: '1S ✓ a favor' },
-            intraday: { name: '⚡ 2 DÍAS / INTRADÍA (4h → 1h)', masterTf: '4h', trigTf: '1h', sup: '1D ✓ a favor' },
-            h2_m45: { name: '📐 30m (Maestro 2h · Sup 4h)', masterTf: '2h', trigTf: '30m', sup: '4h ✓ a favor' },
-            daytrade: { name: '🎯 DAYTRADING (1h → 15m)', masterTf: '1h', trigTf: '15m', sup: '4h ✓ a favor' }
-          };
-          const mInfo = modeMap[modeKey] || modeMap.swing;
-          const sym = (state.symbol && state.symbol.endsWith('USDT')) ? state.symbol : 'BTCUSDT';
-          const isLong = Math.random() >= 0.5;
-          const dirLabel = isLong ? '🟢 LONG' : '🔴 SHORT';
-          const basePrice = (state.candles && state.candles.length && state.symbol === sym && state.market === 'crypto')
-            ? state.candles[state.candles.length - 1].c
-            : (sym === 'ETHUSDT' ? 2550 : sym === 'SOLUSDT' ? 145 : sym === 'LINKUSDT' ? 18 : 88000);
-          const spot = basePrice * (0.994 + Math.random() * 0.012);
-          const slPct = 0.85 + Math.random() * 0.85;
-          const tpPct = slPct * (1.8 + Math.random() * 1.2);
-          const sugLev = Math.floor(2 + Math.random() * 4);
-          const score = Math.floor(76 + Math.random() * 21);
-          const adx = (22 + Math.random() * 18).toFixed(1);
-          const e1 = isLong ? spot * 0.998 : spot * 1.002;
-          const e2 = isLong ? spot * 0.993 : spot * 1.007;
-          const avg = (e1 + e2) / 2;
-          const sl = isLong ? avg * (1 - slPct / 100) : avg * (1 + slPct / 100);
-          const tp = isLong ? e1 * (1 + tpPct / 100) : e1 * (1 - tpPct / 100);
-          const be = isLong ? avg * (1 + (slPct * 0.6) / 100) : avg * (1 - (slPct * 0.6) / 100);
-          const rr = (tpPct / slPct).toFixed(2);
-          const fmt = (typeof formatPrice === 'function') ? formatPrice : (v) => Number(v).toFixed(2);
-          const hora = new Date().toLocaleString('es-ES', {
-            timeZone: 'Europe/Madrid',
-            day: '2-digit',
-            month: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-          });
-
-          const msg = [
-            `🎲 SEÑAL FICTICIA TOCKE FRACTAL v10 · ${hora}`,
-            `Escala: ${mInfo.name}`,
-            `Activo: ${sym} · ${dirLabel} · Apalanc. sugerido: ${sugLev}× (rango 2×–5×)`,
-            `Puntaje: ${score}/100 · ADX ${mInfo.trigTf}: ${adx} · Superior: ${mInfo.sup}`,
-            `Maestro (${mInfo.masterTf}): ${isLong ? '🟢 BOLA VERDE' : '🔴 BOLA ROJA'} | Gatillo (${mInfo.trigTf}): ${isLong ? 'LONG ✓ ROJO→VERDE' : 'SHORT ✓ VERDE→ROJO'}`,
-            `────────────────────`,
-            `🎯 E1/E2: $${fmt(e1)} / $${fmt(e2)} (avg $${fmt(avg)})`,
-            `🛑 Stop Loss: $${fmt(sl)} (-${slPct.toFixed(2)}% | -${(slPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
-            `✅ Take Profit: $${fmt(tp)} (+${tpPct.toFixed(2)}% | +${(tpPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
-            `🛡️ Break-Even en: $${fmt(be)}`,
-            `📐 Ratio R:R: 1:${rr}`
-          ].join('\n');
-
-          if (btn) btn.disabled = true;
-          showToast('Enviando señal aleatoria a Telegram...', 'info');
-          try {
-            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: chatId, text: msg })
-            });
-            const j = await r.json().catch(() => ({}));
-            if (r.ok && j && j.ok) {
-              showToast('Señal aleatoria enviada a Telegram ✓', 'ok');
-            } else {
-              showToast(`Error Telegram: ${(j && j.description) || r.status || 'fallo'}`, 'err');
-            }
-          } catch (err) {
-            showToast(`Error de red Telegram: ${err && err.message ? err.message : err}`, 'err');
-          } finally {
-            if (btn) btn.disabled = false;
-          }
-        });
-        document.getElementById('btn-tocke-tg-api')?.addEventListener('click', () => {
-          document.getElementById('tocke-modal').classList.add('hidden');
-          openApiModal();
-        });
-        if (wc.enabled) setTimeout(syncTockeWatcherTimer, 4000);
-      })();
 
             // Tabs & Event Wiring
       function switchTockeTab(tab) {
