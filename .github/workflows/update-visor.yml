@@ -14,7 +14,7 @@ on:
 
 concurrency:
   group: update-visor-snapshot
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -46,7 +46,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_snapshot.json
+          if [ -f data/market_snapshot.json ]; then
+            git add data/market_snapshot.json
+          fi
           if [ -f tocke_state.json ]; then
             git add tocke_state.json
           fi
