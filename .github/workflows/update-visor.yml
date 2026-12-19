@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch market data & build snapshot
+            - name: Fetch market data & build snapshot
         env:
           WRITE_SNAPSHOT: 'true'
           SNAPSHOT_FILE: 'data/market_snapshot.json'
@@ -42,5 +42,8 @@ jobs:
             echo "Sin cambios en el snapshot"
           else
             git commit -m "chore(visor): update 15m market snapshot"
+            git pull --rebase --autostash origin main
             git push
           fi
+
+
