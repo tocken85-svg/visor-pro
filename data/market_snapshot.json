@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:14:00.778Z",
+  "generatedAt": "2026-12-19T22:15:37.280Z",
   "cronMinutes": 5,
   "checked": 12,
   "sentThisRun": 0,
@@ -10,14 +10,14 @@
       "fractal": "swing",
       "dir": "long",
       "reason": "ADX 19.7/20",
-      "spot": 47074.02
+      "spot": 47080.01
     },
     {
       "symbol": "ETHUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 1557.04
+      "spot": 1556.99
     },
     {
       "symbol": "SOLUSDT",
@@ -38,10 +38,10 @@
   "lastSent": null,
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-19T22:13:59.592Z",
+      "updatedAt": "2026-12-19T22:15:36.320Z",
       "fractals": {
         "swing": {
-          "spot": 47074.02,
+          "spot": 47080.01,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -53,7 +53,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 47074.02,
+          "spot": 47080.02,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -62,7 +62,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 47074.02,
+          "spot": 47080.02,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -73,10 +73,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-19T22:13:59.988Z",
+      "updatedAt": "2026-12-19T22:15:36.648Z",
       "fractals": {
         "swing": {
-          "spot": 1557.04,
+          "spot": 1556.99,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -88,7 +88,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 1557.04,
+          "spot": 1556.98,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -97,7 +97,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 1557.04,
+          "spot": 1556.98,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -108,7 +108,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-19T22:14:00.384Z",
+      "updatedAt": "2026-12-19T22:15:36.965Z",
       "fractals": {
         "swing": {
           "spot": 60.12,
@@ -143,7 +143,7 @@
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-19T22:14:00.778Z",
+      "updatedAt": "2026-12-19T22:15:37.280Z",
       "fractals": {
         "swing": {
           "spot": 7.889,
