@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-19T19:13:24.127Z",
+  "generatedAt": "2026-12-19T19:55:51.602Z",
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-19T19:13:23.086Z",
+      "updatedAt": "2026-12-19T19:55:50.128Z",
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-19T19:13:23.433Z",
+      "updatedAt": "2026-12-19T19:55:50.620Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-19T19:13:23.780Z",
+      "updatedAt": "2026-12-19T19:55:51.112Z",
       "fractals": {}
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-19T19:13:24.127Z",
+      "updatedAt": "2026-12-19T19:55:51.601Z",
       "fractals": {}
     }
   }
