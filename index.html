@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>TradeView Pro · VISOR v3 + Operador IA PRO v10</title>
+  <title>BTC LONG/SHORT · TradeView Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1130,6 +1130,9 @@
       <button data-tf="1m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1m</button>
       <button data-tf="5m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">5m</button>
       <button data-tf="15m" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">15m</button>
+      <button data-tf="30m" title="Velas de 30 minutos" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">30m</button>
+      <button data-tf="45m" title="Velas de 45 minutos" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">45m</button>
+      <button data-tf="90m" title="Velas de 90 minutos" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">90m</button>
       <button data-tf="1h" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1h</button>
       <button data-tf="2h" title="Velas de 2 horas" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">2h</button>
       <button data-tf="3h" title="Velas de 3 horas" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">3h</button>
@@ -1311,18 +1314,98 @@
   <!-- CONTENIDO PRINCIPAL -->
   <div class="flex flex-1 min-h-0 overflow-hidden relative">
 
-    <!-- BARRA DE HERRAMIENTAS IZQUIERDA -->
-    <aside class="w-11 bg-tvPanel border-r border-tvBorder flex flex-col items-center py-2 gap-1.5 shrink-0 z-20">
-      <button data-tool="select" title="Seleccionar / Desplazar (Esc)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-tvBlue text-white">↖</button>
-      <button data-tool="trend" title="Línea de tendencia" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-tvHover hover:text-white">╱</button>
-      <button data-tool="fib" title="Retroceso de Fibonacci" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-tvMuted hover:bg-tvHover hover:text-white">Fib</button>
-      <button data-tool="ruler" title="Regla / Medidor (%)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-tvHover hover:text-white">📏</button>
-      <button data-tool="hline" title="Línea horizontal S/R" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-tvHover hover:text-white">─</button>
-      <div class="w-6 border-t border-tvBorder my-1"></div>
-      <button id="btn-pin-tool" title="Fijar herramienta activa" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-tvMuted hover:bg-tvHover hover:text-white">📌</button>
-      <button id="btn-undo-draw" title="Deshacer último dibujo" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-tvHover hover:text-white">↶</button>
-      <button id="btn-clear-draws" title="Borrar todos los dibujos" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-red-500/20 hover:text-red-400">🗑</button>
+    <!-- BARRA DE HERRAMIENTAS IZQUIERDA (ESTILO TRADINGVIEW AUDITADO) -->
+    <aside class="w-11 bg-[#131722] border-r border-tvBorder flex flex-col items-center py-1.5 gap-1 shrink-0 z-20 overflow-y-auto no-scrollbar">
+      <!-- 1. Cursor / Retícula -->
+      <button data-tool="select" title="Retícula / Seleccionar (Esc)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center bg-tvBlue text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>
+      </button>
+      <!-- 2. Líneas (Tendencia / Horizontal / Vertical) -->
+      <button data-tool="trend" data-tvcat="LÍNEAS" title="Línea de tendencia (clic derecho o TV▾ para Horizontal/Vertical)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><line x1="6.5" y1="17.5" x2="17.5" y2="6.5"/></svg>
+      </button>
+      <button data-tool="hline" title="Línea horizontal S/R" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+      <button data-tool="vline" title="Línea vertical (fecha/evento)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+      <!-- 3. Fibonacci & Gann -->
+      <button data-tool="fib" title="Retroceso de Fibonacci (Alt+F)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/></svg>
+      </button>
+      <!-- 4. Patrones & Elliott -->
+      <button data-tool="elliott_5" title="Onda de impulso de Elliott (1-2-3-4-5)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3,18 8,10 13,16 18,7 21,12"/><circle cx="8" cy="10" r="1.5"/><circle cx="18" cy="7" r="1.5"/></svg>
+      </button>
+      <!-- 5. Posiciones Larga / Corta -->
+      <button data-tool="long_pos" title="Posición larga (Entrada / SL / TP)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-emerald-400 hover:bg-tvHover shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><text x="9.5" y="10.5" fill="currentColor" stroke="none" font-size="6" font-weight="bold">L</text></svg>
+      </button>
+      <!-- 6. Pincel / Figuras -->
+      <button data-tool="brush" title="Pincel (doble clic para terminar)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18.5 3.5a2.1 2.1 0 0 1 3 3L11 17l-4 1 1-4 10.5-10.5z"/></svg>
+      </button>
+      <!-- 7. Etiqueta de Precio (T / 🏷) -->
+      <button data-tool="price_tag" title="Marcar precio en gráfico y eje (TradingView)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-amber-300 hover:bg-tvHover hover:text-white font-serif font-bold text-sm shrink-0">T</button>
+      <!-- Catálogo completo TV -->
+      <button id="btn-tv-draw-menu" type="button" title="Abrir catálogo completo (Fib, Gann, XABCD, Elliott, Ciclos, Posiciones, Figuras)" class="w-8 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 hover:bg-indigo-500/35 shrink-0">TV▾</button>
+
+      <div class="w-6 border-t border-tvBorder my-0.5 shrink-0"></div>
+
+      <!-- 8. Regla y Zoom -->
+      <button data-tool="ruler" title="Regla / Medidor (%)" class="tool-btn w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17L17 3l4 4L7 21H3v-4z"/><line x1="12" y1="8" x2="14" y2="10"/><line x1="9" y1="11" x2="11" y2="13"/></svg>
+      </button>
+      <button id="btn-tv-zoom-in" type="button" title="Acercar gráfico (Zoom +)" class="w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+
+      <div class="w-6 border-t border-tvBorder my-0.5 shrink-0"></div>
+
+      <!-- 9. Imán, Fijar, Bloquear todo, Ocultar todo -->
+      <button id="btn-magnet-tool" type="button" title="Modo Imán: ajusta los puntos al OHLC de la vela más cercana" class="w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 15V7a6 6 0 0 1 12 0v8"/><line x1="6" y1="15" x2="9" y2="15"/><line x1="15" y1="15" x2="18" y2="15"/></svg>
+      </button>
+      <button id="btn-pin-tool" title="Permanecer en modo dibujo (fijar herramienta)" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-tvMuted hover:bg-tvHover hover:text-white shrink-0">📌</button>
+      <button id="btn-lock-all-draws" type="button" title="Bloquear / Desbloquear todos los dibujos" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-tvMuted hover:bg-tvHover hover:text-white shrink-0">🔓</button>
+      <button id="btn-hide-all-draws" type="button" title="Ocultar / Mostrar todos los dibujos" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-tvMuted hover:bg-tvHover hover:text-white shrink-0">👁</button>
+
+      <div class="w-6 border-t border-tvBorder my-0.5 shrink-0"></div>
+
+      <!-- Operativa TOCKE (Majin Vegeta) -->
+      <button id="btn-tocke-modal" type="button" title="Operativa TOCKE (Majin Vegeta): Confluencia MACD 4h (giro tras cruce) + RSI 15m/30m + Bitman Vol 1h" class="w-9 py-1 rounded-lg flex flex-col items-center justify-center bg-gradient-to-b from-amber-500/25 to-purple-600/30 hover:from-amber-500/40 hover:to-purple-600/50 border border-amber-400/60 text-amber-200 shadow-md shrink-0 transition">
+        <svg class="w-5 h-3.5 text-amber-300 drop-shadow" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 35 L16 7 L32 25 L48 7 L56 35"/>
+        </svg>
+        <span class="text-[8px] font-extrabold tracking-tight leading-none text-amber-200 mt-0.5">tocke</span>
+      </button>
+
+      <div class="w-6 border-t border-tvBorder my-0.5 shrink-0"></div>
+
+      <button id="btn-undo-draw" title="Deshacer último dibujo" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-tvHover hover:text-white shrink-0">↶</button>
+      <button id="btn-clear-draws" title="Borrar todos los dibujos" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-tvMuted hover:bg-red-500/20 hover:text-red-400 shrink-0">🗑</button>
     </aside>
+
+    <!-- BARRA FLOTANTE DE FAVORITOS (ELLIOTT 1-5 · EXTENSIÓN FIB · RETROCESO FIB) -->
+    <div id="tv-fav-bar" class="fixed left-14 top-24 z-30 bg-[#131722]/95 backdrop-blur border border-tvBorder rounded-xl px-1.5 py-1 shadow-2xl flex items-center gap-1">
+      <span id="tv-fav-drag-handle" class="text-tvMuted hover:text-white text-[10px] px-1 select-none cursor-move" title="Arrastrar barra de favoritos">⋮⋮</span>
+      <button data-tool="elliott_5" title="Onda de impulso de Elliott (1-2-3-4-5)" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-tvMuted hover:bg-tvHover hover:text-white">1·5</button>
+      <button data-tool="fib_ext" title="Extensión de Fibonacci" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-tvMuted hover:bg-tvHover hover:text-white">ExtFib</button>
+      <button data-tool="fib" title="Retroceso de Fibonacci (Alt+F)" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-tvMuted hover:bg-tvHover hover:text-white">Fib</button>
+    </div>
+
+    <!-- MENÚ FLOTANTE COMPLETO DE HERRAMIENTAS TRADINGVIEW -->
+    <div id="tv-draw-popover" class="hidden fixed left-12 top-14 w-80 max-h-[82vh] flex flex-col bg-tvPanel border border-tvBorder rounded-xl shadow-2xl z-50 text-xs overflow-hidden">
+      <div class="px-3 py-2 bg-[#161b29] border-b border-tvBorder flex items-center justify-between gap-2 shrink-0">
+        <span class="font-bold text-white">🎨 Herramientas de Dibujo (TV)</span>
+        <button id="btn-close-tv-draw" type="button" class="text-tvMuted hover:text-white">✕</button>
+      </div>
+      <div class="p-2 border-b border-tvBorder shrink-0">
+        <input id="tv-draw-search" type="text" placeholder="Buscar herramienta (Fib, Gann, Elliott, XABCD...)" class="w-full bg-tvBg border border-tvBorder rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-tvBlue" />
+      </div>
+      <div id="tv-draw-list" class="flex-1 overflow-y-auto divide-y divide-tvBorder/40 p-1"></div>
+    </div>
 
     <!-- ZONA DE GRÁFICOS -->
     <main class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-tvBg">
@@ -3788,7 +3871,357 @@
       </div>
     </div>
   </div>
-  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
+    <!-- MODAL OPERATIVA TOCKE v3 (MAJIN VEGETA · ESCÁNER EN VIVO + BACKTEST 2 AÑOS & PULIDO VISUAL) -->
+  <div id="tocke-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-[#0d111a] border border-amber-500/50 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Cabecera -->
+      <div class="px-4 py-3 border-b border-tvBorder flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#161b29] via-[#1d172e] to-[#161b29] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-4 text-amber-300" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 35 L16 7 L32 25 L48 7 L56 35"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-white flex items-center gap-2 flex-wrap">
+              <span>OPERATIVA TOCKE · MAJIN</span>
+              <span id="tocke-sym-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">BTCUSDT</span>
+            </h2>
+            <p class="text-[11px] text-tvMuted truncate">Manda MACD (1D + 4h) · Confirman RSI y Bitman (flexibles) · Backtest 2 Años y Pulido vela a vela</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-tocke-refresh" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">↻ Escanear</button>
+          <button type="button" id="btn-close-tocke" class="text-tvMuted hover:text-white text-lg px-1.5">✕</button>
+        </div>
+      </div>
+
+      <!-- Pestañas -->
+      <div class="grid grid-cols-2 border-b border-tvBorder text-xs font-bold bg-tvBg/80 shrink-0">
+        <button type="button" id="tocke-tab-live" class="py-2.5 text-amber-300 border-b-2 border-amber-400 bg-tvHover/40">⚡ Escáner en Vivo (Fractal)</button>
+        <button type="button" id="tocke-tab-bt" class="py-2.5 text-tvMuted hover:text-white">📊 Backtest &amp; Auto-Optimizar</button>
+      </div>
+
+      <!-- SELECTOR FRACTAL GLOBAL (SWING 1D→4h · 2 DÍAS 4h→1h · DAYTRADING 1h→15m) -->
+      <div class="px-4 py-2 bg-[#111624] border-b border-tvBorder flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold text-amber-300 uppercase tracking-wide text-[10px]">🌀 Escala Fractal:</span>
+          <select id="tocke-fractal-mode" class="bg-tvBg border border-amber-500/45 rounded-lg px-2.5 py-1 font-mono text-[11px] text-white font-bold">
+            <option value="swing" selected>🏔️ Diario (1D · Maestro 1S Semanal)</option>
+            <option value="intraday">⚡ 4h (Maestro 1D Diario)</option>
+            <option value="h2_m45">📐 30m (Maestro 2h)</option>
+            <option value="daytrade">🎯 15m (Maestro 1h)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 cursor-pointer text-cyan-200 font-semibold" title="Si está activo, la temporalidad superior manda y bloquea entradas en contra">
+            <input id="tocke-use-sup" type="checkbox" class="accent-cyan-400" checked />
+            <span id="tocke-use-sup-lbl">👑 Manda Superior (1D)</span>
+          </label>
+          <span id="tocke-fractal-hint" class="font-mono text-[10px] text-tvMuted hidden sm:inline">Maestro: 1S · Gatillo: 1D · Vol: 1h</span>
+        </div>
+      </div>
+
+      <!-- VISTA 1: ESCÁNER EN VIVO -->
+      <div id="tocke-view-live" class="p-4 overflow-y-auto space-y-3.5 text-xs">
+        <!-- Regla Activa Sincronizada del Backtest -->
+        <div class="bg-[#131926] border border-cyan-500/35 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">SYNC DIRECTO</span>
+            <span id="tocke-live-cfg-lbl" class="text-tvText">1D=cross · Dir=both · Score≥65 · ADX≥20 · SL 1.5× · TP 3× · BE 1×</span>
+          </div>
+          <span id="tocke-live-adx-pill" class="px-2 py-0.5 rounded bg-tvBg border border-tvBorder text-cyan-300 font-bold">ADX 4h: --</span>
+        </div>
+
+                <div id="tocke-verdict-card" class="rounded-xl p-3.5 border border-tvBorder bg-tvBg flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-tvMuted font-bold">Diagnóstico TOCKE (MACD manda · RSI/Bitman confirman)</div>
+            <div id="tocke-verdict-title" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Analizando temporalidades...</div>
+            <div id="tocke-verdict-sub" class="text-[11px] text-tvMuted mt-0.5">Descargando velas reales de 1D, 4h, 1h, 30m y 15m</div>
+          </div>
+          <div class="text-right font-mono">
+            <div id="tocke-score-pill" class="text-xl font-black text-amber-300">-- / 100</div>
+            <div id="tocke-spot-lbl" class="text-[11px] text-tvMuted">Spot: --</div>
+          </div>
+        </div>
+
+        <!-- PASO 0: FILTRO MAESTRO DIARIO (1D) -->
+        <div id="tocke-daily-card" class="bg-tvPanel border border-amber-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="tocke-d1-dot" class="w-4 h-4 rounded-full bg-slate-600 shrink-0 shadow"></span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-white flex items-center gap-2">
+                <span id="tocke-d1-title">0. FILTRO MAESTRO (1D · MACD)</span>
+                <span id="tocke-d1-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
+              </div>
+              <div id="tocke-d1-detail" class="text-[11px] text-tvText mt-0.5">Comprobando Bola Verde / Bola Roja en diario...</div>
+            </div>
+          </div>
+          <span id="tocke-d1-gate" class="font-mono text-[10px] font-bold px-2 py-1 rounded-lg bg-tvBg text-tvMuted shrink-0">VERIFICANDO</span>
+        </div>
+
+        <!-- 3 Pilares -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="bg-tvPanel border border-tvBorder rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span id="tocke-p1-title" class="font-bold text-blue-300">1. Gatillo MACD 4h (35 pts)</span>
+              <span id="tocke-p1-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
+            </div>
+            <div id="tocke-p1-detail" class="text-[11px] text-tvText leading-relaxed">Esperando datos...</div>
+          </div>
+
+          <div class="bg-tvPanel border border-tvBorder rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span id="tocke-p2-title" class="font-bold text-emerald-300">2. RSI 15m/30m (15 pts · flexible)</span>
+              <span id="tocke-p2-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
+            </div>
+            <div id="tocke-p2-detail" class="text-[11px] text-tvText leading-relaxed">Confirmación suave de timing...</div>
+          </div>
+
+          <div class="bg-tvPanel border border-tvBorder rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span id="tocke-p3-title" class="font-bold text-purple-300">3. Bitman Vol 1h (10 pts · flexible)</span>
+              <span id="tocke-p3-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
+            </div>
+            <div id="tocke-p3-detail" class="text-[11px] text-tvText leading-relaxed">Confirmación suave de volatilidad...</div>
+          </div>
+        </div>
+
+        <!-- Plan Sugerido -->
+        <div class="bg-tvPanel border border-tvBorder rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-white"><span id="tocke-plan-title">🎯 Plan Exacto Backtest (ATR 4h · BE incluido)</span></span><span id="tocke-plan-side-pill" class="font-mono text-[11px] font-black px-2 py-0.5 rounded bg-slate-700 text-white">--</span></div>
+            <button type="button" id="btn-tocke-plot" class="px-2.5 py-1 rounded-lg bg-tvBlue/20 hover:bg-tvBlue/35 border border-tvBlue/40 text-blue-200 text-[11px] font-semibold">📍 Pintar en Gráfico</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
+            <div class="bg-tvBg border border-blue-500/35 rounded-lg p-2"><span class="text-[9px] text-blue-300 block font-sans">E1 (50% · Dinámico)</span><b id="tocke-entry" class="text-white">--</b></div>
+            <div class="bg-tvBg border border-amber-500/35 rounded-lg p-2"><span class="text-[9px] text-amber-300 block font-sans">E2 (50% · Dinámico)</span><b id="tocke-entry2" class="text-amber-200">--</b></div>
+            <div class="bg-tvBg border border-red-500/35 rounded-lg p-2"><span class="text-[9px] text-red-400 block font-sans">STOP LOSS (TRAMO 2)</span><b id="tocke-sl" class="text-red-300">--</b></div>
+            <div class="bg-tvBg border border-emerald-500/35 rounded-lg p-2"><span class="text-[9px] text-emerald-400 block font-sans">TAKE PROFIT</span><b id="tocke-tp" class="text-emerald-300">--</b></div>
+          </div>
+        </div>
+
+        <!-- VIGÍA AUTOMÁTICO + ALERTAS TELEGRAM -->
+        <div class="bg-[#111827] border border-sky-500/40 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sky-300">✈️ Vigía Automático TOCKE → Telegram</span>
+              <span id="tocke-watch-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder">APAGADO</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-tocke-tg-test" class="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 text-[10px] font-semibold">✈️ Probar Telegram</button>
+              <button type="button" id="btn-tocke-tg-api" class="px-2 py-1 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvMuted hover:text-white text-[10px]" title="Configurar Bot Token y Chat ID en API">⚙ Token</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+            <label class="flex items-center gap-1.5 cursor-pointer text-white font-semibold bg-tvBg px-2.5 py-1.5 rounded-lg border border-tvBorder">
+              <input id="tocke-watch-toggle" type="checkbox" class="accent-sky-500" />
+              <span>Activar vigilancia</span>
+            </label>
+            <select id="tocke-watch-interval" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 font-mono text-[11px] text-sky-200">
+              <option value="15">Cada 15 min</option>
+              <option value="30" selected>Cada 30 min</option>
+              <option value="60">Cada 1 hora</option>
+            </select>
+            <select id="tocke-watch-scope" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 text-[11px] text-white">
+              <option value="current" selected>Solo activo actual</option>
+              <option value="watchlist">Watchlist Cripto (máx 10)</option>
+            </select>
+            <span id="tocke-watch-status" class="font-mono text-[10px] text-tvMuted">Sin chequeos aún (1 aviso máx por vela 4h)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISTA 2: BACKTEST 2 AÑOS & PULIDO DEL INDICADOR -->
+      <div id="tocke-view-bt" class="hidden p-4 overflow-y-auto space-y-3.5 text-xs">
+        <!-- Controles de Pulido -->
+        <div class="bg-tvBg border border-tvBorder rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-amber-300">🛠️ Parámetros de Operativa TOCKE (Pulir y Probar)</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-tocke-bt-run" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold">▶ Ejecutar Backtest 2 Años</button>
+              <button type="button" id="btn-tocke-bt-opt" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-extrabold shadow-md">✨ Auto-Optimizar</button>
+              <button type="button" id="btn-tocke-bt-overlay" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 font-semibold">📍 Pintar Señales en Gráfico</button>
+              <button type="button" id="btn-tocke-bt-clear-overlay" class="px-2 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvMuted text-[11px]" title="Quitar marcas TOCKE del gráfico">Quitar marcas</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 font-mono text-[11px]">
+            <div>
+              <label class="text-[9px] text-tvMuted block font-sans mb-0.5">Periodo</label>
+              <select id="tocke-bt-years" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white">
+                <option value="1">1 Año</option>
+                <option value="2" selected>2 Años</option>
+                <option value="3">3 Años</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-tvMuted block font-sans mb-0.5">Filtro 1D</label>
+              <select id="tocke-bt-d1mode" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white">
+                <option value="cross" selected>Bola / Inminente</option>
+                <option value="trend">Bola + Tendencia</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-tvMuted block font-sans mb-0.5">Dirección</label>
+              <select id="tocke-bt-dir" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white">
+                <option value="both" selected>LONG + SHORT</option>
+                <option value="long">Solo LONG</option>
+                <option value="short">Solo SHORT</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-tvMuted block font-sans mb-0.5">Score Mín</label>
+              <select id="tocke-bt-minscore" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-amber-300">
+                <option value="55">55 (Más ops)</option>
+                <option value="65" selected>65 (Equilibrado)</option>
+                <option value="75">75 (Selectivo)</option>
+                <option value="85">85 (Muy estricto)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] text-emerald-300 block font-sans mb-0.5">RSI máx Long</label>
+              <input id="tocke-bt-rsilong" type="number" min="25" max="75" value="55" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-red-300 block font-sans mb-0.5">SL (× ATR 4h)</label>
+              <input id="tocke-bt-sl" type="number" step="0.25" min="0.5" max="5" value="1.5" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-cyan-300 block font-sans mb-0.5">TP (× ATR 4h)</label>
+              <input id="tocke-bt-tp" type="number" step="0.25" min="1" max="10" value="3.0" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-amber-300 block font-sans mb-0.5">Apalanc.</label>
+              <select id="tocke-bt-lev" class="w-full bg-tvPanel border border-amber-500/40 rounded-lg px-2 py-1 text-amber-300">
+                <option value="1">1× Spot</option>
+                <option value="2">2× Fut</option>
+                <option value="3" selected>3× Fut</option>
+                <option value="5">5× Fut</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-tvBorder/60">
+            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+              <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 font-semibold">
+                <input id="tocke-bt-be" type="checkbox" class="accent-emerald-500" checked />
+                <span>🛡️ Break-Even automático</span>
+              </label>
+              <div class="flex items-center gap-1 font-mono text-[10px] text-tvMuted">
+                <span>Activar BE a:</span>
+                <select id="tocke-bt-bemult" class="bg-tvPanel border border-tvBorder rounded px-1.5 py-0.5 text-emerald-300">
+                  <option value="0.75">+0.75× ATR</option>
+                  <option value="1.0" selected>+1.0× ATR</option>
+                  <option value="1.25">+1.25× ATR</option>
+                  <option value="1.5">+1.5× ATR</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1 font-mono text-[10px] text-tvMuted">
+                <span class="text-cyan-300 font-semibold">ADX 4h mín:</span>
+                <select id="tocke-bt-adx" class="bg-tvPanel border border-cyan-500/40 rounded px-1.5 py-0.5 text-cyan-200">
+                  <option value="0">OFF (Sin filtro)</option>
+                  <option value="18">≥ 18 (Suave)</option>
+                  <option value="20" selected>≥ 20 (Anti-Lateral)</option>
+                  <option value="25">≥ 25 (Fuerte)</option>
+                </select>
+              </div>
+              <button type="button" id="btn-tocke-sync-live" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 font-bold text-[10px]" title="Guarda esta configuración exacta para que el Escáner en Vivo use las mismas reglas">⚡ Guardar y Aplicar a Directo</button>
+            </div>
+            <div id="tocke-bt-status" class="text-[11px] font-mono text-cyan-300">Pulsa "▶ Ejecutar Backtest 2 Años" para simular y obtener tu Puntaje de Operativa.</div>
+          </div>
+        </div>
+
+        <!-- PUNTAJE PROFESIONAL DE OPERATIVA (0-100 · GRADO S/A/B/C/D) -->
+        <div id="tocke-score-card" class="bg-gradient-to-r from-[#131826] via-[#171c2e] to-[#131826] border border-amber-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="tbt-grade-circle" class="w-12 h-12 rounded-xl bg-tvBg border-2 border-amber-400/60 flex flex-col items-center justify-center shrink-0">
+              <span id="tbt-grade-letter" class="text-lg font-black text-amber-300 leading-none">--</span>
+              <span class="text-[8px] font-mono text-tvMuted">GRADO</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300">Puntaje de Operativa TOCKE</span>
+                <span id="tbt-op-score" class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-tvBg text-white">-- / 100</span>
+                <span id="tbt-be-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 BE</span>
+              </div>
+              <div id="tbt-op-verdict" class="text-xs font-bold text-white mt-0.5">Ejecuta el backtest para auditar la calidad cuantitativa de la operativa</div>
+              <div id="tbt-op-advice" class="text-[10px] text-tvMuted mt-0.5">Evalúa Profit Factor, Drawdown, Retorno, Acierto y tamaño de muestra.</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 font-mono text-[9px] text-center shrink-0">
+            <div class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1"><div class="text-tvMuted">PF</div><b id="tbt-sc-pf" class="text-cyan-300">--/25</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1"><div class="text-tvMuted">DD</div><b id="tbt-sc-dd" class="text-emerald-300">--/25</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1"><div class="text-tvMuted">RET</div><b id="tbt-sc-ret" class="text-amber-300">--/20</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1"><div class="text-tvMuted">WIN</div><b id="tbt-sc-win" class="text-blue-300">--/15</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1"><div class="text-tvMuted">OPS</div><b id="tbt-sc-ops" class="text-purple-300">--/15</b></div>
+          </div>
+        </div>
+
+                <!-- KPIs del Backtest -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 font-mono">
+          <div class="bg-tvPanel border border-tvBorder rounded-xl p-2.5">
+            <div class="text-[10px] text-tvMuted font-sans">Retorno Neto</div>
+            <div id="tbt-ret" class="text-sm font-bold text-white mt-0.5">--</div>
+            <div id="tbt-eq" class="text-[10px] text-tvMuted">Base $10,000</div>
+          </div>
+          <div class="bg-tvPanel border border-tvBorder rounded-xl p-2.5">
+            <div class="text-[10px] text-tvMuted font-sans">Operaciones</div>
+            <div id="tbt-ops" class="text-sm font-bold text-white mt-0.5">--</div>
+            <div id="tbt-ls" class="text-[10px] text-tvMuted">L: -- · S: --</div>
+          </div>
+          <div class="bg-tvPanel border border-emerald-500/35 rounded-xl p-2.5">
+            <div class="text-[10px] text-emerald-400 font-sans">Ganadoras / %</div>
+            <div id="tbt-win" class="text-sm font-bold text-emerald-300 mt-0.5">--</div>
+            <div id="tbt-loss" class="text-[10px] text-red-300">Perd: --</div>
+          </div>
+          <div class="bg-tvPanel border border-cyan-500/35 rounded-xl p-2.5">
+            <div class="text-[10px] text-cyan-300 font-sans">Profit Factor</div>
+            <div id="tbt-pf" class="text-sm font-bold text-cyan-200 mt-0.5">--</div>
+            <div id="tbt-avg" class="text-[10px] text-tvMuted">G/P: --</div>
+          </div>
+          <div class="bg-tvPanel border border-red-500/35 rounded-xl p-2.5">
+            <div class="text-[10px] text-red-400 font-sans">Max Drawdown</div>
+            <div id="tbt-mdd" class="text-sm font-bold text-red-300 mt-0.5">--</div>
+            <div id="tbt-fees" class="text-[10px] text-tvMuted">Comis: 0.08%</div>
+          </div>
+          <div class="bg-tvPanel border border-amber-500/35 rounded-xl p-2.5">
+            <div class="text-[10px] text-amber-300 font-sans">Beneficio / Pérdida $</div>
+            <div id="tbt-gross-win" class="text-xs font-bold text-emerald-300 mt-0.5">+$--</div>
+            <div id="tbt-gross-loss" class="text-[10px] text-red-300">-$--</div>
+          </div>
+        </div>
+
+        <!-- Curva de Capital -->
+        <div class="bg-tvBg border border-tvBorder rounded-xl p-2.5 space-y-1.5">
+          <div class="flex justify-between text-[10px] text-tvMuted font-mono">
+            <span class="font-sans font-bold text-white">📈 Curva de Capital (Base $10,000 · Compuesto)</span>
+            <span id="tbt-range-lbl">--</span>
+          </div>
+          <div class="w-full h-36 relative">
+            <canvas id="tocke-bt-equity-canvas" class="w-full h-full rounded-lg"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabla de Operaciones (clic en "Ver vela" para inspeccionar en el gráfico) -->
+        <div class="bg-tvBg border border-tvBorder rounded-xl overflow-hidden">
+          <div class="grid grid-cols-12 gap-1 px-3 py-2 bg-[#161b29] border-b border-tvBorder text-[10px] font-semibold text-tvMuted uppercase">
+            <div class="col-span-2">Fecha Entrada</div>
+            <div class="col-span-1">Lado</div>
+            <div class="col-span-1 text-right">Pts</div>
+            <div class="col-span-2 text-right">Entrada</div>
+            <div class="col-span-2 text-right">Salida</div>
+            <div class="col-span-1 text-center">Fin</div>
+            <div class="col-span-1 text-right">PnL %</div>
+            <div class="col-span-2 text-right">Inspeccionar</div>
+          </div>
+          <div id="tocke-bt-trades-body" class="max-h-56 overflow-y-auto divide-y divide-tvBorder/40 font-mono text-[11px]">
+            <div class="p-4 text-center font-sans text-tvMuted">Ejecuta el backtest para ver todas las operaciones y saltar vela a vela en el gráfico.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
 
   <script>
     'use strict';
@@ -4095,6 +4528,7 @@
         position: null,
         trades: []
       },
+      tockeOverlay: { active: false, symbol: null, trades: [] },
       mc: {
         tab: 'price',
         showOnChart: false,
@@ -4113,6 +4547,9 @@
       tgChat: localStorage.getItem(STORAGE_KEYS.TG_CHAT) || '',
       tool: 'select',
       pinTool: false,
+      magnetMode: false,
+      allDrawsHidden: false,
+      allDrawsLocked: false,
       activeDraw: null,
       selectedDrawingId: null,
       editingDrawingId: null,
@@ -5189,7 +5626,7 @@
     }
 
     async function buildMacroSeries(sym, tf, limit = 500) {
-      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
+      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '45m': 2700, '90m': 5400, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
       const stepMs = (tfSec[tf] || 86400) * 1000;
       const binLimit = Math.min(1000, Math.max(120, limit));
 
@@ -5367,21 +5804,29 @@
 
     /* ==================== MOTOR DE DATOS REALES ==================== */
     const BINANCE_TF = {
-      '1m':'1m', '5m':'5m', '15m':'15m',
+      '1m':'1m', '5m':'5m', '15m':'15m', '30m':'30m', '45m':'15m', '90m':'30m',
       '1h':'1h', '2h':'2h', '3h':'1h', '4h':'4h', '8h':'8h',
       '1D':'1d', '1S':'1w', '10D':'1d', '15D':'1d', '45D':'1d',
       '1M':'1M', '2M':'1M', '3M':'1M', '5M':'1M', '6M':'1M', '1A':'1M'
     };
     const TD_TF = {
-      '1m':'1min', '5m':'5min', '15m':'15min',
+      '1m':'1min', '5m':'5min', '15m':'15min', '30m':'30min', '45m':'15min', '90m':'30min',
       '1h':'1h', '2h':'2h', '3h':'1h', '4h':'4h', '8h':'8h',
       '1D':'1day', '1S':'1week', '10D':'1day', '15D':'1day', '45D':'1day',
       '1M':'1month', '2M':'1month', '3M':'1month', '5M':'1month', '6M':'1month', '1A':'1month'
     };
-    const AGG_TFS = new Set(['3h', '10D', '15D', '45D', '2M', '3M', '5M', '6M', '1A']);
+    const AGG_TFS = new Set(['45m', '90m', '3h', '10D', '15D', '45D', '2M', '3M', '5M', '6M', '1A']);
     const LONG_TFS = new Set(['1D', '1S', '10D', '15D', '1M', '45D', '2M', '3M', '5M', '6M', '1A']);
 
     function getBucketStartTs(ts, tf) {
+      if (tf === '45m') {
+        const step = 45 * 60 * 1000;
+        return Math.floor(ts / step) * step;
+      }
+      if (tf === '90m') {
+        const step = 90 * 60 * 1000;
+        return Math.floor(ts / step) * step;
+      }
       if (tf === '3h') {
         const step = 3 * 3600 * 1000;
         return Math.floor(ts / step) * step;
@@ -5589,7 +6034,7 @@
 
     function buildSyntheticEtfFallbackSeries(cleanSym, tf) {
       const tfSec = {
-        '1m': 60, '5m': 300, '15m': 900,
+        '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '45m': 2700, '90m': 5400,
         '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800,
         '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '45D': 3888000,
         '1M': 2592000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000
@@ -7758,7 +8203,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         const dt = c[c.length - 1].t - c[c.length - 2].t;
         if (dt > 0) return dt;
       }
-      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
+      const tfSec = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '45m': 2700, '90m': 5400, '1h': 3600, '2h': 7200, '3h': 10800, '4h': 14400, '8h': 28800, '1D': 86400, '1S': 604800, '10D': 864000, '15D': 1296000, '1M': 2592000, '45D': 3888000, '2M': 5184000, '3M': 7776000, '5M': 12960000, '6M': 15552000, '1A': 31536000 };
       return (tfSec[state.tf] || 86400) * 1000;
     }
 
@@ -8435,30 +8880,51 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         }
       }
 
-      // 7c. Simulador Riesgo y R/R en gráfico
+      // 7c. Simulador Riesgo y R/R en gráfico (cajas sombreadas TP/SL + líneas + etiquetas)
       if (state.riskSim && state.riskSim.enabled) {
         const rs = state.riskSim;
+        const eVal = toChartPrice(rs.entry);
+        const sVal = toChartPrice(rs.stop);
+        const tVal = toChartPrice(rs.target);
+        if (eVal > 0 && sVal > 0) {
+          const yE = priceToY(eVal, plotH), yS = priceToY(sVal, plotH);
+          ctx.save();
+          ctx.fillStyle = 'rgba(239, 83, 80, 0.14)';
+          ctx.fillRect(0, Math.min(yE, yS), plotW, Math.abs(yS - yE));
+          ctx.restore();
+        }
+        if (eVal > 0 && tVal > 0) {
+          const yE = priceToY(eVal, plotH), yT = priceToY(tVal, plotH);
+          ctx.save();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.14)';
+          ctx.fillRect(0, Math.min(yE, yT), plotW, Math.abs(yT - yE));
+          ctx.restore();
+        }
         const drawLvl = (val, col, dash, tag) => {
           if (val == null || !isFinite(val) || val <= 0) return;
           const y = priceToY(val, plotH);
-          if (y < -15 || y > plotH + 15) return;
+          if (y < -20 || y > plotH + 20) return;
           ctx.save();
-          ctx.strokeStyle = col; ctx.lineWidth = 1.3;
-          if (dash) ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+          if (dash) ctx.setLineDash([5, 4]);
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
-          ctx.restore();
+          const txt = `${tag} ${formatPrice(val)}`;
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          const tw = ctx.measureText(txt).width + 10;
           ctx.fillStyle = col;
-          ctx.font = 'bold 9px JetBrains Mono, monospace';
-          ctx.fillText(`${tag} ${formatPrice(val)}`, 6, y - 3);
+          ctx.fillRect(6, y - 14, tw, 13);
+          ctx.fillStyle = '#0b0e14';
+          ctx.fillText(txt, 11, y - 4);
+          ctx.restore();
         };
-        drawLvl(rs.entry, '#3b82f6', false, 'ENT');
-        drawLvl(rs.stop, '#ef5350', true, 'SL');
-        drawLvl(rs.target, '#22c55e', true, 'TP');
+        drawLvl(eVal, '#3b82f6', false, 'ENT');
+        drawLvl(sVal, '#ef5350', true, 'SL');
+        drawLvl(tVal, '#22c55e', true, 'TP');
       }
 
       // 8. Dibujos guardados y activo
       const draws = state.drawingsBySymbol[state.symbol] || [];
-      draws.forEach((d) => { if (!d.hidden) drawObject(ctx, d, plotW, plotH, d.id === state.selectedDrawingId); });
+      if (!state.allDrawsHidden) draws.forEach((d) => { if (!d.hidden) drawObject(ctx, d, plotW, plotH, d.id === state.selectedDrawingId); });
       if (state.activeDraw) drawObject(ctx, state.activeDraw, plotW, plotH, true);
 
       // 8b. Puntos de entrada/salida y SL/TP activo del Modo Test
@@ -8504,7 +8970,59 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         }
       }
 
-      // 8c. Proyección de Cono Monte Carlo en el gráfico principal
+      // 8b-bis. Señales del Backtest TOCKE (Majin Vegeta) pintadas sobre las velas
+      if (state.tockeOverlay && state.tockeOverlay.active && state.tockeOverlay.symbol === state.symbol && Array.isArray(state.tockeOverlay.trades) && candles.length) {
+        const tTrades = state.tockeOverlay.trades;
+        const firstT = candles[start] ? candles[start].t : 0;
+        const lastT = candles[end] ? candles[end].t : Infinity;
+        const findBarIdxByTime = (ts) => {
+          let lo = 0, hi = candles.length - 1, best = -1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (candles[mid].t <= ts) { best = mid; lo = mid + 1; }
+            else hi = mid - 1;
+          }
+          return best;
+        };
+        tTrades.forEach((tr) => {
+          if (tr.entryTime >= firstT - 86400000 && tr.entryTime <= lastT + 86400000) {
+            const eIdx = findBarIdxByTime(tr.entryTime);
+            if (eIdx >= start && eIdx <= end) {
+              const xE = idxToX(eIdx, plotW);
+              const yE = priceToY(tr.entryPrice, plotH);
+              const isL = tr.side === 'long';
+              ctx.save();
+              ctx.fillStyle = isL ? '#10b981' : '#f43f5e';
+              ctx.strokeStyle = '#0b0e14';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              if (isL) { ctx.moveTo(xE, yE + 4); ctx.lineTo(xE - 6, yE + 15); ctx.lineTo(xE + 6, yE + 15); }
+              else { ctx.moveTo(xE, yE - 4); ctx.lineTo(xE - 6, yE - 15); ctx.lineTo(xE + 6, yE - 15); }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.font = 'bold 9px JetBrains Mono, monospace';
+              ctx.fillStyle = '#fde68a';
+              ctx.fillText((isL ? 'M·L ' : 'M·S ') + tr.score, xE - 16, isL ? yE + 25 : yE - 18);
+              ctx.restore();
+            }
+          }
+          if (tr.exitTime && tr.exitTime >= firstT - 86400000 && tr.exitTime <= lastT + 86400000) {
+            const xIdx = findBarIdxByTime(tr.exitTime);
+            if (xIdx >= start && xIdx <= end) {
+              const xX = idxToX(xIdx, plotW);
+              const yX = priceToY(tr.exitPrice, plotH);
+              const win = tr.pnlPct >= 0;
+              ctx.save();
+              ctx.fillStyle = win ? '#22d3ee' : '#ef4444';
+              ctx.beginPath(); ctx.arc(xX, yX, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.font = 'bold 9px JetBrains Mono, monospace';
+              ctx.fillText((win ? '+' : '') + tr.pnlPct.toFixed(1) + '%', xX - 14, yX - 7);
+              ctx.restore();
+            }
+          }
+        });
+      }
+
+            // 8c. Proyección de Cono Monte Carlo en el gráfico principal
       if (state.mc && state.mc.showOnChart && state.mc.priceRes && state.mc.symbol === state.symbol && state.mc.tf === state.tf) {
         const mc = state.mc.priceRes;
         const baseIdx = n - 1;
@@ -8654,6 +9172,147 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         ctx.fillStyle = '#fff';
         ctx.fillText(txt, bx + 6, by + 12);
         if (selected) drawHandles(ctx, [[x1, y1], [x2, y2]], rCol);
+      } else if (d.type === 'vline') {
+        const x = idxToX(getDrawPtIdx(d.p1), plotW);
+        ctx.save(); ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, plotH); ctx.stroke();
+        ctx.restore();
+        const ts = d.p1.t || (state.candles[Math.max(0, Math.min(state.candles.length - 1, Math.round(getDrawPtIdx(d.p1))))]?.t);
+        const lbl = d.label || (ts ? formatDateAxis(ts, state.tf) : 'V-Line');
+        ctx.fillStyle = col; ctx.fillRect(x - 36, 4, 72, 16);
+        ctx.fillStyle = '#0b0e14'; ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.fillText(lbl.slice(0, 12), x - 32, 15);
+      } else if (d.type === 'price_tag') {
+        const i1 = getDrawPtIdx(d.p1);
+        const x = idxToX(i1, plotW), y = priceToY(d.p1.price, plotH);
+        const txt = `${d.label ? d.label + ' ' : ''}${formatPrice(d.p1.price)}`;
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        const tw = ctx.measureText(txt).width + 14;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(x, y); ctx.lineTo(x + 8, y - 9); ctx.lineTo(x + 8 + tw, y - 9);
+        ctx.lineTo(x + 8 + tw, y + 9); ctx.lineTo(x + 8, y + 9); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#0b0e14'; ctx.fillText(txt, x + 13, y + 3.5);
+        ctx.fillStyle = col; ctx.fillRect(plotW + 1, y - 9, AXIS_R - 2, 18);
+        ctx.fillStyle = '#0b0e14'; ctx.fillText(formatPrice(d.p1.price), plotW + 4, y + 3.5);
+        if (selected) drawHandles(ctx, [[x, y]], col);
+      } else if (d.type === 'rect' || d.type === 'gann_box' || d.type === 'price_range' || d.type === 'date_range') {
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), y1 = priceToY(d.p1.price, plotH);
+        const x2 = idxToX(i2, plotW), y2 = priceToY(d.p2.price, plotH);
+        const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
+        ctx.fillStyle = 'rgba(41,98,255,0.12)';
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+        if (d.type === 'gann_box') {
+          ctx.save(); ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry + rh);
+          ctx.moveTo(rx + rw, ry); ctx.lineTo(rx, ry + rh);
+          ctx.moveTo(rx, ry + rh / 2); ctx.lineTo(rx + rw, ry + rh / 2);
+          ctx.stroke(); ctx.restore();
+        }
+        const diff = d.p2.price - d.p1.price;
+        const pct = (diff / (d.p1.price || 1)) * 100;
+        const bars = Math.abs(Math.round(i2 - i1));
+        const tag = d.type === 'date_range' ? `${bars} velas` : d.type === 'price_range' ? `${formatSignedPct(pct)} (${formatPrice(diff)})` : (d.label || `${formatSignedPct(pct)}`);
+        ctx.fillStyle = col; ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.fillText(tag, rx + 5, ry - 4);
+        if (selected) drawHandles(ctx, [[x1, y1], [x2, y2]], col);
+      } else if (d.type === 'long_pos' || d.type === 'short_pos') {
+        const isLong = d.type === 'long_pos';
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), x2 = Math.max(x1 + 30, idxToX(i2, plotW));
+        const entry = d.p1.price;
+        const delta = Math.max(entry * 0.015, Math.abs(d.p2.price - entry) || entry * 0.03);
+        const tp = isLong ? entry + delta * 2 : entry - delta * 2;
+        const sl = isLong ? entry - delta : entry + delta;
+        const yE = priceToY(entry, plotH), yTP = priceToY(tp, plotH), ySL = priceToY(sl, plotH);
+        ctx.fillStyle = 'rgba(38,166,154,0.18)';
+        ctx.fillRect(x1, Math.min(yE, yTP), x2 - x1, Math.abs(yTP - yE));
+        ctx.fillStyle = 'rgba(239,83,80,0.20)';
+        ctx.fillRect(x1, Math.min(yE, ySL), x2 - x1, Math.abs(ySL - yE));
+        ctx.strokeStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(x1, yE); ctx.lineTo(x2, yE); ctx.stroke();
+        ctx.strokeStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(x1, yTP); ctx.lineTo(x2, yTP); ctx.stroke();
+        ctx.strokeStyle = '#ef5350'; ctx.beginPath(); ctx.moveTo(x1, ySL); ctx.lineTo(x2, ySL); ctx.stroke();
+        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.fillStyle = '#22c55e'; ctx.fillText(`TP ${formatPrice(tp)}`, x1 + 4, yTP - 3);
+        ctx.fillStyle = '#93c5fd'; ctx.fillText(`${isLong ? 'LONG' : 'SHORT'} ${formatPrice(entry)}`, x1 + 4, yE - 3);
+        ctx.fillStyle = '#fca5a5'; ctx.fillText(`SL ${formatPrice(sl)}`, x1 + 4, ySL + 11);
+        if (selected) drawHandles(ctx, [[x1, yE], [x2, yE]], col);
+      } else if (d.type === 'fib_ext' || d.type === 'fib_channel' || d.type === 'fib_fan' || d.type === 'gann_fan') {
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), y1 = priceToY(d.p1.price, plotH);
+        const x2 = idxToX(i2, plotW), y2 = priceToY(d.p2.price, plotH);
+        const ratios = d.type === 'gann_fan' ? [0.25, 0.5, 1, 2, 4] : [0.382, 0.5, 0.618, 1, 1.618];
+        ratios.forEach((r, k) => {
+          ctx.strokeStyle = k % 2 === 0 ? '#f5b041' : '#22d3ee';
+          ctx.beginPath(); ctx.moveTo(x1, y1);
+          if (d.type === 'fib_channel') {
+            const dy = (y2 - y1) * r;
+            ctx.lineTo(plotW, y2 + dy);
+          } else {
+            ctx.lineTo(plotW, y1 + (y2 - y1) * r * 2.2);
+          }
+          ctx.stroke();
+        });
+        if (selected) drawHandles(ctx, [[x1, y1], [x2, y2]], col);
+      } else if (d.type === 'elliott_5' || d.type === 'elliott_3' || d.type === 'xabcd' || d.type === 'h_s' || d.type === 'triangle_pat') {
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), y1 = priceToY(d.p1.price, plotH);
+        const x2 = idxToX(i2, plotW), y2 = priceToY(d.p2.price, plotH);
+        const labels = d.type === 'elliott_5' ? ['0','1','2','3','4','5'] : d.type === 'elliott_3' ? ['A','B','C'] : d.type === 'xabcd' ? ['X','A','B','C','D'] : ['L','H','R'];
+        const pts = [];
+        for (let k = 0; k < labels.length; k++) {
+          const t = k / Math.max(1, labels.length - 1);
+          const px = x1 + (x2 - x1) * t;
+          const wave = k === 0 ? 0 : (k % 2 === 1 ? -1 : 0.55) * (y2 - y1 || 40) * (d.type === 'h_s' && k === 2 ? 1.5 : 0.8);
+          const py = y1 + (y2 - y1) * t + wave;
+          pts.push([px, py]);
+        }
+        ctx.beginPath();
+        pts.forEach(([px, py], k) => { if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        pts.forEach(([px, py], k) => {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText(labels[k], px - 3, py - 7);
+        });
+        if (selected) drawHandles(ctx, [[x1, y1], [x2, y2]], col);
+      } else if (d.type === 'cycle_lines') {
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), x2 = idxToX(i2, plotW);
+        const stepX = Math.max(14, Math.abs(x2 - x1) || 40);
+        ctx.save(); ctx.setLineDash([4, 3]);
+        for (let x = x1; x <= plotW; x += stepX) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, plotH); ctx.stroke();
+        }
+        ctx.restore();
+        if (selected) drawHandles(ctx, [[x1, priceToY(d.p1.price, plotH)], [x2, priceToY(d.p2.price, plotH)]], col);
+      } else if (d.type === 'circle_fig' || d.type === 'ellipse_fig') {
+        const i1 = getDrawPtIdx(d.p1), i2 = getDrawPtIdx(d.p2);
+        const x1 = idxToX(i1, plotW), y1 = priceToY(d.p1.price, plotH);
+        const x2 = idxToX(i2, plotW), y2 = priceToY(d.p2.price, plotH);
+        const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+        const rx = Math.max(6, Math.abs(x2 - x1) / 2);
+        const ry = d.type === 'circle_fig' ? rx : Math.max(6, Math.abs(y2 - y1) / 2);
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        if (selected) drawHandles(ctx, [[x1, y1], [x2, y2]], col);
+      } else if (d.type === 'arrow_up' || d.type === 'arrow_down' || d.type === 'arrow_mark') {
+        const x = idxToX(getDrawPtIdx(d.p1), plotW), y = priceToY(d.p1.price, plotH);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        if (d.type === 'arrow_down') { ctx.moveTo(x, y + 14); ctx.lineTo(x - 7, y); ctx.lineTo(x + 7, y); }
+        else { ctx.moveTo(x, y - 14); ctx.lineTo(x - 7, y); ctx.lineTo(x + 7, y); }
+        ctx.closePath(); ctx.fill();
+        if (d.label) { ctx.font = 'bold 9px JetBrains Mono, monospace'; ctx.fillText(d.label, x + 10, y + 3); }
+      } else if ((d.type === 'brush' || d.type === 'path' || d.type === 'polyline') && Array.isArray(d.pts) && d.pts.length > 1) {
+        ctx.beginPath();
+        d.pts.forEach((pt, k) => {
+          const px = idxToX(getDrawPtIdx(pt), plotW), py = priceToY(pt.price, plotH);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -9070,11 +9729,25 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
     function hitTestDrawing(mx, my, plotW, plotH, isTouch = false) {
       const tol = isTouch ? 20 : 10;
       const list = (state.drawingsBySymbol[state.symbol] || []).slice().reverse();
+      if (state.allDrawsHidden) return null;
       for (const d of list) {
         if (d.hidden) continue;
         if (d.type === 'hline') {
           if (Math.abs(my - priceToY(d.price, plotH)) <= tol) return { id: d.id, handle: 'body' };
-        } else {
+        } else if (d.type === 'vline') {
+          if (d.p1 && Math.abs(mx - idxToX(getDrawPtIdx(d.p1), plotW)) <= tol) return { id: d.id, handle: 'body' };
+        } else if (d.type === 'price_tag' || d.type === 'arrow_up' || d.type === 'arrow_down' || d.type === 'arrow_mark') {
+          if (d.p1) {
+            const x1 = idxToX(getDrawPtIdx(d.p1), plotW), y1 = priceToY(d.p1.price, plotH);
+            if (Math.hypot(mx - x1, my - y1) <= tol + 18) return { id: d.id, handle: 'body' };
+          }
+        } else if (Array.isArray(d.pts) && d.pts.length > 1) {
+          for (let k = 0; k < d.pts.length - 1; k++) {
+            const x1 = idxToX(getDrawPtIdx(d.pts[k]), plotW), y1 = priceToY(d.pts[k].price, plotH);
+            const x2 = idxToX(getDrawPtIdx(d.pts[k + 1]), plotW), y2 = priceToY(d.pts[k + 1].price, plotH);
+            if (distToSegment(mx, my, x1, y1, x2, y2) <= tol) return { id: d.id, handle: 'body' };
+          }
+        } else if (d.p1 && d.p2) {
           const x1 = idxToX(getDrawPtIdx(d.p1), plotW), y1 = priceToY(d.p1.price, plotH);
           const x2 = idxToX(getDrawPtIdx(d.p2), plotW), y2 = priceToY(d.p2.price, plotH);
           if (Math.hypot(mx - x1, my - y1) <= tol + 4) return { id: d.id, handle: 'p1' };
@@ -9092,7 +9765,17 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
     }
 
     function getDrawingTypeName(t) {
-      return { trend: 'Tendencia', fib: 'Fibonacci', ruler: 'Regla %', hline: 'Horizontal' }[t] || 'Objeto';
+      return {
+        trend: 'Tendencia', fib: 'Fibonacci', ruler: 'Regla %', hline: 'Horizontal',
+        vline: 'Vertical', price_tag: 'Marcador Precio', rect: 'Rectángulo',
+        long_pos: 'Posición larga', short_pos: 'Posición corta', fib_ext: 'Extensión Fib',
+        fib_channel: 'Canal Fib', fib_fan: 'Abanico Fib', gann_fan: 'Abanico Gann',
+        gann_box: 'Cuadrado Gann', elliott_5: 'Elliott 1-5', elliott_3: 'Elliott A-B-C',
+        xabcd: 'Patrón XABCD', h_s: 'Cabeza y hombros', triangle_pat: 'Triángulo',
+        cycle_lines: 'Líneas cíclicas', price_range: 'Rango precios', date_range: 'Rango fechas',
+        arrow_up: 'Flecha arriba', arrow_down: 'Flecha abajo', arrow_mark: 'Marcador flecha',
+        circle_fig: 'Círculo', ellipse_fig: 'Elipse', brush: 'Pincel', path: 'Ruta', polyline: 'Polilínea'
+      }[t] || 'Objeto';
     }
 
     function selectDrawing(id) {
@@ -9191,13 +9874,35 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
 
         if (pane === 'main' && state.tool !== 'select') {
           const idx = xToIdx(x, plotW);
-          const price = yToPrice(y, plotH);
-          if (state.tool === 'hline') {
-            const obj = { id: 'd_' + Date.now(), type: 'hline', price, color: '#f5b041', label: '' };
+          let price = yToPrice(y, plotH);
+          if (state.magnetMode && state.candles.length) {
+            const ci = Math.max(0, Math.min(state.candles.length - 1, Math.round(idx)));
+            const bar = state.candles[ci];
+            if (bar) {
+              const ohlc = [bar.o, bar.h, bar.l, bar.c];
+              price = ohlc.reduce((best, v) => Math.abs(v - price) < Math.abs(best - price) ? v : best, ohlc[0]);
+            }
+          }
+          if (state.tool === 'hline' || state.tool === 'vline' || state.tool === 'price_tag' || state.tool === 'arrow_up' || state.tool === 'arrow_down' || state.tool === 'arrow_mark') {
+            const tVal = idxToTime(idx);
+            const col = state.tool === 'price_tag' ? '#f5b041' : state.tool === 'vline' ? '#22d3ee' : state.tool === 'arrow_down' ? '#ef5350' : '#26a69a';
+            const obj = { id: 'd_' + Date.now(), type: state.tool, p1: { idx, t: tVal, price }, price, color: col, label: '' };
             (state.drawingsBySymbol[state.symbol] ||= []).push(obj);
             saveStorage(STORAGE_KEYS.DRAWINGS, state.drawingsBySymbol);
             selectDrawing(obj.id);
             if (!state.pinTool) setTool('select');
+            renderAllCharts();
+            return;
+          }
+          if (state.tool === 'brush' || state.tool === 'path' || state.tool === 'polyline') {
+            const tVal = idxToTime(idx);
+            if (!state.activeDraw) {
+              state.activeDraw = { id: 'd_' + Date.now(), type: state.tool, pts: [{ idx, t: tVal, price }], p1: { idx, t: tVal, price }, p2: { idx, t: tVal, price }, color: '#22d3ee', label: '' };
+            } else {
+              state.activeDraw.pts.push({ idx, t: tVal, price });
+              state.activeDraw.p2 = { idx, t: tVal, price };
+            }
+            renderAllCharts();
             return;
           }
           const tVal = idxToTime(idx);
@@ -9357,13 +10062,25 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
           const dPrice = yToPrice(y, plotH) - yToPrice(dg.startY, plotH);
           if (d.type === 'hline') {
             d.price = dg.origDraw.price + dPrice;
-          } else if (dg.handle === 'p1') {
+          } else if (d.type === 'vline' || d.type === 'price_tag' || d.type === 'arrow_up' || d.type === 'arrow_down' || d.type === 'arrow_mark') {
+            const ni1 = (dg.origDraw.p1 ? dg.origDraw.p1.idx : 0) + dIdx;
+            const np1 = (dg.origDraw.p1 ? dg.origDraw.p1.price : dg.origDraw.price) + dPrice;
+            d.p1 = { idx: ni1, t: idxToTime(ni1), price: np1 };
+            d.price = np1;
+          } else if (Array.isArray(dg.origDraw.pts) && dg.origDraw.pts.length) {
+            d.pts = dg.origDraw.pts.map((pt) => {
+              const ni = getDrawPtIdx(pt) + dIdx;
+              return { idx: ni, t: idxToTime(ni), price: pt.price + dPrice };
+            });
+            d.p1 = d.pts[0];
+            d.p2 = d.pts[d.pts.length - 1];
+          } else if (dg.handle === 'p1' && dg.origDraw.p1) {
             const ni1 = dg.origDraw.p1.idx + dIdx;
             d.p1 = { idx: ni1, t: idxToTime(ni1), price: dg.origDraw.p1.price + dPrice };
-          } else if (dg.handle === 'p2') {
+          } else if (dg.handle === 'p2' && dg.origDraw.p2) {
             const ni2 = dg.origDraw.p2.idx + dIdx;
             d.p2 = { idx: ni2, t: idxToTime(ni2), price: dg.origDraw.p2.price + dPrice };
-          } else {
+          } else if (dg.origDraw.p1 && dg.origDraw.p2) {
             const ni1 = dg.origDraw.p1.idx + dIdx;
             const ni2 = dg.origDraw.p2.idx + dIdx;
             d.p1 = { idx: ni1, t: idxToTime(ni1), price: dg.origDraw.p1.price + dPrice };
@@ -9843,12 +10560,12 @@ ${msg}`);
       document.getElementById('obj-edit-label').value = d.label || '';
       document.getElementById('obj-edit-color').value = d.color || '#2962ff';
       const p1 = document.getElementById('obj-edit-p1'), p2w = document.getElementById('obj-edit-p2-wrap');
-      if (d.type === 'hline') {
+      if (d.type === 'hline' || !d.p2) {
         document.getElementById('obj-edit-p1-lbl').textContent = 'Precio ($)';
-        p1.value = d.price; p2w.classList.add('hidden');
+        p1.value = d.p1 ? d.p1.price : d.price; p2w.classList.add('hidden');
       } else {
         document.getElementById('obj-edit-p1-lbl').textContent = 'Precio 1 ($)';
-        p1.value = d.p1.price; document.getElementById('obj-edit-p2').value = d.p2.price;
+        p1.value = d.p1 ? d.p1.price : 0; document.getElementById('obj-edit-p2').value = d.p2.price;
         p2w.classList.remove('hidden');
       }
       document.getElementById('object-editor-box').classList.remove('hidden');
@@ -9871,7 +10588,7 @@ ${msg}`);
       }
       box.innerHTML = list.slice().reverse().map((d) => {
         const isSel = d.id === state.selectedDrawingId;
-        const sum = d.type === 'hline' ? `$${formatPrice(d.price)}` : `$${formatPrice(d.p1.price)} → $${formatPrice(d.p2.price)}`;
+        const sum = (d.type === 'hline' || !d.p2) ? `$${formatPrice(d.p1 ? d.p1.price : d.price)}` : `$${formatPrice(d.p1 ? d.p1.price : 0)} → $${formatPrice(d.p2.price)}`;
         return `<div data-obj-row="${d.id}" class="p-2 rounded-lg border text-xs cursor-pointer ${isSel ? 'bg-tvBlue/15 border-tvBlue' : 'bg-tvBg border-tvBorder hover:bg-tvHover/50'}">
           <div class="flex items-center justify-between gap-1">
             <span class="font-semibold text-white truncate">${escapeHtml(d.label || getDrawingTypeName(d.type))}</span>
@@ -12521,7 +13238,129 @@ ${msg}`);
 
       // Herramientas izquierda
       document.querySelectorAll('.tool-btn').forEach((b) => b.onclick = () => setTool(b.dataset.tool));
-      document.getElementById('btn-pin-tool').onclick = (e) => {
+      const TV_DRAW_CATALOG = [
+        { cat: 'FIBONACCI', items: [
+          { type: 'fib', label: 'Retroceso de Fibonacci (Alt+F)' },
+          { type: 'fib_ext', label: 'Extensión de Fibonacci' },
+          { type: 'fib_channel', label: 'Canal de Fibonacci' },
+          { type: 'fib_fan', label: 'Abanico de Fibonacci' }
+        ]},
+        { cat: 'GANN', items: [
+          { type: 'gann_box', label: 'Cuadrado de Gann' },
+          { type: 'gann_fan', label: 'Abanico de Gann' }
+        ]},
+        { cat: 'PATRONES & ELLIOTT', items: [
+          { type: 'xabcd', label: 'Patrón XABCD' },
+          { type: 'h_s', label: 'Cabeza y hombros' },
+          { type: 'triangle_pat', label: 'Patrón de triángulo' },
+          { type: 'elliott_5', label: 'Onda de impulso Elliott (1-2-3-4-5)' },
+          { type: 'elliott_3', label: 'Onda de corrección Elliott (A-B-C)' },
+          { type: 'cycle_lines', label: 'Líneas cíclicas' }
+        ]},
+        { cat: 'POSICIONES & VOLUMEN', items: [
+          { type: 'long_pos', label: 'Posición larga (L)' },
+          { type: 'short_pos', label: 'Posición corta (S)' },
+          { type: 'price_range', label: 'Rango de precios' },
+          { type: 'date_range', label: 'Rango de fechas' },
+          { type: 'rect', label: 'Rango de fecha y precio / Rectángulo' }
+        ]},
+        { cat: 'LÍNEAS, MARCADORES & FIGURAS', items: [
+          { type: 'hline', label: 'Línea horizontal (S/R)' },
+          { type: 'vline', label: 'Línea vertical (fecha)' },
+          { type: 'price_tag', label: 'Marcador / Etiqueta de precio (TV)' },
+          { type: 'brush', label: 'Pincel / Resaltador' },
+          { type: 'path', label: 'Ruta' },
+          { type: 'polyline', label: 'Polilínea' },
+          { type: 'arrow_mark', label: 'Marcador de flecha' },
+          { type: 'arrow_up', label: 'Flecha hacia arriba' },
+          { type: 'arrow_down', label: 'Flecha hacia abajo' },
+          { type: 'circle_fig', label: 'Círculo' },
+          { type: 'ellipse_fig', label: 'Elipse' }
+        ]}
+      ];
+      function renderTvDrawList(filterStr = '') {
+        const q = (filterStr || '').trim().toLowerCase();
+        const box = document.getElementById('tv-draw-list');
+        if (!box) return;
+        let html = '';
+        TV_DRAW_CATALOG.forEach((grp) => {
+          const matches = grp.items.filter((it) => !q || it.label.toLowerCase().includes(q) || grp.cat.toLowerCase().includes(q));
+          if (!matches.length) return;
+          html += `<div class="px-2 py-1 text-[9px] font-bold uppercase text-cyan-300 bg-tvBg/70">${grp.cat}</div>`;
+          matches.forEach((it) => {
+            html += `<button type="button" data-tvtool="${it.type}" class="w-full text-left px-2.5 py-1.5 hover:bg-tvHover text-white flex items-center justify-between"><span>${it.label}</span><span class="text-[10px] text-tvMuted">▶</span></button>`;
+          });
+        });
+        box.innerHTML = html || '<div class="p-3 text-center text-tvMuted">Sin coincidencias</div>';
+        box.querySelectorAll('[data-tvtool]').forEach((b) => {
+          b.onclick = () => {
+            setTool(b.dataset.tvtool);
+            document.getElementById('tv-draw-popover').classList.add('hidden');
+          };
+        });
+      }
+      document.getElementById('btn-tv-draw-menu').onclick = (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('tv-draw-popover');
+        const wasHidden = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !wasHidden);
+        if (wasHidden) {
+          renderTvDrawList(document.getElementById('tv-draw-search').value);
+          setTimeout(() => document.getElementById('tv-draw-search')?.focus(), 20);
+        }
+      };
+      document.getElementById('tv-draw-search').oninput = (e) => renderTvDrawList(e.target.value);
+      document.getElementById('btn-close-tv-draw').onclick = () => document.getElementById('tv-draw-popover').classList.add('hidden');
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('tv-draw-popover');
+        const btn = document.getElementById('btn-tv-draw-menu');
+        if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn && !btn?.contains(e.target)) {
+          pop.classList.add('hidden');
+        }
+      });
+      document.getElementById('main-canvas').addEventListener('dblclick', () => {
+        if (state.activeDraw && Array.isArray(state.activeDraw.pts) && state.activeDraw.pts.length > 1) {
+          (state.drawingsBySymbol[state.symbol] ||= []).push(state.activeDraw);
+          const id = state.activeDraw.id;
+          state.activeDraw = null;
+          saveStorage(STORAGE_KEYS.DRAWINGS, state.drawingsBySymbol);
+          selectDrawing(id);
+          if (!state.pinTool) setTool('select');
+          renderAllCharts();
+        }
+      });
+            document.getElementById('btn-tv-zoom-in').onclick = () => {
+        const nextV = Math.max(15, state.view.visibleCount * 0.8);
+        state.view.scrollIndex += (state.view.visibleCount - nextV);
+        state.view.visibleCount = nextV;
+        renderAllCharts();
+      };
+      document.getElementById('btn-magnet-tool').onclick = (e) => {
+        state.magnetMode = !state.magnetMode;
+        const b = e.currentTarget;
+        b.className = state.magnetMode
+          ? 'w-8 h-8 rounded-lg flex items-center justify-center bg-white text-black font-bold shrink-0'
+          : 'w-8 h-8 rounded-lg flex items-center justify-center text-tvMuted hover:bg-tvHover hover:text-white shrink-0';
+        showToast(state.magnetMode ? 'Imán activado (ajuste OHLC)' : 'Imán desactivado', 'info');
+      };
+      document.getElementById('btn-lock-all-draws').onclick = (e) => {
+        state.allDrawsLocked = !state.allDrawsLocked;
+        (state.drawingsBySymbol[state.symbol] || []).forEach((d) => { d.locked = state.allDrawsLocked; });
+        e.currentTarget.textContent = state.allDrawsLocked ? '🔒' : '🔓';
+        saveStorage(STORAGE_KEYS.DRAWINGS, state.drawingsBySymbol);
+        updateDrawingContextBar();
+        renderObjectsPanel();
+        showToast(state.allDrawsLocked ? 'Todos los dibujos bloqueados' : 'Dibujos desbloqueados', 'info');
+      };
+      document.getElementById('btn-hide-all-draws').onclick = (e) => {
+        state.allDrawsHidden = !state.allDrawsHidden;
+        e.currentTarget.className = state.allDrawsHidden
+          ? 'w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-amber-500/25 text-amber-300 shrink-0'
+          : 'w-8 h-8 rounded-lg flex items-center justify-center text-xs text-tvMuted hover:bg-tvHover hover:text-white shrink-0';
+        renderAllCharts();
+        showToast(state.allDrawsHidden ? 'Dibujos ocultos' : 'Dibujos visibles', 'info');
+      };
+            document.getElementById('btn-pin-tool').onclick = (e) => {
         state.pinTool = !state.pinTool;
         e.currentTarget.classList.toggle('bg-tvBlue/30', state.pinTool);
         e.currentTarget.classList.toggle('text-blue-300', state.pinTool);
@@ -17181,6 +18020,1439 @@ Redacta el briefing en 4 bloques numerados:
 
       updateHeaderAssetTag();
     })();
+  
+    /* ==================== BARRA FAVORITOS ARRASTRABLE + OPERATIVA TOCKE v3 (FLEXIBLE + BACKTEST 2 AÑOS) ==================== */
+    (function initTvFavDragAndTocke() {
+      const fmtNum = (v, d = 1) => (v != null && isFinite(v)) ? Number(v).toFixed(d) : '--';
+
+      // 1. Arrastrar barra flotante de favoritos (#tv-fav-bar)
+      const favBar = document.getElementById('tv-fav-bar');
+      const favHandle = document.getElementById('tv-fav-drag-handle');
+      if (favBar && favHandle) {
+        try {
+          const savedPos = JSON.parse(localStorage.getItem('tvpro_favbar_pos') || 'null');
+          if (savedPos && isFinite(savedPos.left) && isFinite(savedPos.top)) {
+            favBar.style.left = Math.max(48, Math.min(window.innerWidth - 160, savedPos.left)) + 'px';
+            favBar.style.top = Math.max(52, Math.min(window.innerHeight - 44, savedPos.top)) + 'px';
+          }
+        } catch (e) {}
+        let dragging = false, startX = 0, startY = 0, origL = 0, origT = 0;
+        const startDrag = (cx, cy) => { const r = favBar.getBoundingClientRect(); dragging = true; startX = cx; startY = cy; origL = r.left; origT = r.top; };
+        const moveDrag = (cx, cy) => {
+          if (!dragging) return;
+          favBar.style.left = Math.max(48, Math.min(window.innerWidth - favBar.offsetWidth - 8, origL + (cx - startX))) + 'px';
+          favBar.style.top = Math.max(52, Math.min(window.innerHeight - favBar.offsetHeight - 8, origT + (cy - startY))) + 'px';
+        };
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          const r = favBar.getBoundingClientRect();
+          try { localStorage.setItem('tvpro_favbar_pos', JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (e) {}
+        };
+        favHandle.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+        favHandle.addEventListener('touchstart', (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', endDrag);
+      }
+
+      // 2. Helpers técnicos compartidos (MACD, Bitman Vol, Paginación 2 años Binance)
+      let lastTockePlan = null;
+      let lastBtResult = null;
+
+      function computeMacdHist(candles) {
+        const closes = candles.map((c) => c.c);
+        const ema12 = calcEMA(closes, 12);
+        const ema26 = calcEMA(closes, 26);
+        const macd = closes.map((_, i) => (ema12[i] != null && ema26[i] != null) ? ema12[i] - ema26[i] : null);
+        const sig = calcEMA(macd, 9);
+        const hist = macd.map((m, i) => (m != null && sig[i] != null) ? m - sig[i] : null);
+        return { macd, sig, hist };
+      }
+
+      const TOCKE_CFG_KEY = 'tvpro_tocke_live_cfg';
+
+      const TOCKE_FRACTALS = {
+        swing: {
+          key: 'swing', label: 'Swing (1S→1D)', supTf: '1S', masterTf: '1D', trigTf: '4h', volTf: '1h', rsi1Tf: '15m', rsi2Tf: '30m',
+          masterMs: 86400000, trigMs: 14400000, supMs: 604800000, maxBtBars: 5000,
+          supLbl: '👑 Manda Semanal (1S sobre 1D)'
+        },
+        intraday: {
+          key: 'intraday', label: '4h (Maestro 1D)', supTf: '1D', masterTf: '1D', trigTf: '4h', volTf: '1h', rsi1Tf: '15m', rsi2Tf: '30m',
+          masterMs: 86400000, trigMs: 14400000, supMs: 86400000, maxBtBars: 4500,
+          supLbl: '👑 Manda Diario (1D sobre 4h)'
+        },
+        h2_m45: {
+          key: 'h2_m45', label: '30m (Maestro 2h)', supTf: '2h', masterTf: '2h', trigTf: '30m', volTf: '5m', rsi1Tf: '5m', rsi2Tf: '15m',
+          masterMs: 7200000, trigMs: 1800000, supMs: 7200000, maxBtBars: 2500,
+          hint: 'Maestro: 2h · Gatillo: 30m · Vol: 5m · RSI: 5m/15m', supLbl: '👑 Manda 2h (2h sobre 30m)'
+        },
+        daytrade: {
+          key: 'daytrade', label: '15m (Maestro 1h)', supTf: '1h', masterTf: '1h', trigTf: '15m', volTf: '5m', rsi1Tf: '1m', rsi2Tf: '5m',
+          masterMs: 3600000, trigMs: 900000, supMs: 3600000, maxBtBars: 4500,
+          supLbl: '👑 Manda 1h (1h sobre 15m)'
+        }
+      };
+
+      function getTockeFractal(mode) {
+        return TOCKE_FRACTALS[mode] || TOCKE_FRACTALS.swing;
+      }
+
+      function syncFractalLabels() {
+        const mode = document.getElementById('tocke-fractal-mode')?.value || 'swing';
+        const fr = getTockeFractal(mode);
+        const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+        setTxt('tocke-use-sup-lbl', fr.supLbl);
+        setTxt('tocke-fractal-hint', `Maestro: ${fr.masterTf} · Gatillo: ${fr.trigTf} · Vol: ${fr.volTf} · RSI: ${fr.rsi1Tf}/${fr.rsi2Tf}`);
+        setTxt('tocke-d1-title', `0. FILTRO MAESTRO (${fr.masterTf} · MACD${fr.supTf ? ' · Sup: ' + fr.supTf : ''})`);
+        setTxt('tocke-p1-title', `1. Gatillo MACD ${fr.trigTf} (35 pts)`);
+        setTxt('tocke-p2-title', `2. RSI ${fr.rsi1Tf}/${fr.rsi2Tf} (15 pts · flexible)`);
+        setTxt('tocke-p3-title', `3. Bitman Vol ${fr.volTf} (10 pts · flexible)`);
+        setTxt('tocke-plan-title', `🎯 Plan Exacto Backtest (ATR ${fr.trigTf} · BE incluido)`);
+      }
+
+      function calcAdxSeries(candles, len = 14) {
+        const n = candles.length;
+        const adx = new Array(n).fill(null);
+        if (n < len * 2 + 2) return adx;
+        const tr = new Array(n).fill(0), pdm = new Array(n).fill(0), mdm = new Array(n).fill(0);
+        for (let i = 1; i < n; i++) {
+          const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
+          tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+          const up = h - candles[i - 1].h, dn = candles[i - 1].l - l;
+          pdm[i] = (up > dn && up > 0) ? up : 0;
+          mdm[i] = (dn > up && dn > 0) ? dn : 0;
+        }
+        let sTr = 0, sPdm = 0, sMdm = 0;
+        for (let i = 1; i <= len; i++) { sTr += tr[i]; sPdm += pdm[i]; sMdm += mdm[i]; }
+        const dx = new Array(n).fill(null);
+        for (let i = len; i < n; i++) {
+          if (i > len) {
+            sTr = sTr - sTr / len + tr[i];
+            sPdm = sPdm - sPdm / len + pdm[i];
+            sMdm = sMdm - sMdm / len + mdm[i];
+          }
+          const pdi = sTr > 0 ? (100 * sPdm) / sTr : 0;
+          const mdi = sTr > 0 ? (100 * sMdm) / sTr : 0;
+          dx[i] = (pdi + mdi) > 0 ? (100 * Math.abs(pdi - mdi)) / (pdi + mdi) : 0;
+        }
+        let sumDx = 0;
+        for (let i = len; i < len * 2; i++) sumDx += (dx[i] || 0);
+        let prevAdx = sumDx / len;
+        adx[len * 2 - 1] = prevAdx;
+        for (let i = len * 2; i < n; i++) {
+          prevAdx = (prevAdx * (len - 1) + (dx[i] || 0)) / len;
+          adx[i] = prevAdx;
+        }
+        return adx;
+      }
+
+      function readTockeUiCfg() {
+        return {
+          fractalMode: document.getElementById('tocke-fractal-mode')?.value || 'swing',
+          useSup: document.getElementById('tocke-use-sup') ? !!document.getElementById('tocke-use-sup').checked : true,
+          years: parseInt(document.getElementById('tocke-bt-years')?.value, 10) || 2,
+          d1Mode: document.getElementById('tocke-bt-d1mode')?.value || 'cross',
+          dirFilter: document.getElementById('tocke-bt-dir')?.value || 'both',
+          minScore: parseInt(document.getElementById('tocke-bt-minscore')?.value, 10) || 65,
+          rsiMaxLong: parseFloat(document.getElementById('tocke-bt-rsilong')?.value) || 55,
+          slMult: parseFloat(document.getElementById('tocke-bt-sl')?.value) || 1.5,
+          tpMult: parseFloat(document.getElementById('tocke-bt-tp')?.value) || 3.0,
+          lev: parseFloat(document.getElementById('tocke-bt-lev')?.value) || 3,
+          useBe: !!document.getElementById('tocke-bt-be')?.checked,
+          beMult: parseFloat(document.getElementById('tocke-bt-bemult')?.value) || 1.0,
+          adxMin: parseFloat(document.getElementById('tocke-bt-adx')?.value) || 0
+        };
+      }
+
+      function applyTockeCfgToUi(cfg) {
+        if (!cfg) return;
+        const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
+        setV('tocke-fractal-mode', cfg.fractalMode || 'swing');
+        const supEl = document.getElementById('tocke-use-sup');
+        if (supEl && cfg.useSup != null) supEl.checked = !!cfg.useSup;
+        syncFractalLabels();
+        setV('tocke-bt-years', cfg.years);
+        setV('tocke-bt-d1mode', cfg.d1Mode);
+        setV('tocke-bt-dir', cfg.dirFilter);
+        setV('tocke-bt-minscore', cfg.minScore);
+        setV('tocke-bt-rsilong', cfg.rsiMaxLong);
+        setV('tocke-bt-sl', cfg.slMult);
+        setV('tocke-bt-tp', cfg.tpMult);
+        setV('tocke-bt-lev', cfg.lev);
+        const beEl = document.getElementById('tocke-bt-be');
+        if (beEl && cfg.useBe != null) beEl.checked = !!cfg.useBe;
+        setV('tocke-bt-bemult', cfg.beMult);
+        setV('tocke-bt-adx', cfg.adxMin);
+        updateLiveCfgBanner(cfg);
+      }
+
+      function getCurrentBtcPriceForBanner() {
+        try {
+          if (typeof getLiveBtcPrice === 'function') {
+            const p = getLiveBtcPrice();
+            if (p && isFinite(p) && p > 0) return p;
+          }
+        } catch (e) {}
+        try {
+          if (typeof state !== 'undefined' && state.watchlist) {
+            const w = state.watchlist.find((x) => x.symbol === 'BTCUSDT');
+            if (w && w.price && isFinite(w.price) && w.price > 0) return w.price;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function getCurrentTockeSideForBanner(cfg) {
+        const sidePill = document.getElementById('tocke-plan-side-pill');
+        const pillTxt = (sidePill && sidePill.textContent || '').trim().toUpperCase();
+        if (pillTxt.includes('LONG')) return 'LONG';
+        if (pillTxt.includes('SHORT')) return 'SHORT';
+        const dir = (cfg && cfg.dirFilter) ? String(cfg.dirFilter).toLowerCase() : 'both';
+        if (dir === 'long') return 'LONG';
+        if (dir === 'short') return 'SHORT';
+        const vTitle = (document.getElementById('tocke-verdict-title')?.textContent || '').toUpperCase();
+        if (vTitle.includes('SHORT')) return 'SHORT';
+        if (vTitle.includes('LONG')) return 'LONG';
+        return 'LONG/SHORT';
+      }
+
+      function updateLiveCfgBanner(cfg) {
+        const el = document.getElementById('tocke-live-cfg-lbl');
+        if (!el || !cfg) return;
+        const btcP = getCurrentBtcPriceForBanner();
+        const btcTxt = btcP ? ('BTC $' + (typeof formatPrice === 'function' ? formatPrice(btcP) : btcP.toFixed(2))) : 'BTC --';
+        const sideTxt = getCurrentTockeSideForBanner(cfg);
+        const adxLbl = (cfg.minAdx && cfg.minAdx > 0) ? `ADX≥${cfg.minAdx}` : 'ADX=OFF';
+        const beLbl = cfg.useBE ? `BE ${cfg.beMult}×` : 'BE=OFF';
+        el.textContent = `${btcTxt} · ${sideTxt} · Score≥${cfg.minScore} · ${adxLbl} · SL ${cfg.slMult}× · TP ${cfg.tpMult}× · ${beLbl}`;
+        try {
+          const shortBtc = btcP ? ('$' + Math.round(btcP).toLocaleString('en-US')) : '--';
+          document.title = `BTC ${shortBtc} ${sideTxt}`;
+        } catch (e) {}
+      }
+      function refreshTockeBannerNow() {
+        try {
+          const cfg = typeof readTockeUiCfg === 'function' ? readTockeUiCfg() : null;
+          if (cfg) updateLiveCfgBanner(cfg);
+        } catch (e) {}
+      }
+      setInterval(refreshTockeBannerNow, 2500);
+
+      function saveTockeLiveCfg(silent = false) {
+        const cfg = readTockeUiCfg();
+        try { localStorage.setItem(TOCKE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        updateLiveCfgBanner(cfg);
+        if (!silent) showToast('Configuración del Backtest sincronizada con tu Directo ✓', 'ok');
+        return cfg;
+      }
+
+      try {
+        const savedTockeCfg = JSON.parse(localStorage.getItem(TOCKE_CFG_KEY) || 'null');
+        if (savedTockeCfg) applyTockeCfgToUi(savedTockeCfg);
+      } catch (e) {}
+
+            function calcBitmanVolSeries(candles, bbLen = 20, rankLen = 100, smooth = 3) {
+        const closes = candles.map((c) => c.c);
+        const n = closes.length;
+        const bbw = new Array(n).fill(null);
+        for (let i = bbLen - 1; i < n; i++) {
+          let sum = 0;
+          for (let j = i - bbLen + 1; j <= i; j++) sum += closes[j];
+          const mid = sum / bbLen;
+          let varSum = 0;
+          for (let j = i - bbLen + 1; j <= i; j++) varSum += (closes[j] - mid) ** 2;
+          const sd = Math.sqrt(varSum / bbLen);
+          bbw[i] = mid > 0 ? ((4 * sd) / mid) * 100 : 0;
+        }
+        const raw = new Array(n).fill(null);
+        for (let i = bbLen - 1; i < n; i++) {
+          const from = Math.max(bbLen - 1, i - rankLen + 1);
+          let lo = Infinity, hi = -Infinity;
+          for (let j = from; j <= i; j++) {
+            if (bbw[j] != null) { if (bbw[j] < lo) lo = bbw[j]; if (bbw[j] > hi) hi = bbw[j]; }
+          }
+          const rng = hi - lo;
+          raw[i] = rng > 0 ? ((bbw[i] - lo) / rng) * 100 : 50;
+        }
+        return calcEMA(raw, smooth);
+      }
+
+      async function fetchBinancePaginated(symbol, tf, targetBars) {
+        let all = [];
+        let endTime = null;
+        const maxCalls = Math.ceil(targetBars / 1000) + 1;
+        for (let step = 0; step < maxCalls && all.length < targetBars; step++) {
+          const chunk = await fetchBinanceKlines(symbol, tf, 1000, endTime);
+          if (!chunk || !chunk.length) break;
+          if (all.length) {
+            const firstT = all[0].t;
+            const filtered = chunk.filter((c) => c.t < firstT);
+            if (!filtered.length) break;
+            all = filtered.concat(all);
+          } else {
+            all = chunk;
+          }
+          endTime = all[0].t - 1;
+          if (chunk.length < 1000) break;
+        }
+        return all;
+      }
+
+      // Evaluador 1D reutilizable (tanto en vivo como en cualquier barra i del backtest)
+      function evalDailyAt(hist, i, d1Mode = 'cross') {
+        if (i < 15 || hist[i] == null || hist[i - 1] == null || hist[i - 2] == null) {
+          return { gateOpen: false, dir: 'neutral', score: 0, dot: 'gray', badge: 'SIN DATOS', detail: 'Velas 1D insuficientes.' };
+        }
+        const h0 = hist[i], h1 = hist[i - 1], h2 = hist[i - 2];
+        let maxAbs = 0;
+        for (let k = Math.max(0, i - 14); k <= i; k++) if (hist[k] != null) maxAbs = Math.max(maxAbs, Math.abs(hist[k]));
+        const nearZero = maxAbs > 0 ? (Math.abs(h0) <= maxAbs * 0.38) : false;
+
+        let recentCross = null, barsAgo = null;
+        for (let k = i; k >= Math.max(1, i - 5); k--) {
+          if (hist[k] != null && hist[k - 1] != null) {
+            if (hist[k] > 0 && hist[k - 1] <= 0) { recentCross = 'long'; barsAgo = i - k; break; }
+            if (hist[k] < 0 && hist[k - 1] >= 0) { recentCross = 'short'; barsAgo = i - k; break; }
+          }
+        }
+
+        if (recentCross === 'long' && h0 > 0) {
+          return { gateOpen: true, dir: 'long', score: 40, dot: 'green', badge: '🟢 BOLA VERDE 1D', detail: `Cruce alcista en Diario hace ${barsAgo === 0 ? 'hoy' : barsAgo + 'd'} (Hist: ${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Habilita LONG.` };
+        }
+        if (recentCross === 'short' && h0 < 0) {
+          return { gateOpen: true, dir: 'short', score: 40, dot: 'red', badge: '🔴 BOLA ROJA 1D', detail: `Cruce bajista en Diario hace ${barsAgo === 0 ? 'hoy' : barsAgo + 'd'} (Hist: ${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Habilita SHORT.` };
+        }
+        if (h0 <= 0 && h0 > h1 && h1 > h2 && nearZero) {
+          return { gateOpen: true, dir: 'long', score: 34, dot: 'green', badge: '🟢 VA A CRUZAR ALZA', detail: `Diario a punto de dar Bola Verde (${fmtNum(h2, 2)} → ${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Habilita LONG.` };
+        }
+        if (h0 >= 0 && h0 < h1 && h1 < h2 && nearZero) {
+          return { gateOpen: true, dir: 'short', score: 34, dot: 'red', badge: '🔴 VA A CRUZAR BAJA', detail: `Diario a punto de dar Bola Roja (${fmtNum(h2, 2)} → ${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Habilita SHORT.` };
+        }
+        if (d1Mode === 'trend') {
+          if (h0 > 0 && h0 >= h1) return { gateOpen: true, dir: 'long', score: 28, dot: 'green', badge: '🟢 TENDENCIA 1D+', detail: `Diario en tendencia alcista activa (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}).` };
+          if (h0 < 0 && h0 <= h1) return { gateOpen: true, dir: 'short', score: 28, dot: 'red', badge: '🔴 TENDENCIA 1D-', detail: `Diario en tendencia bajista activa (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}).` };
+        }
+        return { gateOpen: false, dir: h0 >= 0 ? 'long' : 'short', score: 0, dot: 'gray', badge: '⚪ SIN CRUCE 1D', detail: `Diario sin Bola Verde/Roja ni cruce inminente (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}).` };
+      }
+
+      // Evaluador 4h reutilizable (Gatillo principal: 35 pts)
+      function eval4hAt(hist, i, masterDir) {
+        if (i < 5 || hist[i] == null || hist[i - 1] == null || hist[i - 2] == null) {
+          return { ready: false, score: 0, badge: 'SIN DATOS', detail: 'Velas 4h insuficientes.' };
+        }
+        const h0 = hist[i], h1 = hist[i - 1], h2 = hist[i - 2];
+        if (masterDir === 'long') {
+          if (h0 > 0 && h1 <= 0) {
+            return { ready: true, score: 35, badge: 'LONG ✓ ROJO→VERDE', detail: `4h gira de ROJO a VERDE (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Gatillo exacto.` };
+          }
+          if (h0 > 0 && h0 > h1 && h1 < h2) {
+            return { ready: true, score: 32, badge: 'LONG ✓ RE-GIRO', detail: `4h termina retroceso y re-gira al alza (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}).` };
+          }
+          if (h0 > 0 && h0 >= h1) {
+            return { ready: false, score: 15, badge: 'EN CURSO (ESPERAR)', detail: `4h ya lleva velas en verde (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}); espera a que salga roja y gire a verde.` };
+          }
+          if (h0 > 0 && h0 < h1) {
+            return { ready: false, score: 12, badge: 'RETROCESO 4h', detail: `4h perdiendo fuerza; espera a que gire de nuevo al alza.` };
+          }
+          return { ready: false, score: 10, badge: 'ROJO · ESPERAR VERDE', detail: `4h en rojo (${fmtNum(h0, 2)}); espera a que la siguiente vela gire a verde para LONG.` };
+        } else {
+          if (h0 < 0 && h1 >= 0) {
+            return { ready: true, score: 35, badge: 'SHORT ✓ VERDE→ROJO', detail: `4h gira de VERDE a ROJO (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}). Gatillo exacto.` };
+          }
+          if (h0 < 0 && h0 < h1 && h1 > h2) {
+            return { ready: true, score: 32, badge: 'SHORT ✓ RE-GIRO', detail: `4h termina rebote y re-gira a la baja (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}).` };
+          }
+          if (h0 < 0 && h0 <= h1) {
+            return { ready: false, score: 15, badge: 'EN CURSO (ESPERAR)', detail: `4h ya lleva velas en rojo (${fmtNum(h1, 2)} → ${fmtNum(h0, 2)}); espera a que salga verde y gire a rojo.` };
+          }
+          if (h0 < 0 && h0 > h1) {
+            return { ready: false, score: 12, badge: 'REBOTE 4h', detail: `4h rebotando al alza; espera a que gire de nuevo a rojo.` };
+          }
+          return { ready: false, score: 10, badge: 'VERDE · ESPERAR ROJA', detail: `4h en verde (${fmtNum(h0, 2)}); espera a que la siguiente vela gire a rojo para SHORT.` };
+        }
+      }
+
+      // Evaluadores suaves (flexibles) de RSI (15 pts) y Bitman (10 pts)
+      function evalRsiSoft(rsiVal, dir, maxLong = 55) {
+        if (rsiVal == null || !isFinite(rsiVal)) return { score: 8, badge: 'NEUTRAL', detail: 'RSI sin dato.' };
+        const minShort = 100 - maxLong;
+        if (dir === 'long') {
+          if (rsiVal <= 42) return { score: 15, badge: 'ÓPTIMO ✓', detail: `RSI en ${fmtNum(rsiVal)} (zona fresca de compra).` };
+          if (rsiVal <= maxLong) return { score: 11, badge: 'OK ✓', detail: `RSI en ${fmtNum(rsiVal)} (dentro del margen flexible ≤${maxLong}).` };
+          if (rsiVal <= 68) return { score: 6, badge: 'ACEPTABLE', detail: `RSI en ${fmtNum(rsiVal)} (algo alto, pero no bloquea al MACD).` };
+          return { score: 0, badge: 'SOBRECOMPRADO', detail: `RSI muy alto (${fmtNum(rsiVal)}); prudencia en entrada.` };
+        } else {
+          if (rsiVal >= 58) return { score: 15, badge: 'ÓPTIMO ✓', detail: `RSI en ${fmtNum(rsiVal)} (zona fresca de venta).` };
+          if (rsiVal >= minShort) return { score: 11, badge: 'OK ✓', detail: `RSI en ${fmtNum(rsiVal)} (dentro del margen flexible ≥${minShort}).` };
+          if (rsiVal >= 32) return { score: 6, badge: 'ACEPTABLE', detail: `RSI en ${fmtNum(rsiVal)} (algo bajo, pero no bloquea al MACD).` };
+          return { score: 0, badge: 'SOBREVENDIDO', detail: `RSI muy bajo (${fmtNum(rsiVal)}); prudencia en short.` };
+        }
+      }
+
+      function evalBitmanSoft(bv0, bv1) {
+        if (bv0 == null || !isFinite(bv0)) return { score: 5, badge: 'NEUTRAL', detail: 'Bitman sin dato.' };
+        const rising = (bv1 != null && bv0 > bv1);
+        if (bv0 <= 45 && rising) return { score: 10, badge: 'VIRANDO ✓', detail: `Bitman en ${fmtNum(bv0)}% girando al alza: expansión óptima.` };
+        if (bv0 <= 55) return { score: 8, badge: 'BUENO ✓', detail: `Bitman en ${fmtNum(bv0)}% (zona sana para arrancar).` };
+        if (bv0 <= 75) return { score: 5, badge: 'ACEPTABLE', detail: `Bitman en ${fmtNum(bv0)}% (movimiento en curso).` };
+        return { score: 2, badge: 'EXTENDIDO', detail: `Bitman alto (${fmtNum(bv0)}%); volatilidad ya extendida.` };
+      }
+
+      // 3. Escáner en Vivo (1D + 4h + 1h + 30m + 15m)
+      function applyInSilicoBonus(baseScore, dir, insSignal) {
+        const aligned = (dir === 'long' && insSignal === 'up') || (dir === 'short' && insSignal === 'down');
+        return {
+          score: Math.min(100, baseScore + (aligned ? 12 : 0)),
+          insBonus: aligned ? 12 : 0,
+          insTag: aligned ? (dir === 'long' ? 'InSilico ▲ +PLUS' : 'InSilico ▼ +PLUS') : null
+        };
+      }
+
+      function collectHigherTfInSilicoHighlights(tfSignals) {
+        return Object.entries(tfSignals || {})
+          .filter(([, sig]) => sig === 'up' || sig === 'down')
+          .map(([tf, sig]) => ({
+            tf,
+            dir: sig,
+            badge: `InSilico ${sig === 'up' ? '▲' : '▼'} · ${tf.toUpperCase()}`
+          }));
+      }
+
+      function computeSmartTockePlan(dir, spot, cTrig, atr, cfg) {
+        const recent = cTrig.slice(-36);
+        const swingHigh = recent.length ? Math.max(...recent.map((c) => c.h)) : spot;
+        const swingLow = recent.length ? Math.min(...recent.map((c) => c.l)) : spot;
+        const buf = Math.max(atr * 0.45, spot * 0.0015);
+
+        const capDist = Math.max(atr * 1.35, spot * 0.0085);
+        if (dir === 'short') {
+          const rawE1 = Math.max(spot * 1.0015, swingHigh * 0.9995);
+          const entry1 = Math.min(rawE1, spot + capDist * 0.55);
+          const entry2 = Math.min(entry1 * 1.0055, spot + capDist * 0.95);
+          const entry = (entry1 + entry2) / 2;
+          const slDist = Math.min(Math.max(atr * Math.min(cfg.slMult || 1.5, 1.35), spot * 0.006), spot * 0.018);
+          const sl = Math.max(entry2 + Math.min(buf * 0.35, spot * 0.002), entry + slDist);
+          const slTag = 'E2+ATR';
+          const tpDist = Math.min(Math.max(atr * Math.min(cfg.tpMult || 3.0, 2.0), (sl - entry) * 1.5), spot * 0.022);
+          const tp = Math.max(swingLow, entry1 - tpDist);
+          return { entry, entry1, entry2, sl, tp, slTag };
+        } else {
+          const rawE1 = Math.min(spot * 0.9985, swingLow * 1.0005);
+          const entry1 = Math.max(rawE1, spot - capDist * 0.55);
+          const entry2 = Math.max(entry1 * 0.9945, spot - capDist * 0.95);
+          const entry = (entry1 + entry2) / 2;
+          const slDist = Math.min(Math.max(atr * Math.min(cfg.slMult || 1.5, 1.35), spot * 0.006), spot * 0.018);
+          const sl = Math.min(entry2 - Math.min(buf * 0.35, spot * 0.002), entry - slDist);
+          const slTag = 'E2+ATR';
+          const tpDist = Math.min(Math.max(atr * Math.min(cfg.tpMult || 3.0, 2.0), (entry - sl) * 1.5), spot * 0.022);
+          const tp = Math.min(swingHigh, entry1 + tpDist);
+          return { entry, entry1, entry2, sl, tp, slTag };
+        }
+      }
+
+      async function runTockeLive() {
+        const sym = state.symbol || 'BTCUSDT';
+        document.getElementById('tocke-sym-badge').textContent = sym;
+        document.getElementById('tocke-verdict-title').textContent = 'Escaneando 1D · 4h · 1h · 30m · 15m...';
+        document.getElementById('tocke-verdict-sub').textContent = 'Verificando Filtro Maestro Diario (Bola Verde/Roja)';
+        document.getElementById('tocke-score-pill').textContent = '...';
+
+        if (state.market !== 'crypto') {
+          document.getElementById('tocke-verdict-title').textContent = 'Solo disponible en Cripto (Binance)';
+          document.getElementById('tocke-verdict-sub').textContent = 'Selecciona un par cripto (ej. BTCUSDT, ETHUSDT, SOLUSDT).';
+          return;
+        }
+        try {
+          const cfg = readTockeUiCfg();
+          const fr = getTockeFractal(cfg.fractalMode);
+          syncFractalLabels();
+          updateLiveCfgBanner(cfg);
+
+          const reqs = [
+            fetchBinanceKlines(sym, fr.masterTf, 120),
+            fetchBinanceKlines(sym, fr.trigTf, 120),
+            fetchBinanceKlines(sym, fr.volTf, 160),
+            fetchBinanceKlines(sym, fr.rsi2Tf, 100),
+            fetchBinanceKlines(sym, fr.rsi1Tf, 100)
+          ];
+          if (fr.supTf && cfg.useSup) reqs.push(fetchBinanceKlines(sym, fr.supTf, 120));
+          const resArr = await Promise.all(reqs);
+          const [c1d, c4h, c1h, c30m, c15m] = resArr;
+          const cSup = (fr.supTf && cfg.useSup) ? resArr[5] : null;
+          const spot = c15m[c15m.length - 1].c;
+          document.getElementById('tocke-spot-lbl').textContent = 'Spot: $' + formatPrice(spot);
+
+          const m1d = computeMacdHist(c1d);
+          let d1 = evalDailyAt(m1d.hist, Math.max(0, m1d.hist.length - 2), cfg.d1Mode);
+          // En Swing (1D->4h), si desactivas "Habilitar Filtro Diario (1D)", se libera la puerta 1D y manda 4h
+          if (!fr.supTf && !cfg.useSup) {
+            const mTrigPre = computeMacdHist(c4h);
+            const hT = mTrigPre.hist[mTrigPre.hist.length - 1] || 0;
+            d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, dot: hT >= 0 ? 'green' : 'red', badge: '🔓 1D DESACTIVADO', detail: 'Filtro Diario deshabilitado manualmente: opera señal directa de 4h.' };
+          }
+          // En Intradía (4h->1h) o Daytrading (1h->15m), si "Manda Superior" está activo, la temporalidad superior manda
+          if (cSup && d1.gateOpen) {
+            const mSup = computeMacdHist(cSup);
+            const sh = mSup.hist;
+            const sLen = sh.length;
+            const supH0 = sLen > 0 ? sh[sLen - 1] : null;
+            const supH1 = sLen > 1 ? sh[sLen - 2] : null;
+            const supH2 = sLen > 2 ? sh[sLen - 3] : null;
+            let supMaxAbs = 0;
+            for (let k = Math.max(0, sLen - 16); k < sLen; k++) {
+              if (sh[k] != null) supMaxAbs = Math.max(supMaxAbs, Math.abs(sh[k]));
+            }
+            const supNearZero = supMaxAbs > 0 && supH0 != null ? (Math.abs(supH0) <= supMaxAbs * 0.55) : false;
+            const supApproachingLong = (d1.dir === 'long') && supH0 != null && supH1 != null &&
+              ((supH0 <= 0 && supH0 > supH1) || (supH0 > 0 && supH1 <= 0) || (supH1 != null && supH2 != null && supH0 <= 0 && supH0 >= supH1 && supH1 > supH2 && supNearZero));
+            const supApproachingShort = (d1.dir === 'short') && supH0 != null && supH1 != null &&
+              ((supH0 >= 0 && supH0 < supH1) || (supH0 < 0 && supH1 >= 0) || (supH1 != null && supH2 != null && supH0 >= 0 && supH0 <= supH1 && supH1 < supH2 && supNearZero));
+            const supApproaching = supApproachingLong || supApproachingShort;
+
+            const supRefH = (supH1 != null) ? supH1 : supH0;
+            const supDir = (supRefH != null && supRefH >= 0) ? 'long' : 'short';
+            if (supDir !== d1.dir) {
+              if (supApproaching) {
+                const crossed = (d1.dir === 'long' && supH0 > 0) || (d1.dir === 'short' && supH0 < 0);
+                const partialScore = crossed ? Math.round(d1.score * 0.85) : Math.round(d1.score * 0.65);
+                d1 = Object.assign({}, d1, {
+                  gateOpen: true,
+                  approachingSup: true,
+                  score: partialScore,
+                  badge: `⏳ A PUNTO DE CRUZAR ${fr.supTf}`,
+                  detail: `[⏳ ${fr.supTf} girando a ${d1.dir.toUpperCase()} (${fmtNum(supH1, 2)} → ${fmtNum(supH0, 2)}); con precaución] ` + d1.detail
+                });
+              } else {
+                d1 = Object.assign({}, d1, {
+                  gateOpen: false,
+                  badge: `⛔ CONTRA ${fr.supTf}`,
+                  detail: `La temporalidad superior (${fr.supTf}) está en ${supDir.toUpperCase()} y bloquea este ${d1.dir.toUpperCase()} en ${fr.masterTf}.`
+                });
+              }
+            } else {
+              d1 = Object.assign({}, d1, { detail: `[✓ ${fr.supTf} a favor] ` + d1.detail });
+            }
+          }
+
+          const m4h = computeMacdHist(c4h);
+          const p1 = eval4hAt(m4h.hist, m4h.hist.length - 1, d1.dir);
+          const adx4hArr = calcAdxSeries(c4h, 14);
+          const adx4hVal = adx4hArr[adx4hArr.length - 1];
+          const adxPass = (cfg.adxMin <= 0) || (adx4hVal != null && adx4hVal >= cfg.adxMin);
+          const adxPill = document.getElementById('tocke-live-adx-pill');
+          if (adxPill) {
+            adxPill.textContent = `ADX ${fr.trigTf}: ${fmtNum(adx4hVal)} ${adxPass ? '✓' : '✕ (<' + cfg.adxMin + ')'}`;
+            adxPill.className = `px-2 py-0.5 rounded border font-bold ${adxPass ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}`;
+          }
+          const rsiMaxLong = cfg.rsiMaxLong;
+
+
+          function detectRecentRsiDiv(candles, dir, lookback = 18) {
+            if (!Array.isArray(candles) || candles.length < 18) return null;
+            const closes = candles.map((c) => c.c);
+            const rsi = calcRSI(closes, 14);
+            const n = candles.length;
+            const start = Math.max(10, n - lookback);
+            if (dir === 'short') {
+              let best = null;
+              for (let i = start; i < n; i++) {
+                if (rsi[i] == null || rsi[i] < 52) continue;
+                for (let j = Math.max(5, i - 16); j < i - 2; j++) {
+                  if (rsi[j] == null) continue;
+                  const pHi = candles[i].h > candles[j].h * 1.0005;
+                  const rLo = rsi[i] < rsi[j] - 1.5;
+                  if (pHi && rLo) {
+                    const age = (n - 1) - i;
+                    best = { type: 'bear', age, pDiff: ((candles[i].h - candles[j].h) / candles[j].h) * 100, rDiff: rsi[i] - rsi[j] };
+                  }
+                }
+              }
+              return best;
+            } else {
+              let best = null;
+              for (let i = start; i < n; i++) {
+                if (rsi[i] == null || rsi[i] > 48) continue;
+                for (let j = Math.max(5, i - 16); j < i - 2; j++) {
+                  if (rsi[j] == null) continue;
+                  const pLo = candles[i].l < candles[j].l * 0.9995;
+                  const rHi = rsi[i] > rsi[j] + 1.5;
+                  if (pLo && rHi) {
+                    const age = (n - 1) - i;
+                    best = { type: 'bull', age, pDiff: ((candles[i].l - candles[j].l) / candles[j].l) * 100, rDiff: rsi[i] - rsi[j] };
+                  }
+                }
+              }
+              return best;
+            }
+          }
+
+          const r15 = calcRSI(c15m.map((c) => c.c), 14).slice(-1)[0];
+          const r30 = calcRSI(c30m.map((c) => c.c), 14).slice(-1)[0];
+          const rsiRef = (r15 != null && r30 != null) ? (r15 + r30) / 2 : (r15 ?? r30);
+          const p2Base = evalRsiSoft(rsiRef, d1.dir, rsiMaxLong);
+          const div15 = detectRecentRsiDiv(c15m, d1.dir, 18);
+          let p2 = p2Base;
+          if (div15) {
+            const fresh = div15.age <= 4;
+            const bonus = fresh ? 6 : 3;
+            const divTag = div15.type === 'bear' ? 'DIV RSI 15m ▼' : 'DIV RSI 15m ▲';
+            p2 = Object.assign({}, p2Base, {
+              score: Math.min(21, (p2Base.score || 0) + bonus),
+              badge: `${p2Base.badge} · ${divTag}`,
+              detail: `${p2Base.detail} [⚡ ${divTag} hace ${div15.age}v: RSI ${div15.rDiff >= 0 ? '+' : ''}${div15.rDiff.toFixed(1)} pts → +${bonus} pts]`
+            });
+          }
+
+          const bv1h = calcBitmanVolSeries(c1h, 20, 100, 3);
+          const p3 = evalBitmanSoft(bv1h[bv1h.length - 1], bv1h[bv1h.length - 2]);
+
+          // Render 1D
+          document.getElementById('tocke-d1-dot').className = d1.dot === 'green'
+            ? 'w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0'
+            : d1.dot === 'red' ? 'w-4 h-4 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] shrink-0' : 'w-4 h-4 rounded-full bg-slate-500 shrink-0';
+          document.getElementById('tocke-d1-badge').textContent = d1.badge;
+          document.getElementById('tocke-d1-detail').textContent = d1.detail;
+          const d1Gate = document.getElementById('tocke-d1-gate');
+          const sideLabel = d1.dir === 'long' ? 'LONG' : 'SHORT';
+          const sideEmoji = d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT';
+          d1Gate.textContent = d1.gateOpen ? `PUERTA ABIERTA · ${sideLabel}` : `BLOQUEADO (${fr.supTf && cfg.useSup ? 'ESPERAR ' + fr.supTf : 'ESPERAR ' + fr.masterTf})`;
+          d1Gate.className = `font-mono text-[10px] font-bold px-2 py-1 rounded-lg shrink-0 ${d1.gateOpen ? (d1.dir === 'long' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-red-500/20 text-red-300 border border-red-500/40') : 'bg-red-500/15 text-red-300 border border-red-500/35'}`;
+
+          // Render 3 pilares con temporalidades fractales reales
+          document.getElementById('tocke-p1-badge').textContent = p1.badge;
+          document.getElementById('tocke-p1-detail').textContent = (p1.detail || '').replace(/\b4h\b/g, fr.trigTf);
+          document.getElementById('tocke-p2-badge').textContent = p2.badge;
+          document.getElementById('tocke-p2-detail').textContent = `${fr.rsi1Tf}: ${fmtNum(r15)} · ${fr.rsi2Tf}: ${fmtNum(r30)}. ${p2.detail}`;
+          document.getElementById('tocke-p3-badge').textContent = p3.badge;
+          document.getElementById('tocke-p3-detail').textContent = p3.detail;
+
+          const totalScore = d1.gateOpen ? Math.min(100, d1.score + p1.score + p2.score + p3.score) : Math.min(35, Math.round((p1.score + p2.score + p3.score) * 0.5));
+          const vCard = document.getElementById('tocke-verdict-card');
+          const vTitle = document.getElementById('tocke-verdict-title');
+          const vSub = document.getElementById('tocke-verdict-sub');
+          document.getElementById('tocke-score-pill').textContent = `${totalScore} / 100`;
+
+          const dirAllowed = (cfg.dirFilter === 'both') || (cfg.dirFilter === d1.dir);
+          if (!d1.gateOpen) {
+            const blockedBySup = fr.supTf && cfg.useSup && String(d1.badge || '').includes('CONTRA');
+            vCard.className = 'rounded-xl p-3.5 border border-red-500/60 bg-red-500/10 flex flex-wrap items-center justify-between gap-3';
+            vTitle.textContent = blockedBySup
+              ? `⛔ ${sideEmoji} BLOQUEADO — ${fr.supTf} ESTÁ EN CONTRA`
+              : `⛔ ESPERAR (${sideEmoji}) — ${fr.masterTf} SIN SEÑAL`;
+            vTitle.className = 'text-base sm:text-lg font-extrabold text-red-300 mt-0.5';
+            vSub.textContent = blockedBySup
+              ? `${fr.masterTf}→${fr.trigTf} marca ${sideLabel}, pero ${fr.supTf} manda en contra. Desmarca "👑 Manda ${fr.supTf}" si quieres operarlo libre.`
+              : `Según tu Backtest (${fr.masterTf}=${cfg.d1Mode}), no toca entrar todavía.`;
+          } else if (!dirAllowed) {
+            vCard.className = 'rounded-xl p-3.5 border border-red-500/60 bg-red-500/10 flex flex-wrap items-center justify-between gap-3';
+            vTitle.textContent = `⛔ ${sideEmoji} BLOQUEADO POR FILTRO (${cfg.dirFilter.toUpperCase()})`;
+            vTitle.className = 'text-base sm:text-lg font-extrabold text-red-300 mt-0.5';
+            vSub.textContent = `${fr.masterTf} marca ${sideLabel}, pero tienes el sistema configurado en Solo ${cfg.dirFilter.toUpperCase()}.`;
+          } else if (!adxPass) {
+            vCard.className = 'rounded-xl p-3.5 border border-orange-500/60 bg-orange-500/10 flex flex-wrap items-center justify-between gap-3';
+            vTitle.textContent = `⛔ ${sideEmoji} BLOQUEADO POR ADX ${fr.trigTf} (${fmtNum(adx4hVal)} < ${cfg.adxMin})`;
+            vTitle.className = 'text-base sm:text-lg font-extrabold text-orange-300 mt-0.5';
+            vSub.textContent = `Mercado lateral sin fuerza suficiente en ${fr.trigTf}. Espera a que ADX supere ${cfg.adxMin}.`;
+          } else if (totalScore >= cfg.minScore && p1.ready) {
+            vCard.className = 'rounded-xl p-3.5 border border-emerald-500/60 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3';
+            vTitle.textContent = `✅ ENTRAR AHORA EN ${sideEmoji}`;
+            vTitle.className = 'text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5';
+            vSub.textContent = `Cumple 100% tus reglas (${fr.label}): ${fr.masterTf}=${cfg.d1Mode}, Gatillo ${fr.trigTf}, Score ${totalScore}≥${cfg.minScore} y ADX ${fr.trigTf} ${fmtNum(adx4hVal)}.`;
+          } else {
+            vCard.className = 'rounded-xl p-3.5 border border-amber-500/60 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3';
+            vTitle.textContent = `⏳ ${sideEmoji} EN PREPARACIÓN (ESPERAR CIERRE ${fr.trigTf})`;
+            vTitle.className = 'text-base sm:text-lg font-extrabold text-amber-300 mt-0.5';
+            vSub.textContent = !p1.ready ? `${fr.masterTf} abierto en ${sideLabel}; espera a que el MACD ${fr.trigTf} haga el giro de gatillo.` : `Score actual ${totalScore} < mínimo ${cfg.minScore} de tu Backtest.`;
+          }
+
+          const atr4hArr = calcATR(c4h, 14);
+          const atr = (atr4hArr && atr4hArr[atr4hArr.length - 1]) || (spot * 0.018);
+          const smartPlan = computeSmartTockePlan(d1.dir, spot, c4h, atr, cfg);
+          const sl = smartPlan.sl;
+          const tp = smartPlan.tp;
+          lastTockePlan = {
+            side: d1.dir,
+            entry: smartPlan.entry,
+            entry1: smartPlan.entry1,
+            entry2: smartPlan.entry2,
+            sl,
+            tp,
+            gateOpen: d1.gateOpen,
+            slTag: smartPlan.slTag
+          };
+          const sidePill = document.getElementById('tocke-plan-side-pill');
+          if (sidePill) {
+            sidePill.textContent = sideEmoji;
+            sidePill.className = d1.dir === 'long'
+              ? 'font-mono text-[11px] font-black px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
+              : 'font-mono text-[11px] font-black px-2 py-0.5 rounded bg-red-500/20 border border-red-400/50 text-red-300';
+          }
+          document.getElementById('tocke-entry').textContent = '$' + formatPrice(lastTockePlan.entry1);
+          const e2El = document.getElementById('tocke-entry2');
+          if (e2El) e2El.textContent = '$' + formatPrice(lastTockePlan.entry2);
+          document.getElementById('tocke-sl').textContent = '$' + formatPrice(sl) + ' (' + smartPlan.slTag + ')';
+          document.getElementById('tocke-tp').textContent = '$' + formatPrice(tp);
+        } catch (err) {
+          document.getElementById('tocke-verdict-title').textContent = 'Error al escanear ' + sym;
+          document.getElementById('tocke-verdict-sub').textContent = err.message || 'Sin respuesta de Binance';
+        }
+      }
+
+      // 4. Motor de Backtest 2 Años (1D + 4h reales de Binance)
+      function drawTockeEquityCurve(eqPoints) {
+        const canvas = document.getElementById('tocke-bt-equity-canvas');
+        if (!canvas || !eqPoints.length) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = '#090c12'; ctx.fillRect(0, 0, w, h);
+        const padL = 52, padR = 12, padT = 10, padB = 18;
+        const pw = Math.max(40, w - padL - padR), ph = Math.max(30, h - padT - padB);
+        let mn = Math.min(10000, ...eqPoints), mx = Math.max(10000, ...eqPoints);
+        if (mx === mn) { mx += 500; mn -= 500; }
+        const yOf = (v) => padT + ph - ((v - mn) / (mx - mn)) * ph;
+        const xOf = (i) => padL + (eqPoints.length > 1 ? (i / (eqPoints.length - 1)) * pw : pw / 2);
+
+        // Línea base 10,000
+        const yBase = yOf(10000);
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(padL + pw, yBase); ctx.stroke(); ctx.restore();
+
+        // Curva
+        const lastEq = eqPoints[eqPoints.length - 1];
+        const col = lastEq >= 10000 ? '#10b981' : '#ef4444';
+        ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath();
+        eqPoints.forEach((v, i) => { const x = xOf(i), y = yOf(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        ctx.fillStyle = '#787b86'; ctx.font = '9px JetBrains Mono, monospace';
+        ctx.fillText('$' + Math.round(mx).toLocaleString(), 4, padT + 8);
+        ctx.fillText('$10k', 4, yBase + 3);
+        ctx.fillText('$' + Math.round(mn).toLocaleString(), 4, padT + ph);
+      }
+
+      async function runTockeBacktest2Y() {
+        const sym = state.symbol || 'BTCUSDT';
+        const statusEl = document.getElementById('tocke-bt-status');
+        if (state.market !== 'crypto') {
+          statusEl.textContent = 'El Backtest 2 Años solo está disponible para pares Cripto de Binance.';
+          return;
+        }
+        const years = parseInt(document.getElementById('tocke-bt-years').value, 10) || 2;
+        const d1Mode = document.getElementById('tocke-bt-d1mode').value;
+        const dirFilter = document.getElementById('tocke-bt-dir').value;
+        const minScore = parseInt(document.getElementById('tocke-bt-minscore').value, 10) || 65;
+        const rsiMaxLong = parseFloat(document.getElementById('tocke-bt-rsilong').value) || 55;
+        const slMult = parseFloat(document.getElementById('tocke-bt-sl').value) || 1.5;
+        const tpMult = parseFloat(document.getElementById('tocke-bt-tp').value) || 3.0;
+        const lev = parseFloat(document.getElementById('tocke-bt-lev').value) || 3;
+        const useBe = !!document.getElementById('tocke-bt-be')?.checked;
+        const beMult = parseFloat(document.getElementById('tocke-bt-bemult')?.value) || 1.0;
+        const adxMin = parseFloat(document.getElementById('tocke-bt-adx')?.value) || 0;
+        const feePct = 0.08;
+
+        const cfgAll = readTockeUiCfg();
+        const fr = getTockeFractal(cfgAll.fractalMode);
+        const useSup = cfgAll.useSup;
+        statusEl.textContent = `Descargando velas reales ${fr.masterTf} y ${fr.trigTf}${fr.supTf && useSup ? ' (+ Sup ' + fr.supTf + ')' : ''} de Binance para ${sym}...`;
+        try {
+          const needTrig = Math.min(fr.maxBtBars, years * 365 * Math.round(86400000 / fr.trigMs) + 120);
+          const needMaster = Math.min(2000, Math.ceil(needTrig * (fr.trigMs / fr.masterMs)) + 80);
+          const reqs = [
+            fetchBinancePaginated(sym, fr.masterTf, needMaster),
+            fetchBinancePaginated(sym, fr.trigTf, needTrig)
+          ];
+          if (fr.supTf && useSup) reqs.push(fetchBinancePaginated(sym, fr.supTf, Math.min(1200, Math.ceil(needTrig * (fr.trigMs / fr.supMs)) + 60)));
+          const resArr = await Promise.all(reqs);
+          const [c1d, c4h] = resArr;
+          const cSup = (fr.supTf && useSup) ? resArr[2] : null;
+          const mSupHist = cSup ? computeMacdHist(cSup).hist : null;
+          if (c1d.length < 40 || c4h.length < 100) throw new Error('Histórico insuficiente en Binance.');
+
+          const m1d = computeMacdHist(c1d);
+          const m4h = computeMacdHist(c4h);
+          const rsi4h = calcRSI(c4h.map((c) => c.c), 14);
+          const bv4h = calcBitmanVolSeries(c4h, 20, 100, 3);
+          const atr4h = calcATR(c4h, 14);
+          const adx4h = calcAdxSeries(c4h, 14);
+
+          const startTime = Math.max(c4h[60].t, c4h[c4h.length - 1].t - years * 365 * 86400000);
+          let dIdx = 0, sIdx = 0;
+          let equity = 10000, peakEq = 10000, maxDd = 0;
+          const eqCurve = [10000];
+          let pos = null;
+          const trades = [];
+
+          for (let i = 60; i < c4h.length; i++) {
+            const bar = c4h[i];
+            if (bar.t < startTime) continue;
+            while (dIdx + 1 < c1d.length && (c1d[dIdx + 1].t + fr.masterMs) <= (bar.t + fr.trigMs)) dIdx++;
+            if (cSup) { while (sIdx + 1 < cSup.length && (cSup[sIdx + 1].t + fr.supMs) <= (bar.t + fr.trigMs)) sIdx++; }
+
+            // 1. Gestionar posición abierta (primero SL/TP actual; luego activar BE para velas siguientes)
+            if (pos) {
+              let exitP = null, reason = null;
+              if (pos.side === 'long') {
+                if (bar.l <= pos.sl) { exitP = pos.sl; reason = pos.beActive ? 'BE' : 'SL'; }
+                else if (bar.h >= pos.tp) { exitP = pos.tp; reason = 'TP'; }
+              } else {
+                if (bar.h >= pos.sl) { exitP = pos.sl; reason = pos.beActive ? 'BE' : 'SL'; }
+                else if (bar.l <= pos.tp) { exitP = pos.tp; reason = 'TP'; }
+              }
+              if (exitP == null && useBe && !pos.beActive) {
+                if (pos.side === 'long' && bar.h >= pos.beTrigger) {
+                  pos.sl = Math.max(pos.sl, pos.entryPrice * 1.0008);
+                  pos.beActive = true;
+                } else if (pos.side === 'short' && bar.l <= pos.beTrigger) {
+                  pos.sl = Math.min(pos.sl, pos.entryPrice * 0.9992);
+                  pos.beActive = true;
+                }
+              }
+              if (exitP != null) {
+                const rawRet = pos.side === 'long' ? ((exitP - pos.entryPrice) / pos.entryPrice) * 100 : ((pos.entryPrice - exitP) / pos.entryPrice) * 100;
+                const netPct = Math.max(-95, rawRet * lev - feePct * lev);
+                const pnlUsd = equity * (netPct / 100);
+                equity = Math.max(100, equity + pnlUsd);
+                if (equity > peakEq) peakEq = equity;
+                const dd = ((peakEq - equity) / peakEq) * 100;
+                if (dd > maxDd) maxDd = dd;
+                eqCurve.push(equity);
+                trades.push({
+                  side: pos.side, score: pos.score, entryTime: pos.entryTime, entryPrice: pos.entryPrice,
+                  exitTime: bar.t, exitPrice: exitP, reason, pnlPct: netPct, pnlUsd, equityAfter: equity
+                });
+                pos = null;
+              }
+            }
+
+            // 2. Evaluar nueva entrada si no hay posición abierta
+            if (!pos && i < c4h.length - 1) {
+              let d1 = evalDailyAt(m1d.hist, dIdx, d1Mode);
+              if (!fr.supTf && !useSup) {
+                const hT = m4h.hist[i] || 0;
+                d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35 };
+              }
+              if (!d1.gateOpen) continue;
+              if (mSupHist) {
+                const sH = mSupHist[sIdx];
+                const supDir = (sH != null && sH >= 0) ? 'long' : 'short';
+                if (supDir !== d1.dir) continue;
+              }
+              if (dirFilter === 'long' && d1.dir !== 'long') continue;
+              if (dirFilter === 'short' && d1.dir !== 'short') continue;
+
+              if (adxMin > 0 && (adx4h[i] == null || adx4h[i] < adxMin)) continue;
+              const p1 = eval4hAt(m4h.hist, i, d1.dir);
+              if (!p1.ready) continue;
+
+              const p2 = evalRsiSoft(rsi4h[i], d1.dir, rsiMaxLong);
+              const p3 = evalBitmanSoft(bv4h[i], bv4h[i - 1]);
+              const score = Math.min(100, d1.score + p1.score + p2.score + p3.score);
+
+              if (score >= minScore) {
+                const atr = atr4h[i] || (bar.c * 0.018);
+                const entryP = bar.c;
+                const sl = d1.dir === 'long' ? entryP - atr * slMult : entryP + atr * slMult;
+                const tp = d1.dir === 'long' ? entryP + atr * tpMult : entryP - atr * tpMult;
+                const beTrigger = d1.dir === 'long' ? entryP + atr * beMult : entryP - atr * beMult;
+                pos = { side: d1.dir, score, entryTime: bar.t, entryPrice: entryP, sl, tp, beTrigger, beActive: false };
+              }
+            }
+          }
+
+          // Estadísticas finales
+          const wins = trades.filter((t) => t.pnlPct > 0);
+          const losses = trades.filter((t) => t.pnlPct <= 0);
+          const grossWin = wins.reduce((a, t) => a + t.pnlUsd, 0);
+          const grossLoss = Math.abs(losses.reduce((a, t) => a + t.pnlUsd, 0));
+          const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0);
+          const totRet = ((equity - 10000) / 10000) * 100;
+          const wr = trades.length ? (wins.length / trades.length) * 100 : 0;
+          const nL = trades.filter((t) => t.side === 'long').length;
+          const nS = trades.filter((t) => t.side === 'short').length;
+
+          lastBtResult = { symbol: sym, trades, eqCurve, c4h };
+
+          document.getElementById('tbt-ret').textContent = formatSignedPct(totRet);
+          document.getElementById('tbt-ret').className = `text-sm font-bold mt-0.5 ${totRet >= 0 ? 'text-emerald-300' : 'text-red-300'}`;
+          document.getElementById('tbt-eq').textContent = 'Final: $' + Math.round(equity).toLocaleString();
+          document.getElementById('tbt-ops').textContent = trades.length;
+          document.getElementById('tbt-ls').textContent = `L: ${nL} · S: ${nS}`;
+          document.getElementById('tbt-win').textContent = `${wins.length} (${wr.toFixed(1)}%)`;
+          document.getElementById('tbt-loss').textContent = `Perd: ${losses.length}`;
+          document.getElementById('tbt-pf').textContent = pf.toFixed(2);
+          document.getElementById('tbt-avg').textContent = `G:${wins.length ? (wins.reduce((a,t)=>a+t.pnlPct,0)/wins.length).toFixed(1) : 0}% P:${losses.length ? (losses.reduce((a,t)=>a+t.pnlPct,0)/losses.length).toFixed(1) : 0}%`;
+          document.getElementById('tbt-mdd').textContent = `-${maxDd.toFixed(1)}%`;
+          document.getElementById('tbt-gross-win').textContent = '+$' + Math.round(grossWin).toLocaleString();
+          document.getElementById('tbt-gross-loss').textContent = '-$' + Math.round(grossLoss).toLocaleString();
+          document.getElementById('tbt-range-lbl').textContent = `${formatDateAxis(startTime, '1D')} → ${formatDateAxis(c4h[c4h.length-1].t, '1D')} (${c4h.length} velas 4h)`;
+          statusEl.textContent = `✓ Backtest completado: ${trades.length} operaciones en ${years} año(s) sobre ${sym}. Pulsa "📍 Pintar Señales" o "🔍 Ver vela" para pulir.`;
+
+          // Calcular Puntaje Profesional de Operativa (0-100 + Grado S/A/B/C/D)
+          const beTrades = trades.filter((t) => t.reason === 'BE').length;
+          const scPf = Math.round(Math.min(25, Math.max(0, (pf - 0.8) / 1.4 * 25)));
+          const scDd = Math.round(Math.min(25, Math.max(0, (1 - maxDd / 45) * 25)));
+          const scRet = Math.round(Math.min(20, Math.max(0, ((totRet + 10) / 110) * 20)));
+          const scWin = Math.round(Math.min(15, Math.max(0, ((wr - 25) / 40) * 15)));
+          const scOps = Math.round(Math.min(15, Math.max(0, (trades.length / 25) * 15)));
+          const opScore = trades.length ? Math.min(100, scPf + scDd + scRet + scWin + scOps) : 0;
+
+          let grade = 'D', gCol = 'text-red-400', gBorder = 'border-red-500/60', verdict = 'NO OPERABLE — NECESITA PULIDO', advice = 'Sube el Score Mínimo, ajusta el ratio SL/TP o prueba Solo LONG/SHORT según tendencia.';
+          if (opScore >= 85 && pf >= 1.5) {
+            grade = 'S'; gCol = 'text-emerald-300'; gBorder = 'border-emerald-400';
+            verdict = 'GRADO S · OPERATIVA INSTITUCIONAL EXCELENTE';
+            advice = 'Excelente equilibrio entre Profit Factor, control de Drawdown y consistencia estadística.';
+          } else if (opScore >= 72 && pf >= 1.25) {
+            grade = 'A'; gCol = 'text-emerald-400'; gBorder = 'border-emerald-500/60';
+            verdict = 'GRADO A · OPERATIVA SÓLIDA Y CONSISTENTE';
+            advice = 'Buena ventaja estadística. Puedes afinar el gatillo de Break-Even o el TP para maximizar retorno.';
+          } else if (opScore >= 55) {
+            grade = 'B'; gCol = 'text-amber-300'; gBorder = 'border-amber-400/60';
+            verdict = 'GRADO B · PROMETEDORA (PULIR PARÁMETROS)';
+            advice = maxDd > 25 ? 'Drawdown algo elevado: prueba bajar apalancamiento o ajustar SL/BE.' : 'Revisa las velas perdedoras con "🔍 Ver vela" para subir el Profit Factor.';
+          } else if (opScore >= 38) {
+            grade = 'C'; gCol = 'text-orange-400'; gBorder = 'border-orange-500/60';
+            verdict = 'GRADO C · MARGINAL (RIESGO ALTO)';
+            advice = 'Relación riesgo/beneficio justa. Prueba cambiar Filtro 1D o subir Score Mínimo a 75.';
+          }
+
+          document.getElementById('tbt-grade-letter').textContent = grade;
+          document.getElementById('tbt-grade-letter').className = `text-lg font-black leading-none ${gCol}`;
+          document.getElementById('tbt-grade-circle').className = `w-12 h-12 rounded-xl bg-tvBg border-2 flex flex-col items-center justify-center shrink-0 ${gBorder}`;
+          document.getElementById('tbt-op-score').textContent = `${opScore} / 100`;
+          document.getElementById('tbt-be-count').textContent = `${beTrades} BE`;
+          document.getElementById('tbt-op-verdict').textContent = verdict;
+          document.getElementById('tbt-op-advice').textContent = advice;
+          document.getElementById('tbt-sc-pf').textContent = `${scPf}/25`;
+          document.getElementById('tbt-sc-dd').textContent = `${scDd}/25`;
+          document.getElementById('tbt-sc-ret').textContent = `${scRet}/20`;
+          document.getElementById('tbt-sc-win').textContent = `${scWin}/15`;
+          document.getElementById('tbt-sc-ops').textContent = `${scOps}/15`;
+
+          drawTockeEquityCurve(eqCurve);
+
+          const tbody = document.getElementById('tocke-bt-trades-body');
+          if (!trades.length) {
+            tbody.innerHTML = '<div class="p-4 text-center font-sans text-amber-300">0 operaciones con estos filtros. Prueba bajar "Score Mín" a 55 o cambiar Filtro 1D a "Bola + Tendencia".</div>';
+          } else {
+            tbody.innerHTML = trades.slice().reverse().map((tr, rIdx) => {
+              const origIdx = trades.length - 1 - rIdx;
+              const isL = tr.side === 'long';
+              const win = tr.pnlPct >= 0;
+              return `<div class="grid grid-cols-12 gap-1 px-3 py-1.5 items-center hover:bg-tvHover/60">
+                <div class="col-span-2 text-tvMuted">${formatDateAxis(tr.entryTime, '4h')}</div>
+                <div class="col-span-1 font-bold ${isL ? 'text-emerald-400' : 'text-red-400'}">${isL ? 'LONG' : 'SHORT'}</div>
+                <div class="col-span-1 text-right text-amber-300">${tr.score}</div>
+                <div class="col-span-2 text-right text-white">$${formatPrice(tr.entryPrice)}</div>
+                <div class="col-span-2 text-right text-tvText">$${formatPrice(tr.exitPrice)}</div>
+                <div class="col-span-1 text-center"><span class="px-1 py-0.5 rounded text-[9px] ${tr.reason === 'TP' ? 'bg-emerald-500/20 text-emerald-300' : tr.reason === 'BE' ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/20 text-red-300'}">${tr.reason}</span></div>
+                <div class="col-span-1 text-right font-bold ${win ? 'text-emerald-400' : 'text-red-400'}">${win ? '+' : ''}${tr.pnlPct.toFixed(1)}%</div>
+                <div class="col-span-2 text-right"><button type="button" data-tocke-jump="${origIdx}" class="px-2 py-0.5 rounded bg-tvBlue/20 hover:bg-tvBlue/40 border border-tvBlue/40 text-blue-200 text-[10px] font-sans font-semibold">🔍 Ver vela</button></div>
+              </div>`;
+            }).join('');
+
+            tbody.querySelectorAll('[data-tocke-jump]').forEach((btn) => {
+              btn.onclick = async () => {
+                const tr = lastBtResult.trades[parseInt(btn.dataset.tockeJump, 10)];
+                if (!tr) return;
+                await applyTockeOverlayToChart(tr.entryTime);
+              };
+            });
+          }
+        } catch (err) {
+          statusEl.textContent = '✕ Error en Backtest: ' + (err.message || err);
+        }
+      }
+
+      async function applyTockeOverlayToChart(focusTime = null) {
+        if (!lastBtResult || !lastBtResult.trades.length) {
+          showToast('Ejecuta primero el Backtest 2 Años', 'alert');
+          return;
+        }
+        state.tockeOverlay = { active: true, symbol: lastBtResult.symbol, trades: lastBtResult.trades };
+        document.getElementById('tocke-modal').classList.add('hidden');
+        const trigTf = getTockeFractal(readTockeUiCfg().fractalMode).trigTf;
+        if (state.tf !== trigTf) {
+          await loadSymbolData(lastBtResult.symbol, 'crypto', trigTf);
+        }
+        const targetTime = focusTime || (lastBtResult.trades.length ? lastBtResult.trades[lastBtResult.trades.length - 1].entryTime : null);
+        // Si la vela objetivo es más antigua que las 1000 velas cargadas, inyectar el histórico del backtest
+        if (targetTime && state.rawCandles.length && targetTime < state.rawCandles[0].t && lastBtResult.c4h) {
+          state.rawCandles = lastBtResult.c4h.slice();
+          applyQuoteUnitTransform();
+          recomputeAll();
+        }
+        if (targetTime && state.candles.length) {
+          let idx = state.candles.findIndex((c) => c.t >= targetTime);
+          if (idx === -1) idx = state.candles.length - 1;
+          state.view.visibleCount = 110;
+          state.view.scrollIndex = Math.max(0, idx - 55);
+          state.view.autoScale = true;
+          computeAutoScale();
+        }
+        renderAllCharts();
+        showToast(focusTime ? 'Gráfico centrado en la vela de entrada TOCKE ✓' : `${lastBtResult.trades.length} señales TOCKE pintadas en 4h ✓`, 'ok');
+      }
+
+      // 5. Auto-Optimizador de Operativa TOCKE (Grid Search sobre velas reales 1D + 4h)
+      function simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, cfg, fr, cSup = null, mSupHist = null) {
+        let dIdx = 0, sIdx = 0, equity = 10000, peakEq = 10000, maxDd = 0, pos = null;
+        let wins = 0, losses = 0, grossWin = 0, grossLoss = 0;
+        const feePct = 0.08;
+
+        for (let i = 60; i < c4h.length; i++) {
+          const bar = c4h[i];
+          if (bar.t < startTime) continue;
+          while (dIdx + 1 < c1d.length && (c1d[dIdx + 1].t + fr.masterMs) <= (bar.t + fr.trigMs)) dIdx++;
+          if (cSup) { while (sIdx + 1 < cSup.length && (cSup[sIdx + 1].t + fr.supMs) <= (bar.t + fr.trigMs)) sIdx++; }
+
+          if (pos) {
+            let exitP = null;
+            if (pos.side === 'long') {
+              if (bar.l <= pos.sl) exitP = pos.sl;
+              else if (bar.h >= pos.tp) exitP = pos.tp;
+            } else {
+              if (bar.h >= pos.sl) exitP = pos.sl;
+              else if (bar.l <= pos.tp) exitP = pos.tp;
+            }
+            if (exitP == null && cfg.useBe && !pos.beActive) {
+              if (pos.side === 'long' && bar.h >= pos.beTrigger) { pos.sl = Math.max(pos.sl, pos.entryPrice * 1.0008); pos.beActive = true; }
+              else if (pos.side === 'short' && bar.l <= pos.beTrigger) { pos.sl = Math.min(pos.sl, pos.entryPrice * 0.9992); pos.beActive = true; }
+            }
+            if (exitP != null) {
+              const rawRet = pos.side === 'long' ? ((exitP - pos.entryPrice) / pos.entryPrice) * 100 : ((pos.entryPrice - exitP) / pos.entryPrice) * 100;
+              const netPct = Math.max(-95, rawRet * cfg.lev - feePct * cfg.lev);
+              const pnlUsd = equity * (netPct / 100);
+              equity = Math.max(100, equity + pnlUsd);
+              if (equity > peakEq) peakEq = equity;
+              const dd = ((peakEq - equity) / peakEq) * 100;
+              if (dd > maxDd) maxDd = dd;
+              if (netPct > 0) { wins++; grossWin += pnlUsd; }
+              else { losses++; grossLoss += Math.abs(pnlUsd); }
+              pos = null;
+            }
+          }
+
+          if (!pos && i < c4h.length - 1) {
+            let d1 = evalDailyAt(m1dHist, dIdx, cfg.d1Mode);
+            if (!fr.supTf && !cfg.useSup) {
+              const hT = m4hHist[i] || 0;
+              d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35 };
+            }
+            if (!d1.gateOpen) continue;
+            if (mSupHist) {
+              const sH = mSupHist[sIdx];
+              const supDir = (sH != null && sH >= 0) ? 'long' : 'short';
+              if (supDir !== d1.dir) continue;
+            }
+            if (cfg.dirFilter === 'long' && d1.dir !== 'long') continue;
+            if (cfg.dirFilter === 'short' && d1.dir !== 'short') continue;
+            if (cfg.adxMin > 0 && (adx4h[i] == null || adx4h[i] < cfg.adxMin)) continue;
+            const p1 = eval4hAt(m4hHist, i, d1.dir);
+            if (!p1.ready) continue;
+            const p2 = evalRsiSoft(rsi4h[i], d1.dir, cfg.rsiMaxLong);
+            const p3 = evalBitmanSoft(bv4h[i], bv4h[i - 1]);
+            const score = Math.min(100, d1.score + p1.score + p2.score + p3.score);
+            if (score >= cfg.minScore) {
+              const atr = atr4h[i] || (bar.c * 0.018);
+              const entryP = bar.c;
+              const sl = d1.dir === 'long' ? entryP - atr * cfg.slMult : entryP + atr * cfg.slMult;
+              const tp = d1.dir === 'long' ? entryP + atr * cfg.tpMult : entryP - atr * cfg.tpMult;
+              const beTrigger = d1.dir === 'long' ? entryP + atr * cfg.beMult : entryP - atr * cfg.beMult;
+              pos = { side: d1.dir, entryPrice: entryP, sl, tp, beTrigger, beActive: false };
+            }
+          }
+        }
+
+        const totalOps = wins + losses;
+        if (totalOps < 8) return { opScore: -1, pf: 0, totRet: -100, maxDd: 100, totalOps };
+        const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0);
+        const totRet = ((equity - 10000) / 10000) * 100;
+        const wr = (wins / totalOps) * 100;
+        const scPf = Math.round(Math.min(25, Math.max(0, (pf - 0.8) / 1.4 * 25)));
+        const scDd = Math.round(Math.min(25, Math.max(0, (1 - maxDd / 45) * 25)));
+        const scRet = Math.round(Math.min(20, Math.max(0, ((totRet + 10) / 110) * 20)));
+        const scWin = Math.round(Math.min(15, Math.max(0, ((wr - 25) / 40) * 15)));
+        const scOps = Math.round(Math.min(15, Math.max(0, (totalOps / 25) * 15)));
+        const opScore = Math.min(100, scPf + scDd + scRet + scWin + scOps);
+        return { opScore, pf, totRet, maxDd, totalOps };
+      }
+
+      async function runTockeAutoOptimize() {
+        const sym = state.symbol || 'BTCUSDT';
+        const statusEl = document.getElementById('tocke-bt-status');
+        if (state.market !== 'crypto') {
+          statusEl.textContent = 'Auto-Optimizar solo está disponible para pares Cripto de Binance.';
+          return;
+        }
+        const cfgNow = readTockeUiCfg();
+        const fr = getTockeFractal(cfgNow.fractalMode);
+        const useSup = cfgNow.useSup;
+        const years = cfgNow.years;
+        const dirFilter = cfgNow.dirFilter;
+        const rsiMaxLong = cfgNow.rsiMaxLong;
+        const lev = cfgNow.lev;
+
+        statusEl.textContent = `✨ Auto-Optimizando 432 combinaciones [${fr.label}] sobre ${sym}...`;
+        try {
+          const needTrig = Math.min(fr.maxBtBars, years * 365 * Math.round(86400000 / fr.trigMs) + 120);
+          const needMaster = Math.min(2000, Math.ceil(needTrig * (fr.trigMs / fr.masterMs)) + 80);
+          const reqs = [
+            fetchBinancePaginated(sym, fr.masterTf, needMaster),
+            fetchBinancePaginated(sym, fr.trigTf, needTrig)
+          ];
+          if (fr.supTf && useSup) reqs.push(fetchBinancePaginated(sym, fr.supTf, Math.min(1200, Math.ceil(needTrig * (fr.trigMs / fr.supMs)) + 60)));
+          const resArr = await Promise.all(reqs);
+          const [c1d, c4h] = resArr;
+          const cSup = (fr.supTf && useSup) ? resArr[2] : null;
+          const mSupHist = cSup ? computeMacdHist(cSup).hist : null;
+          if (c1d.length < 40 || c4h.length < 100) throw new Error('Histórico insuficiente en Binance.');
+
+          const m1dHist = computeMacdHist(c1d).hist;
+          const m4hHist = computeMacdHist(c4h).hist;
+          const rsi4h = calcRSI(c4h.map((c) => c.c), 14);
+          const bv4h = calcBitmanVolSeries(c4h, 20, 100, 3);
+          const atr4h = calcATR(c4h, 14);
+          const adx4h = calcAdxSeries(c4h, 14);
+          const startTime = Math.max(c4h[60].t, c4h[c4h.length - 1].t - years * 365 * 86400000);
+
+          const d1Modes = ['cross', 'trend'];
+          const minScores = [55, 65, 75];
+          const slMults = [1.25, 1.5, 2.0];
+          const tpMults = [2.5, 3.0, 4.0];
+          const adxMins = [0, 18, 20, 25];
+          const beOpts = [{ useBe: false, beMult: 1.0 }, { useBe: true, beMult: 1.0 }];
+
+          let best = null;
+          for (const d1Mode of d1Modes) {
+            for (const minScore of minScores) {
+              for (const slMult of slMults) {
+                for (const tpMult of tpMults) {
+                  for (const adxMin of adxMins) {
+                    for (const bo of beOpts) {
+                      const res = simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, {
+                        d1Mode, dirFilter, minScore, rsiMaxLong, slMult, tpMult, lev, useBe: bo.useBe, beMult: bo.beMult, adxMin, useSup
+                      }, fr, cSup, mSupHist);
+                      if (!best || res.opScore > best.res.opScore || (res.opScore === best.res.opScore && res.pf > best.res.pf)) {
+                        best = { cfg: { d1Mode, minScore, slMult, tpMult, useBe: bo.useBe, beMult: bo.beMult, adxMin }, res };
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if (!best || best.res.opScore < 0) {
+            statusEl.textContent = 'No se encontraron combinaciones con ≥8 operaciones. Prueba ampliar el periodo o elegir LONG+SHORT.';
+            return;
+          }
+
+          // Aplicar mejor configuración a los controles y relanzar vista completa
+          document.getElementById('tocke-bt-d1mode').value = best.cfg.d1Mode;
+          document.getElementById('tocke-bt-minscore').value = String(best.cfg.minScore);
+          document.getElementById('tocke-bt-sl').value = String(best.cfg.slMult);
+          document.getElementById('tocke-bt-tp').value = String(best.cfg.tpMult);
+          document.getElementById('tocke-bt-be').checked = best.cfg.useBe;
+          document.getElementById('tocke-bt-bemult').value = String(best.cfg.beMult);
+          document.getElementById('tocke-bt-adx').value = String(best.cfg.adxMin);
+          saveTockeLiveCfg(true);
+
+          await runTockeBacktest2Y();
+          statusEl.textContent = `✨ Mejor ajuste (432 pruebas · sincronizado con Directo): 1D=${best.cfg.d1Mode}, Score≥${best.cfg.minScore}, ADX≥${best.cfg.adxMin || 'OFF'}, SL=${best.cfg.slMult}×, TP=${best.cfg.tpMult}×, BE=${best.cfg.useBe ? best.cfg.beMult + '×' : 'OFF'} → Puntaje ${best.res.opScore}/100.`;
+          showToast(`Auto-Optimización TOCKE completada: ${best.res.opScore}/100 ✓`, 'ok');
+        } catch (err) {
+          statusEl.textContent = '✕ Error en Auto-Optimización: ' + (err.message || err);
+        }
+      }
+
+            // 6. Vigía Automático TOCKE (30m / 1h) con alerta a Telegram (sin duplicados por vela 4h)
+      const TOCKE_WATCH_KEY = 'tvpro_tocke_watch_cfg';
+      const TOCKE_SENT_KEY = 'tvpro_tocke_sent_alerts';
+      let tockeWatchTimer = null;
+
+      function loadWatchCfg() {
+        try {
+          return Object.assign({ enabled: false, intervalMin: 30, scope: 'current' }, JSON.parse(localStorage.getItem(TOCKE_WATCH_KEY) || 'null') || {});
+        } catch (e) { return { enabled: false, intervalMin: 30, scope: 'current' }; }
+      }
+      function saveWatchCfg(wc) {
+        try { localStorage.setItem(TOCKE_WATCH_KEY, JSON.stringify(wc)); } catch (e) {}
+      }
+      function wasAlertAlreadySent(dedupKey) {
+        try {
+          const map = JSON.parse(localStorage.getItem(TOCKE_SENT_KEY) || '{}');
+          return !!map[dedupKey];
+        } catch (e) { return false; }
+      }
+      function markAlertSent(dedupKey) {
+        try {
+          const map = JSON.parse(localStorage.getItem(TOCKE_SENT_KEY) || '{}');
+          map[dedupKey] = Date.now();
+          const keys = Object.keys(map);
+          if (keys.length > 60) {
+            keys.sort((a, b) => map[a] - map[b]).slice(0, keys.length - 60).forEach((k) => delete map[k]);
+          }
+          localStorage.setItem(TOCKE_SENT_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      async function evaluateSymbolForTockeAlert(sym, cfg) {
+        const fr = getTockeFractal(cfg.fractalMode);
+        const reqs = [
+          fetchBinanceKlines(sym, fr.masterTf, 120),
+          fetchBinanceKlines(sym, fr.trigTf, 120),
+          fetchBinanceKlines(sym, fr.volTf, 160),
+          fetchBinanceKlines(sym, fr.rsi2Tf, 100),
+          fetchBinanceKlines(sym, fr.rsi1Tf, 100)
+        ];
+        if (fr.supTf && cfg.useSup) reqs.push(fetchBinanceKlines(sym, fr.supTf, 120));
+        const resArr = await Promise.all(reqs);
+        const [c1d, c4h, c1h, c30m, c15m] = resArr;
+        const cSup = (fr.supTf && cfg.useSup) ? resArr[5] : null;
+        if (!c1d.length || !c4h.length || !c15m.length) return null;
+        const spot = c15m[c15m.length - 1].c;
+        const m1d = computeMacdHist(c1d);
+        let d1 = evalDailyAt(m1d.hist, Math.max(0, m1d.hist.length - 2), cfg.d1Mode);
+        if (!fr.supTf && !cfg.useSup) {
+          const mTrigPre = computeMacdHist(c4h);
+          const hT = mTrigPre.hist[mTrigPre.hist.length - 1] || 0;
+          d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
+        }
+        if (!d1.gateOpen) return null;
+        if (cfg.dirFilter !== 'both' && cfg.dirFilter !== d1.dir) return null;
+        if (cSup) {
+          const mSup = computeMacdHist(cSup);
+          const supH0 = mSup.hist[Math.max(0, mSup.hist.length - 2)];
+          const supDir = (supH0 != null && supH0 >= 0) ? 'long' : 'short';
+          if (supDir !== d1.dir) return null;
+        }
+
+        const adx4hArr = calcAdxSeries(c4h, 14);
+        const adxVal = adx4hArr[adx4hArr.length - 1];
+        if (cfg.adxMin > 0 && (adxVal == null || adxVal < cfg.adxMin)) return null;
+
+        const m4h = computeMacdHist(c4h);
+        const p1 = eval4hAt(m4h.hist, m4h.hist.length - 1, d1.dir);
+        if (!p1.ready) return null;
+
+        const r15 = calcRSI(c15m.map((c) => c.c), 14).slice(-1)[0];
+        const r30 = calcRSI(c30m.map((c) => c.c), 14).slice(-1)[0];
+        const rsiRef = (r15 != null && r30 != null) ? (r15 + r30) / 2 : (r15 ?? r30);
+        const p2 = evalRsiSoft(rsiRef, d1.dir, cfg.rsiMaxLong);
+        const bv1h = calcBitmanVolSeries(c1h, 20, 100, 3);
+        const p3 = evalBitmanSoft(bv1h[bv1h.length - 1], bv1h[bv1h.length - 2]);
+
+        const totalScore = Math.min(100, d1.score + p1.score + p2.score + p3.score);
+        if (totalScore < cfg.minScore) return null;
+
+        const atr4hArr = calcATR(c4h, 14);
+        const atr = (atr4hArr && atr4hArr[atr4hArr.length - 1]) || (spot * 0.018);
+        const smartPlan = computeSmartTockePlan(d1.dir, spot, c4h, atr, cfg);
+        const sl = smartPlan.sl;
+        const tp = smartPlan.tp;
+        const be = d1.dir === 'long' ? spot + atr * cfg.beMult : spot - atr * cfg.beMult;
+        const bar4hTs = c4h[c4h.length - 1].t;
+
+        return { sym, dir: d1.dir, score: totalScore, adxVal, spot, sl, tp, be, bar4hTs, d1Badge: d1.badge, p1Badge: p1.badge, useBe: cfg.useBe };
+      }
+
+      async function runTockeWatchTick(manual = false) {
+        const wc = loadWatchCfg();
+        const cfg = readTockeUiCfg();
+        const stEl = document.getElementById('tocke-watch-status');
+        let syms = [];
+        if (wc.scope === 'watchlist') {
+          syms = (state.watchlist || []).filter((w) => w.market === 'crypto' && w.symbol.endsWith('USDT')).slice(0, 10).map((w) => w.symbol);
+        } else if (state.market === 'crypto') {
+          syms = [state.symbol || 'BTCUSDT'];
+        }
+        if (!syms.length) {
+          if (stEl) stEl.textContent = 'Sin pares cripto para vigilar.';
+          return;
+        }
+        if (stEl) stEl.textContent = `Escaneando ${syms.length} par(es)...`;
+        let fired = 0;
+        for (const sym of syms) {
+          try {
+            const sig = await evaluateSymbolForTockeAlert(sym, cfg);
+            if (sig) {
+              const dedupKey = `${sig.sym}_${cfg.fractalMode || 'swing'}_${sig.dir}_${sig.bar4hTs}`;
+              if (!wasAlertAlreadySent(dedupKey)) {
+                markAlertSent(dedupKey);
+                fired++;
+                const sideEmoji = sig.dir === 'long' ? '🟢 LONG' : '🔴 SHORT';
+                const msg = [
+                  `⚡ SEÑAL OPERATIVA TOCKE (MAJIN)`,
+                  `Activo: ${sig.sym} · ${sideEmoji}`,
+                  `Puntaje: ${sig.score}/100 · ADX 4h: ${fmtNum(sig.adxVal)}`,
+                  `Diario: ${sig.d1Badge} | 4h: ${sig.p1Badge}`,
+                  `🎯 Entrada: $${formatPrice(sig.spot)}`,
+                  `🛑 Stop Loss: $${formatPrice(sig.sl)}`,
+                  `✅ Take Profit: $${formatPrice(sig.tp)}`,
+                  sig.useBe ? `🛡️ Break-Even en: $${formatPrice(sig.be)}` : `🛡️ Break-Even: OFF`
+                ].join('\n');
+                sendTelegramAlert(msg);
+                playBeep(1040, 0.35);
+                showToast(`⚡ TOCKE ${sig.sym} ${sig.dir.toUpperCase()} (${sig.score}/100) enviado a Telegram!`, 'ok');
+                if ('Notification' in window && Notification.permission === 'granted') {
+                  try { new Notification(`TOCKE ${sig.sym} ${sig.dir.toUpperCase()}`, { body: `Entrada $${formatPrice(sig.spot)} · SL $${formatPrice(sig.sl)} · TP $${formatPrice(sig.tp)}` }); } catch (e) {}
+                }
+              }
+            }
+          } catch (e) {}
+        }
+        const hhmm = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        if (stEl) stEl.textContent = `Último chequeo ${hhmm} (${syms.length} par${syms.length > 1 ? 'es' : ''}) · ${fired ? fired + ' señal(es) enviada(s)' : 'sin señal nueva'}`;
+      }
+
+      function syncTockeWatcherTimer() {
+        clearInterval(tockeWatchTimer);
+        tockeWatchTimer = null;
+        const wc = loadWatchCfg();
+        const badge = document.getElementById('tocke-watch-badge');
+        const btnMain = document.getElementById('btn-tocke-modal');
+        if (wc.enabled) {
+          if (badge) {
+            badge.textContent = `ACTIVO · ${wc.intervalMin}m`;
+            badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold animate-pulse';
+          }
+          if (btnMain) btnMain.classList.add('ring-2', 'ring-emerald-400/80');
+          tockeWatchTimer = setInterval(() => runTockeWatchTick(false), Math.max(5, wc.intervalMin) * 60000);
+          runTockeWatchTick(false);
+        } else {
+          if (badge) {
+            badge.textContent = 'APAGADO';
+            badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder';
+          }
+          if (btnMain) btnMain.classList.remove('ring-2', 'ring-emerald-400/80');
+        }
+      }
+
+      // Inicializar UI del Vigía desde localStorage
+      (function initWatchUi() {
+        const wc = loadWatchCfg();
+        const chk = document.getElementById('tocke-watch-toggle');
+        const selInt = document.getElementById('tocke-watch-interval');
+        const selSc = document.getElementById('tocke-watch-scope');
+        if (chk) chk.checked = !!wc.enabled;
+        if (selInt) selInt.value = String(wc.intervalMin || 30);
+        if (selSc) selSc.value = wc.scope || 'current';
+        const onChange = () => {
+          const next = {
+            enabled: !!chk?.checked,
+            intervalMin: parseInt(selInt?.value, 10) || 30,
+            scope: selSc?.value || 'current'
+          };
+          saveWatchCfg(next);
+          if (next.enabled && (!state.tgToken || !state.tgChat)) {
+            showToast('Vigía activado (añade tu Bot Token y Chat ID de Telegram en ⚙ API para recibir avisos)', 'alert');
+          }
+          syncTockeWatcherTimer();
+        };
+        chk?.addEventListener('change', onChange);
+        selInt?.addEventListener('change', onChange);
+        selSc?.addEventListener('change', onChange);
+        document.getElementById('btn-tocke-tg-test')?.addEventListener('click', async () => {
+          if (!state.tgToken || !state.tgChat) {
+            showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
+            openApiModal();
+            return;
+          }
+          const cfg = readTockeUiCfg();
+          const txtMsg = `✅ Prueba TOCKE (Majin Vegeta) conectada.\nActivo: ${state.symbol}\nReglas: 1D=${cfg.d1Mode} | Score≥${cfg.minScore} | ADX≥${cfg.adxMin}`;
+          try {
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(state.tgToken)}/sendMessage`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: state.tgChat, text: txtMsg })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.ok) showToast('Telegram verificado: mensaje entregado ✓ ✈️', 'ok');
+            else showToast('Error Telegram: ' + (j.description || `HTTP ${r.status}`), 'err');
+          } catch (e) {
+            showToast('Error de red al conectar con Telegram', 'err');
+          }
+        });
+        document.getElementById('btn-tocke-tg-api')?.addEventListener('click', () => {
+          document.getElementById('tocke-modal').classList.add('hidden');
+          openApiModal();
+        });
+        if (wc.enabled) setTimeout(syncTockeWatcherTimer, 4000);
+      })();
+
+            // Tabs & Event Wiring
+      function switchTockeTab(tab) {
+        const isLive = tab === 'live';
+        document.getElementById('tocke-view-live').classList.toggle('hidden', !isLive);
+        document.getElementById('tocke-view-bt').classList.toggle('hidden', isLive);
+        document.getElementById('tocke-tab-live').className = isLive ? 'py-2.5 text-amber-300 border-b-2 border-amber-400 bg-tvHover/40' : 'py-2.5 text-tvMuted hover:text-white';
+        document.getElementById('tocke-tab-bt').className = !isLive ? 'py-2.5 text-amber-300 border-b-2 border-amber-400 bg-tvHover/40' : 'py-2.5 text-tvMuted hover:text-white';
+      }
+      document.getElementById('tocke-fractal-mode')?.addEventListener('change', () => {
+        syncFractalLabels();
+        saveTockeLiveCfg(true);
+        if (!document.getElementById('tocke-view-live').classList.contains('hidden')) runTockeLive();
+      });
+      document.getElementById('tocke-use-sup')?.addEventListener('change', () => {
+        saveTockeLiveCfg(true);
+        if (!document.getElementById('tocke-view-live').classList.contains('hidden')) runTockeLive();
+      });
+      syncFractalLabels();
+      document.getElementById('tocke-tab-live')?.addEventListener('click', () => switchTockeTab('live'));
+      document.getElementById('tocke-tab-bt')?.addEventListener('click', () => switchTockeTab('bt'));
+
+      document.getElementById('btn-tocke-modal')?.addEventListener('click', () => {
+        document.getElementById('tocke-modal').classList.remove('hidden');
+        runTockeLive();
+      });
+      document.getElementById('btn-close-tocke')?.addEventListener('click', () => {
+        document.getElementById('tocke-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-tocke-refresh')?.addEventListener('click', () => {
+        if (!document.getElementById('tocke-view-bt').classList.contains('hidden')) runTockeBacktest2Y();
+        else runTockeLive();
+      });
+      document.getElementById('btn-tocke-bt-run')?.addEventListener('click', runTockeBacktest2Y);
+      document.getElementById('btn-tocke-bt-opt')?.addEventListener('click', runTockeAutoOptimize);
+      document.getElementById('btn-tocke-sync-live')?.addEventListener('click', () => { saveTockeLiveCfg(false); switchTockeTab('live'); runTockeLive(); });
+      document.getElementById('btn-tocke-bt-overlay')?.addEventListener('click', () => applyTockeOverlayToChart(null));
+      document.getElementById('btn-tocke-bt-clear-overlay')?.addEventListener('click', () => {
+        state.tockeOverlay = { active: false, symbol: null, trades: [] };
+        renderAllCharts();
+        showToast('Marcas TOCKE eliminadas del gráfico', 'info');
+      });
+      document.getElementById('btn-tocke-plot')?.addEventListener('click', () => {
+        if (!lastTockePlan) {
+          showToast('Espera a que termine el escaneo TOCKE primero', 'alert');
+          return;
+        }
+        state.riskSim.side = lastTockePlan.side;
+        state.riskSim.entry = lastTockePlan.entry;
+        state.riskSim.stop = lastTockePlan.sl;
+        state.riskSim.target = lastTockePlan.tp;
+        state.riskSim.enabled = true;
+        saveStorage(STORAGE_KEYS.RISK_SIM, state.riskSim);
+        if (typeof updateRiskSimUI === 'function') updateRiskSimUI();
+        document.getElementById('tocke-modal').classList.add('hidden');
+        // Asegurar que Entrada, SL y TP entran en la escala vertical visible
+        const eC = toChartPrice(lastTockePlan.entry);
+        const sC = toChartPrice(lastTockePlan.sl);
+        const tC = toChartPrice(lastTockePlan.tp);
+        const loNeed = Math.min(eC, sC, tC);
+        const hiNeed = Math.max(eC, sC, tC);
+        if (isFinite(loNeed) && isFinite(hiNeed) && (loNeed < state.view.minP || hiNeed > state.view.maxP)) {
+          state.view.autoScale = false;
+          const pad = Math.max((hiNeed - loNeed) * 0.15, (state.view.maxP - state.view.minP) * 0.08);
+          state.view.minP = Math.min(state.view.minP, loNeed - pad);
+          state.view.maxP = Math.max(state.view.maxP, hiNeed + pad);
+        }
+        renderAllCharts();
+        showToast(`Operativa TOCKE (${lastTockePlan.side.toUpperCase()}) pintada en el gráfico ✓`, 'ok');
+      });
+    })();
+
   </script>
 </body>
 </html>

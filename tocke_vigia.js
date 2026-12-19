@@ -1,0 +1,560 @@
+// tocke_vigia.js · Vigía 24/7 Operativa TOCKE FRACTAL v10 (alineado con el visor)
+// Listo para GitHub Actions + Telegram · Node 20/22 nativo (sin dependencias)
+const fs = require('fs');
+const path = require('path');
+
+// === CONFIGURACIÓN PRINCIPAL (EDITA AQUÍ TUS PARES Y REGLAS) ===
+const CONFIG = {
+  symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'LINKUSDT'],
+
+  // Escalas fractales activas (pon enabled: false en la que no quieras recibir)
+  fractals: [
+    {
+      key: 'swing',
+      name: '🏔️ SWING / SEMANAL (1D → 4h)',
+      enabled: true,
+      supTf: null,
+      masterTf: '1d',
+      trigTf: '4h',
+      volTf: '1h',
+      rsi1Tf: '15m',
+      rsi2Tf: '30m',
+      useSup: true,
+      d1Mode: 'trend',
+      dirFilter: 'both',
+      minScore: 75,
+      adxMin: 20,
+      rsiMaxLong: 55,
+      slMult: 2.0,
+      tpMult: 2.5,
+      useBe: false,
+      beMult: 1.0
+    },
+    {
+      key: 'intraday',
+      name: '⚡ 2 DÍAS / INTRADÍA (4h → 1h)',
+      enabled: true,
+      supTf: '1d',
+      masterTf: '4h',
+      trigTf: '1h',
+      volTf: '15m',
+      rsi1Tf: '5m',
+      rsi2Tf: '15m',
+      useSup: true,
+      d1Mode: 'cross',
+      dirFilter: 'both',
+      minScore: 70,
+      adxMin: 20,
+      rsiMaxLong: 55,
+      slMult: 1.5,
+      tpMult: 3.0,
+      useBe: true,
+      beMult: 1.0
+    },
+    {
+      key: 'daytrade',
+      name: '🎯 DAYTRADING (1h → 15m)',
+      enabled: true,
+      supTf: '4h',
+      masterTf: '1h',
+      trigTf: '15m',
+      volTf: '5m',
+      rsi1Tf: '1m',
+      rsi2Tf: '5m',
+      useSup: true,
+      d1Mode: 'cross',
+      dirFilter: 'both',
+      minScore: 70,
+      adxMin: 20,
+      rsiMaxLong: 55,
+      slMult: 1.5,
+      tpMult: 3.0,
+      useBe: true,
+      beMult: 1.0
+    }
+  ],
+
+  // Rango de apalancamiento sugerido según distancia al Stop Loss (x2 a x5)
+  minLev: 2,
+  maxLev: 5,
+  targetRiskPerTradePct: 6.0,
+
+  // Escribir snapshot para el visor (Paso 1) sin mezclar con el estado de dedup del bot
+  snapshotFile: process.env.SNAPSHOT_FILE || 'data/market_snapshot.json',
+  writeSnapshot: (process.env.WRITE_SNAPSHOT || 'true') !== 'false'
+};
+
+const TG_TOKEN = process.env.TG_BOT_TOKEN || '';
+const TG_CHAT = process.env.TG_CHAT_ID || '';
+const STATE_FILE = process.env.STATE_FILE || 'tocke_state.json';
+
+// Caché en memoria por ejecución para no descargar la misma temporalidad dos veces
+const klineCache = new Map();
+
+function aggBotCandles(candles, stepMs) {
+  const out = [];
+  let cur = null;
+  for (const c of candles) {
+    const b = Math.floor(c.t / stepMs) * stepMs;
+    if (!cur || cur.t !== b) {
+      cur = { t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v || 0 };
+      out.push(cur);
+    } else {
+      cur.h = Math.max(cur.h, c.h);
+      cur.l = Math.min(cur.l, c.l);
+      cur.c = c.c;
+      cur.v += c.v || 0;
+    }
+  }
+  return out;
+}
+
+async function fetchKlines(symbol, interval, limit = 160) {
+  const key = `${symbol}_${interval}_${limit}`;
+  if (klineCache.has(key)) return klineCache.get(key);
+  const apiInterval = interval === '45m' ? '15m' : interval === '90m' ? '30m' : interval;
+  const apiLimit = (interval === '45m' || interval === '90m') ? Math.min(1000, limit * 3) : limit;
+  const urls = [
+    `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${apiInterval}&limit=${apiLimit}`,
+    `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${apiInterval}&limit=${apiLimit}`
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const arr = await r.json();
+      if (Array.isArray(arr) && arr.length) {
+        const parsed = arr.map((k) => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+        const finalParsed =
+          interval === '45m' ? aggBotCandles(parsed, 45 * 60000) :
+          interval === '90m' ? aggBotCandles(parsed, 90 * 60000) : parsed;
+        klineCache.set(key, finalParsed);
+        return finalParsed;
+      }
+    } catch (_) {}
+  }
+  throw new Error(`Sin velas ${interval} para ${symbol}`);
+}
+
+function calcEMA(vals, len) {
+  const out = new Array(vals.length).fill(null);
+  const k = 2 / (len + 1);
+  let ema = null;
+  for (let i = 0; i < vals.length; i++) {
+    if (vals[i] == null) continue;
+    ema = ema == null ? vals[i] : vals[i] * k + ema * (1 - k);
+    out[i] = ema;
+  }
+  return out;
+}
+
+function calcMacdHist(candles) {
+  const closes = candles.map((c) => c.c);
+  const fast = calcEMA(closes, 12);
+  const slow = calcEMA(closes, 26);
+  const macd = closes.map((_, i) => (fast[i] != null && slow[i] != null ? fast[i] - slow[i] : null));
+  const sig = calcEMA(macd, 9);
+  return macd.map((v, i) => (v != null && sig[i] != null ? v - sig[i] : null));
+}
+
+function calcRSI(closes, len = 14) {
+  const out = new Array(closes.length).fill(null);
+  if (closes.length <= len) return out;
+  let avgG = 0, avgL = 0;
+  for (let i = 1; i <= len; i++) {
+    const d = closes[i] - closes[i - 1];
+    if (d >= 0) avgG += d; else avgL -= d;
+  }
+  avgG /= len; avgL /= len;
+  out[len] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
+  for (let i = len + 1; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    avgG = (avgG * (len - 1) + (d > 0 ? d : 0)) / len;
+    avgL = (avgL * (len - 1) + (d < 0 ? -d : 0)) / len;
+    out[i] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
+  }
+  return out;
+}
+
+function detectRecentRsiDiv(candles, dir, lookback = 18) {
+  if (!Array.isArray(candles) || candles.length < 18) return null;
+  const rsi = calcRSI(candles.map((c) => c.c), 14);
+  const n = candles.length;
+  const start = Math.max(10, n - lookback);
+  if (dir === 'short') {
+    let best = null;
+    for (let i = start; i < n; i++) {
+      if (rsi[i] == null || rsi[i] < 52) continue;
+      for (let j = Math.max(5, i - 16); j < i - 2; j++) {
+        if (rsi[j] == null) continue;
+        if (candles[i].h > candles[j].h * 1.0005 && rsi[i] < rsi[j] - 1.5) {
+          best = { type: 'bear', age: (n - 1) - i, rDiff: rsi[i] - rsi[j] };
+        }
+      }
+    }
+    return best;
+  }
+  let best = null;
+  for (let i = start; i < n; i++) {
+    if (rsi[i] == null || rsi[i] > 48) continue;
+    for (let j = Math.max(5, i - 16); j < i - 2; j++) {
+      if (rsi[j] == null) continue;
+      if (candles[i].l < candles[j].l * 0.9995 && rsi[i] > rsi[j] + 1.5) {
+        best = { type: 'bull', age: (n - 1) - i, rDiff: rsi[i] - rsi[j] };
+      }
+    }
+  }
+  return best;
+}
+
+function calcATR(candles, len = 14) {
+  const out = new Array(candles.length).fill(null);
+  if (candles.length <= len) return out;
+  let sum = 0;
+  for (let i = 1; i < candles.length; i++) {
+    const tr = Math.max(
+      candles[i].h - candles[i].l,
+      Math.abs(candles[i].h - candles[i - 1].c),
+      Math.abs(candles[i].l - candles[i - 1].c)
+    );
+    if (i <= len) {
+      sum += tr;
+      if (i === len) out[i] = sum / len;
+    } else {
+      out[i] = (out[i - 1] * (len - 1) + tr) / len;
+    }
+  }
+  return out;
+}
+
+function calcADX(candles, len = 14) {
+  const n = candles.length;
+  const adx = new Array(n).fill(null);
+  if (n < len * 2 + 2) return adx;
+  const tr = new Array(n).fill(0), pdm = new Array(n).fill(0), mdm = new Array(n).fill(0);
+  for (let i = 1; i < n; i++) {
+    const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
+    tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+    const up = h - candles[i - 1].h, dn = candles[i - 1].l - l;
+    pdm[i] = up > dn && up > 0 ? up : 0;
+    mdm[i] = dn > up && dn > 0 ? dn : 0;
+  }
+  let sTr = 0, sPdm = 0, sMdm = 0;
+  for (let i = 1; i <= len; i++) { sTr += tr[i]; sPdm += pdm[i]; sMdm += mdm[i]; }
+  const dx = new Array(n).fill(0);
+  for (let i = len; i < n; i++) {
+    if (i > len) {
+      sTr = sTr - sTr / len + tr[i];
+      sPdm = sPdm - sPdm / len + pdm[i];
+      sMdm = sMdm - sMdm / len + mdm[i];
+    }
+    const pdi = sTr > 0 ? (100 * sPdm) / sTr : 0;
+    const mdi = sTr > 0 ? (100 * sMdm) / sTr : 0;
+    dx[i] = pdi + mdi > 0 ? (100 * Math.abs(pdi - mdi)) / (pdi + mdi) : 0;
+  }
+  let prev = dx.slice(len, len * 2).reduce((a, b) => a + b, 0) / len;
+  adx[len * 2 - 1] = prev;
+  for (let i = len * 2; i < n; i++) {
+    prev = (prev * (len - 1) + dx[i]) / len;
+    adx[i] = prev;
+  }
+  return adx;
+}
+
+function calcBitmanVol(candles, bbLen = 20, rankLen = 100, smooth = 3) {
+  const n = candles.length;
+  const bbw = new Array(n).fill(null);
+  for (let i = bbLen - 1; i < n; i++) {
+    let sum = 0;
+    for (let j = i - bbLen + 1; j <= i; j++) sum += candles[j].c;
+    const mean = sum / bbLen;
+    let sq = 0;
+    for (let j = i - bbLen + 1; j <= i; j++) sq += (candles[j].c - mean) ** 2;
+    const sd = Math.sqrt(sq / bbLen);
+    bbw[i] = mean > 0 ? ((4 * sd) / mean) * 100 : 0;
+  }
+  const raw = new Array(n).fill(null);
+  for (let i = bbLen - 1; i < n; i++) {
+    const from = Math.max(bbLen - 1, i - rankLen + 1);
+    let lo = Infinity, hi = -Infinity;
+    for (let j = from; j <= i; j++) {
+      if (bbw[j] != null) { if (bbw[j] < lo) lo = bbw[j]; if (bbw[j] > hi) hi = bbw[j]; }
+    }
+    raw[i] = hi > lo ? ((bbw[i] - lo) / (hi - lo)) * 100 : 50;
+  }
+  return calcEMA(raw, smooth);
+}
+
+function evalMasterAt(hist, i, d1Mode = 'cross') {
+  if (i < 15 || hist[i] == null || hist[i - 1] == null || hist[i - 2] == null) {
+    return { gateOpen: false, dir: 'neutral', score: 0, badge: 'SIN DATOS' };
+  }
+  const h0 = hist[i], h1 = hist[i - 1], h2 = hist[i - 2];
+  let maxAbs = 0;
+  for (let k = Math.max(0, i - 14); k <= i; k++) if (hist[k] != null) maxAbs = Math.max(maxAbs, Math.abs(hist[k]));
+  const nearZero = maxAbs > 0 ? Math.abs(h0) <= maxAbs * 0.38 : false;
+
+  let recentCross = null;
+  for (let k = i; k >= Math.max(1, i - 5); k--) {
+    if (hist[k] != null && hist[k - 1] != null) {
+      if (hist[k] > 0 && hist[k - 1] <= 0) { recentCross = 'long'; break; }
+      if (hist[k] < 0 && hist[k - 1] >= 0) { recentCross = 'short'; break; }
+    }
+  }
+  if (recentCross === 'long' && h0 > 0) return { gateOpen: true, dir: 'long', score: 40, badge: '🟢 BOLA VERDE' };
+  if (recentCross === 'short' && h0 < 0) return { gateOpen: true, dir: 'short', score: 40, badge: '🔴 BOLA ROJA' };
+  if (h0 <= 0 && h0 > h1 && h1 > h2 && nearZero) return { gateOpen: true, dir: 'long', score: 34, badge: '🟢 CRUCE INMINENTE' };
+  if (h0 >= 0 && h0 < h1 && h1 < h2 && nearZero) return { gateOpen: true, dir: 'short', score: 34, badge: '🔴 CRUCE INMINENTE' };
+  if (d1Mode === 'trend') {
+    if (h0 > 0 && h0 >= h1) return { gateOpen: true, dir: 'long', score: 28, badge: '🟢 TENDENCIA+' };
+    if (h0 < 0 && h0 <= h1) return { gateOpen: true, dir: 'short', score: 28, badge: '🔴 TENDENCIA-' };
+  }
+  return { gateOpen: false, dir: h0 >= 0 ? 'long' : 'short', score: 0, badge: '⚪ SIN CRUCE' };
+}
+
+function evalSuperiorGate(hist, dir, supTf) {
+  const n = hist.length;
+  const h0 = n > 0 ? hist[n - 1] : null;
+  const h1 = n > 1 ? hist[n - 2] : null;
+  const h2 = n > 2 ? hist[n - 3] : null;
+  let maxAbs = 0;
+  for (let k = Math.max(0, n - 16); k < n; k++) {
+    if (hist[k] != null) maxAbs = Math.max(maxAbs, Math.abs(hist[k]));
+  }
+  const nearZero = maxAbs > 0 && h0 != null ? Math.abs(h0) <= maxAbs * 0.55 : false;
+  const approaching =
+    (dir === 'long' && h0 != null && h1 != null &&
+      ((h0 <= 0 && h0 > h1) || (h0 > 0 && h1 <= 0) || (h2 != null && h0 <= 0 && h0 >= h1 && h1 > h2 && nearZero))) ||
+    (dir === 'short' && h0 != null && h1 != null &&
+      ((h0 >= 0 && h0 < h1) || (h0 < 0 && h1 >= 0) || (h2 != null && h0 >= 0 && h0 <= h1 && h1 < h2 && nearZero)));
+
+  const refH = h1 != null ? h1 : h0;
+  const supDir = refH != null && refH >= 0 ? 'long' : 'short';
+  if (supDir === dir) {
+    return { allowed: true, mult: 1.0, note: `${supTf.toUpperCase()} ✓ a favor` };
+  }
+  if (approaching) {
+    const crossed = (dir === 'long' && h0 > 0) || (dir === 'short' && h0 < 0);
+    return {
+      allowed: true,
+      mult: crossed ? 0.85 : 0.65,
+      note: `⏳ ${supTf.toUpperCase()} a punto de cruzar`
+    };
+  }
+  return { allowed: false, mult: 0, note: `⛔ CONTRA ${supTf.toUpperCase()}` };
+}
+
+function evalTrigAt(hist, i, masterDir) {
+  if (i < 5 || hist[i] == null || hist[i - 1] == null || hist[i - 2] == null) {
+    return { ready: false, score: 0, badge: 'SIN DATOS' };
+  }
+  const h0 = hist[i], h1 = hist[i - 1], h2 = hist[i - 2];
+  if (masterDir === 'long') {
+    if (h0 > 0 && h1 <= 0) return { ready: true, score: 35, badge: 'LONG ✓ ROJO→VERDE' };
+    if (h0 > 0 && h0 > h1 && h1 < h2) return { ready: true, score: 32, badge: 'LONG ✓ RE-GIRO' };
+    return { ready: false, score: 0, badge: 'ESPERAR GIRO' };
+  }
+  if (h0 < 0 && h1 >= 0) return { ready: true, score: 35, badge: 'SHORT ✓ VERDE→ROJO' };
+  if (h0 < 0 && h0 < h1 && h1 > h2) return { ready: true, score: 32, badge: 'SHORT ✓ RE-GIRO' };
+  return { ready: false, score: 0, badge: 'ESPERAR GIRO' };
+}
+
+function evalRsiSoft(rsiVal, dir, maxLong = 55) {
+  if (rsiVal == null || !isFinite(rsiVal)) return 8;
+  const minShort = 100 - maxLong;
+  if (dir === 'long') {
+    if (rsiVal <= 42) return 15;
+    if (rsiVal <= maxLong) return 11;
+    if (rsiVal <= 68) return 6;
+    return 0;
+  }
+  if (rsiVal >= 58) return 15;
+  if (rsiVal >= minShort) return 11;
+  if (rsiVal >= 32) return 6;
+  return 0;
+}
+
+function evalBitmanSoft(bv0, bv1) {
+  if (bv0 == null || !isFinite(bv0)) return 5;
+  const rising = bv1 != null && bv0 > bv1;
+  if (bv0 <= 45 && rising) return 10;
+  if (bv0 <= 55) return 8;
+  if (bv0 <= 75) return 5;
+  return 2;
+}
+
+function fmtPrice(p) {
+  return p >= 1000 ? p.toFixed(2) : p >= 1 ? p.toFixed(3) : p.toFixed(5);
+}
+
+function suggestLeverage(slDistPct) {
+  if (!slDistPct || slDistPct <= 0) return CONFIG.minLev;
+  const raw = Math.floor(CONFIG.targetRiskPerTradePct / slDistPct);
+  return Math.max(CONFIG.minLev, Math.min(CONFIG.maxLev, raw));
+}
+
+function formatTimeES() {
+  return new Date().toLocaleString('es-ES', {
+    timeZone: 'Europe/Madrid',
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+}
+
+async function sendTelegram(text) {
+  if (!TG_TOKEN || !TG_CHAT) {
+    console.log('[SIN TELEGRAM CONFIGURADO]\n' + text + '\n---');
+    return false;
+  }
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: TG_CHAT, text })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) {
+    console.error('Error Telegram:', j.description || r.status);
+    return false;
+  }
+  return true;
+}
+
+(async () => {
+  let sentMap = {};
+  try { sentMap = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (_) {}
+  let changed = false;
+
+  const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
+  const snapshotSymbols = {};
+
+  for (const sym of CONFIG.symbols) {
+    const tfSummary = {};
+    for (const fr of activeFractals) {
+      try {
+        const reqs = [
+          fetchKlines(sym, fr.masterTf, 120),
+          fetchKlines(sym, fr.trigTf, 120),
+          fetchKlines(sym, fr.volTf, 160),
+          fetchKlines(sym, fr.rsi2Tf, 100),
+          fetchKlines(sym, fr.rsi1Tf, 100)
+        ];
+        if (fr.supTf && fr.useSup) reqs.push(fetchKlines(sym, fr.supTf, 120));
+        const resArr = await Promise.all(reqs);
+        const [cMaster, cTrig, cVol, cRsi2, cRsi1] = resArr;
+        const cSup = fr.supTf && fr.useSup ? resArr[5] : null;
+
+        const spot = cRsi1[cRsi1.length - 1].c;
+        const mMaster = calcMacdHist(cMaster);
+        let d1 = evalMasterAt(mMaster, Math.max(0, mMaster.length - 2), fr.d1Mode);
+
+        if (!fr.supTf && !fr.useSup) {
+          const mTrigPre = calcMacdHist(cTrig);
+          const hT = mTrigPre[mTrigPre.length - 1] || 0;
+          d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
+        }
+        if (!d1.gateOpen) continue;
+        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) continue;
+
+        let supNote = 'OFF';
+        let supMult = 1.0;
+        if (cSup) {
+          const supGate = evalSuperiorGate(calcMacdHist(cSup), d1.dir, fr.supTf);
+          if (!supGate.allowed) continue;
+          supNote = supGate.note;
+          supMult = supGate.mult;
+        }
+
+        const adxArr = calcADX(cTrig, 14);
+        const adxVal = adxArr[adxArr.length - 1];
+        if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) continue;
+
+        const mTrig = calcMacdHist(cTrig);
+        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
+        if (!p1.ready) continue;
+
+        const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-1)[0];
+        const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-1)[0];
+        const rsiRef = r1 != null && r2 != null ? (r1 + r2) / 2 : (r1 ?? r2);
+        const div = detectRecentRsiDiv(cRsi1, d1.dir, 18);
+        const divBonus = div ? (div.age <= 4 ? 6 : 3) : 0;
+        const p2 = Math.min(21, evalRsiSoft(rsiRef, d1.dir, fr.rsiMaxLong) + divBonus);
+
+        const bv = calcBitmanVol(cVol);
+        const p3 = evalBitmanSoft(bv[bv.length - 1], bv[bv.length - 2]);
+
+        const score = Math.min(100, Math.round(d1.score * supMult) + p1.score + p2 + p3);
+        tfSummary[fr.key] = {
+          spot, dir: d1.dir, score, supNote,
+          adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
+          rsiDiv: div ? `${div.type}_${div.age}b` : null
+        };
+        if (score < fr.minScore) continue;
+
+        const trigTs = cTrig[cTrig.length - 1].t;
+        const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
+        if (sentMap[dedupKey]) continue;
+
+        const atrArr = calcATR(cTrig, 14);
+        const atr = atrArr[atrArr.length - 1] || spot * 0.012;
+        const capDist = Math.max(atr * 1.35, spot * 0.0085);
+        const entry1 = d1.dir === 'long'
+          ? Math.max(spot * 0.9985, spot - capDist * 0.55)
+          : Math.min(spot * 1.0015, spot + capDist * 0.55);
+        const entry2 = d1.dir === 'long'
+          ? Math.max(entry1 * 0.9945, spot - capDist * 0.95)
+          : Math.min(entry1 * 1.0055, spot + capDist * 0.95);
+        const entry = (entry1 + entry2) / 2;
+        const slDist = Math.min(Math.max(atr * Math.min(fr.slMult || 1.5, 1.35), spot * 0.006), spot * 0.018);
+        const sl = d1.dir === 'long' ? entry - slDist : entry + slDist;
+        const tpDist = Math.min(Math.max(atr * Math.min(fr.tpMult || 3.0, 2.0), slDist * 1.5), spot * 0.022);
+        const tp = d1.dir === 'long' ? entry1 + tpDist : entry1 - tpDist;
+        const be = d1.dir === 'long' ? entry + atr * fr.beMult : entry - atr * fr.beMult;
+
+        const slDistPct = Math.abs((entry - sl) / entry) * 100;
+        const tpDistPct = Math.abs((tp - entry) / entry) * 100;
+        const rr = slDistPct > 0 ? tpDistPct / slDistPct : 0;
+        const sugLev = suggestLeverage(slDistPct);
+
+        const msg = [
+          `⚡ SEÑAL TOCKE FRACTAL v10 · ${formatTimeES()}`,
+          `Escala: ${fr.name}`,
+          `Activo: ${sym} · ${d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT'} · Apalanc. sugerido: ${sugLev}× (rango ${CONFIG.minLev}×–${CONFIG.maxLev}×)`,
+          `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · Superior: ${supNote}`,
+          `Maestro (${fr.masterTf}): ${d1.badge} | Gatillo (${fr.trigTf}): ${p1.badge}${div ? ` | ⚡ DIV RSI (${div.age}v)` : ''}`,
+          `────────────────────`,
+          `🎯 E1/E2: $${fmtPrice(entry1)} / $${fmtPrice(entry2)} (avg $${fmtPrice(entry)})`,
+          `🛑 Stop Loss: $${fmtPrice(sl)} (-${slDistPct.toFixed(2)}% | -${(slDistPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+          `✅ Take Profit: $${fmtPrice(tp)} (+${tpDistPct.toFixed(2)}% | +${(tpDistPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+          fr.useBe ? `🛡️ Break-Even en: $${fmtPrice(be)}` : `🛡️ Break-Even: OFF`,
+          `📐 Ratio R:R: 1:${rr.toFixed(2)}`
+        ].join('\n');
+
+        const sent = await sendTelegram(msg);
+        if (sent || !TG_TOKEN) {
+          sentMap[dedupKey] = Date.now();
+          changed = true;
+          console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
+        }
+      } catch (e) {
+        console.error(`Error en ${sym} [${fr.key}]:`, e.message);
+      }
+    }
+    snapshotSymbols[sym] = { updatedAt: new Date().toISOString(), fractals: tfSummary };
+  }
+
+  if (CONFIG.writeSnapshot) {
+    const snapPath = path.resolve(CONFIG.snapshotFile);
+    fs.mkdirSync(path.dirname(snapPath), { recursive: true });
+    fs.writeFileSync(snapPath, JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      symbols: snapshotSymbols
+    }, null, 2) + '\n');
+  }
+
+  if (changed) {
+    const keys = Object.keys(sentMap);
+    if (keys.length > 200) {
+      keys.sort((a, b) => sentMap[a] - sentMap[b]).slice(0, keys.length - 200).forEach((k) => delete sentMap[k]);
+    }
+    fs.writeFileSync(STATE_FILE, JSON.stringify(sentMap, null, 2));
+  }
+})();
