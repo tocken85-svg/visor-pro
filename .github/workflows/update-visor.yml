@@ -51,5 +51,3 @@ jobs:
             git pull --rebase --autostash origin main || exit 1
           done
           git push
-
-
