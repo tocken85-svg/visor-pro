@@ -19455,18 +19455,32 @@ Redacta el briefing en 4 bloques numerados:
         selInt?.addEventListener('change', onChange);
         selSc?.addEventListener('change', onChange);
         document.getElementById('btn-tocke-tg-test')?.addEventListener('click', async () => {
-          if (!state.tgToken || !state.tgChat) {
+          const token = (state.tgToken || localStorage.getItem(STORAGE_KEYS.TG_TOKEN) || '').trim();
+          const chatId = (state.tgChat || localStorage.getItem(STORAGE_KEYS.TG_CHAT) || '').trim();
+          if (!token || !chatId) {
             showToast('Configura primero tu Bot Token y Chat ID en ⚙ API', 'alert');
-            openApiModal();
+            if (typeof openApiModal === 'function') openApiModal();
             return;
           }
           const cfg = readTockeUiCfg();
           const txtMsg = `✅ Prueba TOCKE (Majin Vegeta) conectada.\nActivo: ${state.symbol}\nReglas: 1D=${cfg.d1Mode} | Score≥${cfg.minScore} | ADX≥${cfg.adxMin}`;
           try {
-            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(state.tgToken)}/sendMessage`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: state.tgChat, text: txtMsg })
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: chatId, text: txtMsg })
             });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j && j.ok) {
+              showToast('Prueba Telegram enviada ✓', 'ok');
+            } else {
+              showToast(`Error Telegram: ${(j && j.description) || r.status || 'fallo'}`, 'err');
+            }
+          } catch (err) {
+            showToast(`Error de red Telegram: ${err && err.message ? err.message : err}`, 'err');
+          }
+        });
+
         document.getElementById('btn-tocke-random-signal')?.addEventListener('click', async () => {
           const btn = document.getElementById('btn-tocke-random-signal');
           const token = (state.tgToken || localStorage.getItem(STORAGE_KEYS.TG_TOKEN) || '').trim();
@@ -19511,6 +19525,41 @@ Redacta el briefing en 4 bloques numerados:
             hour: '2-digit',
             minute: '2-digit'
           });
+
+          const msg = [
+            `🎲 SEÑAL FICTICIA TOCKE FRACTAL v10 · ${hora}`,
+            `Escala: ${mInfo.name}`,
+            `Activo: ${sym} · ${dirLabel} · Apalanc. sugerido: ${sugLev}× (rango 2×–5×)`,
+            `Puntaje: ${score}/100 · ADX ${mInfo.trigTf}: ${adx} · Superior: ${mInfo.sup}`,
+            `Maestro (${mInfo.masterTf}): ${isLong ? '🟢 BOLA VERDE' : '🔴 BOLA ROJA'} | Gatillo (${mInfo.trigTf}): ${isLong ? 'LONG ✓ ROJO→VERDE' : 'SHORT ✓ VERDE→ROJO'}`,
+            `────────────────────`,
+            `🎯 E1/E2: $${fmt(e1)} / $${fmt(e2)} (avg $${fmt(avg)})`,
+            `🛑 Stop Loss: $${fmt(sl)} (-${slPct.toFixed(2)}% | -${(slPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `✅ Take Profit: $${fmt(tp)} (+${tpPct.toFixed(2)}% | +${(tpPct * sugLev).toFixed(1)}% a ${sugLev}×)`,
+            `🛡️ Break-Even en: $${fmt(be)}`,
+            `📐 Ratio R:R: 1:${rr}`
+          ].join('\n');
+
+          if (btn) btn.disabled = true;
+          showToast('Enviando señal aleatoria a Telegram...', 'info');
+          try {
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: chatId, text: msg })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j && j.ok) {
+              showToast('Señal aleatoria enviada a Telegram ✓', 'ok');
+            } else {
+              showToast(`Error Telegram: ${(j && j.description) || r.status || 'fallo'}`, 'err');
+            }
+          } catch (err) {
+            showToast(`Error de red Telegram: ${err && err.message ? err.message : err}`, 'err');
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
 
           const msg = [
             `🎲 SEÑAL FICTICIA TOCKE FRACTAL v10 · ${hora}`,
