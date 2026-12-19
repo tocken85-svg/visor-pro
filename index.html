@@ -1435,6 +1435,17 @@
           <span>Vol:<b id="ohlc-v" class="text-blue-300">--</b></span>
         </div>
 
+        <!-- CHIVATO EN VIVO TOCKE 24/7 (SEÑAL LANZADA / PREPARADA / ARMADO) -->
+        <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[520px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions). Clic para abrir TOCKE.">
+          <span id="tocke-guard-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+            <span id="tocke-guard-status" class="font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300">TOCKE 24/7 · COMPROBANDO</span>
+            <span id="tocke-guard-detail" class="text-[10px] text-tvText truncate">Leyendo snapshot...</span>
+            <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 5m</span>
+          </div>
+          <button type="button" id="btn-tocke-guard-refresh" class="ml-auto px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
+        </div>
+
         <!-- Dashboard flotante VISOR v3 -->
         <div id="visor-dashboard" class="absolute top-2 right-16 z-20 bg-tvPanel/92 backdrop-blur border border-tvBorder rounded-xl shadow-2xl text-[11px] overflow-hidden max-w-[260px]">
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[#192038] border-b border-tvBorder">
@@ -4020,6 +4031,7 @@
               <span>Activar vigilancia</span>
             </label>
             <select id="tocke-watch-interval" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 font-mono text-[11px] text-sky-200">
+              <option value="1">Cada 1 min (PC)</option>
               <option value="15">Cada 15 min</option>
               <option value="30" selected>Cada 30 min</option>
               <option value="60">Cada 1 hora</option>
@@ -19419,7 +19431,7 @@ Redacta el briefing en 4 bloques numerados:
             badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold animate-pulse';
           }
           if (btnMain) btnMain.classList.add('ring-2', 'ring-emerald-400/80');
-          tockeWatchTimer = setInterval(() => runTockeWatchTick(false), Math.max(5, wc.intervalMin) * 60000);
+          tockeWatchTimer = setInterval(() => runTockeWatchTick(false), Math.max(1, wc.intervalMin) * 60000);
           runTockeWatchTick(false);
         } else {
           if (badge) {
@@ -19450,6 +19462,119 @@ Redacta el briefing en 4 bloques numerados:
             showToast('Vigía activado (añade tu Bot Token y Chat ID de Telegram en ⚙ API para recibir avisos)', 'alert');
           }
           syncTockeWatcherTimer();
+
+      /* ==================== CHIVATO EN VIVO TOCKE 24/7 (SNAPSHOT GH ACTIONS) ==================== */
+      let tockeGuardSnap = null;
+      let tockeGuardTimer = null;
+
+      function fmtGuardTime(iso) {
+        if (!iso) return '--';
+        try {
+          return new Date(iso).toLocaleString('es-ES', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) { return '--'; }
+      }
+
+      function renderTockeGuardPill(errMsg = '') {
+        const dot = document.getElementById('tocke-guard-dot');
+        const st = document.getElementById('tocke-guard-status');
+        const det = document.getElementById('tocke-guard-detail');
+        const ageEl = document.getElementById('tocke-guard-age');
+        const pill = document.getElementById('tocke-guard-pill');
+        if (!dot || !st || !det || !ageEl || !pill) return;
+
+        const wc = loadWatchCfg();
+        const localOn = !!wc.enabled;
+
+        if (!tockeGuardSnap) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+          st.textContent = 'TOCKE 24/7 · SIN SNAPSHOT';
+          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300';
+          det.textContent = errMsg || 'Abre desde GitHub Pages para ver el estado del bot';
+          ageEl.textContent = localOn ? `PC ${wc.intervalMin}m` : 'GH 5m';
+          pill.className = 'absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[540px] transition cursor-pointer';
+          return;
+        }
+
+        const genTs = tockeGuardSnap.generatedAt ? new Date(tockeGuardSnap.generatedAt).getTime() : 0;
+        const ageMin = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : 999;
+        const isFresh = ageMin <= 14;
+        const cronM = tockeGuardSnap.cronMinutes || 5;
+        ageEl.textContent = `${localOn ? `PC ${wc.intervalMin}m + ` : ''}GH ${cronM}m · hace ${ageMin}m`;
+
+        const lastSent = tockeGuardSnap.lastSent || null;
+        const lastSentAgeH = lastSent && lastSent.sentAt ? (Date.now() - new Date(lastSent.sentAt).getTime()) / 3600000 : 999;
+        const readyList = Array.isArray(tockeGuardSnap.readySignals) ? tockeGuardSnap.readySignals : [];
+
+        // Prioridad 1: Señal lanzada recientemente (< 4 horas) o en esta ejecución
+        if ((tockeGuardSnap.sentThisRun > 0 || lastSentAgeH < 4) && lastSent) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+          st.textContent = '🟢 SEÑAL LANZADA';
+          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-emerald-300';
+          det.textContent = `${lastSent.symbol} ${String(lastSent.dir || '').toUpperCase()} · ${lastSent.score}/100 · ${fmtGuardTime(lastSent.sentAt)}`;
+          pill.className = 'absolute top-11 left-2 z-20 bg-[#0d1f1a]/95 backdrop-blur-sm border border-emerald-500/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
+          return;
+        }
+
+        // Prioridad 2: Snapshot atrasado (> 14 min)
+        if (!isFresh) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0';
+          st.textContent = '🟠 SNAPSHOT ATRASADO';
+          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-orange-300';
+          det.textContent = `Última lectura ${fmtGuardTime(tockeGuardSnap.generatedAt)}${lastSent ? ` · Últ. señal: ${lastSent.symbol}` : ''}`;
+          pill.className = 'absolute top-11 left-2 z-20 bg-[#1f170d]/95 backdrop-blur-sm border border-orange-500/50 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
+          return;
+        }
+
+        // Prioridad 3: Señal preparada (maestro + superior alineados, a punto de disparar)
+        if (readyList.length > 0) {
+          const top = readyList[0];
+          const extra = readyList.length > 1 ? ` (+${readyList.length - 1})` : '';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+          st.textContent = '🟡 SEÑAL PREPARADA';
+          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-amber-300';
+          det.textContent = `${top.symbol} [${top.fractal}] ${top.reason}${extra} · Listo para cerrar`;
+          pill.className = 'absolute top-11 left-2 z-20 bg-[#1c180c]/95 backdrop-blur-sm border border-amber-400/55 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
+          return;
+        }
+
+        // Prioridad 4: Todo armado, fresco y vigilando sin señales pendientes -> Puedes cerrar tranquilo
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        st.textContent = localOn ? '🛡️ ARMADO (PC + GH)' : '🛡️ ARMADO · PUEDES CERRAR';
+        st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-emerald-300';
+        det.textContent = lastSent
+          ? `Vigilando ${tockeGuardSnap.checked || 12} escalas · Últ: ${lastSent.symbol} (${fmtGuardTime(lastSent.sentAt)})`
+          : `Vigilando ${tockeGuardSnap.checked || 12} escalas en vivo · Sin señal aún`;
+        pill.className = 'absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-emerald-500/45 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
+      }
+
+      async function fetchTockeGuardSnapshot(manual = false) {
+        try {
+          const r = await fetch(`data/market_snapshot.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          tockeGuardSnap = await r.json();
+          renderTockeGuardPill();
+          if (manual) showToast('Estado TOCKE 24/7 actualizado ✓', 'ok');
+        } catch (e) {
+          tockeGuardSnap = null;
+          renderTockeGuardPill(location.protocol === 'file:' ? 'En local (file://) no se lee snapshot; ábrelo en GitHub Pages' : 'Esperando primer snapshot de GitHub Actions');
+          if (manual) showToast('No se pudo leer data/market_snapshot.json', 'alert');
+        }
+      }
+
+      document.getElementById('tocke-guard-pill')?.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('#btn-tocke-guard-refresh')) return;
+        document.getElementById('tocke-modal')?.classList.remove('hidden');
+        if (typeof runTockeScanner === 'function') runTockeScanner(false);
+      });
+      document.getElementById('btn-tocke-guard-refresh')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fetchTockeGuardSnapshot(true);
+      });
+      fetchTockeGuardSnapshot(false);
+      tockeGuardTimer = setInterval(() => fetchTockeGuardSnapshot(false), 60000);
+
         };
         chk?.addEventListener('change', onChange);
         selInt?.addEventListener('change', onChange);
