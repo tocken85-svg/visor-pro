@@ -120,7 +120,7 @@ async function fetchKlines(symbol, interval, limit = 160) {
   ];
   for (const u of urls) {
     try {
-      const r = await fetch(u);
+      const r = await fetch(u, { signal: AbortSignal.timeout(12000) });
       if (!r.ok) continue;
       const arr = await r.json();
       if (Array.isArray(arr) && arr.length) {
@@ -405,17 +405,23 @@ async function sendTelegram(text) {
     console.log('[SIN TELEGRAM CONFIGURADO]\n' + text + '\n---');
     return false;
   }
-  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: TG_CHAT, text })
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) {
-    console.error('Error Telegram:', j.description || r.status);
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TG_CHAT, text }),
+      signal: AbortSignal.timeout(12000)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) {
+      console.error('Error Telegram:', j.description || r.status);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error('Error de red Telegram:', e.message);
     return false;
   }
-  return true;
 }
 
 (async () => {
@@ -529,10 +535,12 @@ async function sendTelegram(text) {
         ].join('\n');
 
         const sent = await sendTelegram(msg);
-        if (sent || !TG_TOKEN) {
+        if (sent) {
           sentMap[dedupKey] = Date.now();
           changed = true;
           console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
+        } else {
+          console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
         }
       } catch (e) {
         console.error(`Error en ${sym} [${fr.key}]:`, e.message);
