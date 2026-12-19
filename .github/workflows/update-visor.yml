@@ -2,8 +2,8 @@ name: Update Visor Snapshot
 
 on:
   schedule:
-    # Cada 15 min de 06:00 a 23:45 hora España (invierno CET = UTC+1 -> 05:00 a 22:45 UTC)
-    - cron: '*/15 5-22 * * *'
+    # Cada 5 min de 06:00 a 23:45 hora España (invierno CET = UTC+1 -> 05:00 a 22:45 UTC)
+    - cron: '*/5 5-22 * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
             echo "Sin cambios en el snapshot"
             exit 0
           fi
-          git commit -m "chore(visor): update 15m market snapshot"
+          git commit -m "chore(visor): update 5m market snapshot"
           for i in 1 2 3; do
             if git push; then
               exit 0
