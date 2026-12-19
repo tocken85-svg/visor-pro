@@ -1,29 +1,20 @@
 {
-  "generatedAt": "2026-12-19T14:23:32.536Z",
+  "generatedAt": "2026-12-19T14:54:06.581Z",
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-19T14:23:31.062Z",
-      "fractals": {
-        "daytrade": {
-          "spot": 47276.34,
-          "dir": "short",
-          "score": 76,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "adx": 21.6,
-          "rsiDiv": null
-        }
-      }
+      "updatedAt": "2026-12-19T14:54:05.231Z",
+      "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-19T14:23:31.553Z",
+      "updatedAt": "2026-12-19T14:54:05.682Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-19T14:23:32.045Z",
+      "updatedAt": "2026-12-19T14:54:06.132Z",
       "fractals": {}
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-19T14:23:32.536Z",
+      "updatedAt": "2026-12-19T14:54:06.581Z",
       "fractals": {}
     }
   }
