@@ -26,6 +26,8 @@ jobs:
           WRITE_SNAPSHOT: 'true'
           SNAPSHOT_FILE: 'data/market_snapshot.json'
           STATE_FILE: 'tocke_state.json'
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node scripts/tocke_vigia.js
 
       - name: Commit & push if changed
