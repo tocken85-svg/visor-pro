@@ -1,5 +1,22 @@
 {
   "BTCUSDT_daytrade_short_1797689700000": 1797690211062,
   "BTCUSDT_daytrade_short_1797692400000": 1797692631254,
-  "SOLUSDT_daytrade_short_1797692400000": 1797692632124
+  "SOLUSDT_daytrade_short_1797692400000": 1797692632124,
+  "LINKUSDT_daytrade_long_1797759000000": 1797759627152,
+  "__lastSent": {
+    "symbol": "LINKUSDT",
+    "fractal": "daytrade",
+    "fractalName": "🎯 DAYTRADING (1h → 15m)",
+    "dir": "long",
+    "score": 85,
+    "spot": 7.912,
+    "entry1": 7.9,
+    "entry2": 7.857,
+    "sl": 7.831,
+    "tp": 7.971,
+    "sugLev": 5,
+    "rr": 1.96,
+    "sentAt": "2026-12-20T09:40:27.152Z",
+    "dedupKey": "LINKUSDT_daytrade_long_1797759000000"
+  }
 }
