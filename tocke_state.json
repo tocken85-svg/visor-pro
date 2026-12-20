@@ -4,21 +4,22 @@
   "SOLUSDT_daytrade_short_1797692400000": 1797692632124,
   "LINKUSDT_daytrade_long_1797759000000": 1797759627152,
   "__lastSent": {
-    "symbol": "LINKUSDT",
-    "fractal": "swing",
-    "fractalName": "🏔️ SWING / SEMANAL (1D → 4h)",
+    "symbol": "SOLUSDT",
+    "fractal": "daytrade",
+    "fractalName": "🎯 DAYTRADING (1h → 15m)",
     "dir": "long",
-    "score": 85,
-    "spot": 8.049,
-    "entry1": 8.037,
-    "entry2": 7.993,
-    "sl": 7.87,
-    "tp": 8.214,
-    "sugLev": 3,
-    "rr": 1.37,
-    "sentAt": "2026-12-20T13:30:47.367Z",
-    "dedupKey": "LINKUSDT_swing_long_1797768000000"
+    "score": 91,
+    "spot": 60.4,
+    "entry1": 60.309,
+    "entry2": 59.978,
+    "sl": 59.66,
+    "tp": 61.035,
+    "sugLev": 5,
+    "rr": 1.84,
+    "sentAt": "2026-12-20T17:30:35.530Z",
+    "dedupKey": "SOLUSDT_daytrade_long_1797787800000"
   },
   "LINKUSDT_daytrade_long_1797765300000": 1797765922789,
-  "LINKUSDT_swing_long_1797768000000": 1797773447367
+  "LINKUSDT_swing_long_1797768000000": 1797773447367,
+  "SOLUSDT_daytrade_long_1797787800000": 1797787835530
 }
