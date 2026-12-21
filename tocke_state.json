@@ -4,24 +4,25 @@
   "SOLUSDT_daytrade_short_1797692400000": 1797692632124,
   "LINKUSDT_daytrade_long_1797759000000": 1797759627152,
   "__lastSent": {
-    "symbol": "SOLUSDT",
+    "symbol": "ETHUSDT",
     "fractal": "intraday",
     "fractalName": "⚡ 2 DÍAS / INTRADÍA (4h → 1h)",
     "dir": "short",
-    "score": 72,
-    "spot": 57.64,
-    "entry1": 57.726,
-    "entry2": 58.044,
-    "sl": 58.675,
-    "tp": 56.542,
+    "score": 74,
+    "spot": 1479.25,
+    "entry1": 1481.47,
+    "entry2": 1489.62,
+    "sl": 1506.94,
+    "tp": 1449.37,
     "sugLev": 4,
-    "rr": 1.7,
-    "sentAt": "2026-12-21T12:55:28.777Z",
-    "dedupKey": "SOLUSDT_intraday_short_1797854400000"
+    "rr": 1.69,
+    "sentAt": "2026-12-21T14:30:54.677Z",
+    "dedupKey": "ETHUSDT_intraday_short_1797861600000"
   },
   "LINKUSDT_daytrade_long_1797765300000": 1797765922789,
   "LINKUSDT_swing_long_1797768000000": 1797773447367,
   "SOLUSDT_daytrade_long_1797787800000": 1797787835530,
   "ETHUSDT_intraday_short_1797840000000": 1797841240899,
-  "SOLUSDT_intraday_short_1797854400000": 1797857728777
+  "SOLUSDT_intraday_short_1797854400000": 1797857728777,
+  "ETHUSDT_intraday_short_1797861600000": 1797863454677
 }
