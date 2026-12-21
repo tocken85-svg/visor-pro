@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:45:37.017Z",
+  "generatedAt": "2026-12-21T08:50:28.460Z",
   "cronMinutes": 5,
   "checked": 12,
   "sentThisRun": 0,
@@ -10,21 +10,21 @@
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 1503.97
+      "spot": 1501.51
     },
     {
       "symbol": "SOLUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 58.38
+      "spot": 58.2
     },
     {
       "symbol": "LINKUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 7.805
+      "spot": 7.788
     }
   ],
   "launchedThisRun": [],
@@ -46,10 +46,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-21T08:45:36.069Z",
+      "updatedAt": "2026-12-21T08:50:27.244Z",
       "fractals": {
         "swing": {
-          "spot": 45647.86,
+          "spot": 45579.76,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -61,7 +61,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 45647.86,
+          "spot": 45579.61,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -71,7 +71,7 @@
           "supNote": "⛔ CONTRA 1D"
         },
         "daytrade": {
-          "spot": 45647.86,
+          "spot": 45579.61,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -82,10 +82,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-21T08:45:36.387Z",
+      "updatedAt": "2026-12-21T08:50:27.652Z",
       "fractals": {
         "swing": {
-          "spot": 1503.97,
+          "spot": 1501.51,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -97,7 +97,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 1503.97,
+          "spot": 1501.51,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -107,12 +107,12 @@
           "supNote": "⏳ 1D a punto de cruzar",
           "adx": 23.1,
           "trigBadge": "SHORT ✓ RE-GIRO",
-          "score": 75,
-          "rsiDiv": "bear_9b",
+          "score": 77,
+          "rsiDiv": "bear_10b",
           "sentAt": "2026-12-21T08:20:40.899Z"
         },
         "daytrade": {
-          "spot": 1503.97,
+          "spot": 1501.51,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
@@ -124,10 +124,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-21T08:45:36.702Z",
+      "updatedAt": "2026-12-21T08:50:28.057Z",
       "fractals": {
         "swing": {
-          "spot": 58.38,
+          "spot": 58.2,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -139,7 +139,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 58.38,
+          "spot": 58.2,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -149,7 +149,7 @@
           "supNote": "⛔ CONTRA 1D"
         },
         "daytrade": {
-          "spot": 58.38,
+          "spot": 58.2,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
@@ -161,10 +161,10 @@
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-21T08:45:37.016Z",
+      "updatedAt": "2026-12-21T08:50:28.460Z",
       "fractals": {
         "swing": {
-          "spot": 7.805,
+          "spot": 7.788,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 75,
@@ -176,7 +176,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 7.805,
+          "spot": 7.788,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -186,7 +186,7 @@
           "supNote": "⛔ CONTRA 1D"
         },
         "daytrade": {
-          "spot": 7.805,
+          "spot": 7.788,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
