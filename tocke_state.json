@@ -8,16 +8,16 @@
     "fractal": "intraday",
     "fractalName": "⚡ 2 DÍAS / INTRADÍA (4h → 1h)",
     "dir": "short",
-    "score": 74,
-    "spot": 57.42,
-    "entry1": 57.506,
-    "entry2": 57.822,
-    "sl": 58.439,
-    "tp": 56.344,
+    "score": 77,
+    "spot": 57.35,
+    "entry1": 57.436,
+    "entry2": 57.752,
+    "sl": 58.338,
+    "tp": 56.32,
     "sugLev": 4,
-    "rr": 1.7,
-    "sentAt": "2026-12-21T14:45:32.210Z",
-    "dedupKey": "SOLUSDT_intraday_short_1797861600000"
+    "rr": 1.71,
+    "sentAt": "2026-12-21T17:15:27.024Z",
+    "dedupKey": "SOLUSDT_intraday_short_1797872400000"
   },
   "LINKUSDT_daytrade_long_1797765300000": 1797765922789,
   "LINKUSDT_swing_long_1797768000000": 1797773447367,
@@ -26,5 +26,6 @@
   "SOLUSDT_intraday_short_1797854400000": 1797857728777,
   "ETHUSDT_intraday_short_1797861600000": 1797863454677,
   "BTCUSDT_intraday_short_1797861600000": 1797863744484,
-  "SOLUSDT_intraday_short_1797861600000": 1797864332210
+  "SOLUSDT_intraday_short_1797861600000": 1797864332210,
+  "SOLUSDT_intraday_short_1797872400000": 1797873327024
 }

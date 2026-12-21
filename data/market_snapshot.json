@@ -1,76 +1,86 @@
 {
-  "generatedAt": "2026-12-21T17:10:27.571Z",
+  "generatedAt": "2026-12-21T17:15:27.532Z",
   "cronMinutes": 5,
   "checked": 12,
-  "sentThisRun": 0,
-  "readyCount": 6,
+  "sentThisRun": 1,
+  "readyCount": 5,
   "readySignals": [
     {
       "symbol": "BTCUSDT",
       "fractal": "intraday",
       "dir": "short",
       "reason": "Esperando giro 1h",
-      "spot": 45142.75
+      "spot": 45050.31
     },
     {
       "symbol": "ETHUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 1482.64
+      "spot": 1478.26
     },
     {
       "symbol": "ETHUSDT",
       "fractal": "intraday",
       "dir": "short",
       "reason": "Esperando giro 1h",
-      "spot": 1482.64
+      "spot": 1478.26
     },
     {
       "symbol": "SOLUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "ADX 19.9/20",
-      "spot": 57.58
-    },
-    {
-      "symbol": "SOLUSDT",
-      "fractal": "intraday",
-      "dir": "short",
-      "reason": "Esperando giro 1h",
-      "spot": 57.58
+      "spot": 57.35
     },
     {
       "symbol": "LINKUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 7.663
+      "spot": 7.652
     }
   ],
-  "launchedThisRun": [],
+  "launchedThisRun": [
+    {
+      "symbol": "SOLUSDT",
+      "fractal": "intraday",
+      "fractalName": "⚡ 2 DÍAS / INTRADÍA (4h → 1h)",
+      "dir": "short",
+      "score": 77,
+      "spot": 57.35,
+      "entry1": 57.436,
+      "entry2": 57.752,
+      "sl": 58.338,
+      "tp": 56.32,
+      "sugLev": 4,
+      "rr": 1.71,
+      "sentAt": "2026-12-21T17:15:27.024Z",
+      "dedupKey": "SOLUSDT_intraday_short_1797872400000"
+    }
+  ],
   "lastSent": {
     "symbol": "SOLUSDT",
     "fractal": "intraday",
     "fractalName": "⚡ 2 DÍAS / INTRADÍA (4h → 1h)",
     "dir": "short",
-    "score": 74,
-    "spot": 57.42,
-    "entry1": 57.506,
-    "entry2": 57.822,
-    "sl": 58.439,
-    "tp": 56.344,
+    "score": 77,
+    "spot": 57.35,
+    "entry1": 57.436,
+    "entry2": 57.752,
+    "sl": 58.338,
+    "tp": 56.32,
     "sugLev": 4,
-    "rr": 1.7,
-    "sentAt": "2026-12-21T14:45:32.210Z",
-    "dedupKey": "SOLUSDT_intraday_short_1797861600000"
+    "rr": 1.71,
+    "sentAt": "2026-12-21T17:15:27.024Z",
+    "dedupKey": "SOLUSDT_intraday_short_1797872400000"
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-21T17:10:26.044Z",
+      "updatedAt": "2026-12-21T17:15:25.811Z",
       "fractals": {
         "swing": {
-          "spot": 45142.75,
+          "spot": 45050.32,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -82,7 +92,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 45142.75,
+          "spot": 45050.31,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -94,7 +104,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "daytrade": {
-          "spot": 45142.75,
+          "spot": 45050.31,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
@@ -106,10 +116,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-21T17:10:26.554Z",
+      "updatedAt": "2026-12-21T17:15:26.196Z",
       "fractals": {
         "swing": {
-          "spot": 1482.64,
+          "spot": 1478.26,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -121,7 +131,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 1482.64,
+          "spot": 1478.26,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
@@ -133,7 +143,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "daytrade": {
-          "spot": 1482.64,
+          "spot": 1478.26,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
@@ -145,10 +155,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-21T17:10:27.063Z",
+      "updatedAt": "2026-12-21T17:15:27.150Z",
       "fractals": {
         "swing": {
-          "spot": 57.58,
+          "spot": 57.35,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -160,19 +170,26 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 57.58,
+          "spot": 57.35,
           "dir": "short",
           "masterBadge": "🔴 BOLA ROJA",
           "minScore": 70,
           "adxMin": 20,
-          "status": "PREPARADA",
-          "reason": "trig_macd",
+          "status": "LANZADA",
+          "reason": "sent",
           "supNote": "⏳ 1D a punto de cruzar",
-          "adx": 40.6,
-          "trigBadge": "ESPERAR GIRO"
+          "adx": 40.8,
+          "trigBadge": "SHORT ✓ RE-GIRO",
+          "score": 77,
+          "rsiDiv": "bear_12b",
+          "sentAt": "2026-12-21T17:15:27.024Z",
+          "entry1": 57.436,
+          "sl": 58.338,
+          "tp": 56.32,
+          "sugLev": 4
         },
         "daytrade": {
-          "spot": 57.58,
+          "spot": 57.34,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -183,10 +200,10 @@
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-21T17:10:27.571Z",
+      "updatedAt": "2026-12-21T17:15:27.532Z",
       "fractals": {
         "swing": {
-          "spot": 7.663,
+          "spot": 7.652,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 75,
@@ -198,7 +215,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 7.663,
+          "spot": 7.652,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -207,7 +224,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 7.663,
+          "spot": 7.652,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
