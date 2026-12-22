@@ -1435,7 +1435,7 @@
           <span>Vol:<b id="ohlc-v" class="text-blue-300">--</b></span>
         </div>
 
-        <!-- CHIVATO EN VIVO TOCKE 24/7 (DUAL: MAJIN VEGETA + BOT SPOT 1S+1D) -->
+        <!-- CHIVATO EN VIVO TOCKE 24/7 (DUAL: MAJIN VEGETA + BOT SPOT 1S+1D · BTC/ETH/SOL) -->
         <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[580px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions · BTC/ETH/SOL · Majin + Spot 1S+1D). Clic para abrir TOCKE.">
           <span id="tocke-guard-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
@@ -1585,7 +1585,7 @@
             </div>
             <div class="flex items-center gap-1">
               <button id="btn-wl-quote-toggle" type="button" title="Cambiar toda la lista y el gráfico entre USDT y ₿ BTC" class="px-2 py-0.5 rounded bg-tvBg hover:bg-tvHover text-[10px] font-mono font-bold text-amber-300 border border-amber-500/40">⇄ ₿ BTC</button>
-              <button id="btn-wl-top100" type="button" title="Desactivado (solo BTC, ETH, SOL)" class="hidden px-1.5 py-0.5 rounded bg-tvHover hover:bg-[#272f45] text-[10px] text-emerald-300 border border-emerald-500/30 font-semibold">Top100</button>
+              <button id="btn-wl-top100" type="button" title="Cargar/Actualizar Top 100 Cripto (sin stablecoins)" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-[#272f45] text-[10px] text-emerald-300 border border-emerald-500/30 font-semibold">Top100</button>
             </div>
           </div>
           <div class="flex items-center justify-between gap-1 text-[10px] text-tvMuted">
@@ -4021,7 +4021,7 @@
             </div>
             <div class="flex items-center gap-2 font-mono">
               <span id="tocke-spot-score" class="text-xs font-extrabold text-emerald-300">-- / 100</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">1× SPOT</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">1× SPOT · 1D</span>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
@@ -4059,7 +4059,7 @@
             </select>
             <select id="tocke-watch-scope" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 text-[11px] text-white">
               <option value="current" selected>Solo activo actual</option>
-              <option value="watchlist">BTC + ETH + SOL (exclusivo)</option>
+              <option value="watchlist">Watchlist Cripto (máx 10)</option>
             </select>
             <span id="tocke-watch-status" class="font-mono text-[10px] text-tvMuted">Sin chequeos aún (1 aviso máx por vela 4h)</span>
           </div>
@@ -4263,7 +4263,7 @@
     /* ==================== CONSTANTES Y ALMACENAMIENTO ==================== */
     const DEFAULT_TD_KEY = '';
     const STORAGE_KEYS = {
-      WATCHLIST: 'tvpro_v4_watchlist',
+      WATCHLIST: 'tvpro_v3_watchlist',
       DRAWINGS: 'tvpro_v3_drawings',
       ALERTS: 'tvpro_v3_alerts',
       ALERT_HIST: 'tvpro_v3_alert_hist',
@@ -4283,12 +4283,33 @@
       RISK_SIM: 'tvpro_v3_risk_sim'
     };
 
-    const ALLOWED_TOCKE_SYMBOLS = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
-
     const DEFAULT_WATCHLIST = [
+      { symbol: 'TOTAL', name: 'Total Crypto Market Cap ($B)', market: 'macro', price: null, changePct: null },
+      { symbol: 'TOTAL2', name: 'Total Cap ex-BTC ($B)', market: 'macro', price: null, changePct: null },
+      { symbol: 'TOTAL3', name: 'Total Cap ex-BTC & ETH ($B)', market: 'macro', price: null, changePct: null },
+      { symbol: 'USDT.D', name: 'USDT Dominance (%)', market: 'macro', price: null, changePct: null },
+      { symbol: 'USDC.D', name: 'USDC Dominance (%)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/ETH', name: 'BTC / ETH Ratio (Binance)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/GOLD', name: 'BTC / Gold Ratio (PAXG)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/SPX', name: 'BTC / S&P 500 Proxy (SPY)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/NDX', name: 'BTC / Nasdaq 100 Proxy (QQQ)', market: 'macro', price: null, changePct: null },
+      { symbol: 'BTC/DXY', name: 'BTC / US Dollar Proxy (UUP)', market: 'macro', price: null, changePct: null },
       { symbol: 'BTCUSDT', name: 'Bitcoin', market: 'crypto', price: null, changePct: null },
       { symbol: 'ETHUSDT', name: 'Ethereum', market: 'crypto', price: null, changePct: null },
-      { symbol: 'SOLUSDT', name: 'Solana', market: 'crypto', price: null, changePct: null }
+      { symbol: 'SOLUSDT', name: 'Solana', market: 'crypto', price: null, changePct: null },
+      { symbol: 'XRPUSDT', name: 'Ripple', market: 'crypto', price: null, changePct: null },
+      { symbol: 'LINKUSDT', name: 'Chainlink', market: 'crypto', price: null, changePct: null },
+      { symbol: 'MSTR', name: 'MicroStrategy', market: 'stock', price: null, changePct: null },
+      { symbol: 'COIN', name: 'Coinbase', market: 'stock', price: null, changePct: null },
+      { symbol: 'CRCL', name: 'Circle', market: 'stock', price: null, changePct: null },
+      { symbol: 'BYND', name: 'Beyond Meat', market: 'stock', price: null, changePct: null },
+      { symbol: 'NAKA', name: 'Nakamoto', market: 'stock', price: null, changePct: null },
+      { symbol: 'LCID', name: 'Lucid Group', market: 'stock', price: null, changePct: null },
+      { symbol: 'ORCL', name: 'Oracle', market: 'stock', price: null, changePct: null },
+      { symbol: 'INTC', name: 'Intel', market: 'stock', price: null, changePct: null },
+      { symbol: 'NVDA', name: 'NVIDIA', market: 'stock', price: null, changePct: null },
+      { symbol: 'RGTI', name: 'Rigetti Computing', market: 'stock', price: null, changePct: null },
+      { symbol: 'IBIT', name: 'iShares Bitcoin Trust', market: 'stock', price: null, changePct: null }
     ];
 
     function getDefaultVisorCfg() {
@@ -10378,16 +10399,19 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       const inp = document.getElementById('wl-search-input');
       const raw = inp.value.trim().toUpperCase();
       if (!raw) return;
-      const aliasMap = { BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' };
-      const sym = aliasMap[raw] || raw;
-      if (!ALLOWED_TOCKE_SYMBOLS.has(sym)) {
-        showToast('Modo depurado: solo operativo BTCUSDT, ETHUSDT y SOLUSDT', 'alert');
-        inp.value = '';
-        return;
+      const macroCanon = normalizeMacroSymbol(raw);
+      const sym = macroCanon || raw;
+      const isMacro = !!macroCanon;
+      const isCrypto = !isMacro && (sym.endsWith('USDT') || sym.endsWith('BTC') || sym.endsWith('ETH'));
+      const market = isMacro ? 'macro' : (isCrypto ? 'crypto' : 'stock');
+      const metaName = isMacro && MACRO_META[sym] ? MACRO_META[sym].name : sym;
+      if (!state.watchlist.some((w) => w.symbol === sym)) {
+        state.watchlist.unshift({ symbol: sym, name: metaName, market, price: null, changePct: null });
+        saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
       }
       inp.value = '';
       document.getElementById('wl-search-results').classList.add('hidden');
-      loadSymbolData(sym, 'crypto', state.tf);
+      loadSymbolData(sym, market, state.tf);
     }
 
     /* ==================== ALERTAS ==================== */
@@ -14147,10 +14171,12 @@ ${msg}`);
       renderObjectsPanel();
       updateOnChainHeaderBadge();
       updatePineHeaderBadge();
-      // Universo depurado: exclusivamente BTCUSDT, ETHUSDT y SOLUSDT
-      state.watchlist = DEFAULT_WATCHLIST.slice();
-      saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
-      refreshCryptoWatchlist();
+      const cryptoCnt = state.watchlist.filter((w) => w.market === 'crypto' && w.symbol.endsWith('USDT')).length;
+      if (cryptoCnt < 50) {
+        syncTop100CryptosToWatchlist(true);
+      } else {
+        refreshCryptoWatchlist();
+      }
       refreshMacroWatchlist();
       refreshAutoOnChain(true);
       setInterval(checkBackgroundCryptoAlerts, 30000);
@@ -19642,7 +19668,7 @@ Redacta el briefing en 4 bloques numerados:
 
   <script>
     (function syncTockeDualGuard() {
-      const ALLOWED = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
+      const BOT_SYMBOLS = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
       let lastSignalKey = null;
 
       function renderSpotModalCard(activeSym, spot) {
@@ -19701,7 +19727,7 @@ Redacta el briefing en 4 bloques numerados:
           if (!r.ok) return;
           const snap = await r.json();
           const curSym = (typeof state !== 'undefined' && state.symbol) ? state.symbol : 'BTCUSDT';
-          const activeSym = ALLOWED.has(curSym) ? curSym : 'BTCUSDT';
+          const activeSym = BOT_SYMBOLS.has(curSym) ? curSym : 'BTCUSDT';
           const data = (snap.symbols && snap.symbols[activeSym]) || snap.primary || {};
           const fr = data.fractals || {};
           const spot = data.spot || null;
