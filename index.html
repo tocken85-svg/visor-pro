@@ -20012,10 +20012,23 @@ Redacta el briefing en 4 bloques numerados:
     (function patchGeminiModelDiscovery() {
       const origFetch = window.fetch.bind(window);
       let cachedModels = null;
+      function sanitizeBody(init) {
+        if (!init || typeof init.body !== 'string') return init;
+        try {
+          const parsed = JSON.parse(init.body);
+          if (parsed && parsed.generationConfig && Object.prototype.hasOwnProperty.call(parsed.generationConfig, 'responseModalities')) {
+            delete parsed.generationConfig.responseModalities;
+            return Object.assign({}, init, { body: JSON.stringify(parsed) });
+          }
+        } catch (_) {}
+        return init;
+      }
       window.fetch = async function(input, init) {
         const url = typeof input === 'string' ? input : (input && input.url) || '';
-        const resp = await origFetch(input, init);
-        if (url.includes('generativelanguage.googleapis.com/v1beta/models/') && url.includes(':generateContent') && resp.status === 404) {
+        const isGeminiGen = url.includes('generativelanguage.googleapis.com/v1beta/models/') && url.includes(':generateContent');
+        const cleanInit = isGeminiGen ? sanitizeBody(init) : init;
+        const resp = await origFetch(input, cleanInit);
+        if (isGeminiGen && (resp.status === 404 || resp.status === 400)) {
           const m = url.match(/key=([^&]+)/);
           const apiKey = m ? decodeURIComponent(m[1]) : '';
           if (apiKey) {
@@ -20030,10 +20043,11 @@ Redacta el briefing en 4 bloques numerados:
                     .filter(Boolean);
                 }
               }
-              const alt = (cachedModels || []).find(name => !url.includes(`/models/${name}:generateContent`));
-              if (alt) {
+              const candidates = (cachedModels || []).filter(name => !url.includes(`/models/${name}:generateContent`));
+              for (const alt of candidates) {
                 const altUrl = url.replace(/\/models\/[^:]+:generateContent/, `/models/${alt}:generateContent`);
-                return await origFetch(altUrl, init);
+                const retryResp = await origFetch(altUrl, cleanInit);
+                if (retryResp.ok) return retryResp;
               }
             } catch (_) {}
           }
