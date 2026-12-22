@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T20:10:28.691Z",
+  "generatedAt": "2026-12-22T20:15:28.226Z",
   "cronMinutes": 5,
   "checked": 12,
   "sentThisRun": 0,
@@ -17,7 +17,7 @@
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 7.617
+      "spot": 7.603
     }
   ],
   "launchedThisRun": [],
@@ -39,10 +39,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-22T20:10:27.666Z",
+      "updatedAt": "2026-12-22T20:15:26.957Z",
       "fractals": {
         "swing": {
-          "spot": 45528.07,
+          "spot": 45481.89,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -51,7 +51,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 45528.07,
+          "spot": 45481.89,
           "dir": "long",
           "masterBadge": "🟢 CRUCE INMINENTE",
           "minScore": 70,
@@ -63,7 +63,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "daytrade": {
-          "spot": 45528.07,
+          "spot": 45481.89,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -74,10 +74,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-22T20:10:28.008Z",
+      "updatedAt": "2026-12-22T20:15:27.379Z",
       "fractals": {
         "swing": {
-          "spot": 1482.82,
+          "spot": 1480.81,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -86,7 +86,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 1482.82,
+          "spot": 1480.81,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -95,7 +95,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 1482.82,
+          "spot": 1480.81,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -106,7 +106,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-22T20:10:28.349Z",
+      "updatedAt": "2026-12-22T20:15:27.802Z",
       "fractals": {
         "swing": {
           "spot": 58.12,
@@ -121,7 +121,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 58.12,
+          "spot": 58.11,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -130,7 +130,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 58.12,
+          "spot": 58.11,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -141,10 +141,10 @@
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-22T20:10:28.691Z",
+      "updatedAt": "2026-12-22T20:15:28.225Z",
       "fractals": {
         "swing": {
-          "spot": 7.617,
+          "spot": 7.603,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 75,
@@ -156,7 +156,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 7.617,
+          "spot": 7.603,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -165,7 +165,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 7.617,
+          "spot": 7.603,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 70,
@@ -173,7 +173,7 @@
           "status": "ESPERA",
           "reason": "adx",
           "supNote": "⏳ 4H a punto de cruzar",
-          "adx": 16.4,
+          "adx": 16.9,
           "trigBadge": "ESPERAR GIRO"
         }
       }
