@@ -3165,7 +3165,9 @@
             <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
               <option value="auto" selected>Auto (Fallback)</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
               <option value="gemini-2.5-pro">gemini-2.5-pro</option>
             </select>
             <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (AIza...)..." class="w-40 sm:w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2.5 py-1 font-mono text-[11px] text-white" />
@@ -14875,7 +14877,7 @@ ${msg}`);
     (function initAiBriefingPanel() {
       const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
       const AI_MODEL_STORAGE = 'tvpro_v3_gemini_model';
-      const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+      const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash', 'gemini-2.5-pro'];
       let currentMode = 'briefing';
       let lastAnalysis = null;
       let isGenerating = false;
@@ -16479,7 +16481,11 @@ ${msg}`);
         if (savedKey && document.getElementById('ai-gemini-key')) document.getElementById('ai-gemini-key').value = savedKey;
         let savedModel = localStorage.getItem(AI_MODEL_STORAGE);
         if (savedModel === 'gemini-2.0-flash' || savedModel === 'gemini-3.8-flash' || savedModel === 'gemini-3.5-flash-lite') { savedModel = 'auto'; localStorage.setItem(AI_MODEL_STORAGE, 'auto'); }
-        if (savedModel && document.getElementById('ai-gemini-model')) document.getElementById('ai-gemini-model').value = savedModel;
+        if (savedModel && document.getElementById('ai-gemini-model')) {
+            const sel = document.getElementById('ai-gemini-model');
+            if ([...sel.options].some(o => o.value === savedModel)) sel.value = savedModel;
+            else sel.value = 'auto';
+          }
       } catch (e) {}
     })();</script>
 <script>
@@ -19999,6 +20005,41 @@ Redacta el briefing en 4 bloques numerados:
         });
       }
       updateFocusBanner('briefing');
+    })();
+  </script>
+
+  <script>
+    (function patchGeminiModelDiscovery() {
+      const origFetch = window.fetch.bind(window);
+      let cachedModels = null;
+      window.fetch = async function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const resp = await origFetch(input, init);
+        if (url.includes('generativelanguage.googleapis.com/v1beta/models/') && url.includes(':generateContent') && resp.status === 404) {
+          const m = url.match(/key=([^&]+)/);
+          const apiKey = m ? decodeURIComponent(m[1]) : '';
+          if (apiKey) {
+            try {
+              if (!cachedModels) {
+                const lr = await origFetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                if (lr.ok) {
+                  const lj = await lr.json();
+                  cachedModels = (lj.models || [])
+                    .filter(x => Array.isArray(x.supportedGenerationMethods) && x.supportedGenerationMethods.includes('generateContent'))
+                    .map(x => String(x.name || '').replace(/^models\//, ''))
+                    .filter(Boolean);
+                }
+              }
+              const alt = (cachedModels || []).find(name => !url.includes(`/models/${name}:generateContent`));
+              if (alt) {
+                const altUrl = url.replace(/\/models\/[^:]+:generateContent/, `/models/${alt}:generateContent`);
+                return await origFetch(altUrl, init);
+              }
+            } catch (_) {}
+          }
+        }
+        return resp;
+      };
     })();
   </script>
 </body>
