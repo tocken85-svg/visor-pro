@@ -6339,6 +6339,22 @@
         resetTestModeSilent();
         showToast('Modo Test cerrado al cambiar de activo/temporalidad', 'info');
       }
+      // Preservar posición temporal y zoom al cambiar de temporalidad en el mismo activo
+      const isSameSymbol = (symbol === state.symbol && state.candles && state.candles.length > 0);
+      let prevAnchor = null;
+      if (isSameSymbol) {
+        const prevN = state.candles.length;
+        const prevVis = state.view.visibleCount || 110;
+        const prevScroll = state.view.scrollIndex || 0;
+        const atLiveEdge = (prevScroll + prevVis) >= (prevN - 3);
+        const centerIdx = Math.max(0, Math.min(prevN - 1, Math.round(prevScroll + prevVis * 0.5)));
+        prevAnchor = {
+          atLiveEdge,
+          centerTs: state.candles[centerIdx] ? state.candles[centerIdx].t : null,
+          visibleCount: prevVis,
+          rightOffset: state.view.rightOffset || 10
+        };
+      }
       closeWS();
       state.symbol = symbol;
       state.market = market;
@@ -6394,7 +6410,30 @@
         state.liq.buckets = [];
         syncQuoteUnitButton();
         recomputeAll();
-        resetView();
+        if (prevAnchor && state.candles.length) {
+          const n = state.candles.length;
+          const vis = Math.min(Math.max(20, prevAnchor.visibleCount), Math.max(25, n + 6));
+          state.view.visibleCount = vis;
+          if (prevAnchor.atLiveEdge || !prevAnchor.centerTs) {
+            state.view.scrollIndex = Math.max(-10, n - vis + state.view.rightOffset);
+          } else {
+            let bestIdx = n - 1;
+            let bestDiff = Infinity;
+            for (let i = 0; i < n; i++) {
+              const d = Math.abs(state.candles[i].t - prevAnchor.centerTs);
+              if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+            }
+            state.view.scrollIndex = Math.max(-10, Math.min(n - 5, Math.round(bestIdx - vis * 0.5)));
+          }
+          state.view.autoScale = true;
+          computeAutoScale();
+          state.subView.visibleCount = state.view.visibleCount;
+          state.subView.scrollIndex = state.view.scrollIndex;
+          state.subView.yZoom = {};
+          state.subView.yPan = {};
+        } else {
+          resetView();
+        }
         updateHeaderPrice();
         setOverlay(false);
         renderAllCharts();
