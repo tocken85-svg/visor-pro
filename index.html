@@ -6359,6 +6359,7 @@
       state.symbol = symbol;
       state.market = market;
       state.tf = tf;
+      if (typeof window.__tockeRefreshGuard === 'function') window.__tockeRefreshGuard();
       state.noMoreHistory = false;
       state.selectedDrawingId = null;
       updateDrawingContextBar();
@@ -19784,12 +19785,23 @@ Redacta el briefing en 4 bloques numerados:
             return;
           }
 
-          const majinPick = fr.daytrade || fr.intraday || fr.swing || null;
+          const scaleNames = { swing: 'Swing', intraday: 'Intradía', daytrade: 'Day' };
+          let majinPick = null;
+          let majinKey = null;
+          for (const k of ['swing', 'intraday', 'daytrade']) {
+            const item = fr[k];
+            if (item && typeof item.score === 'number') {
+              if (!majinPick || item.score > majinPick.score) {
+                majinPick = item;
+                majinKey = k;
+              }
+            }
+          }
           const spotReady = !!(spot && spot.ready);
-          const majinReady = !!(majinPick && majinPick.score >= 70);
+          const majinReady = !!(majinPick && majinPick.score >= (majinKey === 'swing' ? 75 : 70));
 
           const parts = [];
-          if (majinPick) parts.push(`Majin ${String(majinPick.dir || '').toUpperCase()} ${majinPick.score}/100`);
+          if (majinPick) parts.push(`Majin ${scaleNames[majinKey] || ''} ${String(majinPick.dir || '').toUpperCase()} ${majinPick.score}/100`);
           if (spot && spot.score != null) parts.push(`Spot 1S+1D ${String(spot.dir || '').toUpperCase()} ${spot.score}/100`);
 
           if (spotReady || majinReady) {
@@ -19824,6 +19836,7 @@ Redacta el briefing en 4 bloques numerados:
         e.stopPropagation();
         refreshGuard();
       });
+      window.__tockeRefreshGuard = refreshGuard;
       refreshGuard();
       setInterval(refreshGuard, 60000);
     })();
