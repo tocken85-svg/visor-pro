@@ -1,12 +1,10 @@
 {
-  "generatedAt": "2026-12-22T21:15:28.568Z",
+  "generatedAt": "2026-12-22T21:20:27.590Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
     "strongBias": "mixed"
   },
-  "spotCheckedDay": "2026-12-22",
-  "spotUpdatedAt": "2026-12-22T20:25:23.626Z",
   "allowedSymbols": [
     "BTCUSDT",
     "ETHUSDT",
@@ -14,81 +12,21 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-22T21:15:27.925Z",
-    "fractals": {},
-    "spot": {
-      "ready": false,
-      "spot": 45607.06,
-      "dir": "short",
-      "score": 40,
-      "weeklyBadge": "🔴 BOLA ROJA",
-      "dailyMacd": "CONTRA",
-      "adx": 43.7,
-      "diBias": "DI- > DI+",
-      "rsi": 35.8,
-      "rsiDiv": null,
-      "inSilico": null,
-      "sma200DistPct": -33.6,
-      "checkedDay": "2026-12-22"
-    }
+    "updatedAt": "2026-12-22T21:20:26.587Z",
+    "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-22T21:15:27.925Z",
-      "fractals": {},
-      "spot": {
-        "ready": false,
-        "spot": 45607.06,
-        "dir": "short",
-        "score": 40,
-        "weeklyBadge": "🔴 BOLA ROJA",
-        "dailyMacd": "CONTRA",
-        "adx": 43.7,
-        "diBias": "DI- > DI+",
-        "rsi": 35.8,
-        "rsiDiv": null,
-        "inSilico": null,
-        "sma200DistPct": -33.6,
-        "checkedDay": "2026-12-22"
-      }
+      "updatedAt": "2026-12-22T21:20:26.587Z",
+      "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-22T21:15:28.247Z",
-      "fractals": {},
-      "spot": {
-        "ready": false,
-        "spot": 1482.16,
-        "dir": "short",
-        "score": 40,
-        "weeklyBadge": "🔴 BOLA ROJA",
-        "dailyMacd": "CONTRA",
-        "adx": 33.6,
-        "diBias": "DI- > DI+",
-        "rsi": 44,
-        "rsiDiv": null,
-        "inSilico": null,
-        "sma200DistPct": -27.3,
-        "checkedDay": "2026-12-22"
-      }
+      "updatedAt": "2026-12-22T21:20:27.090Z",
+      "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-22T21:15:28.567Z",
-      "fractals": {},
-      "spot": {
-        "ready": false,
-        "spot": 57.99,
-        "dir": "short",
-        "score": 40,
-        "weeklyBadge": "🔴 BOLA ROJA",
-        "dailyMacd": "CONTRA",
-        "adx": 34.4,
-        "diBias": "DI- > DI+",
-        "rsi": 39.8,
-        "rsiDiv": null,
-        "inSilico": null,
-        "sma200DistPct": -31.8,
-        "checkedDay": "2026-12-22"
-      }
+      "updatedAt": "2026-12-22T21:20:27.590Z",
+      "fractals": {}
     }
   }
 }
