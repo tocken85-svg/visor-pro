@@ -564,146 +564,6 @@ async function computeBtcMarketRegime() {
   }
 }
 
-async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
-  const cfg = CONFIG.spotBot;
-  if (!cfg.enabled) return null;
-
-  const [cWeekly, cDaily] = await Promise.all([
-    fetchKlines(sym, '1w', 120),
-    fetchKlines(sym, '1d', 240)
-  ]);
-
-  // Evaluamos todos los indicadores diarios sobre la última vela diaria CERRADA (length - 2)
-  const dIdx = Math.max(0, cDaily.length - 2);
-  const spotPrice = cDaily[cDaily.length - 1].c;
-  const macdW = calcMacdHist(cWeekly);
-  const macdD = calcMacdHist(cDaily);
-
-  const wGate = evalMasterAt(macdW, Math.max(0, macdW.length - 2), 'trend');
-  if (!wGate.gateOpen) {
-    diagSkip('spot_w_gate', sym, 'spot_1w1d', wGate.badge);
-    return { ready: false, reason: 'w_gate', dir: wGate.dir, score: 0, badge: wGate.badge, spot: spotPrice };
-  }
-  const dir = wGate.dir;
-
-  const dTrig = evalTrigAt(macdD, dIdx, dir);
-  const hD0 = macdD[dIdx];
-  const hD1 = macdD[dIdx - 1];
-  const dMacdAligned = (dir === 'long' && hD0 != null && hD0 > 0) || (dir === 'short' && hD0 != null && hD0 < 0);
-  const dMacdLeading = dMacdAligned && hD1 != null && (dir === 'long' ? hD0 >= hD1 : hD0 <= hD1);
-  const wImminent = wGate.badge.includes('INMINENTE') || wGate.badge.includes('BOLA');
-  const macdDScore = dTrig.ready ? 25 : (wImminent && dMacdLeading ? 25 : (dMacdAligned ? 18 : 0));
-  const dailyMacdLabel = dTrig.ready
-    ? dTrig.badge
-    : (wImminent && dMacdLeading ? 'ADELANTADO ✓ (1D antes que 1S)' : (dMacdAligned ? 'ALINEADO ✓' : 'CONTRA'));
-
-  const { adx, pdi, mdi } = calcADXDMI(cDaily, 14);
-  const adxVal = adx[dIdx];
-  const pdiVal = pdi[dIdx];
-  const mdiVal = mdi[dIdx];
-  let adxScore = 0;
-  if (adxVal != null && adxVal >= cfg.adxMin) {
-    const diAligned = (dir === 'long' && pdiVal > mdiVal) || (dir === 'short' && mdiVal > pdiVal);
-    adxScore = diAligned ? 15 : 8;
-  }
-
-  const rsiD = calcRSI(cDaily.map((c) => c.c), 14)[dIdx];
-  const rsiDiv = detectRecentRsiDiv(cDaily, dir, 16, dIdx);
-  let rsiScore = 0;
-  if (rsiD != null) {
-    if (dir === 'long') {
-      if (rsiD <= 35) rsiScore = 15;
-      else if (rsiD <= cfg.rsiBuyMax) rsiScore = 12;
-      else if (rsiD <= 54) rsiScore = 7;
-    } else {
-      if (rsiD >= 68) rsiScore = 15;
-      else if (rsiD >= cfg.rsiSellMin) rsiScore = 12;
-      else if (rsiD >= 48) rsiScore = 7;
-    }
-  }
-  if (rsiDiv) rsiScore = Math.min(20, rsiScore + (rsiDiv.age <= 4 ? 5 : 3));
-
-  const ins = calcInSilicoSignals(cDaily, cfg.leleLen, cfg.leleBars);
-  let insHit = null;
-  for (let k = dIdx; k >= Math.max(0, dIdx - cfg.insLookback); k--) {
-    if (dir === 'long' && ins[k] === 'up') { insHit = { type: '▲ AGOT. BAJISTA', age: dIdx - k }; break; }
-    if (dir === 'short' && ins[k] === 'down') { insHit = { type: '▼ AGOT. ALCISTA', age: dIdx - k }; break; }
-  }
-  const insScore = insHit ? (insHit.age <= 2 ? 15 : 10) : 0;
-
-  const sma200Arr = calcSMA(cDaily.map((c) => c.c), 200);
-  const sma200 = sma200Arr[dIdx];
-  let smaDistPct = null;
-  let smaScore = 0;
-  if (sma200 && sma200 > 0) {
-    smaDistPct = ((spotPrice - sma200) / sma200) * 100;
-    if (dir === 'long' && smaDistPct <= 5) smaScore = 5;
-    else if (dir === 'short' && smaDistPct >= 15) smaScore = 5;
-  }
-
-  const wScoreNorm = Math.round((wGate.score / 40) * 25);
-  const score = Math.min(100, wScoreNorm + macdDScore + adxScore + rsiScore + insScore + smaScore);
-
-  const summary = {
-    ready: score >= cfg.minScore,
-    spot: spotPrice,
-    dir,
-    score,
-    weeklyBadge: wGate.badge,
-    dailyMacd: dailyMacdLabel,
-    adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
-    diBias: pdiVal != null && mdiVal != null ? (pdiVal > mdiVal ? 'DI+ > DI-' : 'DI- > DI+') : null,
-    rsi: rsiD != null ? Number(rsiD.toFixed(1)) : null,
-    rsiDiv: rsiDiv ? `${rsiDiv.type}_${rsiDiv.age}d` : null,
-    inSilico: insHit ? `${insHit.type} (${insHit.age}d)` : null,
-    sma200DistPct: smaDistPct != null ? Number(smaDistPct.toFixed(1)) : null
-  };
-
-  if (score < cfg.minScore) {
-    diagSkip('spot_min_score', sym, 'spot_1w1d', `score=${score} min=${cfg.minScore}`);
-    return summary;
-  }
-
-  const dailyTs = cDaily[dIdx].t;
-  const dedupKey = `spot_${sym}_1w1d_${dir}_${dailyTs}`;
-  if (sentMap[dedupKey]) {
-    diagSkip('spot_dedup', sym, 'spot_1w1d', dedupKey);
-    return summary;
-  }
-
-  const atr = calcATR(cDaily, 14)[dIdx] || spotPrice * 0.035;
-  const slRef = dir === 'long' ? spotPrice - atr * cfg.slAtrMult : spotPrice + atr * cfg.slAtrMult;
-  const tpRef = dir === 'long' ? spotPrice + atr * cfg.tpAtrMult : spotPrice - atr * cfg.tpAtrMult;
-  const slPct = Math.abs((spotPrice - slRef) / spotPrice) * 100;
-  const tpPct = Math.abs((tpRef - spotPrice) / spotPrice) * 100;
-
-  const actionLbl = dir === 'long' ? '🟢 COMPRA / ACUMULAR SPOT (1×)' : '🔴 REDUCIR / VENDER SPOT';
-  const msg = [
-    `🧱 SEÑAL SPOT (1S + 1D cerrada) · ${formatTimeES()}`,
-    `Activo: ${sym} · ${actionLbl}`,
-    `Puntaje Spot: ${score}/100 · Spot: $${fmtPrice(spotPrice)}`,
-    `────────────────────`,
-    `Semanal (1S · MACD): ${wGate.badge}`,
-    `Diario (1D · MACD): ${summary.dailyMacd}`,
-    `InSilico (1D): ${summary.inSilico || 'Sin flecha reciente'}`,
-    `ADX (1D): ${summary.adx ?? '--'} (${summary.diBias || '--'})`,
-    `RSI (1D): ${summary.rsi ?? '--'}${rsiDiv ? ` · ⚡ DIV (${rsiDiv.age}d)` : ''}`,
-    smaDistPct != null ? `Dist. SMA 200 (1D): ${smaDistPct >= 0 ? '+' : ''}${smaDistPct.toFixed(1)}%` : `Dist. SMA 200: --`,
-    `────────────────────`,
-    `🛡️ Invalidación ref.: $${fmtPrice(slRef)} (${dir === 'long' ? '-' : '+'}${slPct.toFixed(1)}%)`,
-    `🎯 Objetivo swing ref.: $${fmtPrice(tpRef)} (${dir === 'long' ? '+' : '-'}${tpPct.toFixed(1)}%)`
-  ].join('\n');
-
-  const sent = await sendTelegram(msg);
-  if (sent) {
-    sentMap[dedupKey] = Date.now();
-    diagStats.sent++;
-    summary.sent = true;
-    console.log(`Enviada señal SPOT ${dedupKey}`);
-  }
-  return summary;
-}
-
 (async () => {
   console.log('[DIAG] tgEnv', {
     hasToken: Boolean(TG_TOKEN),
@@ -906,32 +766,9 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
         console.error(`Error en ${sym} [${fr.key}]:`, e.message);
       }
     }
-
-    let spotSummary = null;
-    const cachedSpot = prevSnapshot && prevSnapshot.symbols && prevSnapshot.symbols[sym] ? prevSnapshot.symbols[sym].spot : null;
-    const needSpotCheck = FORCE_SPOT_CHECK || prevSpotDay !== todayES || !cachedSpot;
-    if (needSpotCheck) {
-      try {
-        diagStats.checked++;
-        spotSummary = await evaluateSpotBot(sym, sentMap, diagSkip, diagStats);
-        if (spotSummary) {
-          spotSummary.checkedDay = todayES;
-          spotRanNow = true;
-        }
-        if (spotSummary && spotSummary.sent) changed = true;
-      } catch (e) {
-        console.error(`Error en ${sym} [spot_1w1d]:`, e.message);
-        spotSummary = cachedSpot;
-      }
-    } else {
-      spotSummary = cachedSpot;
-      diagSkip('spot_daily_cached', sym, 'spot_1w1d', `ya revisado hoy (${todayES})`);
-    }
-
     snapshotSymbols[sym] = {
       updatedAt: new Date().toISOString(),
-      fractals: tfSummary,
-      spot: spotSummary
+      fractals: tfSummary
     };
   }
 
@@ -943,8 +780,6 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
     fs.writeFileSync(snapPath, JSON.stringify({
       generatedAt: new Date().toISOString(),
       btcRegime,
-      spotCheckedDay: spotRanNow ? todayES : (prevSpotDay || todayES),
-      spotUpdatedAt: spotRanNow ? new Date().toISOString() : ((prevSnapshot && prevSnapshot.spotUpdatedAt) || new Date().toISOString()),
       allowedSymbols: CONFIG.symbols,
       prioritySymbol: 'BTCUSDT',
       primary: snapshotSymbols.BTCUSDT || null,
