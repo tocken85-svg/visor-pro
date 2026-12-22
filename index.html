@@ -15360,6 +15360,13 @@ ${msg}`);
       }
 
       function buildCompactAiPayload(d) {
+        const pilaresOk = (d.pillars || []).filter((p) => p.hasData).map((p) => ({
+          pilar: p.name,
+          puntaje: p.score,
+          estado: p.summary,
+          nota: p.detail
+        }));
+        const pilaresSinDatos = (d.pillars || []).filter((p) => !p.hasData).map((p) => p.name);
         return {
           activo: d.symbol,
           mercado: d.market,
@@ -15368,15 +15375,10 @@ ${msg}`);
           atr14: `${fmtVal(d.atr)} (${d.atrPct.toFixed(2)}%)`,
           rsi14: d.rsi != null ? Number(d.rsi.toFixed(1)) : null,
           regimen: d.regimeLabel,
-          score_0_100: d.norm0_100,
+          puntuacion_0_100: d.norm0_100,
           confianza_pct: d.confidence,
-          pilares: d.pillars.map((p) => ({
-            nombre: p.name,
-            con_datos: p.hasData,
-            score: p.score,
-            resumen: p.summary,
-            detalle: p.detail
-          })),
+          pilares_activos: pilaresOk,
+          pilares_sin_datos: pilaresSinDatos,
           niveles_clave: {
             resistencia: fmtVal(d.keyRes),
             iman_equilibrio: fmtVal(d.keyMagnet),
@@ -15397,7 +15399,7 @@ ${msg}`);
             tramos: d.opPlan.tranches.map((t) => `T${t.n} (${t.weightPct}%): ${fmtVal(t.price)} [${t.note}]`),
             precio_medio_ponderado: fmtVal(d.opPlan.avgSpotEntry)
           },
-          trampas: d.traps
+          alertas_trampas: Array.isArray(d.traps) && d.traps.length ? d.traps : ['Ninguna alerta activa']
         };
       }
 
@@ -15632,7 +15634,7 @@ ${msg}`);
           engineTag.textContent = 'Consultando Gemini IA...';
           outEl.textContent = '✨ Generando análisis profundo con Gemini IA...';
 
-          const sysInst = 'Eres un estratega cuantitativo de mercados cripto y acciones. Responde en español, con rigor, concisión y estructura numerada clara. Usa EXCLUSIVAMENTE los datos proporcionados; si un pilar indica con_datos=false, menciónalo brevemente sin inventar cifras. No uses tablas markdown complejas.';
+          const sysInst = 'Eres un estratega cuantitativo de mercados financieros. Responde ÚNICAMENTE en español con la lista numerada solicitada (1, 2, 3 y 4). NO repitas el prompt, NO muestres JSON ni claves internas, NO incluyas listas de autocomprobación (Check) ni notas en inglés. Si pilares_sin_datos no está vacío, indícalo en una línea breve sin inventar cifras. No uses tablas markdown complejas.';
           const modeMap = {
             operativa: 'Construye una OPERATIVA ejecutable respetando el estado calculado (LONG, SHORT o ESPERAR/RANGO). Detalla Entrada, Stop Loss, Invalidación, TP1, TP2, gestión de riesgo y trampas.',
             spot: 'Construye un PLAN DE ACUMULACIÓN SPOT en 3 tramos escalonados (30%/35%/35%) usando los niveles y el precio medio ponderado, indicando cuándo acelerar o pausar compras.',
@@ -20121,6 +20123,26 @@ Redacta el briefing en 4 bloques numerados:
           }
         });
       }
+    })();
+  </script>
+
+  <script>
+    (function sanitizeAiReportOutput() {
+      const outEl = document.getElementById('ai-report-output');
+      if (!outEl) return;
+      const cleanText = () => {
+        const txt = outEl.textContent || '';
+        if (!txt.includes('*Check:') && !txt.includes('Role: Quantitative') && !txt.includes('Input Data: JSON')) return;
+        const lines = txt.split('\n').filter((l) => {
+          const t = l.trim();
+          if (/^\*?\s*Check:/i.test(t)) return false;
+          if (/^\*?\s*(Role|Language|Style|Constraint|Input Data):/i.test(t)) return false;
+          return true;
+        });
+        outEl.textContent = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      };
+      const obs = new MutationObserver(cleanText);
+      obs.observe(outEl, { childList: true, characterData: true, subtree: true });
     })();
   </script>
 </body>
