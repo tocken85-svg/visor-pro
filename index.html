@@ -1435,8 +1435,8 @@
           <span>Vol:<b id="ohlc-v" class="text-blue-300">--</b></span>
         </div>
 
-        <!-- CHIVATO EN VIVO TOCKE 24/7 (SEÑAL LANZADA / PREPARADA / ARMADO) -->
-        <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[520px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions). Clic para abrir TOCKE.">
+        <!-- CHIVATO EN VIVO TOCKE 24/7 (DUAL: MAJIN VEGETA + BOT SPOT 1S+1D) -->
+        <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[580px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions · BTC/ETH/SOL · Majin + Spot 1S+1D). Clic para abrir TOCKE.">
           <span id="tocke-guard-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
             <span id="tocke-guard-status" class="font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300">TOCKE 24/7 · COMPROBANDO</span>
@@ -1585,7 +1585,7 @@
             </div>
             <div class="flex items-center gap-1">
               <button id="btn-wl-quote-toggle" type="button" title="Cambiar toda la lista y el gráfico entre USDT y ₿ BTC" class="px-2 py-0.5 rounded bg-tvBg hover:bg-tvHover text-[10px] font-mono font-bold text-amber-300 border border-amber-500/40">⇄ ₿ BTC</button>
-              <button id="btn-wl-top100" type="button" title="Cargar/Actualizar Top 100 Cripto (sin stablecoins)" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-[#272f45] text-[10px] text-emerald-300 border border-emerald-500/30 font-semibold">Top100</button>
+              <button id="btn-wl-top100" type="button" title="Desactivado (solo BTC, ETH, SOL)" class="hidden px-1.5 py-0.5 rounded bg-tvHover hover:bg-[#272f45] text-[10px] text-emerald-300 border border-emerald-500/30 font-semibold">Top100</button>
             </div>
           </div>
           <div class="flex items-center justify-between gap-1 text-[10px] text-tvMuted">
@@ -4012,6 +4012,28 @@
           </div>
         </div>
 
+        <!-- BOT SPOT (1S + 1D · InSilico + ADX/DMI + RSI + MACD + SMA 200) -->
+        <div id="tocke-spot-card" class="bg-[#0f172a] border border-emerald-500/45 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-emerald-300">🧱 BOT SPOT · MAJIN (Semanal 1S + Diario 1D)</span>
+              <span id="tocke-spot-dir-pill" class="font-mono text-[10px] font-black px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder">ESPERANDO</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono">
+              <span id="tocke-spot-score" class="text-xs font-extrabold text-emerald-300">-- / 100</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">1× SPOT</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Semanal (1S MACD)</span><b id="tocke-spot-w" class="text-white">--</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Diario (1D MACD)</span><b id="tocke-spot-d" class="text-white">--</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">InSilico (1D)</span><b id="tocke-spot-ins" class="text-amber-300">--</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">ADX / DMI (1D)</span><b id="tocke-spot-adx" class="text-cyan-300">--</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">RSI (1D)</span><b id="tocke-spot-rsi" class="text-emerald-300">--</b></div>
+            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Dist. SMA 200</span><b id="tocke-spot-sma" class="text-fuchsia-300">--</b></div>
+          </div>
+        </div>
+
         <!-- VIGÍA AUTOMÁTICO + ALERTAS TELEGRAM -->
         <div class="bg-[#111827] border border-sky-500/40 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4031,14 +4053,13 @@
               <span>Activar vigilancia</span>
             </label>
             <select id="tocke-watch-interval" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 font-mono text-[11px] text-sky-200">
-              <option value="1">Cada 1 min (PC)</option>
               <option value="15">Cada 15 min</option>
               <option value="30" selected>Cada 30 min</option>
               <option value="60">Cada 1 hora</option>
             </select>
             <select id="tocke-watch-scope" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-1.5 text-[11px] text-white">
               <option value="current" selected>Solo activo actual</option>
-              <option value="watchlist">Watchlist Cripto (máx 10)</option>
+              <option value="watchlist">BTC + ETH + SOL (exclusivo)</option>
             </select>
             <span id="tocke-watch-status" class="font-mono text-[10px] text-tvMuted">Sin chequeos aún (1 aviso máx por vela 4h)</span>
           </div>
@@ -4242,7 +4263,7 @@
     /* ==================== CONSTANTES Y ALMACENAMIENTO ==================== */
     const DEFAULT_TD_KEY = '';
     const STORAGE_KEYS = {
-      WATCHLIST: 'tvpro_v3_watchlist',
+      WATCHLIST: 'tvpro_v4_watchlist',
       DRAWINGS: 'tvpro_v3_drawings',
       ALERTS: 'tvpro_v3_alerts',
       ALERT_HIST: 'tvpro_v3_alert_hist',
@@ -4262,33 +4283,12 @@
       RISK_SIM: 'tvpro_v3_risk_sim'
     };
 
+    const ALLOWED_TOCKE_SYMBOLS = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
+
     const DEFAULT_WATCHLIST = [
-      { symbol: 'TOTAL', name: 'Total Crypto Market Cap ($B)', market: 'macro', price: null, changePct: null },
-      { symbol: 'TOTAL2', name: 'Total Cap ex-BTC ($B)', market: 'macro', price: null, changePct: null },
-      { symbol: 'TOTAL3', name: 'Total Cap ex-BTC & ETH ($B)', market: 'macro', price: null, changePct: null },
-      { symbol: 'USDT.D', name: 'USDT Dominance (%)', market: 'macro', price: null, changePct: null },
-      { symbol: 'USDC.D', name: 'USDC Dominance (%)', market: 'macro', price: null, changePct: null },
-      { symbol: 'BTC/ETH', name: 'BTC / ETH Ratio (Binance)', market: 'macro', price: null, changePct: null },
-      { symbol: 'BTC/GOLD', name: 'BTC / Gold Ratio (PAXG)', market: 'macro', price: null, changePct: null },
-      { symbol: 'BTC/SPX', name: 'BTC / S&P 500 Proxy (SPY)', market: 'macro', price: null, changePct: null },
-      { symbol: 'BTC/NDX', name: 'BTC / Nasdaq 100 Proxy (QQQ)', market: 'macro', price: null, changePct: null },
-      { symbol: 'BTC/DXY', name: 'BTC / US Dollar Proxy (UUP)', market: 'macro', price: null, changePct: null },
       { symbol: 'BTCUSDT', name: 'Bitcoin', market: 'crypto', price: null, changePct: null },
       { symbol: 'ETHUSDT', name: 'Ethereum', market: 'crypto', price: null, changePct: null },
-      { symbol: 'SOLUSDT', name: 'Solana', market: 'crypto', price: null, changePct: null },
-      { symbol: 'XRPUSDT', name: 'Ripple', market: 'crypto', price: null, changePct: null },
-      { symbol: 'LINKUSDT', name: 'Chainlink', market: 'crypto', price: null, changePct: null },
-      { symbol: 'MSTR', name: 'MicroStrategy', market: 'stock', price: null, changePct: null },
-      { symbol: 'COIN', name: 'Coinbase', market: 'stock', price: null, changePct: null },
-      { symbol: 'CRCL', name: 'Circle', market: 'stock', price: null, changePct: null },
-      { symbol: 'BYND', name: 'Beyond Meat', market: 'stock', price: null, changePct: null },
-      { symbol: 'NAKA', name: 'Nakamoto', market: 'stock', price: null, changePct: null },
-      { symbol: 'LCID', name: 'Lucid Group', market: 'stock', price: null, changePct: null },
-      { symbol: 'ORCL', name: 'Oracle', market: 'stock', price: null, changePct: null },
-      { symbol: 'INTC', name: 'Intel', market: 'stock', price: null, changePct: null },
-      { symbol: 'NVDA', name: 'NVIDIA', market: 'stock', price: null, changePct: null },
-      { symbol: 'RGTI', name: 'Rigetti Computing', market: 'stock', price: null, changePct: null },
-      { symbol: 'IBIT', name: 'iShares Bitcoin Trust', market: 'stock', price: null, changePct: null }
+      { symbol: 'SOLUSDT', name: 'Solana', market: 'crypto', price: null, changePct: null }
     ];
 
     function getDefaultVisorCfg() {
@@ -10378,19 +10378,16 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
       const inp = document.getElementById('wl-search-input');
       const raw = inp.value.trim().toUpperCase();
       if (!raw) return;
-      const macroCanon = normalizeMacroSymbol(raw);
-      const sym = macroCanon || raw;
-      const isMacro = !!macroCanon;
-      const isCrypto = !isMacro && (sym.endsWith('USDT') || sym.endsWith('BTC') || sym.endsWith('ETH'));
-      const market = isMacro ? 'macro' : (isCrypto ? 'crypto' : 'stock');
-      const metaName = isMacro && MACRO_META[sym] ? MACRO_META[sym].name : sym;
-      if (!state.watchlist.some((w) => w.symbol === sym)) {
-        state.watchlist.unshift({ symbol: sym, name: metaName, market, price: null, changePct: null });
-        saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
+      const aliasMap = { BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' };
+      const sym = aliasMap[raw] || raw;
+      if (!ALLOWED_TOCKE_SYMBOLS.has(sym)) {
+        showToast('Modo depurado: solo operativo BTCUSDT, ETHUSDT y SOLUSDT', 'alert');
+        inp.value = '';
+        return;
       }
       inp.value = '';
       document.getElementById('wl-search-results').classList.add('hidden');
-      loadSymbolData(sym, market, state.tf);
+      loadSymbolData(sym, 'crypto', state.tf);
     }
 
     /* ==================== ALERTAS ==================== */
@@ -14150,12 +14147,10 @@ ${msg}`);
       renderObjectsPanel();
       updateOnChainHeaderBadge();
       updatePineHeaderBadge();
-      const cryptoCnt = state.watchlist.filter((w) => w.market === 'crypto' && w.symbol.endsWith('USDT')).length;
-      if (cryptoCnt < 50) {
-        syncTop100CryptosToWatchlist(true);
-      } else {
-        refreshCryptoWatchlist();
-      }
+      // Universo depurado: exclusivamente BTCUSDT, ETHUSDT y SOLUSDT
+      state.watchlist = DEFAULT_WATCHLIST.slice();
+      saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
+      refreshCryptoWatchlist();
       refreshMacroWatchlist();
       refreshAutoOnChain(true);
       setInterval(checkBackgroundCryptoAlerts, 30000);
@@ -19431,7 +19426,7 @@ Redacta el briefing en 4 bloques numerados:
             badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold animate-pulse';
           }
           if (btnMain) btnMain.classList.add('ring-2', 'ring-emerald-400/80');
-          tockeWatchTimer = setInterval(() => runTockeWatchTick(false), Math.max(1, wc.intervalMin) * 60000);
+          tockeWatchTimer = setInterval(() => runTockeWatchTick(false), Math.max(5, wc.intervalMin) * 60000);
           runTockeWatchTick(false);
         } else {
           if (badge) {
@@ -19462,7 +19457,6 @@ Redacta el briefing en 4 bloques numerados:
             showToast('Vigía activado (añade tu Bot Token y Chat ID de Telegram en ⚙ API para recibir avisos)', 'alert');
           }
           syncTockeWatcherTimer();
-
         };
         chk?.addEventListener('change', onChange);
         selInt?.addEventListener('change', onChange);
@@ -19573,119 +19567,6 @@ Redacta el briefing en 4 bloques numerados:
         if (wc.enabled) setTimeout(syncTockeWatcherTimer, 4000);
       })();
 
-      /* ==================== CHIVATO EN VIVO TOCKE 24/7 (SNAPSHOT GH ACTIONS) ==================== */
-      let tockeGuardSnap = null;
-      let tockeGuardTimer = null;
-
-      function fmtGuardTime(iso) {
-        if (!iso) return '--';
-        try {
-          return new Date(iso).toLocaleString('es-ES', {
-            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-          });
-        } catch (e) { return '--'; }
-      }
-
-      function renderTockeGuardPill(errMsg = '') {
-        const dot = document.getElementById('tocke-guard-dot');
-        const st = document.getElementById('tocke-guard-status');
-        const det = document.getElementById('tocke-guard-detail');
-        const ageEl = document.getElementById('tocke-guard-age');
-        const pill = document.getElementById('tocke-guard-pill');
-        if (!dot || !st || !det || !ageEl || !pill) return;
-
-        const wc = loadWatchCfg();
-        const localOn = !!wc.enabled;
-
-        if (!tockeGuardSnap) {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
-          st.textContent = 'TOCKE 24/7 · SIN SNAPSHOT';
-          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300';
-          det.textContent = errMsg || 'Abre desde GitHub Pages para ver el estado del bot';
-          ageEl.textContent = localOn ? `PC ${wc.intervalMin}m` : 'GH 5m';
-          pill.className = 'absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[540px] transition cursor-pointer';
-          return;
-        }
-
-        const genTs = tockeGuardSnap.generatedAt ? new Date(tockeGuardSnap.generatedAt).getTime() : 0;
-        const ageMin = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : 999;
-        const isFresh = ageMin <= 14;
-        const cronM = tockeGuardSnap.cronMinutes || 5;
-        ageEl.textContent = `${localOn ? `PC ${wc.intervalMin}m + ` : ''}GH ${cronM}m · hace ${ageMin}m`;
-
-        const lastSent = tockeGuardSnap.lastSent || null;
-        const lastSentAgeH = lastSent && lastSent.sentAt ? (Date.now() - new Date(lastSent.sentAt).getTime()) / 3600000 : 999;
-        const readyList = Array.isArray(tockeGuardSnap.readySignals) ? tockeGuardSnap.readySignals : [];
-
-        // Prioridad 1: Señal lanzada recientemente (< 4 horas) o en esta ejecución
-        if ((tockeGuardSnap.sentThisRun > 0 || lastSentAgeH < 4) && lastSent) {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
-          st.textContent = '🟢 SEÑAL LANZADA';
-          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-emerald-300';
-          det.textContent = `${lastSent.symbol} ${String(lastSent.dir || '').toUpperCase()} · ${lastSent.score}/100 · ${fmtGuardTime(lastSent.sentAt)}`;
-          pill.className = 'absolute top-11 left-2 z-20 bg-[#0d1f1a]/95 backdrop-blur-sm border border-emerald-500/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
-          return;
-        }
-
-        // Prioridad 2: Snapshot atrasado (> 14 min)
-        if (!isFresh) {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0';
-          st.textContent = '🟠 SNAPSHOT ATRASADO';
-          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-orange-300';
-          det.textContent = `Última lectura ${fmtGuardTime(tockeGuardSnap.generatedAt)}${lastSent ? ` · Últ. señal: ${lastSent.symbol}` : ''}`;
-          pill.className = 'absolute top-11 left-2 z-20 bg-[#1f170d]/95 backdrop-blur-sm border border-orange-500/50 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
-          return;
-        }
-
-        // Prioridad 3: Señal preparada (maestro + superior alineados, a punto de disparar)
-        if (readyList.length > 0) {
-          const top = readyList[0];
-          const extra = readyList.length > 1 ? ` (+${readyList.length - 1})` : '';
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
-          st.textContent = '🟡 SEÑAL PREPARADA';
-          st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-amber-300';
-          det.textContent = `${top.symbol} [${top.fractal}] ${top.reason}${extra} · Listo para cerrar`;
-          pill.className = 'absolute top-11 left-2 z-20 bg-[#1c180c]/95 backdrop-blur-sm border border-amber-400/55 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
-          return;
-        }
-
-        // Prioridad 4: Todo armado, fresco y vigilando sin señales pendientes -> Puedes cerrar tranquilo
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        st.textContent = localOn ? '🛡️ ARMADO (PC + GH)' : '🛡️ ARMADO · PUEDES CERRAR';
-        st.className = 'font-sans font-extrabold text-[10px] tracking-wide uppercase text-emerald-300';
-        det.textContent = lastSent
-          ? `Vigilando ${tockeGuardSnap.checked || 12} escalas · Últ: ${lastSent.symbol} (${fmtGuardTime(lastSent.sentAt)})`
-          : `Vigilando ${tockeGuardSnap.checked || 12} escalas en vivo · Sin señal aún`;
-        pill.className = 'absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-emerald-500/45 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[560px] transition cursor-pointer';
-      }
-
-      async function fetchTockeGuardSnapshot(manual = false) {
-        try {
-          const r = await fetch(`data/market_snapshot.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          tockeGuardSnap = await r.json();
-          renderTockeGuardPill();
-          if (manual) showToast('Estado TOCKE 24/7 actualizado ✓', 'ok');
-        } catch (e) {
-          tockeGuardSnap = null;
-          renderTockeGuardPill(location.protocol === 'file:' ? 'En local (file://) no se lee snapshot; ábrelo en GitHub Pages' : 'Esperando primer snapshot de GitHub Actions');
-          if (manual) showToast('No se pudo leer data/market_snapshot.json', 'alert');
-        }
-      }
-
-      document.getElementById('tocke-guard-pill')?.addEventListener('click', (e) => {
-        if (e.target && e.target.closest('#btn-tocke-guard-refresh')) return;
-        document.getElementById('tocke-modal')?.classList.remove('hidden');
-        if (typeof runTockeScanner === 'function') runTockeScanner(false);
-      });
-      document.getElementById('btn-tocke-guard-refresh')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fetchTockeGuardSnapshot(true);
-      });
-      fetchTockeGuardSnapshot(false);
-      tockeGuardTimer = setInterval(() => fetchTockeGuardSnapshot(false), 60000);
-
-
             // Tabs & Event Wiring
       function switchTockeTab(tab) {
         const isLive = tab === 'live';
@@ -19757,6 +19638,130 @@ Redacta el briefing en 4 bloques numerados:
       });
     })();
 
+  </script>
+
+  <script>
+    (function syncTockeDualGuard() {
+      const ALLOWED = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
+      let lastSignalKey = null;
+
+      function renderSpotModalCard(activeSym, spot) {
+        const pill = document.getElementById('tocke-spot-dir-pill');
+        const scoreEl = document.getElementById('tocke-spot-score');
+        const wEl = document.getElementById('tocke-spot-w');
+        const dEl = document.getElementById('tocke-spot-d');
+        const insEl = document.getElementById('tocke-spot-ins');
+        const adxEl = document.getElementById('tocke-spot-adx');
+        const rsiEl = document.getElementById('tocke-spot-rsi');
+        const smaEl = document.getElementById('tocke-spot-sma');
+        if (!pill || !scoreEl) return;
+
+        if (!spot) {
+          pill.textContent = `${activeSym} · SIN DATOS`;
+          pill.className = 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder';
+          scoreEl.textContent = '-- / 100';
+          if (wEl) wEl.textContent = '--';
+          if (dEl) dEl.textContent = '--';
+          if (insEl) insEl.textContent = '--';
+          if (adxEl) adxEl.textContent = '--';
+          if (rsiEl) rsiEl.textContent = '--';
+          if (smaEl) smaEl.textContent = '--';
+          return;
+        }
+
+        const isLong = spot.dir === 'long';
+        const isReady = !!spot.ready;
+        pill.textContent = isReady
+          ? (isLong ? `🟢 COMPRA SPOT · ${activeSym}` : `🔴 REDUCIR SPOT · ${activeSym}`)
+          : (isLong ? `⏳ PREPARANDO COMPRA · ${activeSym}` : `⏳ PREPARANDO VENTA · ${activeSym}`);
+        pill.className = isReady
+          ? (isLong
+              ? 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/60'
+              : 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-400/60')
+          : 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/40';
+
+        scoreEl.textContent = `${spot.score != null ? spot.score : '--'} / 100`;
+        if (wEl) wEl.textContent = spot.weeklyBadge || spot.badge || '--';
+        if (dEl) dEl.textContent = spot.dailyMacd || '--';
+        if (insEl) insEl.textContent = spot.inSilico || 'Sin flecha';
+        if (adxEl) adxEl.textContent = spot.adx != null ? `${spot.adx} (${spot.diBias || '--'})` : '--';
+        if (rsiEl) rsiEl.textContent = spot.rsi != null ? `${spot.rsi}${spot.rsiDiv ? ' · DIV' : ''}` : '--';
+        if (smaEl) smaEl.textContent = spot.sma200DistPct != null ? `${spot.sma200DistPct >= 0 ? '+' : ''}${spot.sma200DistPct}%` : '--';
+      }
+
+      async function refreshGuard() {
+        const dot = document.getElementById('tocke-guard-dot');
+        const statusEl = document.getElementById('tocke-guard-status');
+        const detailEl = document.getElementById('tocke-guard-detail');
+        const ageEl = document.getElementById('tocke-guard-age');
+        if (!statusEl || !detailEl || !dot) return;
+
+        try {
+          const r = await fetch(`./data/market_snapshot.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const snap = await r.json();
+          const curSym = (typeof state !== 'undefined' && state.symbol) ? state.symbol : 'BTCUSDT';
+          const activeSym = ALLOWED.has(curSym) ? curSym : 'BTCUSDT';
+          const data = (snap.symbols && snap.symbols[activeSym]) || snap.primary || {};
+          const fr = data.fractals || {};
+          const spot = data.spot || null;
+
+          renderSpotModalCard(activeSym, spot);
+
+          const genTs = snap.generatedAt ? Date.parse(snap.generatedAt) : 0;
+          const minsAgo = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : null;
+          if (ageEl && minsAgo != null) ageEl.textContent = `GH 5m · hace ${minsAgo}m`;
+
+          if (minsAgo != null && minsAgo > 20) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+            statusEl.textContent = `SNAPSHOT ATRASADO · ${activeSym}`;
+            detailEl.textContent = 'Esperando próximo ciclo de cron-job.org';
+            return;
+          }
+
+          const majinPick = fr.daytrade || fr.intraday || fr.swing || null;
+          const spotReady = !!(spot && spot.ready);
+          const majinReady = !!(majinPick && majinPick.score >= 70);
+
+          const parts = [];
+          if (majinPick) parts.push(`Majin ${String(majinPick.dir || '').toUpperCase()} ${majinPick.score}/100`);
+          if (spot && spot.score != null) parts.push(`Spot 1S+1D ${String(spot.dir || '').toUpperCase()} ${spot.score}/100`);
+
+          if (spotReady || majinReady) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+            statusEl.textContent = spotReady ? `SEÑAL SPOT · ${activeSym}` : `SEÑAL MAJIN · ${activeSym}`;
+            detailEl.textContent = parts.join(' · ');
+            const sigKey = `${activeSym}_${majinPick ? majinPick.score : 0}_${spot ? spot.score : 0}_${snap.generatedAt || ''}`;
+            if (lastSignalKey && lastSignalKey !== sigKey && typeof playBeep === 'function') {
+              const isShort = (spotReady && spot.dir === 'short') || (!spotReady && majinPick && majinPick.dir === 'short');
+              playBeep(isShort ? 620 : 980, 0.28);
+            }
+            lastSignalKey = sigKey;
+          } else {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
+            statusEl.textContent = `VIGILANDO · ${activeSym}`;
+            detailEl.textContent = parts.length ? parts.join(' · ') : 'Sin setup activo (BTC/ETH/SOL)';
+          }
+        } catch (_) {}
+      }
+
+      const pill = document.getElementById('tocke-guard-pill');
+      if (pill) {
+        pill.addEventListener('click', (e) => {
+          if (e.target.closest('#btn-tocke-guard-refresh')) return;
+          document.getElementById('btn-tocke-modal')?.click();
+          refreshGuard();
+        });
+      }
+      document.getElementById('btn-tocke-modal')?.addEventListener('click', () => setTimeout(refreshGuard, 150));
+      document.getElementById('btn-tocke-refresh')?.addEventListener('click', () => setTimeout(refreshGuard, 150));
+      document.getElementById('btn-tocke-guard-refresh')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        refreshGuard();
+      });
+      refreshGuard();
+      setInterval(refreshGuard, 60000);
+    })();
   </script>
 </body>
 </html>
