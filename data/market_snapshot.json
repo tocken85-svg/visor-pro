@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T15:30:35.200Z",
+  "generatedAt": "2026-12-22T15:35:41.105Z",
   "cronMinutes": 5,
   "checked": 12,
   "sentThisRun": 0,
@@ -10,14 +10,14 @@
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 57.34
+      "spot": 57.32
     },
     {
       "symbol": "LINKUSDT",
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 7.542
+      "spot": 7.554
     }
   ],
   "launchedThisRun": [],
@@ -39,10 +39,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-22T15:30:34.173Z",
+      "updatedAt": "2026-12-22T15:35:40.156Z",
       "fractals": {
         "swing": {
-          "spot": 45380.17,
+          "spot": 45426.84,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -51,7 +51,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 45380.17,
+          "spot": 45426.83,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -60,7 +60,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 45380.17,
+          "spot": 45426.83,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -71,10 +71,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-22T15:30:34.517Z",
+      "updatedAt": "2026-12-22T15:35:40.473Z",
       "fractals": {
         "swing": {
-          "spot": 1468.97,
+          "spot": 1471.82,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -83,7 +83,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 1468.97,
+          "spot": 1471.82,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -92,7 +92,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 1468.97,
+          "spot": 1471.82,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 70,
@@ -100,16 +100,16 @@
           "status": "ESPERA",
           "reason": "adx",
           "supNote": "⏳ 4H a punto de cruzar",
-          "adx": 14.3,
+          "adx": 14,
           "trigBadge": "ESPERAR GIRO"
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-22T15:30:34.859Z",
+      "updatedAt": "2026-12-22T15:35:40.788Z",
       "fractals": {
         "swing": {
-          "spot": 57.34,
+          "spot": 57.32,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -121,7 +121,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 57.34,
+          "spot": 57.32,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -130,7 +130,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 57.34,
+          "spot": 57.32,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -141,10 +141,10 @@
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-22T15:30:35.200Z",
+      "updatedAt": "2026-12-22T15:35:41.105Z",
       "fractals": {
         "swing": {
-          "spot": 7.542,
+          "spot": 7.554,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 75,
@@ -156,7 +156,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 7.542,
+          "spot": 7.554,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -165,14 +165,16 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 7.542,
+          "spot": 7.554,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 70,
           "adxMin": 20,
           "status": "ESPERA",
-          "reason": "sup_gate",
-          "supNote": "⛔ CONTRA 4H"
+          "reason": "adx",
+          "supNote": "⏳ 4H a punto de cruzar",
+          "adx": 13.1,
+          "trigBadge": "ESPERAR GIRO"
         }
       }
     }
