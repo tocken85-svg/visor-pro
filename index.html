@@ -3146,15 +3146,20 @@
       <!-- Barra de modos + mercados + API Key -->
       <div class="px-5 py-2.5 border-b border-[#1e2436] bg-[#0e121b] space-y-2 text-xs shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5" id="aipro-mode-bar">
-            <span class="text-[11px] font-semibold text-[#8a93a6] mr-1">Modo:</span>
-            <button type="button" data-aimode="briefing" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px]">⚡ Briefing Ejecutivo</button>
-            <button type="button" data-aimode="setup" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🎯 Plan Trading (Setup)</button>
-            <button type="button" data-aimode="traps" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🛡️ Trampas y Riesgos</button>
-            <button type="button" data-aimode="scenarios" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">📅 3 Escenarios</button>
-            <button type="button" id="btn-aipro-operativa" data-aimode="operativa" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/45 font-semibold text-[11px]">⚔️ Operativa</button>
-            <button type="button" id="btn-aipro-spot" data-aimode="spot" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/45 font-semibold text-[11px]">🧱 Spot (3 Tramos)</button>
-            <button type="button" id="btn-aipro-backtest" data-aimode="backtest" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-400/50 font-semibold text-[11px]">🧪 Operador &amp; Backtest</button>
+          <div class="flex flex-wrap items-center gap-2" id="aipro-mode-bar">
+            <div class="flex flex-wrap items-center gap-1 bg-[#111520] border border-[#242938] rounded-xl p-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 px-1.5">Lectura IA</span>
+              <button type="button" data-aimode="briefing" title="Resumen de confluencia, régimen y sesgo actual" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px]">⚡ Briefing</button>
+              <button type="button" data-aimode="setup" title="Entrada, invalidación (SL) y objetivos (TP1/TP2)" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🎯 Setup</button>
+              <button type="button" data-aimode="traps" title="Barridos de liquidez, divergencias y riesgo de squeeze" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">🛡️ Trampas</button>
+              <button type="button" data-aimode="scenarios" title="Escenarios alcista, lateral y bajista con niveles" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-semibold text-[11px]">📅 3 Escenarios</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 bg-[#111520] border border-[#242938] rounded-xl p-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 px-1.5">Motor</span>
+              <button type="button" id="btn-aipro-operativa" data-aimode="operativa" title="Plan de ejecución para Futuros (apalancamiento, BE y timing)" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/45 font-semibold text-[11px]">⚔️ Futuros</button>
+              <button type="button" id="btn-aipro-spot" data-aimode="spot" title="Escalonado en Spot sin apalancamiento (3 tramos + 1S→1D)" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/45 font-semibold text-[11px]">🧱 Spot (3T)</button>
+              <button type="button" id="btn-aipro-backtest" data-aimode="backtest" title="Auditoría cuantitativa y simulación histórica" class="aipro-mode-btn px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-400/50 font-semibold text-[11px]">🧪 Backtest</button>
+            </div>
           </div>
           <div class="flex items-center gap-1.5">
             <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
@@ -19949,6 +19954,51 @@ Redacta el briefing en 4 bloques numerados:
       window.__tockeRefreshGuard = refreshGuard;
       refreshGuard();
       setInterval(refreshGuard, 60000);
+    })();
+  </script>
+
+  <script>
+    (function enhanceAiProEngineV12() {
+      const MODE_META = {
+        briefing:  { lbl: 'Lectura IA · Briefing', desc: 'Sintetiza confluencia global, régimen de liquidez y sesgo dominante del activo.' },
+        setup:     { lbl: 'Lectura IA · Setup', desc: 'Enfocado en zona de entrada, invalidación (SL), objetivos TP1/TP2 y ratio R:R.' },
+        traps:     { lbl: 'Lectura IA · Trampas', desc: 'Detecta barridos de liquidez, divergencias, contradicciones entre pilares y riesgo de squeeze.' },
+        scenarios: { lbl: 'Lectura IA · 3 Escenarios', desc: 'Compara probabilidades y niveles clave en escenario alcista, lateral/rango y bajista.' },
+        operativa: { lbl: 'Motor · Futuros', desc: 'Ejecución apalancada: timing, Break-Even, gestión de riesgo y alineación con BTC.' },
+        spot:      { lbl: 'Motor · Spot (3T)', desc: 'Acumulación/reducción sin apalancamiento en 3 tramos guiada por MACD 1S → 1D cerrado.' },
+        backtest:  { lbl: 'Motor · Backtest', desc: 'Auditoría cuantitativa, Profit Factor, Drawdown y validación histórica sobre velas.' }
+      };
+
+      function updateFocusBanner(mode) {
+        const bar = document.getElementById('aipro-mode-bar');
+        if (!bar) return;
+        let banner = document.getElementById('aipro-mode-focus-banner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'aipro-mode-focus-banner';
+          banner.className = 'w-full text-[11px] font-mono text-slate-300 bg-[#0b0e14]/90 border border-[#1f2638] rounded-lg px-3 py-1.5 flex items-center justify-between gap-2';
+          bar.parentElement.appendChild(banner);
+        }
+        const m = MODE_META[mode] || MODE_META.briefing;
+        banner.innerHTML = `<span class="text-indigo-300 font-bold">${m.lbl}</span><span class="text-[#9ca3af] truncate">${m.desc}</span>`;
+      }
+
+      document.querySelectorAll('#aipro-mode-bar .aipro-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.aimode || 'briefing';
+          updateFocusBanner(mode);
+          if (typeof window.__tockeRefreshGuard === 'function') window.__tockeRefreshGuard();
+        });
+      });
+
+      const openBtn = document.getElementById('btn-ai-briefing-modal');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          const active = document.querySelector('#aipro-mode-bar .aipro-mode-btn.bg-indigo-600');
+          updateFocusBanner((active && active.dataset.aimode) || 'briefing');
+        });
+      }
+      updateFocusBanner('briefing');
     })();
   </script>
 </body>
