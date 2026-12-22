@@ -1,5 +1,7 @@
-// tocke_vigia.js · Vigía 24/7 Dual: TOCKE FRACTAL v10 (Majin Vegeta) + BOT SPOT (1S + 1D)
+// tocke_vigia.js · Vigía 24/7 Dual v11: TOCKE FRACTAL (Majin Vegeta) + BOT SPOT (1S + 1D)
 // Universo exclusivo: BTCUSDT, ETHUSDT, SOLUSDT · Node 20/22 nativo (sin dependencias)
+// Auditoría v11: Vela cerrada anti-repintado, SL/TP por escala desde entry medio, RVOL, EMA 200 (-12 pts),
+//                filtro correlación BTC para ETH/SOL, Sup 1W en Swing, y Bot Spot diario sobre vela cerrada.
 const fs = require('fs');
 const path = require('path');
 
@@ -7,13 +9,13 @@ const path = require('path');
 const CONFIG = {
   symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
 
-  // BOT 1: TOCKE FRACTAL v10 (Majin Vegeta - Apalancado / Intradía-Swing)
+  // BOT 1: TOCKE FRACTAL v11 (Majin Vegeta - Apalancado / Intradía-Swing)
   fractals: [
     {
       key: 'swing',
       name: '🏔️ SWING / SEMANAL (1D → 4h)',
       enabled: true,
-      supTf: null,
+      supTf: '1w',
       masterTf: '1d',
       trigTf: '4h',
       volTf: '1h',
@@ -24,9 +26,13 @@ const CONFIG = {
       dirFilter: 'both',
       minScore: 75,
       adxMin: 20,
+      minRvol: 1.05,
       rsiMaxLong: 55,
-      slMult: 2.0,
-      tpMult: 2.5,
+      slMult: 1.8,
+      tpMult: 3.6,
+      minSlPct: 0.012,
+      maxSlPct: 0.045,
+      maxTpPct: 0.090,
       useBe: false,
       beMult: 1.0
     },
@@ -45,9 +51,13 @@ const CONFIG = {
       dirFilter: 'both',
       minScore: 70,
       adxMin: 20,
+      minRvol: 1.05,
       rsiMaxLong: 55,
       slMult: 1.5,
       tpMult: 3.0,
+      minSlPct: 0.008,
+      maxSlPct: 0.025,
+      maxTpPct: 0.055,
       useBe: true,
       beMult: 1.0
     },
@@ -66,15 +76,19 @@ const CONFIG = {
       dirFilter: 'both',
       minScore: 70,
       adxMin: 20,
+      minRvol: 1.05,
       rsiMaxLong: 55,
       slMult: 1.5,
       tpMult: 3.0,
+      minSlPct: 0.005,
+      maxSlPct: 0.015,
+      maxTpPct: 0.032,
       useBe: true,
       beMult: 1.0
     }
   ],
 
-  // BOT 2: SPOT (Semanal 1w + Diario 1d · InSilico + ADX/DMI + RSI + Cruces MACD + SMA 200)
+  // BOT 2: SPOT (Semanal 1w + Diario 1d cerrado · InSilico + ADX/DMI + RSI + Cruces MACD + SMA 200)
   spotBot: {
     enabled: true,
     minScore: 70,
@@ -88,6 +102,7 @@ const CONFIG = {
     tpAtrMult: 4.5
   },
 
+  ema200Penalty: 12,
   minLev: 2,
   maxLev: 5,
   targetRiskPerTradePct: 6.0,
@@ -191,6 +206,15 @@ function calcMacdHist(candles) {
   return macd.map((v, i) => (v != null && sig[i] != null ? v - sig[i] : null));
 }
 
+function calcRVOL(candles, idx, len = 20) {
+  if (!Array.isArray(candles) || idx < len || idx >= candles.length) return null;
+  let sum = 0;
+  for (let i = idx - len; i < idx; i++) sum += candles[i].v || 0;
+  const avg = sum / len;
+  if (avg <= 0) return null;
+  return (candles[idx].v || 0) / avg;
+}
+
 function calcRSI(closes, len = 14) {
   const out = new Array(closes.length).fill(null);
   if (closes.length <= len) return out;
@@ -210,31 +234,31 @@ function calcRSI(closes, len = 14) {
   return out;
 }
 
-function detectRecentRsiDiv(candles, dir, lookback = 18) {
+function detectRecentRsiDiv(candles, dir, lookback = 18, endIdx = null) {
   if (!Array.isArray(candles) || candles.length < 18) return null;
+  const lastIdx = endIdx != null ? Math.min(endIdx, candles.length - 1) : candles.length - 1;
   const rsi = calcRSI(candles.map((c) => c.c), 14);
-  const n = candles.length;
-  const start = Math.max(10, n - lookback);
+  const start = Math.max(10, lastIdx - lookback + 1);
   if (dir === 'short') {
     let best = null;
-    for (let i = start; i < n; i++) {
+    for (let i = start; i <= lastIdx; i++) {
       if (rsi[i] == null || rsi[i] < 52) continue;
       for (let j = Math.max(5, i - 16); j < i - 2; j++) {
         if (rsi[j] == null) continue;
         if (candles[i].h > candles[j].h * 1.0005 && rsi[i] < rsi[j] - 1.5) {
-          best = { type: 'bear', age: (n - 1) - i, rDiff: rsi[i] - rsi[j] };
+          best = { type: 'bear', age: lastIdx - i, rDiff: rsi[i] - rsi[j] };
         }
       }
     }
     return best;
   }
   let best = null;
-  for (let i = start; i < n; i++) {
+  for (let i = start; i <= lastIdx; i++) {
     if (rsi[i] == null || rsi[i] > 48) continue;
     for (let j = Math.max(5, i - 16); j < i - 2; j++) {
       if (rsi[j] == null) continue;
       if (candles[i].l < candles[j].l * 0.9995 && rsi[i] > rsi[j] + 1.5) {
-        best = { type: 'bull', age: (n - 1) - i, rDiff: rsi[i] - rsi[j] };
+        best = { type: 'bull', age: lastIdx - i, rDiff: rsi[i] - rsi[j] };
       }
     }
   }
@@ -411,11 +435,11 @@ function evalMasterAt(hist, i, d1Mode = 'cross') {
 
 function evalSuperiorGate(hist, dir, supTf) {
   const n = hist.length;
-  const h0 = n > 0 ? hist[n - 1] : null;
-  const h1 = n > 1 ? hist[n - 2] : null;
-  const h2 = n > 2 ? hist[n - 3] : null;
+  const h0 = n > 1 ? hist[n - 2] : (n > 0 ? hist[n - 1] : null);
+  const h1 = n > 2 ? hist[n - 3] : null;
+  const h2 = n > 3 ? hist[n - 4] : null;
   let maxAbs = 0;
-  for (let k = Math.max(0, n - 16); k < n; k++) {
+  for (let k = Math.max(0, n - 17); k < n - 1; k++) {
     if (hist[k] != null) maxAbs = Math.max(maxAbs, Math.abs(hist[k]));
   }
   const nearZero = maxAbs > 0 && h0 != null ? Math.abs(h0) <= maxAbs * 0.55 : false;
@@ -425,8 +449,7 @@ function evalSuperiorGate(hist, dir, supTf) {
     (dir === 'short' && h0 != null && h1 != null &&
       ((h0 >= 0 && h0 < h1) || (h0 < 0 && h1 >= 0) || (h2 != null && h0 >= 0 && h0 <= h1 && h1 < h2 && nearZero)));
 
-  const refH = h1 != null ? h1 : h0;
-  const supDir = refH != null && refH >= 0 ? 'long' : 'short';
+  const supDir = h0 != null && h0 >= 0 ? 'long' : 'short';
   if (supDir === dir) {
     return { allowed: true, mult: 1.0, note: `${supTf.toUpperCase()} ✓ a favor` };
   }
@@ -522,6 +545,25 @@ async function sendTelegram(text) {
   }
 }
 
+async function computeBtcMarketRegime() {
+  try {
+    const [c4h, c1h] = await Promise.all([
+      fetchKlines('BTCUSDT', '4h', 120),
+      fetchKlines('BTCUSDT', '1h', 120)
+    ]);
+    const h4 = calcMacdHist(c4h);
+    const h1 = calcMacdHist(c1h);
+    const v4 = h4[h4.length - 2];
+    const v1 = h1[h1.length - 2];
+    const d4 = v4 != null ? (v4 >= 0 ? 'long' : 'short') : 'neutral';
+    const d1 = v1 != null ? (v1 >= 0 ? 'long' : 'short') : 'neutral';
+    const strongBias = d4 === d1 ? d4 : 'mixed';
+    return { d4, d1, strongBias };
+  } catch (_) {
+    return { d4: 'neutral', d1: 'neutral', strongBias: 'mixed' };
+  }
+}
+
 async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
   const cfg = CONFIG.spotBot;
   if (!cfg.enabled) return null;
@@ -531,6 +573,8 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
     fetchKlines(sym, '1d', 240)
   ]);
 
+  // Evaluamos todos los indicadores diarios sobre la última vela diaria CERRADA (length - 2)
+  const dIdx = Math.max(0, cDaily.length - 2);
   const spotPrice = cDaily[cDaily.length - 1].c;
   const macdW = calcMacdHist(cWeekly);
   const macdD = calcMacdHist(cDaily);
@@ -542,14 +586,12 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
   }
   const dir = wGate.dir;
 
-  const dTrig = evalTrigAt(macdD, macdD.length - 1, dir);
-  const dIdx = cDaily.length - 1;
+  const dTrig = evalTrigAt(macdD, dIdx, dir);
   const hD0 = macdD[dIdx];
   const hD1 = macdD[dIdx - 1];
   const dMacdAligned = (dir === 'long' && hD0 != null && hD0 > 0) || (dir === 'short' && hD0 != null && hD0 < 0);
   const dMacdLeading = dMacdAligned && hD1 != null && (dir === 'long' ? hD0 >= hD1 : hD0 <= hD1);
   const wImminent = wGate.badge.includes('INMINENTE') || wGate.badge.includes('BOLA');
-  // Si 1S va a cortar (o acaba de cortar) y 1D ya se adelantó a favor, máxima puntuación diaria
   const macdDScore = dTrig.ready ? 25 : (wImminent && dMacdLeading ? 25 : (dMacdAligned ? 18 : 0));
   const dailyMacdLabel = dTrig.ready
     ? dTrig.badge
@@ -566,7 +608,7 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
   }
 
   const rsiD = calcRSI(cDaily.map((c) => c.c), 14)[dIdx];
-  const rsiDiv = detectRecentRsiDiv(cDaily, dir, 16);
+  const rsiDiv = detectRecentRsiDiv(cDaily, dir, 16, dIdx);
   let rsiScore = 0;
   if (rsiD != null) {
     if (dir === 'long') {
@@ -590,7 +632,7 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
   const insScore = insHit ? (insHit.age <= 2 ? 15 : 10) : 0;
 
   const sma200Arr = calcSMA(cDaily.map((c) => c.c), 200);
-  const sma200 = sma200Arr[sma200Arr.length - 1];
+  const sma200 = sma200Arr[dIdx];
   let smaDistPct = null;
   let smaScore = 0;
   if (sma200 && sma200 > 0) {
@@ -637,7 +679,7 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
 
   const actionLbl = dir === 'long' ? '🟢 COMPRA / ACUMULAR SPOT (1×)' : '🔴 REDUCIR / VENDER SPOT';
   const msg = [
-    `🧱 SEÑAL SPOT (1S + 1D) · ${formatTimeES()}`,
+    `🧱 SEÑAL SPOT (1S + 1D cerrada) · ${formatTimeES()}`,
     `Activo: ${sym} · ${actionLbl}`,
     `Puntaje Spot: ${score}/100 · Spot: $${fmtPrice(spotPrice)}`,
     `────────────────────`,
@@ -669,12 +711,13 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
     hasChat: Boolean(TG_CHAT),
     chatId: TG_CHAT,
     forceTest: FORCE_TEST_TG,
+    forceSpot: FORCE_SPOT_CHECK,
     stateFile: STATE_FILE,
     symbols: CONFIG.symbols
   });
 
   if (FORCE_TEST_TG) {
-    const ok = await sendTelegram(`🧪 Test TOCKE DUAL (Majin + Spot) · ${formatTimeES()}`);
+    const ok = await sendTelegram(`🧪 Test TOCKE DUAL v11 (Majin + Spot) · ${formatTimeES()}`);
     console.log('[DIAG] forceTestResult', ok);
     return;
   }
@@ -699,6 +742,10 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
   const prevSpotDay = prevSnapshot && prevSnapshot.spotCheckedDay ? prevSnapshot.spotCheckedDay : null;
   let spotRanNow = false;
 
+  // Régimen BTC (4h + 1h cerrado) para filtrar entradas contracorriente en ETH y SOL
+  const btcRegime = await computeBtcMarketRegime();
+  console.log('[DIAG] btcRegime', btcRegime);
+
   for (const sym of CONFIG.symbols) {
     const tfSummary = {};
 
@@ -707,7 +754,7 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
       try {
         const reqs = [
           fetchKlines(sym, fr.masterTf, 120),
-          fetchKlines(sym, fr.trigTf, 120),
+          fetchKlines(sym, fr.trigTf, 240), // 240 velas para EMA 200 real
           fetchKlines(sym, fr.volTf, 160),
           fetchKlines(sym, fr.rsi2Tf, 100),
           fetchKlines(sym, fr.rsi1Tf, 100)
@@ -717,17 +764,24 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
         const [cMaster, cTrig, cVol, cRsi2, cRsi1] = resArr;
         const cSup = fr.supTf && fr.useSup ? resArr[5] : null;
 
+        const trigIdx = Math.max(0, cTrig.length - 2); // Vela CERRADA (anti-repintado)
         const spot = cRsi1[cRsi1.length - 1].c;
         const mMaster = calcMacdHist(cMaster);
         let d1 = evalMasterAt(mMaster, Math.max(0, mMaster.length - 2), fr.d1Mode);
 
         if (!fr.supTf && !fr.useSup) {
           const mTrigPre = calcMacdHist(cTrig);
-          const hT = mTrigPre[mTrigPre.length - 1] || 0;
+          const hT = mTrigPre[trigIdx] || 0;
           d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
         }
         if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
         if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
+
+        // Filtro de correlación BTC para ETH y SOL
+        if (sym !== 'BTCUSDT' && btcRegime.strongBias !== 'mixed' && btcRegime.strongBias !== 'neutral' && btcRegime.strongBias !== d1.dir) {
+          diagSkip('btc_corr', sym, fr.key, `dir=${d1.dir} vs BTC(4h+1h)=${btcRegime.strongBias}`);
+          continue;
+        }
 
         let supNote = 'OFF';
         let supMult = 1.0;
@@ -739,52 +793,84 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
         }
 
         const adxArr = calcADX(cTrig, 14);
-        const adxVal = adxArr[adxArr.length - 1];
+        const adxVal = adxArr[trigIdx];
         if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
           diagSkip('adx', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} min=${fr.adxMin}`);
           continue;
         }
 
         const mTrig = calcMacdHist(cTrig);
-        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
+        const p1 = evalTrigAt(mTrig, trigIdx, d1.dir);
         if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
 
-        const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-1)[0];
-        const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-1)[0];
+        // Filtro de volumen relativo (RVOL >= 1.05 en vela cerrada de gatillo)
+        const rvol = calcRVOL(cTrig, trigIdx, 20);
+        if (fr.minRvol > 0 && rvol != null && rvol < fr.minRvol) {
+          diagSkip('low_rvol', sym, fr.key, `rvol=${rvol.toFixed(2)} min=${fr.minRvol}`);
+          continue;
+        }
+
+        // Penalización suave EMA 200 (-12 pts si va contra estructura EMA 200 en gatillo)
+        const ema200Trig = calcEMA(cTrig.map((c) => c.c), 200)[trigIdx];
+        let emaPenalty = 0;
+        let emaNote = 'EMA200 ✓';
+        if (ema200Trig != null) {
+          if (d1.dir === 'long' && spot < ema200Trig) {
+            emaPenalty = CONFIG.ema200Penalty;
+            emaNote = `⚠️ Bajo EMA200 (-${emaPenalty})`;
+          } else if (d1.dir === 'short' && spot > ema200Trig) {
+            emaPenalty = CONFIG.ema200Penalty;
+            emaNote = `⚠️ Sobre EMA200 (-${emaPenalty})`;
+          }
+        }
+
+        const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-2, -1)[0];
+        const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-2, -1)[0];
         const rsiRef = r1 != null && r2 != null ? (r1 + r2) / 2 : (r1 ?? r2);
-        const div = detectRecentRsiDiv(cRsi1, d1.dir, 18);
+        const div = detectRecentRsiDiv(cRsi1, d1.dir, 18, Math.max(0, cRsi1.length - 2));
         const divBonus = div ? (div.age <= 4 ? 6 : 3) : 0;
         const p2 = Math.min(21, evalRsiSoft(rsiRef, d1.dir, fr.rsiMaxLong) + divBonus);
 
         const bv = calcBitmanVol(cVol);
-        const p3 = evalBitmanSoft(bv[bv.length - 1], bv[bv.length - 2]);
+        const p3 = evalBitmanSoft(bv[bv.length - 2], bv[bv.length - 3]);
 
-        const score = Math.min(100, Math.round(d1.score * supMult) + p1.score + p2 + p3);
+        const rawScore = Math.round(d1.score * supMult) + p1.score + p2 + p3 - emaPenalty;
+        const score = Math.max(0, Math.min(100, rawScore));
+
         tfSummary[fr.key] = {
-          spot, dir: d1.dir, score, supNote,
+          spot, dir: d1.dir, score, supNote, emaNote,
+          rvol: rvol != null ? Number(rvol.toFixed(2)) : null,
           adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
           rsiDiv: div ? `${div.type}_${div.age}b` : null
         };
-        if (score < fr.minScore) { diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`); continue; }
+        if (score < fr.minScore) { diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore} ${emaNote}`); continue; }
 
-        const trigTs = cTrig[cTrig.length - 1].t;
+        const trigTs = cTrig[trigIdx].t;
         const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
         if (sentMap[dedupKey]) { diagSkip('dedup', sym, fr.key, dedupKey); continue; }
 
+        // SL/TP proporcionales a la escala y coherentes desde entry medio
         const atrArr = calcATR(cTrig, 14);
-        const atr = atrArr[atrArr.length - 1] || spot * 0.012;
-        const capDist = Math.max(atr * 1.35, spot * 0.0085);
+        const atr = atrArr[trigIdx] || spot * 0.012;
+        const capDist = Math.min(atr * 1.1, spot * (fr.maxSlPct * 0.45));
         const entry1 = d1.dir === 'long'
-          ? Math.max(spot * 0.9985, spot - capDist * 0.55)
-          : Math.min(spot * 1.0015, spot + capDist * 0.55);
+          ? Math.max(spot * 0.9985, spot - capDist * 0.35)
+          : Math.min(spot * 1.0015, spot + capDist * 0.35);
         const entry2 = d1.dir === 'long'
-          ? Math.max(entry1 * 0.9945, spot - capDist * 0.95)
-          : Math.min(entry1 * 1.0055, spot + capDist * 0.95);
+          ? Math.max(entry1 * 0.994, spot - capDist * 0.85)
+          : Math.min(entry1 * 1.006, spot + capDist * 0.85);
         const entry = (entry1 + entry2) / 2;
-        const slDist = Math.min(Math.max(atr * Math.min(fr.slMult || 1.5, 1.35), spot * 0.006), spot * 0.018);
+
+        const slDist = Math.min(
+          Math.max(atr * (fr.slMult || 1.5), spot * (fr.minSlPct || 0.006)),
+          spot * (fr.maxSlPct || 0.025)
+        );
+        const tpDist = Math.min(
+          Math.max(atr * (fr.tpMult || 3.0), slDist * 1.8),
+          spot * (fr.maxTpPct || 0.055)
+        );
         const sl = d1.dir === 'long' ? entry - slDist : entry + slDist;
-        const tpDist = Math.min(Math.max(atr * Math.min(fr.tpMult || 3.0, 2.0), slDist * 1.5), spot * 0.022);
-        const tp = d1.dir === 'long' ? entry1 + tpDist : entry1 - tpDist;
+        const tp = d1.dir === 'long' ? entry + tpDist : entry - tpDist;
         const be = d1.dir === 'long' ? entry + atr * fr.beMult : entry - atr * fr.beMult;
 
         const slDistPct = Math.abs((entry - sl) / entry) * 100;
@@ -793,10 +879,11 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
         const sugLev = suggestLeverage(slDistPct);
 
         const msg = [
-          `⚡ SEÑAL TOCKE FRACTAL v10 · ${formatTimeES()}`,
+          `⚡ SEÑAL TOCKE FRACTAL v11 (Vela Cerrada) · ${formatTimeES()}`,
           `Escala: ${fr.name}`,
-          `Activo: ${sym} · ${d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT'} · Apalanc. sugerido: ${sugLev}× (rango ${CONFIG.minLev}×–${CONFIG.maxLev}×)`,
-          `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · Superior: ${supNote}`,
+          `Activo: ${sym} · ${d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT'} · Apalanc. sugerido: ${sugLev}× (${CONFIG.minLev}×–${CONFIG.maxLev}×)`,
+          `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · RVOL: ${rvol != null ? rvol.toFixed(2) + '×' : '--'}`,
+          `Superior: ${supNote} · ${emaNote}`,
           `Maestro (${fr.masterTf}): ${d1.badge} | Gatillo (${fr.trigTf}): ${p1.badge}${div ? ` | ⚡ DIV RSI (${div.age}v)` : ''}`,
           `────────────────────`,
           `🎯 E1/E2: $${fmtPrice(entry1)} / $${fmtPrice(entry2)} (avg $${fmtPrice(entry)})`,
@@ -855,6 +942,7 @@ async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
     fs.mkdirSync(path.dirname(snapPath), { recursive: true });
     fs.writeFileSync(snapPath, JSON.stringify({
       generatedAt: new Date().toISOString(),
+      btcRegime,
       spotCheckedDay: spotRanNow ? todayES : (prevSpotDay || todayES),
       spotUpdatedAt: spotRanNow ? new Date().toISOString() : ((prevSnapshot && prevSnapshot.spotUpdatedAt) || new Date().toISOString()),
       allowedSymbols: CONFIG.symbols,
