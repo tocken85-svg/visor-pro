@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:30:37.698Z",
+  "generatedAt": "2026-12-22T12:35:23.408Z",
   "cronMinutes": 5,
   "checked": 12,
   "sentThisRun": 0,
@@ -10,7 +10,7 @@
       "fractal": "swing",
       "dir": "long",
       "reason": "Esperando giro 4h",
-      "spot": 57.4
+      "spot": 57.46
     },
     {
       "symbol": "LINKUSDT",
@@ -39,10 +39,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-22T12:30:36.433Z",
+      "updatedAt": "2026-12-22T12:35:21.956Z",
       "fractals": {
         "swing": {
-          "spot": 45483.4,
+          "spot": 45477.09,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -51,7 +51,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 45483.4,
+          "spot": 45477.09,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -60,7 +60,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 45484.61,
+          "spot": 45477.09,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -71,10 +71,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-22T12:30:36.854Z",
+      "updatedAt": "2026-12-22T12:35:22.440Z",
       "fractals": {
         "swing": {
-          "spot": 1470.66,
+          "spot": 1469.92,
           "dir": "long",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 75,
@@ -83,7 +83,7 @@
           "reason": "d1_gate"
         },
         "intraday": {
-          "spot": 1470.66,
+          "spot": 1469.92,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -92,7 +92,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 1470.66,
+          "spot": 1469.92,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 70,
@@ -106,10 +106,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-22T12:30:37.277Z",
+      "updatedAt": "2026-12-22T12:35:22.925Z",
       "fractals": {
         "swing": {
-          "spot": 57.4,
+          "spot": 57.46,
           "dir": "long",
           "masterBadge": "🟢 TENDENCIA+",
           "minScore": 75,
@@ -121,7 +121,7 @@
           "trigBadge": "ESPERAR GIRO"
         },
         "intraday": {
-          "spot": 57.4,
+          "spot": 57.46,
           "dir": "short",
           "masterBadge": "⚪ SIN CRUCE",
           "minScore": 70,
@@ -130,7 +130,7 @@
           "reason": "d1_gate"
         },
         "daytrade": {
-          "spot": 57.4,
+          "spot": 57.46,
           "dir": "long",
           "masterBadge": "🟢 BOLA VERDE",
           "minScore": 70,
@@ -138,13 +138,13 @@
           "status": "ESPERA",
           "reason": "adx",
           "supNote": "⏳ 4H a punto de cruzar",
-          "adx": 14.6,
+          "adx": 14.5,
           "trigBadge": "ESPERAR GIRO"
         }
       }
     },
     "LINKUSDT": {
-      "updatedAt": "2026-12-22T12:30:37.697Z",
+      "updatedAt": "2026-12-22T12:35:23.407Z",
       "fractals": {
         "swing": {
           "spot": 7.617,
@@ -176,7 +176,7 @@
           "status": "ESPERA",
           "reason": "adx",
           "supNote": "⏳ 4H a punto de cruzar",
-          "adx": 16.5,
+          "adx": 16.3,
           "trigBadge": "ESPERAR GIRO"
         }
       }
