@@ -1,13 +1,13 @@
-// tocke_vigia.js · Vigía 24/7 Operativa TOCKE FRACTAL v10 (alineado con el visor)
-// Listo para GitHub Actions + Telegram · Node 20/22 nativo (sin dependencias)
+// tocke_vigia.js · Vigía 24/7 Dual: TOCKE FRACTAL v10 (Majin Vegeta) + BOT SPOT (1S + 1D)
+// Universo exclusivo: BTCUSDT, ETHUSDT, SOLUSDT · Node 20/22 nativo (sin dependencias)
 const fs = require('fs');
 const path = require('path');
 
-// === CONFIGURACIÓN PRINCIPAL (EDITA AQUÍ TUS PARES Y REGLAS) ===
+// === CONFIGURACIÓN PRINCIPAL (EXCLUSIVAMENTE BTC, ETH, SOL) ===
 const CONFIG = {
-  symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'LINKUSDT'],
+  symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
 
-  // Escalas fractales activas (pon enabled: false en la que no quieras recibir)
+  // BOT 1: TOCKE FRACTAL v10 (Majin Vegeta - Apalancado / Intradía-Swing)
   fractals: [
     {
       key: 'swing',
@@ -74,12 +74,24 @@ const CONFIG = {
     }
   ],
 
-  // Rango de apalancamiento sugerido según distancia al Stop Loss (x2 a x5)
+  // BOT 2: SPOT (Semanal 1w + Diario 1d · InSilico + ADX/DMI + RSI + Cruces MACD + SMA 200)
+  spotBot: {
+    enabled: true,
+    minScore: 70,
+    adxMin: 18,
+    rsiBuyMax: 42,
+    rsiSellMin: 60,
+    leleLen: 40,
+    leleBars: 10,
+    insLookback: 6,
+    slAtrMult: 2.2,
+    tpAtrMult: 4.5
+  },
+
   minLev: 2,
   maxLev: 5,
   targetRiskPerTradePct: 6.0,
 
-  // Escribir snapshot para el visor sin mezclar con el estado de dedup del bot
   snapshotFile: process.env.SNAPSHOT_FILE || 'data/market_snapshot.json',
   writeSnapshot: (process.env.WRITE_SNAPSHOT || 'true') !== 'false'
 };
@@ -89,8 +101,17 @@ const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const STATE_FILE = process.env.STATE_FILE || 'tocke_state.json';
 const DIAG_SKIP = (process.env.DIAG_SKIP || 'true') !== 'false';
 const FORCE_TEST_TG = process.env.FORCE_TEST_TG === '1';
+const FORCE_SPOT_CHECK = process.env.FORCE_SPOT_CHECK === '1';
 
-// Caché en memoria por ejecución para no descargar la misma temporalidad dos veces
+function getTodayES() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+
 const klineCache = new Map();
 
 function aggBotCandles(candles, stepMs) {
@@ -136,6 +157,17 @@ async function fetchKlines(symbol, interval, limit = 160) {
     } catch (_) {}
   }
   throw new Error(`Sin velas ${interval} para ${symbol}`);
+}
+
+function calcSMA(vals, len) {
+  const out = new Array(vals.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < vals.length; i++) {
+    sum += vals[i];
+    if (i >= len) sum -= vals[i - len];
+    if (i >= len - 1) out[i] = sum / len;
+  }
+  return out;
 }
 
 function calcEMA(vals, len) {
@@ -261,6 +293,69 @@ function calcADX(candles, len = 14) {
     adx[i] = prev;
   }
   return adx;
+}
+
+function calcADXDMI(candles, len = 14) {
+  const n = candles.length;
+  const adx = new Array(n).fill(null);
+  const pdi = new Array(n).fill(null);
+  const mdi = new Array(n).fill(null);
+  if (n < len * 2 + 2) return { adx, pdi, mdi };
+  const tr = new Array(n).fill(0), pdm = new Array(n).fill(0), mdm = new Array(n).fill(0);
+  for (let i = 1; i < n; i++) {
+    const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
+    tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+    const up = h - candles[i - 1].h, dn = candles[i - 1].l - l;
+    pdm[i] = up > dn && up > 0 ? up : 0;
+    mdm[i] = dn > up && dn > 0 ? dn : 0;
+  }
+  let sTr = 0, sPdm = 0, sMdm = 0;
+  for (let i = 1; i <= len; i++) { sTr += tr[i]; sPdm += pdm[i]; sMdm += mdm[i]; }
+  const dx = new Array(n).fill(0);
+  for (let i = len; i < n; i++) {
+    if (i > len) {
+      sTr = sTr - sTr / len + tr[i];
+      sPdm = sPdm - sPdm / len + pdm[i];
+      sMdm = sMdm - sMdm / len + mdm[i];
+    }
+    const p = sTr > 0 ? (100 * sPdm) / sTr : 0;
+    const m = sTr > 0 ? (100 * sMdm) / sTr : 0;
+    pdi[i] = p;
+    mdi[i] = m;
+    dx[i] = p + m > 0 ? (100 * Math.abs(p - m)) / (p + m) : 0;
+  }
+  let prev = dx.slice(len, len * 2).reduce((a, b) => a + b, 0) / len;
+  adx[len * 2 - 1] = prev;
+  for (let i = len * 2; i < n; i++) {
+    prev = (prev * (len - 1) + dx[i]) / len;
+    adx[i] = prev;
+  }
+  return { adx, pdi, mdi };
+}
+
+function calcInSilicoSignals(candles, leleLen = 40, leleBars = 10) {
+  const n = candles.length;
+  const signals = new Array(n).fill(null);
+  let bIndex = 0;
+  let sIndex = 0;
+  for (let i = 4; i < n; i++) {
+    if (candles[i].c > candles[i - 4].c) bIndex++;
+    if (candles[i].c < candles[i - 4].c) sIndex++;
+    let hi = -Infinity, lo = Infinity;
+    const from = Math.max(0, i - leleLen + 1);
+    for (let j = from; j <= i; j++) {
+      if (candles[j].h > hi) hi = candles[j].h;
+      if (candles[j].l < lo) lo = candles[j].l;
+    }
+    if (bIndex >= leleBars && candles[i].c < candles[i].o && candles[i].h >= hi) {
+      signals[i] = 'down';
+      bIndex = 0;
+    } else if (sIndex >= leleBars && candles[i].c > candles[i].o && candles[i].l <= lo) {
+      signals[i] = 'up';
+      sIndex = 0;
+    }
+  }
+  return signals;
 }
 
 function calcBitmanVol(candles, bbLen = 20, rankLen = 100, smooth = 3) {
@@ -427,6 +522,146 @@ async function sendTelegram(text) {
   }
 }
 
+async function evaluateSpotBot(sym, sentMap, diagSkip, diagStats) {
+  const cfg = CONFIG.spotBot;
+  if (!cfg.enabled) return null;
+
+  const [cWeekly, cDaily] = await Promise.all([
+    fetchKlines(sym, '1w', 120),
+    fetchKlines(sym, '1d', 240)
+  ]);
+
+  const spotPrice = cDaily[cDaily.length - 1].c;
+  const macdW = calcMacdHist(cWeekly);
+  const macdD = calcMacdHist(cDaily);
+
+  const wGate = evalMasterAt(macdW, Math.max(0, macdW.length - 2), 'trend');
+  if (!wGate.gateOpen) {
+    diagSkip('spot_w_gate', sym, 'spot_1w1d', wGate.badge);
+    return { ready: false, reason: 'w_gate', dir: wGate.dir, score: 0, badge: wGate.badge, spot: spotPrice };
+  }
+  const dir = wGate.dir;
+
+  const dTrig = evalTrigAt(macdD, macdD.length - 1, dir);
+  const dIdx = cDaily.length - 1;
+  const hD0 = macdD[dIdx];
+  const hD1 = macdD[dIdx - 1];
+  const dMacdAligned = (dir === 'long' && hD0 != null && hD0 > 0) || (dir === 'short' && hD0 != null && hD0 < 0);
+  const dMacdLeading = dMacdAligned && hD1 != null && (dir === 'long' ? hD0 >= hD1 : hD0 <= hD1);
+  const wImminent = wGate.badge.includes('INMINENTE') || wGate.badge.includes('BOLA');
+  // Si 1S va a cortar (o acaba de cortar) y 1D ya se adelantó a favor, máxima puntuación diaria
+  const macdDScore = dTrig.ready ? 25 : (wImminent && dMacdLeading ? 25 : (dMacdAligned ? 18 : 0));
+  const dailyMacdLabel = dTrig.ready
+    ? dTrig.badge
+    : (wImminent && dMacdLeading ? 'ADELANTADO ✓ (1D antes que 1S)' : (dMacdAligned ? 'ALINEADO ✓' : 'CONTRA'));
+
+  const { adx, pdi, mdi } = calcADXDMI(cDaily, 14);
+  const adxVal = adx[dIdx];
+  const pdiVal = pdi[dIdx];
+  const mdiVal = mdi[dIdx];
+  let adxScore = 0;
+  if (adxVal != null && adxVal >= cfg.adxMin) {
+    const diAligned = (dir === 'long' && pdiVal > mdiVal) || (dir === 'short' && mdiVal > pdiVal);
+    adxScore = diAligned ? 15 : 8;
+  }
+
+  const rsiD = calcRSI(cDaily.map((c) => c.c), 14)[dIdx];
+  const rsiDiv = detectRecentRsiDiv(cDaily, dir, 16);
+  let rsiScore = 0;
+  if (rsiD != null) {
+    if (dir === 'long') {
+      if (rsiD <= 35) rsiScore = 15;
+      else if (rsiD <= cfg.rsiBuyMax) rsiScore = 12;
+      else if (rsiD <= 54) rsiScore = 7;
+    } else {
+      if (rsiD >= 68) rsiScore = 15;
+      else if (rsiD >= cfg.rsiSellMin) rsiScore = 12;
+      else if (rsiD >= 48) rsiScore = 7;
+    }
+  }
+  if (rsiDiv) rsiScore = Math.min(20, rsiScore + (rsiDiv.age <= 4 ? 5 : 3));
+
+  const ins = calcInSilicoSignals(cDaily, cfg.leleLen, cfg.leleBars);
+  let insHit = null;
+  for (let k = dIdx; k >= Math.max(0, dIdx - cfg.insLookback); k--) {
+    if (dir === 'long' && ins[k] === 'up') { insHit = { type: '▲ AGOT. BAJISTA', age: dIdx - k }; break; }
+    if (dir === 'short' && ins[k] === 'down') { insHit = { type: '▼ AGOT. ALCISTA', age: dIdx - k }; break; }
+  }
+  const insScore = insHit ? (insHit.age <= 2 ? 15 : 10) : 0;
+
+  const sma200Arr = calcSMA(cDaily.map((c) => c.c), 200);
+  const sma200 = sma200Arr[sma200Arr.length - 1];
+  let smaDistPct = null;
+  let smaScore = 0;
+  if (sma200 && sma200 > 0) {
+    smaDistPct = ((spotPrice - sma200) / sma200) * 100;
+    if (dir === 'long' && smaDistPct <= 5) smaScore = 5;
+    else if (dir === 'short' && smaDistPct >= 15) smaScore = 5;
+  }
+
+  const wScoreNorm = Math.round((wGate.score / 40) * 25);
+  const score = Math.min(100, wScoreNorm + macdDScore + adxScore + rsiScore + insScore + smaScore);
+
+  const summary = {
+    ready: score >= cfg.minScore,
+    spot: spotPrice,
+    dir,
+    score,
+    weeklyBadge: wGate.badge,
+    dailyMacd: dailyMacdLabel,
+    adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
+    diBias: pdiVal != null && mdiVal != null ? (pdiVal > mdiVal ? 'DI+ > DI-' : 'DI- > DI+') : null,
+    rsi: rsiD != null ? Number(rsiD.toFixed(1)) : null,
+    rsiDiv: rsiDiv ? `${rsiDiv.type}_${rsiDiv.age}d` : null,
+    inSilico: insHit ? `${insHit.type} (${insHit.age}d)` : null,
+    sma200DistPct: smaDistPct != null ? Number(smaDistPct.toFixed(1)) : null
+  };
+
+  if (score < cfg.minScore) {
+    diagSkip('spot_min_score', sym, 'spot_1w1d', `score=${score} min=${cfg.minScore}`);
+    return summary;
+  }
+
+  const dailyTs = cDaily[dIdx].t;
+  const dedupKey = `spot_${sym}_1w1d_${dir}_${dailyTs}`;
+  if (sentMap[dedupKey]) {
+    diagSkip('spot_dedup', sym, 'spot_1w1d', dedupKey);
+    return summary;
+  }
+
+  const atr = calcATR(cDaily, 14)[dIdx] || spotPrice * 0.035;
+  const slRef = dir === 'long' ? spotPrice - atr * cfg.slAtrMult : spotPrice + atr * cfg.slAtrMult;
+  const tpRef = dir === 'long' ? spotPrice + atr * cfg.tpAtrMult : spotPrice - atr * cfg.tpAtrMult;
+  const slPct = Math.abs((spotPrice - slRef) / spotPrice) * 100;
+  const tpPct = Math.abs((tpRef - spotPrice) / spotPrice) * 100;
+
+  const actionLbl = dir === 'long' ? '🟢 COMPRA / ACUMULAR SPOT (1×)' : '🔴 REDUCIR / VENDER SPOT';
+  const msg = [
+    `🧱 SEÑAL SPOT (1S + 1D) · ${formatTimeES()}`,
+    `Activo: ${sym} · ${actionLbl}`,
+    `Puntaje Spot: ${score}/100 · Spot: $${fmtPrice(spotPrice)}`,
+    `────────────────────`,
+    `Semanal (1S · MACD): ${wGate.badge}`,
+    `Diario (1D · MACD): ${summary.dailyMacd}`,
+    `InSilico (1D): ${summary.inSilico || 'Sin flecha reciente'}`,
+    `ADX (1D): ${summary.adx ?? '--'} (${summary.diBias || '--'})`,
+    `RSI (1D): ${summary.rsi ?? '--'}${rsiDiv ? ` · ⚡ DIV (${rsiDiv.age}d)` : ''}`,
+    smaDistPct != null ? `Dist. SMA 200 (1D): ${smaDistPct >= 0 ? '+' : ''}${smaDistPct.toFixed(1)}%` : `Dist. SMA 200: --`,
+    `────────────────────`,
+    `🛡️ Invalidación ref.: $${fmtPrice(slRef)} (${dir === 'long' ? '-' : '+'}${slPct.toFixed(1)}%)`,
+    `🎯 Objetivo swing ref.: $${fmtPrice(tpRef)} (${dir === 'long' ? '+' : '-'}${tpPct.toFixed(1)}%)`
+  ].join('\n');
+
+  const sent = await sendTelegram(msg);
+  if (sent) {
+    sentMap[dedupKey] = Date.now();
+    diagStats.sent++;
+    summary.sent = true;
+    console.log(`Enviada señal SPOT ${dedupKey}`);
+  }
+  return summary;
+}
+
 (async () => {
   console.log('[DIAG] tgEnv', {
     hasToken: Boolean(TG_TOKEN),
@@ -434,21 +669,21 @@ async function sendTelegram(text) {
     hasChat: Boolean(TG_CHAT),
     chatId: TG_CHAT,
     forceTest: FORCE_TEST_TG,
-    stateFile: STATE_FILE
+    stateFile: STATE_FILE,
+    symbols: CONFIG.symbols
   });
 
   if (FORCE_TEST_TG) {
-    const ok = await sendTelegram(`🧪 Test TOCKE FRACTAL v10 · ${formatTimeES()}`);
+    const ok = await sendTelegram(`🧪 Test TOCKE DUAL (Majin + Spot) · ${formatTimeES()}`);
     console.log('[DIAG] forceTestResult', ok);
     return;
   }
 
   let sentMap = {};
   try { sentMap = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (_) {}
-  if (!sentMap || typeof sentMap !== 'object') sentMap = {};
   let changed = false;
 
-  const diagStats = { checked: 0, sent: 0, ready: 0, skipped: {} };
+  const diagStats = { checked: 0, sent: 0, skipped: {} };
   const diagSkip = (reason, sym, frKey, extra = '') => {
     diagStats.skipped[reason] = (diagStats.skipped[reason] || 0) + 1;
     if (DIAG_SKIP) console.log(`[DIAG] skip ${sym} [${frKey}] reason=${reason} ${extra}`.trim());
@@ -456,11 +691,17 @@ async function sendTelegram(text) {
 
   const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
   const snapshotSymbols = {};
-  const readySignals = [];
-  const launchedThisRun = [];
+  const todayES = getTodayES();
+  let prevSnapshot = null;
+  try {
+    prevSnapshot = JSON.parse(fs.readFileSync(path.resolve(CONFIG.snapshotFile), 'utf8'));
+  } catch (_) {}
+  const prevSpotDay = prevSnapshot && prevSnapshot.spotCheckedDay ? prevSnapshot.spotCheckedDay : null;
+  let spotRanNow = false;
 
   for (const sym of CONFIG.symbols) {
     const tfSummary = {};
+
     for (const fr of activeFractals) {
       diagStats.checked++;
       try {
@@ -485,75 +726,28 @@ async function sendTelegram(text) {
           const hT = mTrigPre[mTrigPre.length - 1] || 0;
           d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
         }
-
-        const baseInfo = {
-          spot,
-          dir: d1.dir,
-          masterBadge: d1.badge,
-          minScore: fr.minScore,
-          adxMin: fr.adxMin,
-          status: 'ESPERA',
-          reason: ''
-        };
-
-        if (!d1.gateOpen) {
-          baseInfo.reason = 'd1_gate';
-          tfSummary[fr.key] = baseInfo;
-          diagSkip('d1_gate', sym, fr.key, d1.badge);
-          continue;
-        }
-        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) {
-          baseInfo.reason = 'dir_filter';
-          tfSummary[fr.key] = baseInfo;
-          diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`);
-          continue;
-        }
+        if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
+        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
 
         let supNote = 'OFF';
         let supMult = 1.0;
         if (cSup) {
           const supGate = evalSuperiorGate(calcMacdHist(cSup), d1.dir, fr.supTf);
+          if (!supGate.allowed) { diagSkip('sup_gate', sym, fr.key, supGate.note); continue; }
           supNote = supGate.note;
-          if (!supGate.allowed) {
-            baseInfo.supNote = supNote;
-            baseInfo.reason = 'sup_gate';
-            tfSummary[fr.key] = baseInfo;
-            diagSkip('sup_gate', sym, fr.key, supGate.note);
-            continue;
-          }
           supMult = supGate.mult;
         }
-        baseInfo.supNote = supNote;
 
         const adxArr = calcADX(cTrig, 14);
         const adxVal = adxArr[adxArr.length - 1];
-        baseInfo.adx = adxVal != null ? Number(adxVal.toFixed(1)) : null;
-
-        const mTrig = calcMacdHist(cTrig);
-        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
-        baseInfo.trigBadge = p1.badge;
-
         if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
-          baseInfo.reason = 'adx';
-          if (adxVal != null && adxVal >= fr.adxMin * 0.85) {
-            baseInfo.status = 'PREPARADA';
-            diagStats.ready++;
-            readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `ADX ${adxVal.toFixed(1)}/${fr.adxMin}`, spot });
-          }
-          tfSummary[fr.key] = baseInfo;
           diagSkip('adx', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} min=${fr.adxMin}`);
           continue;
         }
 
-        if (!p1.ready) {
-          baseInfo.reason = 'trig_macd';
-          baseInfo.status = 'PREPARADA';
-          diagStats.ready++;
-          readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `Esperando giro ${fr.trigTf}`, spot });
-          tfSummary[fr.key] = baseInfo;
-          diagSkip('trig_macd', sym, fr.key, p1.badge);
-          continue;
-        }
+        const mTrig = calcMacdHist(cTrig);
+        const p1 = evalTrigAt(mTrig, mTrig.length - 1, d1.dir);
+        if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
 
         const r1 = calcRSI(cRsi1.map((c) => c.c), 14).slice(-1)[0];
         const r2 = calcRSI(cRsi2.map((c) => c.c), 14).slice(-1)[0];
@@ -566,29 +760,16 @@ async function sendTelegram(text) {
         const p3 = evalBitmanSoft(bv[bv.length - 1], bv[bv.length - 2]);
 
         const score = Math.min(100, Math.round(d1.score * supMult) + p1.score + p2 + p3);
-        baseInfo.score = score;
-        baseInfo.rsiDiv = div ? `${div.type}_${div.age}b` : null;
-
-        if (score < fr.minScore) {
-          baseInfo.reason = 'min_score';
-          baseInfo.status = 'PREPARADA';
-          diagStats.ready++;
-          readySignals.push({ symbol: sym, fractal: fr.key, dir: d1.dir, reason: `Score ${score}/${fr.minScore}`, spot });
-          tfSummary[fr.key] = baseInfo;
-          diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`);
-          continue;
-        }
+        tfSummary[fr.key] = {
+          spot, dir: d1.dir, score, supNote,
+          adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
+          rsiDiv: div ? `${div.type}_${div.age}b` : null
+        };
+        if (score < fr.minScore) { diagSkip('min_score', sym, fr.key, `score=${score} min=${fr.minScore}`); continue; }
 
         const trigTs = cTrig[cTrig.length - 1].t;
         const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
-        if (sentMap[dedupKey]) {
-          baseInfo.status = 'DEDUP';
-          baseInfo.reason = 'dedup';
-          baseInfo.sentAt = new Date(sentMap[dedupKey]).toISOString();
-          tfSummary[fr.key] = baseInfo;
-          diagSkip('dedup', sym, fr.key, dedupKey);
-          continue;
-        }
+        if (sentMap[dedupKey]) { diagSkip('dedup', sym, fr.key, dedupKey); continue; }
 
         const atrArr = calcATR(cTrig, 14);
         const atr = atrArr[atrArr.length - 1] || spot * 0.012;
@@ -627,49 +808,44 @@ async function sendTelegram(text) {
 
         const sent = await sendTelegram(msg);
         if (sent) {
-          const nowTs = Date.now();
-          const sentIso = new Date(nowTs).toISOString();
-          sentMap[dedupKey] = nowTs;
-          const sigRecord = {
-            symbol: sym,
-            fractal: fr.key,
-            fractalName: fr.name,
-            dir: d1.dir,
-            score,
-            spot,
-            entry1: Number(fmtPrice(entry1)),
-            entry2: Number(fmtPrice(entry2)),
-            sl: Number(fmtPrice(sl)),
-            tp: Number(fmtPrice(tp)),
-            sugLev,
-            rr: Number(rr.toFixed(2)),
-            sentAt: sentIso,
-            dedupKey
-          };
-          sentMap.__lastSent = sigRecord;
-          launchedThisRun.push(sigRecord);
-          baseInfo.status = 'LANZADA';
-          baseInfo.reason = 'sent';
-          baseInfo.sentAt = sentIso;
-          baseInfo.entry1 = sigRecord.entry1;
-          baseInfo.sl = sigRecord.sl;
-          baseInfo.tp = sigRecord.tp;
-          baseInfo.sugLev = sugLev;
-          tfSummary[fr.key] = baseInfo;
+          sentMap[dedupKey] = Date.now();
           changed = true;
           diagStats.sent++;
           console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
         } else {
-          baseInfo.status = 'PREPARADA';
-          baseInfo.reason = 'tg_error';
-          tfSummary[fr.key] = baseInfo;
           console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
         }
       } catch (e) {
         console.error(`Error en ${sym} [${fr.key}]:`, e.message);
       }
     }
-    snapshotSymbols[sym] = { updatedAt: new Date().toISOString(), fractals: tfSummary };
+
+    let spotSummary = null;
+    const cachedSpot = prevSnapshot && prevSnapshot.symbols && prevSnapshot.symbols[sym] ? prevSnapshot.symbols[sym].spot : null;
+    const needSpotCheck = FORCE_SPOT_CHECK || prevSpotDay !== todayES || !cachedSpot;
+    if (needSpotCheck) {
+      try {
+        diagStats.checked++;
+        spotSummary = await evaluateSpotBot(sym, sentMap, diagSkip, diagStats);
+        if (spotSummary) {
+          spotSummary.checkedDay = todayES;
+          spotRanNow = true;
+        }
+        if (spotSummary && spotSummary.sent) changed = true;
+      } catch (e) {
+        console.error(`Error en ${sym} [spot_1w1d]:`, e.message);
+        spotSummary = cachedSpot;
+      }
+    } else {
+      spotSummary = cachedSpot;
+      diagSkip('spot_daily_cached', sym, 'spot_1w1d', `ya revisado hoy (${todayES})`);
+    }
+
+    snapshotSymbols[sym] = {
+      updatedAt: new Date().toISOString(),
+      fractals: tfSummary,
+      spot: spotSummary
+    };
   }
 
   console.log('[DIAG] summary', diagStats);
@@ -679,21 +855,19 @@ async function sendTelegram(text) {
     fs.mkdirSync(path.dirname(snapPath), { recursive: true });
     fs.writeFileSync(snapPath, JSON.stringify({
       generatedAt: new Date().toISOString(),
-      cronMinutes: 5,
-      checked: diagStats.checked,
-      sentThisRun: diagStats.sent,
-      readyCount: readySignals.length,
-      readySignals,
-      launchedThisRun,
-      lastSent: sentMap.__lastSent || null,
+      spotCheckedDay: spotRanNow ? todayES : (prevSpotDay || todayES),
+      spotUpdatedAt: spotRanNow ? new Date().toISOString() : ((prevSnapshot && prevSnapshot.spotUpdatedAt) || new Date().toISOString()),
+      allowedSymbols: CONFIG.symbols,
+      prioritySymbol: 'BTCUSDT',
+      primary: snapshotSymbols.BTCUSDT || null,
       symbols: snapshotSymbols
     }, null, 2) + '\n');
   }
 
   if (changed) {
-    const keys = Object.keys(sentMap).filter((k) => !k.startsWith('__'));
-    if (keys.length > 200) {
-      keys.sort((a, b) => sentMap[a] - sentMap[b]).slice(0, keys.length - 200).forEach((k) => delete sentMap[k]);
+    const keys = Object.keys(sentMap);
+    if (keys.length > 250) {
+      keys.sort((a, b) => sentMap[a] - sentMap[b]).slice(0, keys.length - 250).forEach((k) => delete sentMap[k]);
     }
     fs.writeFileSync(STATE_FILE, JSON.stringify(sentMap, null, 2));
   }
