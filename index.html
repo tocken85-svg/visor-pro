@@ -3240,6 +3240,38 @@
             <div id="aipro-trap-alert" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 leading-snug">Sin contradicciones críticas detectadas.</div>
           </div>
         </div>
+        <!-- VEREDICTO SPOT (1S → 1D) EN VIVO SOBRE EL GRÁFICO · COMPRA / VENTA -->
+        <div id="aipro-spot-advisor" class="bg-[#0d1522] border border-emerald-500/45 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">🧱 Veredicto Spot (1S → 1D) · Sobre el Gráfico</span>
+              <span id="aipro-spot-verdict-pill" class="font-mono text-[10px] font-black px-2.5 py-0.5 rounded bg-[#151a28] text-slate-300 border border-[#242938]">PENDIENTE DE ANALIZAR</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px]">
+              <span id="aipro-spot-advisor-score" class="text-emerald-300 font-bold">-- / 100</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#151a28] border border-[#242938] text-[#8a93a6]">1× SPOT · LIVE</span>
+            </div>
+          </div>
+          <p id="aipro-spot-advisor-text" class="text-xs text-slate-200 leading-relaxed">Pulsa "Analizar Ahora" para calcular en vivo sobre las velas del gráfico si el MACD semanal (1S) va a cortar al alza, si el diario (1D) se adelanta y cómo se ve la compra o venta Spot.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Semanal (1S MACD)</span><b id="aipro-spot-w" class="text-white">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Diario (1D MACD)</span><b id="aipro-spot-d" class="text-white">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">InSilico (1D)</span><b id="aipro-spot-ins" class="text-amber-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">ADX / DMI (1D)</span><b id="aipro-spot-adx" class="text-cyan-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">RSI (1D)</span><b id="aipro-spot-rsi" class="text-emerald-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Dist. SMA 200</span><b id="aipro-spot-sma" class="text-fuchsia-300">--</b></div>
+          </div>
+        </div>
+          <p id="aipro-spot-advisor-text" class="text-xs text-slate-200 leading-relaxed">Pulsa "Analizar Ahora" para evaluar si el MACD semanal (1S) va a cortar al alza, si el diario (1D) se adelanta y cómo se ve la compra o venta Spot.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Semanal (1S MACD)</span><b id="aipro-spot-w" class="text-white">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Diario (1D MACD)</span><b id="aipro-spot-d" class="text-white">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">InSilico (1D)</span><b id="aipro-spot-ins" class="text-amber-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">ADX / DMI (1D)</span><b id="aipro-spot-adx" class="text-cyan-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">RSI (1D)</span><b id="aipro-spot-rsi" class="text-emerald-300">--</b></div>
+            <div class="bg-[#0b0e14] border border-[#1f2638] rounded-lg px-2 py-1.5"><span class="text-[9px] text-[#8a93a6] block font-sans">Dist. SMA 200</span><b id="aipro-spot-sma" class="text-fuchsia-300">--</b></div>
+          </div>
+        </div>
 
         <!-- MEGA OPERADOR CUANTITATIVO & MOTOR DE BACKTEST (v9) -->
         <div id="aipro-operator-section" class="bg-[#0f1422] border border-cyan-500/40 rounded-xl p-4 space-y-3.5">
@@ -3898,7 +3930,7 @@
               <span>OPERATIVA TOCKE · MAJIN</span>
               <span id="tocke-sym-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">BTCUSDT</span>
             </h2>
-            <p class="text-[11px] text-tvMuted truncate">Manda MACD (1D + 4h) · Confirman RSI y Bitman (flexibles) · Backtest 2 Años y Pulido vela a vela</p>
+            <p class="text-[11px] text-tvMuted truncate">Futuros (Majin) · Manda MACD (1D + 4h) · Confirman RSI y Bitman · Spot movido a Inteligencia IA PRO</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -4011,29 +4043,6 @@
             <div class="bg-tvBg border border-emerald-500/35 rounded-lg p-2"><span class="text-[9px] text-emerald-400 block font-sans">TAKE PROFIT</span><b id="tocke-tp" class="text-emerald-300">--</b></div>
           </div>
         </div>
-
-        <!-- BOT SPOT (1S + 1D · InSilico + ADX/DMI + RSI + MACD + SMA 200) -->
-        <div id="tocke-spot-card" class="bg-[#0f172a] border border-emerald-500/45 rounded-xl p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-emerald-300">🧱 BOT SPOT · MAJIN (Semanal 1S + Diario 1D)</span>
-              <span id="tocke-spot-dir-pill" class="font-mono text-[10px] font-black px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder">ESPERANDO</span>
-            </div>
-            <div class="flex items-center gap-2 font-mono">
-              <span id="tocke-spot-score" class="text-xs font-extrabold text-emerald-300">-- / 100</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">1× SPOT · 1D</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Semanal (1S MACD)</span><b id="tocke-spot-w" class="text-white">--</b></div>
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Diario (1D MACD)</span><b id="tocke-spot-d" class="text-white">--</b></div>
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">InSilico (1D)</span><b id="tocke-spot-ins" class="text-amber-300">--</b></div>
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">ADX / DMI (1D)</span><b id="tocke-spot-adx" class="text-cyan-300">--</b></div>
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">RSI (1D)</span><b id="tocke-spot-rsi" class="text-emerald-300">--</b></div>
-            <div class="bg-tvBg border border-tvBorder rounded-lg p-1.5"><span class="text-[9px] text-tvMuted block font-sans">Dist. SMA 200</span><b id="tocke-spot-sma" class="text-fuchsia-300">--</b></div>
-          </div>
-        </div>
-
         <!-- VIGÍA AUTOMÁTICO + ALERTAS TELEGRAM -->
         <div class="bg-[#111827] border border-sky-500/40 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -19711,48 +19720,148 @@ Redacta el briefing en 4 bloques numerados:
       const BOT_SYMBOLS = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT']);
       let lastSignalKey = null;
 
-      function renderSpotModalCard(activeSym, spot) {
-        const pill = document.getElementById('tocke-spot-dir-pill');
-        const scoreEl = document.getElementById('tocke-spot-score');
-        const wEl = document.getElementById('tocke-spot-w');
-        const dEl = document.getElementById('tocke-spot-d');
-        const insEl = document.getElementById('tocke-spot-ins');
-        const adxEl = document.getElementById('tocke-spot-adx');
-        const rsiEl = document.getElementById('tocke-spot-rsi');
-        const smaEl = document.getElementById('tocke-spot-sma');
-        if (!pill || !scoreEl) return;
+      function renderSpotAdvisorInAi(activeSym) {
+        const pill = document.getElementById('aipro-spot-verdict-pill');
+        const scoreEl = document.getElementById('aipro-spot-advisor-score');
+        const textEl = document.getElementById('aipro-spot-advisor-text');
+        const wEl = document.getElementById('aipro-spot-w');
+        const dEl = document.getElementById('aipro-spot-d');
+        const insEl = document.getElementById('aipro-spot-ins');
+        const adxEl = document.getElementById('aipro-spot-adx');
+        const rsiEl = document.getElementById('aipro-spot-rsi');
+        const smaEl = document.getElementById('aipro-spot-sma');
+        if (!pill || !scoreEl || !textEl) return;
 
-        if (!spot) {
-          pill.textContent = `${activeSym} · SIN DATOS`;
-          pill.className = 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-tvBg text-tvMuted border border-tvBorder';
+        const sym = (typeof state !== 'undefined' && state.symbol) ? state.symbol : (activeSym || 'BTCUSDT');
+        if (!sym.endsWith('USDT')) {
+          pill.textContent = `${sym} · SOLO CRIPTO USDT`;
+          pill.className = 'font-mono text-[10px] font-black px-2.5 py-0.5 rounded bg-[#151a28] text-slate-300 border border-[#242938]';
           scoreEl.textContent = '-- / 100';
-          if (wEl) wEl.textContent = '--';
-          if (dEl) dEl.textContent = '--';
-          if (insEl) insEl.textContent = '--';
-          if (adxEl) adxEl.textContent = '--';
-          if (rsiEl) rsiEl.textContent = '--';
-          if (smaEl) smaEl.textContent = '--';
+          textEl.textContent = 'El veredicto Spot 1S → 1D calcula sobre velas reales de Binance USDT.';
           return;
         }
 
-        const isLong = spot.dir === 'long';
-        const isReady = !!spot.ready;
-        pill.textContent = isReady
-          ? (isLong ? `🟢 COMPRA SPOT · ${activeSym}` : `🔴 REDUCIR SPOT · ${activeSym}`)
-          : (isLong ? `⏳ PREPARANDO COMPRA · ${activeSym}` : `⏳ PREPARANDO VENTA · ${activeSym}`);
-        pill.className = isReady
-          ? (isLong
-              ? 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/60'
-              : 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-400/60')
-          : 'font-mono text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/40';
+        const ema = (vals, len) => {
+          const k = 2 / (len + 1);
+          let prev = null;
+          return vals.map((v) => { prev = prev == null ? v : v * k + prev * (1 - k); return prev; });
+        };
+        const macdHist = (candles) => {
+          const c = candles.map((x) => x.c);
+          const f = ema(c, 12), s = ema(c, 26);
+          const m = c.map((_, i) => f[i] - s[i]);
+          const sig = ema(m, 9);
+          return m.map((v, i) => v - sig[i]);
+        };
+        const rsiLast = (candles, len = 14) => {
+          if (candles.length <= len) return null;
+          let g = 0, l = 0;
+          for (let i = 1; i <= len; i++) { const d = candles[i].c - candles[i - 1].c; if (d >= 0) g += d; else l -= d; }
+          g /= len; l /= len;
+          for (let i = len + 1; i < candles.length; i++) { const d = candles[i].c - candles[i - 1].c; g = (g * (len - 1) + Math.max(0, d)) / len; l = (l * (len - 1) + Math.max(0, -d)) / len; }
+          return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+        };
+        const adxLast = (candles, len = 14) => {
+          const n = candles.length;
+          if (n < len * 2 + 2) return { adx: null, bias: '--' };
+          let sTr = 0, sP = 0, sM = 0;
+          const dx = [];
+          for (let i = 1; i < n; i++) {
+            const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
+            const tr = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+            const up = h - candles[i - 1].h, dn = candles[i - 1].l - l;
+            const pdm = up > dn && up > 0 ? up : 0, mdm = dn > up && dn > 0 ? dn : 0;
+            if (i <= len) { sTr += tr; sP += pdm; sM += mdm; }
+            else { sTr = sTr - sTr / len + tr; sP = sP - sP / len + pdm; sM = sM - sM / len + mdm; }
+            if (i >= len) {
+              const p = sTr > 0 ? (100 * sP) / sTr : 0, m = sTr > 0 ? (100 * sM) / sTr : 0;
+              dx.push({ v: p + m > 0 ? (100 * Math.abs(p - m)) / (p + m) : 0, p, m });
+            }
+          }
+          if (dx.length < len) return { adx: null, bias: '--' };
+          let adx = dx.slice(0, len).reduce((a, b) => a + b.v, 0) / len;
+          for (let i = len; i < dx.length; i++) adx = (adx * (len - 1) + dx[i].v) / len;
+          const last = dx[dx.length - 1];
+          return { adx: Number(adx.toFixed(1)), bias: last.p >= last.m ? 'DI+ > DI-' : 'DI- > DI-' };
+        };
+        const insLast = (candles) => {
+          const n = candles.length;
+          let bIdx = 0, sIdx = 0, hit = null;
+          for (let i = 4; i < n; i++) {
+            if (candles[i].c > candles[i - 4].c) bIdx++;
+            if (candles[i].c < candles[i - 4].c) sIdx++;
+            const win = candles.slice(Math.max(0, i - 39), i + 1);
+            const hi = Math.max(...win.map((x) => x.h)), lo = Math.min(...win.map((x) => x.l));
+            if (bIdx >= 10 && candles[i].c < candles[i].o && candles[i].h >= hi) { hit = `▼ AGOT. ALC (${n - 1 - i}d)`; bIdx = 0; }
+            else if (sIdx >= 10 && candles[i].c > candles[i].o && candles[i].l <= lo) { hit = `▲ AGOT. BAJ (${n - 1 - i}d)`; sIdx = 0; }
+          }
+          return hit || 'Sin flecha';
+        };
 
-        scoreEl.textContent = `${spot.score != null ? spot.score : '--'} / 100`;
-        if (wEl) wEl.textContent = spot.weeklyBadge || spot.badge || '--';
-        if (dEl) dEl.textContent = spot.dailyMacd || '--';
-        if (insEl) insEl.textContent = spot.inSilico || 'Sin flecha';
-        if (adxEl) adxEl.textContent = spot.adx != null ? `${spot.adx} (${spot.diBias || '--'})` : '--';
-        if (rsiEl) rsiEl.textContent = spot.rsi != null ? `${spot.rsi}${spot.rsiDiv ? ' · DIV' : ''}` : '--';
-        if (smaEl) smaEl.textContent = spot.sma200DistPct != null ? `${spot.sma200DistPct >= 0 ? '+' : ''}${spot.sma200DistPct}%` : '--';
+        Promise.all([
+          fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1w&limit=100`).then((r) => r.json()),
+          fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&limit=240`).then((r) => r.json())
+        ]).then(([wArr, dArr]) => {
+          if (!Array.isArray(wArr) || !Array.isArray(dArr) || dArr.length < 30) return;
+          const cW = wArr.map((k) => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+          const cD = dArr.map((k) => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+          const cDc = cD.slice(0, -1); // última vela diaria cerrada
+          const spotP = cD[cD.length - 1].c;
+
+          const hW = macdHist(cW);
+          const w0 = hW[hW.length - 1], w1 = hW[hW.length - 2], w2 = hW[hW.length - 3];
+          const wBullCrossSoon = w0 <= 0 && w0 > w1 && w1 > w2;
+          const wBullCrossed = w0 > 0 && w1 <= 0;
+          const wBearCrossSoon = w0 >= 0 && w0 < w1 && w1 < w2;
+          const wBearCrossed = w0 < 0 && w1 >= 0;
+
+          const hD = macdHist(cDc);
+          const d0 = hD[hD.length - 1], d1 = hD[hD.length - 2];
+          const dLeadingBull = d0 > 0 && d0 >= d1 && (wBullCrossSoon || wBullCrossed || w0 > 0);
+          const dLeadingBear = d0 < 0 && d0 <= d1 && (wBearCrossSoon || wBearCrossed || w0 < 0);
+
+          const dir = (wBullCrossed || wBullCrossSoon || dLeadingBull || w0 > 0) ? 'long' : 'short';
+          const wBadge = wBullCrossed ? '🟢 BOLA VERDE' : wBullCrossSoon ? '🟢 CORTE 1S INMINENTE' : wBearCrossed ? '🔴 BOLA ROJA' : wBearCrossSoon ? '🔴 CORTE 1S INMINENTE' : (w0 >= 0 ? '🟢 TENDENCIA+' : '🔴 TENDENCIA-');
+          const dBadge = (dir === 'long' && (d0 > 0 && d1 <= 0)) ? 'LONG ✓ ROJO→VERDE' : (dir === 'long' && dLeadingBull) ? '⚡ ADELANTADO 1D ✓' : (dir === 'short' && dLeadingBear) ? '⚡ ADELANTADO 1D ✓' : (d0 >= 0 ? 'ALINEADO +' : 'ALINEADO -');
+
+          const adxRes = adxLast(cDc, 14);
+          const rsiVal = rsiLast(cDc, 14);
+          const insTxt = insLast(cDc);
+          const sma200Slice = cDc.slice(-200);
+          const sma200 = sma200Slice.length >= 200 ? sma200Slice.reduce((a, b) => a + b.c, 0) / 200 : null;
+          const smaDist = sma200 ? ((spotP - sma200) / sma200) * 100 : null;
+
+          let score = 35;
+          if (wBullCrossed || wBearCrossed) score += 25;
+          else if (wBullCrossSoon || wBearCrossSoon) score += 20;
+          if (dLeadingBull || dLeadingBear) score += 20;
+          if (adxRes.adx != null && adxRes.adx >= 18) score += 10;
+          if (rsiVal != null && ((dir === 'long' && rsiVal <= 48) || (dir === 'short' && rsiVal >= 60))) score += 10;
+          score = Math.min(100, score);
+
+          const isBuy = dir === 'long' && score >= 65;
+          const isSell = dir === 'short' && score >= 65;
+          pill.textContent = isBuy ? `🟢 COMPRA SPOT · ${sym}` : isSell ? `🔴 VENTA / REDUCIR · ${sym}` : `⏳ VIGILANDO 1S→1D · ${sym}`;
+          pill.className = isBuy
+            ? 'font-mono text-[10px] font-black px-2.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/60'
+            : isSell
+              ? 'font-mono text-[10px] font-black px-2.5 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-400/60'
+              : 'font-mono text-[10px] font-black px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/40';
+
+          scoreEl.textContent = `${score} / 100`;
+          textEl.textContent = isBuy
+            ? `Compra Spot favorable en ${sym}: 1S en ${wBadge} y 1D en ${dBadge}. Buen momento para compras escalonadas sin apalancamiento.`
+            : isSell
+              ? `Cautela / reducción Spot en ${sym}: 1S en ${wBadge} y 1D en ${dBadge}. Prioriza proteger capital o esperar suelo diario.`
+              : `Sin corte Spot cerrado en ${sym} (1S: ${wBadge} · 1D: ${dBadge}). Espera confirmación de cruce o giro diario.`;
+
+          if (wEl) wEl.textContent = wBadge;
+          if (dEl) dEl.textContent = dBadge;
+          if (insEl) insEl.textContent = insTxt;
+          if (adxEl) adxEl.textContent = adxRes.adx != null ? `${adxRes.adx} (${adxRes.bias})` : '--';
+          if (rsiEl) rsiEl.textContent = rsiVal != null ? rsiVal.toFixed(1) : '--';
+          if (smaEl) smaEl.textContent = smaDist != null ? `${smaDist >= 0 ? '+' : ''}${smaDist.toFixed(1)}%` : '--';
+        }).catch(() => {});
       }
 
       async function refreshGuard() {
@@ -19772,7 +19881,7 @@ Redacta el briefing en 4 bloques numerados:
           const fr = data.fractals || {};
           const spot = data.spot || null;
 
-          renderSpotModalCard(activeSym, spot);
+          renderSpotAdvisorInAi(activeSym);
 
           const genTs = snap.generatedAt ? Date.parse(snap.generatedAt) : 0;
           const minsAgo = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : null;
@@ -19836,6 +19945,7 @@ Redacta el briefing en 4 bloques numerados:
         e.stopPropagation();
         refreshGuard();
       });
+      document.getElementById('btn-ai-run')?.addEventListener('click', () => setTimeout(refreshGuard, 250));
       window.__tockeRefreshGuard = refreshGuard;
       refreshGuard();
       setInterval(refreshGuard, 60000);
