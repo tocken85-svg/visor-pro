@@ -3123,7 +3123,7 @@
   </div>
   <!-- MODAL PANEL DE INTELIGENCIA IA PRO (CONFLUENCIA + SETUPS + CHAT) -->
   <div id="ai-briefing-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-[#0b0e14] border border-[#2a3147] rounded-2xl w-full max-w-6xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+    <div id="aipro-modal-card" class="bg-[#0b0e14] border border-[#2a3147] rounded-2xl w-full max-w-[97vw] h-[95vh] max-h-[96vh] flex flex-col shadow-2xl overflow-hidden transition-all duration-200">
 
       <!-- Cabecera -->
       <div class="px-5 py-3.5 border-b border-[#1e2436] flex flex-wrap items-center justify-between gap-3 bg-[#111520] shrink-0">
@@ -3139,6 +3139,7 @@
           <button type="button" id="btn-ai-run" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] hover:from-[#4f46e5] hover:to-[#7c3aed] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition">
             <span>✧</span><span id="aipro-run-lbl">Analizar Ahora</span>
           </button>
+          <button type="button" id="btn-ai-maximize" title="Maximizar / Restaurar ventana" class="px-2.5 h-8 rounded-lg bg-[#181d2c] hover:bg-indigo-500/25 border border-[#242938] text-indigo-200 hover:text-white flex items-center gap-1 text-xs font-bold">⛶ <span class="hidden sm:inline">Max</span></button>
           <button type="button" id="btn-close-ai-briefing" class="w-8 h-8 rounded-lg bg-[#181d2c] hover:bg-red-500/20 border border-[#242938] text-[#8a93a6] hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
         </div>
       </div>
@@ -3444,7 +3445,7 @@
                   <div id="op-bt-exp" class="text-xs font-bold text-amber-300">--</div>
                 </div>
               </div>
-              <div class="w-full h-36 relative bg-[#090c12] border border-[#1f2638] rounded-lg overflow-hidden">
+              <div class="w-full h-52 sm:h-60 relative bg-[#090c12] border border-[#1f2638] rounded-lg overflow-hidden">
                 <canvas id="op-bt-equity-canvas" class="w-full h-full"></canvas>
               </div>
               <div id="op-bt-split-bar" class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#9ca3af]">
@@ -20064,34 +20065,62 @@ Redacta el briefing en 4 bloques numerados:
   </script>
 
   <script>
-    (function wireAiProTabs() {
+    (function wireAiProTabsAndMax() {
       const btnOv = document.getElementById('aipro-tab-overview');
       const btnOp = document.getElementById('aipro-tab-operator');
       const paneOv = document.getElementById('aipro-pane-overview');
       const paneOp = document.getElementById('aipro-pane-operator');
-      if (!btnOv || !btnOp || !paneOv || !paneOp) return;
+      const modalWrap = document.getElementById('ai-briefing-modal');
+      const card = document.getElementById('aipro-modal-card');
+      const btnMax = document.getElementById('btn-ai-maximize');
+      let isMax = false;
 
-      function setTab(which) {
-        const isOp = which === 'operator';
-        paneOv.classList.toggle('hidden', isOp);
-        paneOp.classList.toggle('hidden', !isOp);
-        btnOv.className = isOp
-          ? 'px-3 py-1.5 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-bold'
-          : 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold';
-        btnOp.className = isOp
-          ? 'px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold'
-          : 'px-3 py-1.5 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-bold';
+      if (btnOv && btnOp && paneOv && paneOp) {
+        function setTab(which) {
+          const isOp = which === 'operator';
+          paneOv.style.display = isOp ? 'none' : 'flex';
+          paneOp.style.display = isOp ? 'flex' : 'none';
+          paneOv.classList.toggle('hidden', isOp);
+          paneOp.classList.toggle('hidden', !isOp);
+          btnOv.className = isOp
+            ? 'px-3 py-1.5 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-bold'
+            : 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold';
+          btnOp.className = isOp
+            ? 'px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold'
+            : 'px-3 py-1.5 rounded-lg bg-[#151a28] text-[#9ca3af] hover:text-white border border-[#242938] font-bold';
+          const scrollBody = document.getElementById('aipro-scroll-body');
+          if (scrollBody) scrollBody.scrollTop = 0;
+        }
+
+        btnOv.addEventListener('click', () => setTab('overview'));
+        btnOp.addEventListener('click', () => setTab('operator'));
+
+        document.querySelectorAll('#aipro-mode-bar .aipro-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.aimode || 'briefing';
+            setTab(mode === 'backtest' ? 'operator' : 'overview');
+          });
+        });
+
+        setTab('overview');
       }
 
-      btnOv.addEventListener('click', () => setTab('overview'));
-      btnOp.addEventListener('click', () => setTab('operator'));
-
-      document.querySelectorAll('#aipro-mode-bar .aipro-mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.aimode || 'briefing';
-          setTab(mode === 'backtest' ? 'operator' : 'overview');
+      if (btnMax && modalWrap && card) {
+        btnMax.addEventListener('click', () => {
+          isMax = !isMax;
+          if (isMax) {
+            modalWrap.classList.remove('p-2', 'sm:p-4');
+            modalWrap.classList.add('p-0');
+            card.className = 'bg-[#0b0e14] border-0 rounded-none w-screen h-screen max-w-none max-h-none flex flex-col shadow-2xl overflow-hidden';
+            btnMax.innerHTML = '❐ <span class="hidden sm:inline">Restaurar</span>';
+          } else {
+            modalWrap.classList.remove('p-0');
+            modalWrap.classList.add('p-2', 'sm:p-4');
+            card.className = 'bg-[#0b0e14] border border-[#2a3147] rounded-2xl w-full max-w-[97vw] h-[95vh] max-h-[96vh] flex flex-col shadow-2xl overflow-hidden transition-all duration-200';
+            btnMax.innerHTML = '⛶ <span class="hidden sm:inline">Max</span>';
+          }
         });
-      });
+      }
     })();
   </script>
 </body>
