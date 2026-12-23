@@ -64,7 +64,7 @@ const CONFIG = {
     {
       key: 'daytrade',
       name: '🎯 DAYTRADING (1h → 15m)',
-      enabled: true,
+      enabled: false,
       supTf: '4h',
       masterTf: '1h',
       trigTf: '15m',
@@ -593,6 +593,38 @@ async function computeBtcMarketRegime() {
     diagStats.skipped[reason] = (diagStats.skipped[reason] || 0) + 1;
     if (DIAG_SKIP) console.log(`[DIAG] skip ${sym} [${frKey}] reason=${reason} ${extra}`.trim());
   };
+
+  // Cargar configuración remota opcional guardada desde el Majin (GitHub API)
+  let remoteCfg = null;
+  try {
+    const rCfgPath = path.resolve('data/tocke_remote_cfg.json');
+    if (fs.existsSync(rCfgPath)) {
+      remoteCfg = JSON.parse(fs.readFileSync(rCfgPath, 'utf8'));
+    }
+  } catch (_) {}
+
+  if (remoteCfg && remoteCfg.fractalMode) {
+    const mode = String(remoteCfg.fractalMode);
+    const mapModeToKey = { swing: 'swing', intraday: 'intraday', h2_m45: 'intraday', daytrade: 'daytrade' };
+    const targetKey = mapModeToKey[mode] || 'swing';
+    CONFIG.fractals.forEach((f) => {
+      if (remoteCfg.onlySelectedScale === true) {
+        f.enabled = (f.key === targetKey);
+      } else if (f.key === targetKey) {
+        f.enabled = true;
+      }
+      if (remoteCfg.useSup === false && f.key === targetKey) {
+        f.useSup = false;
+      }
+    });
+    console.log('[DIAG] remoteCfg applied', {
+      fractalMode: mode,
+      targetKey,
+      onlySelectedScale: Boolean(remoteCfg.onlySelectedScale),
+      useSup: remoteCfg.useSup,
+      updatedAt: remoteCfg.updatedAt || null
+    });
+  }
 
   const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
   const snapshotSymbols = {};
