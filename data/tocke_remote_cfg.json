@@ -2,5 +2,15 @@
   "fractalMode": "h2_m45",
   "useSup": true,
   "onlySelectedScale": true,
-  "updatedAt": "2026-12-23T14:12:14.428Z"
+  "d1Mode": "cross",
+  "dirFilter": "both",
+  "minScore": 55,
+  "rsiMaxLong": 55,
+  "slMult": 2,
+  "tpMult": 2.5,
+  "leverage": 3,
+  "useBe": true,
+  "beMult": 1,
+  "adxMin": 18,
+  "updatedAt": "2026-12-23T14:25:36.363Z"
 }
