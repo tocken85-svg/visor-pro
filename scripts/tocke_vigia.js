@@ -1,4 +1,4 @@
-// tocke_vigia.js · Vigía 24/7 Dual v11: TOCKE FRACTAL (Majin Vegeta) + BOT SPOT (1S + 1D)
+// tocke_vigia.js · Vigía 24/7 Futuros v13: TOCKE FRACTAL (Majin Vegeta)
 // Universo exclusivo: BTCUSDT, ETHUSDT, SOLUSDT · Node 20/22 nativo (sin dependencias)
 // Auditoría v11: Vela cerrada anti-repintado, SL/TP por escala desde entry medio, RVOL, EMA 200 (-12 pts),
 //                filtro correlación BTC para ETH/SOL, Sup 1W en Swing, y Bot Spot diario sobre vela cerrada.
@@ -24,9 +24,9 @@ const CONFIG = {
       useSup: true,
       d1Mode: 'trend',
       dirFilter: 'both',
-      minScore: 75,
-      adxMin: 20,
-      minRvol: 1.05,
+      minScore: 60,
+      adxMin: 0,
+      minRvol: 0.70,
       rsiMaxLong: 55,
       slMult: 1.8,
       tpMult: 3.6,
@@ -47,11 +47,11 @@ const CONFIG = {
       rsi1Tf: '5m',
       rsi2Tf: '15m',
       useSup: true,
-      d1Mode: 'cross',
+      d1Mode: 'trend',
       dirFilter: 'both',
-      minScore: 70,
-      adxMin: 20,
-      minRvol: 1.05,
+      minScore: 55,
+      adxMin: 0,
+      minRvol: 0.70,
       rsiMaxLong: 55,
       slMult: 1.5,
       tpMult: 3.0,
@@ -72,11 +72,11 @@ const CONFIG = {
       rsi1Tf: '1m',
       rsi2Tf: '5m',
       useSup: true,
-      d1Mode: 'cross',
+      d1Mode: 'trend',
       dirFilter: 'both',
-      minScore: 70,
-      adxMin: 20,
-      minRvol: 1.05,
+      minScore: 55,
+      adxMin: 0,
+      minRvol: 0.70,
       rsiMaxLong: 55,
       slMult: 1.5,
       tpMult: 3.0,
@@ -102,7 +102,7 @@ const CONFIG = {
     tpAtrMult: 4.5
   },
 
-  ema200Penalty: 12,
+  ema200Penalty: 6,
   minLev: 2,
   maxLev: 5,
   targetRiskPerTradePct: 6.0,
@@ -427,8 +427,8 @@ function evalMasterAt(hist, i, d1Mode = 'cross') {
   if (h0 <= 0 && h0 > h1 && h1 > h2 && nearZero) return { gateOpen: true, dir: 'long', score: 34, badge: '🟢 CRUCE INMINENTE' };
   if (h0 >= 0 && h0 < h1 && h1 < h2 && nearZero) return { gateOpen: true, dir: 'short', score: 34, badge: '🔴 CRUCE INMINENTE' };
   if (d1Mode === 'trend') {
-    if (h0 > 0 && h0 >= h1) return { gateOpen: true, dir: 'long', score: 28, badge: '🟢 TENDENCIA+' };
-    if (h0 < 0 && h0 <= h1) return { gateOpen: true, dir: 'short', score: 28, badge: '🔴 TENDENCIA-' };
+    if (h0 > 0) return { gateOpen: true, dir: 'long', score: h0 >= h1 ? 30 : 24, badge: h0 >= h1 ? '🟢 TENDENCIA+' : '🟢 TENDENCIA (pausa)' };
+    if (h0 < 0) return { gateOpen: true, dir: 'short', score: h0 <= h1 ? 30 : 24, badge: h0 <= h1 ? '🔴 TENDENCIA-' : '🔴 TENDENCIA (pausa)' };
   }
   return { gateOpen: false, dir: h0 >= 0 ? 'long' : 'short', score: 0, badge: '⚪ SIN CRUCE' };
 }
@@ -461,7 +461,7 @@ function evalSuperiorGate(hist, dir, supTf) {
       note: `⏳ ${supTf.toUpperCase()} a punto de cruzar`
     };
   }
-  return { allowed: false, mult: 0, note: `⛔ CONTRA ${supTf.toUpperCase()}` };
+  return { allowed: true, mult: 0.72, note: `⚠️ CONTRA ${supTf.toUpperCase()} (suave)` };
 }
 
 function evalTrigAt(hist, i, masterDir) {
@@ -472,10 +472,12 @@ function evalTrigAt(hist, i, masterDir) {
   if (masterDir === 'long') {
     if (h0 > 0 && h1 <= 0) return { ready: true, score: 35, badge: 'LONG ✓ ROJO→VERDE' };
     if (h0 > 0 && h0 > h1 && h1 < h2) return { ready: true, score: 32, badge: 'LONG ✓ RE-GIRO' };
+    if (h0 > h1 && h1 > h2) return { ready: true, score: 26, badge: 'LONG ✓ IMPULSO+' };
     return { ready: false, score: 0, badge: 'ESPERAR GIRO' };
   }
   if (h0 < 0 && h1 >= 0) return { ready: true, score: 35, badge: 'SHORT ✓ VERDE→ROJO' };
   if (h0 < 0 && h0 < h1 && h1 > h2) return { ready: true, score: 32, badge: 'SHORT ✓ RE-GIRO' };
+  if (h0 < h1 && h1 < h2) return { ready: true, score: 26, badge: 'SHORT ✓ IMPULSO-' };
   return { ready: false, score: 0, badge: 'ESPERAR GIRO' };
 }
 
@@ -495,12 +497,12 @@ function evalRsiSoft(rsiVal, dir, maxLong = 55) {
 }
 
 function evalBitmanSoft(bv0, bv1) {
-  if (bv0 == null || !isFinite(bv0)) return 5;
+  if (bv0 == null || !isFinite(bv0)) return 6;
   const rising = bv1 != null && bv0 > bv1;
-  if (bv0 <= 45 && rising) return 10;
-  if (bv0 <= 55) return 8;
-  if (bv0 <= 75) return 5;
-  return 2;
+  if (bv0 <= 50 && rising) return 10;
+  if (bv0 >= 70 && rising) return 9;
+  if (bv0 <= 65) return 8;
+  return 6;
 }
 
 function fmtPrice(p) {
@@ -577,7 +579,7 @@ async function computeBtcMarketRegime() {
   });
 
   if (FORCE_TEST_TG) {
-    const ok = await sendTelegram(`🧪 Test TOCKE DUAL v11 (Majin + Spot) · ${formatTimeES()}`);
+    const ok = await sendTelegram(`🧪 Test TOCKE FUTUROS v13 (Majin) · ${formatTimeES()}`);
     console.log('[DIAG] forceTestResult', ok);
     return;
   }
@@ -637,10 +639,10 @@ async function computeBtcMarketRegime() {
         if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
         if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
 
-        // Filtro de correlación BTC para ETH y SOL
+        // Correlación BTC suave: penaliza -8 pts en vez de bloquear ETH/SOL en retrocesos
+        let btcCorrPenalty = 0;
         if (sym !== 'BTCUSDT' && btcRegime.strongBias !== 'mixed' && btcRegime.strongBias !== 'neutral' && btcRegime.strongBias !== d1.dir) {
-          diagSkip('btc_corr', sym, fr.key, `dir=${d1.dir} vs BTC(4h+1h)=${btcRegime.strongBias}`);
-          continue;
+          btcCorrPenalty = 8;
         }
 
         let supNote = 'OFF';
@@ -654,21 +656,15 @@ async function computeBtcMarketRegime() {
 
         const adxArr = calcADX(cTrig, 14);
         const adxVal = adxArr[trigIdx];
-        if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
-          diagSkip('adx', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} min=${fr.adxMin}`);
-          continue;
-        }
+        const adxAdj = adxVal == null ? 0 : (adxVal >= 20 ? 5 : (adxVal < 12 ? -5 : 0));
 
         const mTrig = calcMacdHist(cTrig);
         const p1 = evalTrigAt(mTrig, trigIdx, d1.dir);
         if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
 
-        // Filtro de volumen relativo (RVOL >= 1.05 en vela cerrada de gatillo)
+        // RVOL informativo (no bloquea señales si hay cruce válido)
         const rvol = calcRVOL(cTrig, trigIdx, 20);
-        if (fr.minRvol > 0 && rvol != null && rvol < fr.minRvol) {
-          diagSkip('low_rvol', sym, fr.key, `rvol=${rvol.toFixed(2)} min=${fr.minRvol}`);
-          continue;
-        }
+        const rvolBonus = (rvol != null && rvol >= 1.15) ? 4 : 0;
 
         // Penalización suave EMA 200 (-12 pts si va contra estructura EMA 200 en gatillo)
         const ema200Trig = calcEMA(cTrig.map((c) => c.c), 200)[trigIdx];
@@ -694,8 +690,8 @@ async function computeBtcMarketRegime() {
         const bv = calcBitmanVol(cVol);
         const p3 = evalBitmanSoft(bv[bv.length - 2], bv[bv.length - 3]);
 
-        const rawScore = Math.round(d1.score * supMult) + p1.score + p2 + p3 - emaPenalty;
-        const score = Math.max(0, Math.min(100, rawScore));
+        const rawScore = Math.round(d1.score * supMult) + p1.score + p2 + p3 - emaPenalty - btcCorrPenalty;
+        const score = Math.max(0, Math.min(100, rawScore + rvolBonus + adxAdj));
 
         tfSummary[fr.key] = {
           spot, dir: d1.dir, score, supNote, emaNote,
@@ -739,7 +735,7 @@ async function computeBtcMarketRegime() {
         const sugLev = suggestLeverage(slDistPct);
 
         const msg = [
-          `⚡ SEÑAL TOCKE FRACTAL v11 (Vela Cerrada) · ${formatTimeES()}`,
+          `⚡ SEÑAL TOCKE FRACTAL v13 (Futuros) · ${formatTimeES()}`,
           `Escala: ${fr.name}`,
           `Activo: ${sym} · ${d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT'} · Apalanc. sugerido: ${sugLev}× (${CONFIG.minLev}×–${CONFIG.maxLev}×)`,
           `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · RVOL: ${rvol != null ? rvol.toFixed(2) + '×' : '--'}`,
