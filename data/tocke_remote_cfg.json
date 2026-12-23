@@ -3,7 +3,7 @@
   "useSup": true,
   "onlySelectedScale": true,
   "d1Mode": "cross",
-  "dirFilter": "both",
+  "dirFilter": "long",
   "minScore": 55,
   "rsiMaxLong": 55,
   "slMult": 2,
@@ -11,6 +11,6 @@
   "leverage": 3,
   "useBe": true,
   "beMult": 1,
-  "adxMin": 18,
-  "updatedAt": "2026-12-23T19:33:02.044Z"
+  "adxMin": 25,
+  "updatedAt": "2026-12-23T19:33:53.681Z"
 }
