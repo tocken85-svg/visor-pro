@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T12:40:31.428Z",
+  "generatedAt": "2026-12-23T12:45:28.461Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,10 +12,10 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T12:40:30.733Z",
+    "updatedAt": "2026-12-23T12:45:27.811Z",
     "fractals": {
       "swing": {
-        "spot": 47320.2,
+        "spot": 47400.35,
         "dir": "long",
         "score": 59,
         "supNote": "⚠️ CONTRA 1W (suave)",
@@ -28,10 +28,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T12:40:30.733Z",
+      "updatedAt": "2026-12-23T12:45:27.811Z",
       "fractals": {
         "swing": {
-          "spot": 47320.2,
+          "spot": 47400.35,
           "dir": "long",
           "score": 59,
           "supNote": "⚠️ CONTRA 1W (suave)",
@@ -43,25 +43,25 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T12:40:31.081Z",
+      "updatedAt": "2026-12-23T12:45:28.137Z",
       "fractals": {
         "swing": {
-          "spot": 1522.93,
+          "spot": 1525.01,
           "dir": "long",
           "score": 65,
           "supNote": "⏳ 1W a punto de cruzar",
           "emaNote": "⚠️ Bajo EMA200 (-6)",
           "rvol": 0.49,
           "adx": 23.1,
-          "rsiDiv": "bull_3b"
+          "rsiDiv": "bull_4b"
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T12:40:31.428Z",
+      "updatedAt": "2026-12-23T12:45:28.461Z",
       "fractals": {
         "swing": {
-          "spot": 59.28,
+          "spot": 59.4,
           "dir": "long",
           "score": 57,
           "supNote": "⏳ 1W a punto de cruzar",
