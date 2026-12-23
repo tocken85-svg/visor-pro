@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:35:22.942Z",
+  "generatedAt": "2026-12-23T13:40:27.941Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,10 +12,10 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T13:35:22.075Z",
+    "updatedAt": "2026-12-23T13:40:26.967Z",
     "fractals": {
       "swing": {
-        "spot": 47008.84,
+        "spot": 47024.5,
         "dir": "long",
         "score": 64,
         "supNote": "⚠️ CONTRA 1W (suave)",
@@ -28,10 +28,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T13:35:22.075Z",
+      "updatedAt": "2026-12-23T13:40:26.967Z",
       "fractals": {
         "swing": {
-          "spot": 47008.84,
+          "spot": 47024.5,
           "dir": "long",
           "score": 64,
           "supNote": "⚠️ CONTRA 1W (suave)",
@@ -43,10 +43,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T13:35:22.508Z",
+      "updatedAt": "2026-12-23T13:40:27.456Z",
       "fractals": {
         "swing": {
-          "spot": 1511.3,
+          "spot": 1510.98,
           "dir": "long",
           "score": 70,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -56,9 +56,9 @@
           "rsiDiv": "bull_0b"
         },
         "daytrade": {
-          "spot": 1511.3,
+          "spot": 1510.98,
           "dir": "short",
-          "score": 59,
+          "score": 62,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
           "rvol": 2.36,
@@ -68,10 +68,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T13:35:22.942Z",
+      "updatedAt": "2026-12-23T13:40:27.941Z",
       "fractals": {
         "swing": {
-          "spot": 58.66,
+          "spot": 58.72,
           "dir": "long",
           "score": 62,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -81,9 +81,9 @@
           "rsiDiv": null
         },
         "intraday": {
-          "spot": 58.66,
+          "spot": 58.72,
           "dir": "long",
-          "score": 91,
+          "score": 87,
           "supNote": "1D ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 0.48,
