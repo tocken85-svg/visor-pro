@@ -1746,7 +1746,13 @@
             <input id="obj-edit-color" type="color" class="w-8 h-7 rounded bg-tvBg border border-tvBorder cursor-pointer" />
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <div>
+                      <div id="tocke-bt-range-wrap" class="hidden flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono">
+            <span class="text-amber-300 font-bold">📅 Franja personalizada:</span>
+            <label class="text-tvMuted">Desde <input id="tocke-bt-from" type="date" class="ml-1 bg-tvPanel border border-tvBorder rounded-lg px-2 py-0.5 text-white" /></label>
+            <label class="text-tvMuted">Hasta <input id="tocke-bt-to" type="date" class="ml-1 bg-tvPanel border border-tvBorder rounded-lg px-2 py-0.5 text-white" /></label>
+            <span class="text-[10px] text-tvMuted font-sans">(Ej: febrero a marzo · aplica a Backtest y Auto-Optimizar)</span>
+          </div>
+          <div>
               <label id="obj-edit-p1-lbl" class="text-[10px] text-tvMuted block">Precio 1 ($)</label>
               <input id="obj-edit-p1" type="number" step="any" class="w-full bg-tvBg border border-tvBorder rounded-lg px-2 py-1 text-xs font-mono text-white" />
             </div>
@@ -4099,7 +4105,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-amber-300">🛠️ Parámetros de Operativa TOCKE (Pulir y Probar)</span>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="btn-tocke-bt-run" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold">▶ Ejecutar Backtest 2 Años</button>
+              <button type="button" id="btn-tocke-bt-run" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold">▶ Ejecutar Backtest (3 Meses)</button>
               <button type="button" id="btn-tocke-bt-opt" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-extrabold shadow-md">✨ Auto-Optimizar</button>
               <button type="button" id="btn-tocke-bt-overlay" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 font-semibold">📍 Pintar Señales en Gráfico</button>
               <button type="button" id="btn-tocke-bt-clear-overlay" class="px-2 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvMuted text-[11px]" title="Quitar marcas TOCKE del gráfico">Quitar marcas</button>
@@ -4110,9 +4116,14 @@
             <div>
               <label class="text-[9px] text-tvMuted block font-sans mb-0.5">Periodo</label>
               <select id="tocke-bt-years" class="w-full bg-tvPanel border border-tvBorder rounded-lg px-2 py-1 text-white">
-                <option value="1">1 Año</option>
-                <option value="2" selected>2 Años</option>
-                <option value="3">3 Años</option>
+                <option value="30d">1 Mes</option>
+                <option value="60d">2 Meses</option>
+                <option value="90d" selected>3 Meses</option>
+                <option value="180d">6 Meses</option>
+                <option value="365d">1 Año</option>
+                <option value="730d">2 Años</option>
+                <option value="1095d">3 Años</option>
+                <option value="custom">📅 Rango fechas</option>
               </select>
             </div>
             <div>
@@ -18279,7 +18290,9 @@ Redacta el briefing en 4 bloques numerados:
         return {
           fractalMode: document.getElementById('tocke-fractal-mode')?.value || 'swing',
           useSup: document.getElementById('tocke-use-sup') ? !!document.getElementById('tocke-use-sup').checked : true,
-          years: parseInt(document.getElementById('tocke-bt-years')?.value, 10) || 2,
+          years: document.getElementById('tocke-bt-years')?.value || '90d',
+          dateFrom: document.getElementById('tocke-bt-from')?.value || '',
+          dateTo: document.getElementById('tocke-bt-to')?.value || '',
           d1Mode: document.getElementById('tocke-bt-d1mode')?.value || 'cross',
           dirFilter: document.getElementById('tocke-bt-dir')?.value || 'both',
           minScore: parseInt(document.getElementById('tocke-bt-minscore')?.value, 10) || 65,
@@ -18300,7 +18313,11 @@ Redacta el briefing en 4 bloques numerados:
         const supEl = document.getElementById('tocke-use-sup');
         if (supEl && cfg.useSup != null) supEl.checked = !!cfg.useSup;
         syncFractalLabels();
-        setV('tocke-bt-years', cfg.years);
+        const normPeriod = cfg.years === 1 || cfg.years === '1' ? '365d' : cfg.years === 2 || cfg.years === '2' ? '730d' : cfg.years === 3 || cfg.years === '3' ? '1095d' : (cfg.years || '90d');
+        setV('tocke-bt-years', normPeriod);
+        if (cfg.dateFrom) setV('tocke-bt-from', cfg.dateFrom);
+        if (cfg.dateTo) setV('tocke-bt-to', cfg.dateTo);
+        if (typeof syncTockePeriodUi === 'function') syncTockePeriodUi();
         setV('tocke-bt-d1mode', cfg.d1Mode);
         setV('tocke-bt-dir', cfg.dirFilter);
         setV('tocke-bt-minscore', cfg.minScore);
@@ -18860,6 +18877,46 @@ Redacta el briefing en 4 bloques numerados:
         ctx.fillText('$' + Math.round(mn).toLocaleString(), 4, padT + ph);
       }
 
+            function syncTockePeriodUi() {
+        const sel = document.getElementById('tocke-bt-years');
+        const wrap = document.getElementById('tocke-bt-range-wrap');
+        const fromEl = document.getElementById('tocke-bt-from');
+        const toEl = document.getElementById('tocke-bt-to');
+        const btn = document.getElementById('btn-tocke-bt-run');
+        if (!sel) return;
+        const val = sel.value || '90d';
+        const isCustom = val === 'custom';
+        if (wrap) wrap.classList.toggle('hidden', !isCustom);
+        if (isCustom && fromEl && toEl) {
+          if (!toEl.value) toEl.value = new Date().toISOString().slice(0, 10);
+          if (!fromEl.value) fromEl.value = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+        }
+        if (btn) {
+          const optTxt = sel.options[sel.selectedIndex]?.text || val;
+          btn.textContent = isCustom && fromEl?.value && toEl?.value
+            ? `▶ Ejecutar Backtest (${fromEl.value.slice(5)} → ${toEl.value.slice(5)})`
+            : `▶ Ejecutar Backtest (${optTxt})`;
+        }
+      }
+
+      function getTockeBtWindow() {
+        const val = document.getElementById('tocke-bt-years')?.value || '90d';
+        if (val === 'custom') {
+          const fStr = document.getElementById('tocke-bt-from')?.value || '';
+          const tStr = document.getElementById('tocke-bt-to')?.value || '';
+          const now = Date.now();
+          let startMs = fStr ? Date.parse(fStr + 'T00:00:00Z') : (now - 60 * 86400000);
+          let endMs = tStr ? Date.parse(tStr + 'T23:59:59Z') : now;
+          if (!isFinite(startMs)) startMs = now - 60 * 86400000;
+          if (!isFinite(endMs) || endMs < startMs) endMs = now;
+          const needDays = Math.max(30, Math.ceil((now - startMs) / 86400000) + 15);
+          return { startMs, endMs, needDays, label: `${fStr || 'Inicio'} → ${tStr || 'Hoy'}` };
+        }
+        const days = parseInt(String(val).replace('d', ''), 10) || 90;
+        const now = Date.now();
+        return { startMs: now - days * 86400000, endMs: Infinity, needDays: days, label: `${days}d` };
+      }
+
       async function runTockeBacktest2Y() {
         const sym = state.symbol || 'BTCUSDT';
         const statusEl = document.getElementById('tocke-bt-status');
@@ -18867,7 +18924,7 @@ Redacta el briefing en 4 bloques numerados:
           statusEl.textContent = 'El Backtest 2 Años solo está disponible para pares Cripto de Binance.';
           return;
         }
-        const years = parseInt(document.getElementById('tocke-bt-years').value, 10) || 2;
+        const btWin = getTockeBtWindow();
         const d1Mode = document.getElementById('tocke-bt-d1mode').value;
         const dirFilter = document.getElementById('tocke-bt-dir').value;
         const minScore = parseInt(document.getElementById('tocke-bt-minscore').value, 10) || 65;
@@ -18885,7 +18942,7 @@ Redacta el briefing en 4 bloques numerados:
         const useSup = cfgAll.useSup;
         statusEl.textContent = `Descargando velas reales ${fr.masterTf} y ${fr.trigTf}${fr.supTf && useSup ? ' (+ Sup ' + fr.supTf + ')' : ''} de Binance para ${sym}...`;
         try {
-          const needTrig = Math.min(fr.maxBtBars, years * 365 * Math.round(86400000 / fr.trigMs) + 120);
+          const needTrig = Math.min(fr.maxBtBars, btWin.needDays * Math.round(86400000 / fr.trigMs) + 120);
           const needMaster = Math.min(2000, Math.ceil(needTrig * (fr.trigMs / fr.masterMs)) + 80);
           const reqs = [
             fetchBinancePaginated(sym, fr.masterTf, needMaster),
@@ -18905,7 +18962,8 @@ Redacta el briefing en 4 bloques numerados:
           const atr4h = calcATR(c4h, 14);
           const adx4h = calcAdxSeries(c4h, 14);
 
-          const startTime = Math.max(c4h[60].t, c4h[c4h.length - 1].t - years * 365 * 86400000);
+          const startTime = Math.max(c4h[60].t, btWin.startMs);
+          const endTime = btWin.endMs;
           let dIdx = 0, sIdx = 0;
           let equity = 10000, peakEq = 10000, maxDd = 0;
           const eqCurve = [10000];
@@ -18914,7 +18972,7 @@ Redacta el briefing en 4 bloques numerados:
 
           for (let i = 60; i < c4h.length; i++) {
             const bar = c4h[i];
-            if (bar.t < startTime) continue;
+            if (bar.t < startTime || bar.t > endTime) continue;
             while (dIdx + 1 < c1d.length && (c1d[dIdx + 1].t + fr.masterMs) <= (bar.t + fr.trigMs)) dIdx++;
             if (cSup) { while (sIdx + 1 < cSup.length && (cSup[sIdx + 1].t + fr.supMs) <= (bar.t + fr.trigMs)) sIdx++; }
 
@@ -19131,7 +19189,7 @@ Redacta el briefing en 4 bloques numerados:
 
         for (let i = 60; i < c4h.length; i++) {
           const bar = c4h[i];
-          if (bar.t < startTime) continue;
+          if (bar.t < startTime || bar.t > endTime) continue;
           while (dIdx + 1 < c1d.length && (c1d[dIdx + 1].t + fr.masterMs) <= (bar.t + fr.trigMs)) dIdx++;
           if (cSup) { while (sIdx + 1 < cSup.length && (cSup[sIdx + 1].t + fr.supMs) <= (bar.t + fr.trigMs)) sIdx++; }
 
@@ -19217,14 +19275,14 @@ Redacta el briefing en 4 bloques numerados:
         const cfgNow = readTockeUiCfg();
         const fr = getTockeFractal(cfgNow.fractalMode);
         const useSup = cfgNow.useSup;
-        const years = cfgNow.years;
+        const btWin = getTockeBtWindow();
         const dirFilter = cfgNow.dirFilter;
         const rsiMaxLong = cfgNow.rsiMaxLong;
         const lev = cfgNow.lev;
 
         statusEl.textContent = `✨ Auto-Optimizando 432 combinaciones [${fr.label}] sobre ${sym}...`;
         try {
-          const needTrig = Math.min(fr.maxBtBars, years * 365 * Math.round(86400000 / fr.trigMs) + 120);
+          const needTrig = Math.min(fr.maxBtBars, btWin.needDays * Math.round(86400000 / fr.trigMs) + 120);
           const needMaster = Math.min(2000, Math.ceil(needTrig * (fr.trigMs / fr.masterMs)) + 80);
           const reqs = [
             fetchBinancePaginated(sym, fr.masterTf, needMaster),
@@ -19243,7 +19301,8 @@ Redacta el briefing en 4 bloques numerados:
           const bv4h = calcBitmanVolSeries(c4h, 20, 100, 3);
           const atr4h = calcATR(c4h, 14);
           const adx4h = calcAdxSeries(c4h, 14);
-          const startTime = Math.max(c4h[60].t, c4h[c4h.length - 1].t - years * 365 * 86400000);
+          const startTime = Math.max(c4h[60].t, btWin.startMs);
+          const endTime = btWin.endMs;
 
           const d1Modes = ['cross', 'trend'];
           const minScores = [55, 65, 75];
@@ -19697,6 +19756,10 @@ Redacta el briefing en 4 bloques numerados:
         if (!document.getElementById('tocke-view-bt').classList.contains('hidden')) runTockeBacktest2Y();
         else runTockeLive();
       });
+      document.getElementById('tocke-bt-years')?.addEventListener('change', syncTockePeriodUi);
+      document.getElementById('tocke-bt-from')?.addEventListener('change', syncTockePeriodUi);
+      document.getElementById('tocke-bt-to')?.addEventListener('change', syncTockePeriodUi);
+      syncTockePeriodUi();
       document.getElementById('btn-tocke-bt-run')?.addEventListener('click', runTockeBacktest2Y);
       document.getElementById('btn-tocke-bt-opt')?.addEventListener('click', runTockeAutoOptimize);
       document.getElementById('btn-tocke-sync-live')?.addEventListener('click', () => { saveTockeLiveCfg(false); switchTockeTab('live'); runTockeLive(); });
