@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:55:22.887Z",
+  "generatedAt": "2026-12-23T15:00:45.935Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,62 +12,62 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T14:55:22.304Z",
+    "updatedAt": "2026-12-23T15:00:45.380Z",
     "fractals": {
       "daytrade": {
-        "spot": 46550.47,
+        "spot": 46814.6,
         "dir": "short",
-        "score": 65,
+        "score": 68,
         "supNote": "⚠️ CONTRA 4H (suave)",
         "emaNote": "⚠️ Sobre EMA200 (-6)",
-        "rvol": 4.18,
-        "adx": 17.4,
+        "rvol": 3.38,
+        "adx": 20.1,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T14:55:22.304Z",
+      "updatedAt": "2026-12-23T15:00:45.380Z",
       "fractals": {
         "daytrade": {
-          "spot": 46550.47,
+          "spot": 46814.6,
           "dir": "short",
-          "score": 65,
+          "score": 68,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
-          "rvol": 4.18,
-          "adx": 17.4,
+          "rvol": 3.38,
+          "adx": 20.1,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T14:55:22.767Z",
+      "updatedAt": "2026-12-23T15:00:45.824Z",
       "fractals": {
         "daytrade": {
-          "spot": 1494.88,
+          "spot": 1504,
           "dir": "short",
-          "score": 76,
+          "score": 69,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "EMA200 ✓",
-          "rvol": 4.09,
-          "adx": 22.1,
+          "rvol": 1.3,
+          "adx": 24.4,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T14:55:22.886Z",
+      "updatedAt": "2026-12-23T15:00:45.935Z",
       "fractals": {
         "daytrade": {
-          "spot": 58.43,
+          "spot": 58.78,
           "dir": "short",
-          "score": 70,
+          "score": 61,
           "supNote": "⚠️ CONTRA 4H (suave)",
-          "emaNote": "EMA200 ✓",
-          "rvol": 3.14,
-          "adx": 18.3,
+          "emaNote": "⚠️ Sobre EMA200 (-6)",
+          "rvol": 0.8,
+          "adx": 19.3,
           "rsiDiv": null
         }
       }
