@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T10:30:39.248Z",
+  "generatedAt": "2026-12-23T10:35:24.749Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,10 +12,10 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T10:30:38.078Z",
+    "updatedAt": "2026-12-23T10:35:23.970Z",
     "fractals": {
       "swing": {
-        "spot": 47280.06,
+        "spot": 47310.54,
         "dir": "long",
         "score": 59,
         "supNote": "⚠️ CONTRA 1W (suave)",
@@ -28,10 +28,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T10:30:38.078Z",
+      "updatedAt": "2026-12-23T10:35:23.970Z",
       "fractals": {
         "swing": {
-          "spot": 47280.06,
+          "spot": 47310.54,
           "dir": "long",
           "score": 59,
           "supNote": "⚠️ CONTRA 1W (suave)",
@@ -43,10 +43,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T10:30:38.897Z",
+      "updatedAt": "2026-12-23T10:35:24.361Z",
       "fractals": {
         "swing": {
-          "spot": 1519.46,
+          "spot": 1519.39,
           "dir": "long",
           "score": 73,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -56,9 +56,9 @@
           "rsiDiv": null
         },
         "daytrade": {
-          "spot": 1519.46,
+          "spot": 1519.32,
           "dir": "short",
-          "score": 71,
+          "score": 76,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
           "rvol": 0.28,
@@ -68,10 +68,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T10:30:39.247Z",
+      "updatedAt": "2026-12-23T10:35:24.748Z",
       "fractals": {
         "swing": {
-          "spot": 59.18,
+          "spot": 59.12,
           "dir": "long",
           "score": 69,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -81,7 +81,7 @@
           "rsiDiv": "bull_14b"
         },
         "intraday": {
-          "spot": 59.18,
+          "spot": 59.12,
           "dir": "long",
           "score": 85,
           "supNote": "1D ✓ a favor",
