@@ -1444,7 +1444,7 @@
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
             <span id="tocke-guard-status" class="font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300">TOCKE 24/7 · COMPROBANDO</span>
             <span id="tocke-guard-detail" class="text-[10px] text-tvText truncate">Leyendo snapshot...</span>
-            <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 5m</span>
+            <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 30m</span>
           </div>
           <button type="button" id="btn-tocke-guard-refresh" class="ml-auto px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
@@ -3968,9 +3968,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-extrabold text-amber-300 uppercase tracking-wide text-[10px]">🌀 Escala Fractal:</span>
           <select id="tocke-fractal-mode" class="bg-tvBg border border-amber-500/45 rounded-lg px-2.5 py-1 font-mono text-[11px] text-white font-bold">
-            <option value="swing" selected>🏔️ Swing 4h (Maestro 1D · Sup 1S)</option>
+            <option value="h2_m45" selected>📐 30m (Maestro 2h · Sup 4h)</option>
+            <option value="swing">🏔️ Swing 4h (Maestro 1D · Sup 1S)</option>
             <option value="intraday">⚡ Intradía 1h (Maestro 4h · Sup 1D)</option>
-            <option value="h2_m45">📐 30m (Maestro 2h · Sup 4h)</option>
             <option value="daytrade">🎯 Daytrading 15m (Maestro 1h · Sup 4h)</option>
           </select>
         </div>
@@ -18319,11 +18319,11 @@ Redacta el briefing en 4 bloques numerados:
       };
 
       function getTockeFractal(mode) {
-        return TOCKE_FRACTALS[mode] || TOCKE_FRACTALS.swing;
+        return TOCKE_FRACTALS[mode] || TOCKE_FRACTALS.h2_m45;
       }
 
       function syncFractalLabels() {
-        const mode = document.getElementById('tocke-fractal-mode')?.value || 'swing';
+        const mode = document.getElementById('tocke-fractal-mode')?.value || 'h2_m45';
         const fr = getTockeFractal(mode);
         const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
         setTxt('tocke-use-sup-lbl', fr.supLbl);
@@ -18373,7 +18373,7 @@ Redacta el briefing en 4 bloques numerados:
 
       function readTockeUiCfg() {
         return {
-          fractalMode: document.getElementById('tocke-fractal-mode')?.value || 'swing',
+          fractalMode: document.getElementById('tocke-fractal-mode')?.value || 'h2_m45',
           useSup: document.getElementById('tocke-use-sup') ? !!document.getElementById('tocke-use-sup').checked : true,
           years: document.getElementById('tocke-bt-years')?.value || '90d',
           dateFrom: document.getElementById('tocke-bt-from')?.value || '',
@@ -18394,7 +18394,7 @@ Redacta el briefing en 4 bloques numerados:
       function applyTockeCfgToUi(cfg) {
         if (!cfg) return;
         const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
-        setV('tocke-fractal-mode', cfg.fractalMode || 'swing');
+        setV('tocke-fractal-mode', cfg.fractalMode || 'h2_m45');
         const supEl = document.getElementById('tocke-use-sup');
         if (supEl && cfg.useSup != null) supEl.checked = !!cfg.useSup;
         syncFractalLabels();
@@ -18471,16 +18471,66 @@ Redacta el briefing en 4 bloques numerados:
 
       function saveTockeLiveCfg(silent = false) {
         const cfg = readTockeUiCfg();
+        cfg.updatedAt = new Date().toISOString();
         try { localStorage.setItem(TOCKE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
         updateLiveCfgBanner(cfg);
         if (!silent) showToast('Configuración del Backtest sincronizada con tu Directo ✓', 'ok');
         return cfg;
       }
 
+      window.readTockeUiCfg = readTockeUiCfg;
+      window.applyTockeCfgToUi = applyTockeCfgToUi;
+      window.saveTockeLiveCfg = saveTockeLiveCfg;
+
       try {
         const savedTockeCfg = JSON.parse(localStorage.getItem(TOCKE_CFG_KEY) || 'null');
         if (savedTockeCfg) applyTockeCfgToUi(savedTockeCfg);
+        else syncFractalLabels();
       } catch (e) {}
+
+      // Sincronizar con data/tocke_remote_cfg.json del repo al arrancar (evita quedar atascado en 15m antiguo)
+      (async function hydrateTockeFromRemote() {
+        try {
+          const r = await fetch(`./data/tocke_remote_cfg.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const remote = await r.json();
+          if (!remote || !remote.fractalMode) return;
+          const localRaw = JSON.parse(localStorage.getItem(TOCKE_CFG_KEY) || 'null');
+          const remoteTs = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+          const localTs = (localRaw && localRaw.updatedAt) ? Date.parse(localRaw.updatedAt) : 0;
+          if (!localRaw || remoteTs >= localTs || localRaw.fractalMode === 'daytrade') {
+            const merged = Object.assign({}, readTockeUiCfg(), {
+              fractalMode: remote.fractalMode,
+              useSup: remote.useSup != null ? !!remote.useSup : true,
+              d1Mode: remote.d1Mode || 'cross',
+              dirFilter: remote.dirFilter || 'both',
+              minScore: remote.minScore != null ? remote.minScore : 55,
+              rsiMaxLong: remote.rsiMaxLong != null ? remote.rsiMaxLong : 55,
+              slMult: remote.slMult != null ? remote.slMult : 2.0,
+              tpMult: remote.tpMult != null ? remote.tpMult : 2.5,
+              lev: remote.leverage != null ? remote.leverage : 3,
+              useBe: remote.useBe != null ? !!remote.useBe : true,
+              beMult: remote.beMult != null ? remote.beMult : 1.0,
+              adxMin: remote.adxMin != null ? remote.adxMin : 18,
+              updatedAt: remote.updatedAt || new Date().toISOString()
+            });
+            applyTockeCfgToUi(merged);
+            const onlyEl = document.getElementById('tocke-gh-only-scale');
+            if (onlyEl && typeof remote.onlySelectedScale === 'boolean') onlyEl.checked = remote.onlySelectedScale;
+            try { localStorage.setItem(TOCKE_CFG_KEY, JSON.stringify(merged)); } catch (_) {}
+          }
+        } catch (_) {}
+      })();
+
+      // Cualquier cambio manual en parámetros de Backtest se sincroniza inmediatamente con Directo
+      ['tocke-bt-d1mode', 'tocke-bt-dir', 'tocke-bt-minscore', 'tocke-bt-rsilong', 'tocke-bt-sl', 'tocke-bt-tp', 'tocke-bt-lev', 'tocke-bt-be', 'tocke-bt-bemult', 'tocke-bt-adx'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          saveTockeLiveCfg(true);
+          if (typeof window.runTockeLive === 'function' && !document.getElementById('tocke-view-live')?.classList.contains('hidden')) {
+            window.runTockeLive();
+          }
+        });
+      });
 
             function calcBitmanVolSeries(candles, bbLen = 20, rankLen = 100, smooth = 3) {
         const closes = candles.map((c) => c.c);
@@ -18929,6 +18979,7 @@ Redacta el briefing en 4 bloques numerados:
           document.getElementById('tocke-verdict-sub').textContent = err.message || 'Sin respuesta de Binance';
         }
       }
+      window.runTockeLive = runTockeLive;
 
       // 4. Motor de Backtest 2 Años (1D + 4h reales de Binance)
       function drawTockeEquityCurve(eqPoints) {
@@ -19838,7 +19889,7 @@ Redacta el briefing en 4 bloques numerados:
         if (!document.getElementById('tocke-view-live').classList.contains('hidden')) runTockeLive();
       });
       syncFractalLabels();
-      document.getElementById('tocke-tab-live')?.addEventListener('click', () => switchTockeTab('live'));
+      document.getElementById('tocke-tab-live')?.addEventListener('click', () => { saveTockeLiveCfg(true); switchTockeTab('live'); runTockeLive(); });
       document.getElementById('tocke-tab-bt')?.addEventListener('click', () => switchTockeTab('bt'));
 
       document.getElementById('btn-tocke-modal')?.addEventListener('click', () => {
@@ -20067,19 +20118,19 @@ Redacta el briefing en 4 bloques numerados:
 
           const genTs = snap.generatedAt ? Date.parse(snap.generatedAt) : 0;
           const minsAgo = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : null;
-          if (ageEl && minsAgo != null) ageEl.textContent = `GH 5m · hace ${minsAgo}m`;
+          if (ageEl && minsAgo != null) ageEl.textContent = `GH 30m · hace ${minsAgo}m`;
 
-          if (minsAgo != null && minsAgo > 20) {
+          if (minsAgo != null && minsAgo > 45) {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
             statusEl.textContent = `SNAPSHOT ATRASADO · ${activeSym}`;
             detailEl.textContent = 'Esperando próximo ciclo de cron-job.org';
             return;
           }
 
-          const scaleNames = { swing: 'Swing', intraday: 'Intradía', daytrade: 'Day' };
+          const scaleNames = { h2_m45: '2h→30m', swing: 'Swing', intraday: 'Intradía', daytrade: 'Day' };
           let majinPick = null;
           let majinKey = null;
-          for (const k of ['swing', 'intraday', 'daytrade']) {
+          for (const k of ['h2_m45', 'swing', 'intraday', 'daytrade']) {
             const item = fr[k];
             if (item && typeof item.score === 'number') {
               if (!majinPick || item.score > majinPick.score) {
@@ -20736,21 +20787,7 @@ Redacta el briefing en 4 bloques numerados:
     })();
   </script>
 
-  <script>
-    (function wireTockeSaveLiveBtn() {
-      const btn = document.getElementById('btn-tocke-save-live');
-      if (!btn) return;
-      btn.addEventListener('click', () => {
-        if (typeof saveTockeLiveCfg === 'function') saveTockeLiveCfg(false);
-        if (typeof runTockeLive === 'function') runTockeLive();
-        if (typeof showToast === 'function') {
-          const sel = document.getElementById('tocke-fractal-mode');
-          const lbl = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Operativa';
-          showToast(`Operativa guardada y aplicada: ${lbl} ✓`, 'ok');
-        }
-      });
-    })();
-  </script>
+
 
   <script>
     (function wireTockeGitHubSync() {
@@ -20778,8 +20815,8 @@ Redacta el briefing en 4 bloques numerados:
       }
 
       btn.addEventListener('click', async () => {
-        if (typeof saveTockeLiveCfg === 'function') saveTockeLiveCfg(false);
-        if (typeof runTockeLive === 'function') runTockeLive();
+        if (typeof window.saveTockeLiveCfg === 'function') window.saveTockeLiveCfg(true);
+        if (typeof window.runTockeLive === 'function') window.runTockeLive();
 
         const token = (localStorage.getItem('tvpro_v3_gist_token') || '').trim();
         if (!token) {
@@ -20803,7 +20840,7 @@ Redacta el briefing en 4 bloques numerados:
         const gVal = (id) => document.getElementById(id)?.value;
         const gChk = (id) => !!document.getElementById(id)?.checked;
         const payload = {
-          fractalMode: modeSel ? modeSel.value : 'swing',
+          fractalMode: modeSel ? modeSel.value : 'h2_m45',
           useSup: supChk ? !!supChk.checked : true,
           onlySelectedScale: onlyChk ? !!onlyChk.checked : true,
           d1Mode: gVal('tocke-bt-d1mode') || 'cross',
@@ -20863,29 +20900,6 @@ Redacta el briefing en 4 bloques numerados:
     })();
   </script>
 
-  <script>
-    (function wireLiveDirFilterSync() {
-      const origRun = window.runTockeLive;
-      if (typeof origRun !== 'function') return;
-      window.runTockeLive = async function patchedRunTockeLive() {
-        await origRun.apply(this, arguments);
-        try {
-          const dirSel = document.getElementById('tocke-bt-dir');
-          const modeSel = document.getElementById('tocke-fractal-mode');
-          const dirVal = dirSel ? dirSel.value : 'both';
-          const lbl = document.getElementById('tocke-live-cfg-lbl');
-          if (lbl && !lbl.textContent.includes('Dir=')) {
-            lbl.textContent = `Dir=${dirVal} · ` + lbl.textContent;
-          }
-          const badge = document.getElementById('tocke-plan-side-pill');
-          const title = document.getElementById('tocke-verdict-title');
-          if (dirVal === 'long' && title && title.textContent.includes('SHORT')) {
-            title.textContent = '⏸️ SOLO LONG ACTIVO (SHORT bloqueado por filtro)';
-            if (badge) { badge.textContent = 'LONG ONLY'; badge.className = 'font-mono text-[11px] font-black px-2 py-0.5 rounded bg-emerald-700 text-white'; }
-          }
-        } catch (_) {}
-      };
-    })();
-  </script>
+  
 </body>
 </html>
