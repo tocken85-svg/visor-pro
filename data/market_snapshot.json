@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T11:20:30.165Z",
+  "generatedAt": "2026-12-23T11:25:22.299Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,10 +12,10 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T11:20:29.512Z",
+    "updatedAt": "2026-12-23T11:25:21.250Z",
     "fractals": {
       "swing": {
-        "spot": 47225.45,
+        "spot": 47250.92,
         "dir": "long",
         "score": 59,
         "supNote": "⚠️ CONTRA 1W (suave)",
@@ -25,7 +25,7 @@
         "rsiDiv": null
       },
       "daytrade": {
-        "spot": 47225.45,
+        "spot": 47250.91,
         "dir": "short",
         "score": 63,
         "supNote": "⚠️ CONTRA 4H (suave)",
@@ -38,10 +38,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T11:20:29.512Z",
+      "updatedAt": "2026-12-23T11:25:21.250Z",
       "fractals": {
         "swing": {
-          "spot": 47225.45,
+          "spot": 47250.92,
           "dir": "long",
           "score": 59,
           "supNote": "⚠️ CONTRA 1W (suave)",
@@ -51,7 +51,7 @@
           "rsiDiv": null
         },
         "daytrade": {
-          "spot": 47225.45,
+          "spot": 47250.91,
           "dir": "short",
           "score": 63,
           "supNote": "⚠️ CONTRA 4H (suave)",
@@ -63,10 +63,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T11:20:29.840Z",
+      "updatedAt": "2026-12-23T11:25:21.774Z",
       "fractals": {
         "swing": {
-          "spot": 1517.92,
+          "spot": 1518.31,
           "dir": "long",
           "score": 73,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -78,10 +78,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T11:20:30.165Z",
+      "updatedAt": "2026-12-23T11:25:22.299Z",
       "fractals": {
         "swing": {
-          "spot": 58.97,
+          "spot": 59.01,
           "dir": "long",
           "score": 74,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -91,7 +91,7 @@
           "rsiDiv": "bull_17b"
         },
         "daytrade": {
-          "spot": 58.97,
+          "spot": 59.01,
           "dir": "short",
           "score": 72,
           "supNote": "⚠️ CONTRA 4H (suave)",
