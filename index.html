@@ -3980,6 +3980,9 @@
             <span id="tocke-use-sup-lbl">👑 Manda Superior (1D)</span>
           </label>
           <span id="tocke-fractal-hint" class="font-mono text-[10px] text-tvMuted hidden sm:inline">Maestro: 1S · Gatillo: 1D · Vol: 1h</span>
+          <button type="button" id="btn-tocke-save-live" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 font-bold text-[10px] transition" title="Guarda esta escala fractal y aplica la operativa al Escáner en Vivo">💾 Guardar y Aplicar</button>
+          <label class="flex items-center gap-1 cursor-pointer text-[10px] text-sky-200 font-semibold" title="Si está marcado, al guardar también envía la escala a GitHub para el vigía 24/7"><input id="tocke-gh-only-scale" type="checkbox" class="accent-sky-400" checked /><span>Solo esta escala</span></label>
+          <button type="button" id="btn-tocke-push-gh" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 font-bold text-[10px] transition" title="Sube la escala elegida a data/tocke_remote_cfg.json en GitHub para que el Vigía 24/7 la use">☁ Aplicar a GitHub</button>
         </div>
       </div>
 
@@ -20730,6 +20733,121 @@ Redacta el briefing en 4 bloques numerados:
         window.__visorEasyMode = !window.__visorEasyMode;
         btn.style.opacity = window.__visorEasyMode ? '1' : '0.45';
         if (typeof renderVisorDashboard === 'function') renderVisorDashboard();
+      });
+    })();
+  </script>
+
+  <script>
+    (function wireTockeSaveLiveBtn() {
+      const btn = document.getElementById('btn-tocke-save-live');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (typeof saveTockeLiveCfg === 'function') saveTockeLiveCfg(false);
+        if (typeof runTockeLive === 'function') runTockeLive();
+        if (typeof showToast === 'function') {
+          const sel = document.getElementById('tocke-fractal-mode');
+          const lbl = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Operativa';
+          showToast(`Operativa guardada y aplicada: ${lbl} ✓`, 'ok');
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (function wireTockeGitHubSync() {
+      const btn = document.getElementById('btn-tocke-push-gh');
+      if (!btn) return;
+
+      async function detectRepoInfo(token) {
+        const savedRepo = localStorage.getItem('tvpro_v3_gh_repo') || '';
+        if (savedRepo && savedRepo.includes('/')) return savedRepo;
+        try {
+          const gId = localStorage.getItem('tvpro_v3_gist_id') || '';
+          if (gId) {
+            const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(gId)}`, {
+              headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+            });
+            if (r.ok) {
+              const j = await r.json();
+              const desc = String(j.description || '');
+              const m = desc.match(/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/);
+              if (m) return m[1];
+            }
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      btn.addEventListener('click', async () => {
+        if (typeof saveTockeLiveCfg === 'function') saveTockeLiveCfg(false);
+        if (typeof runTockeLive === 'function') runTockeLive();
+
+        const token = (localStorage.getItem('tvpro_v3_gist_token') || '').trim();
+        if (!token) {
+          if (typeof showToast === 'function') showToast('Falta el GitHub Token en ⚙ API para subir a GitHub', 'alert');
+          return;
+        }
+
+        let repoFull = await detectRepoInfo(token);
+        if (!repoFull) {
+          repoFull = (prompt('Indica tu repo de GitHub (ej. usuario/mi-visor):', localStorage.getItem('tvpro_v3_gh_repo') || '') || '').trim();
+        }
+        if (!repoFull || !repoFull.includes('/')) {
+          if (typeof showToast === 'function') showToast('Repo no válido (formato: usuario/repo)', 'alert');
+          return;
+        }
+        try { localStorage.setItem('tvpro_v3_gh_repo', repoFull); } catch (_) {}
+
+        const modeSel = document.getElementById('tocke-fractal-mode');
+        const supChk = document.getElementById('tocke-use-sup');
+        const onlyChk = document.getElementById('tocke-gh-only-scale');
+        const payload = {
+          fractalMode: modeSel ? modeSel.value : 'swing',
+          useSup: supChk ? !!supChk.checked : true,
+          onlySelectedScale: onlyChk ? !!onlyChk.checked : true,
+          updatedAt: new Date().toISOString()
+        };
+
+        const filePath = 'data/tocke_remote_cfg.json';
+        const apiBase = `https://api.github.com/repos/${repoFull}/contents/${filePath}`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        btn.disabled = true;
+        const prevTxt = btn.textContent;
+        btn.textContent = '⏳ Subiendo...';
+
+        try {
+          let sha = undefined;
+          const getR = await fetch(apiBase, { headers });
+          if (getR.ok) {
+            const gj = await getR.json();
+            if (gj && gj.sha) sha = gj.sha;
+          }
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2) + '\n')));
+          const putBody = {
+            message: `chore(tocke): sync fractalMode=${payload.fractalMode}`,
+            content: b64
+          };
+          if (sha) putBody.sha = sha;
+
+          const putR = await fetch(apiBase, { method: 'PUT', headers, body: JSON.stringify(putBody) });
+          if (!putR.ok) {
+            const errTxt = await putR.text();
+            throw new Error(`HTTP ${putR.status}: ${errTxt.slice(0, 120)}`);
+          }
+          if (typeof showToast === 'function') {
+            showToast(`GitHub actualizado: ${payload.fractalMode} (${payload.onlySelectedScale ? 'exclusiva' : 'multi'}) ✓`, 'ok');
+          }
+        } catch (err) {
+          if (typeof showToast === 'function') showToast('Error al subir a GitHub: ' + (err.message || err), 'err');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prevTxt;
+        }
       });
     })();
   </script>
