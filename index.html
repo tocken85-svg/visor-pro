@@ -1458,6 +1458,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <span id="dash-trend-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-600 text-white">NEUTRAL</span>
+              <button id="btn-dash-easy" type="button" class="px-1 h-5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 flex items-center justify-center text-[10px] font-bold" title="Mostrar/Ocultar explicación fácil">💡</button>
               <button id="btn-dash-collapse" class="w-5 h-5 rounded bg-tvHover hover:bg-tvBlue/30 text-white flex items-center justify-center font-bold" title="Plegar/Desplegar">−</button>
             </div>
           </div>
@@ -8269,6 +8270,83 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         html += row('ATR %', atrPct != null ? `${atrPct.toFixed(2)}%` : '--');
         html += row('Dist. SMA corta', ext != null ? `${ext >= 0 ? '+' : ''}${ext.toFixed(2)} ATR` : '--', Math.abs(ext || 0) >= 2 ? 'text-amber-400' : 'text-tvText');
         html += row('Keltner', kcPos, kcPos !== 'Dentro Canal' ? 'text-amber-300' : 'text-tvText');
+      }
+      if (window.__visorEasyMode !== false) {
+        const easyTips = [];
+        // On-Chain
+        if (ocSum && ocSum.avg != null) {
+          const sc = Math.round(ocSum.avg);
+          if (sc <= 25) easyTips.push(`⛓ <b>On-Chain (${sc}/100):</b> zona de miedo/barato; suele ser buena para vigilar compras.`);
+          else if (sc <= 45) easyTips.push(`⛓ <b>On-Chain (${sc}/100):</b> precio razonable / acumulación tranquila.`);
+          else if (sc >= 75) easyTips.push(`⛓ <b>On-Chain (${sc}/100):</b> mercado caliente/caro; cuidado con perseguir subidas.`);
+        }
+        // ADX + DI+/DI-
+        const adx = ind.dmi?.adx?.[i];
+        const diP = ind.dmi?.diP?.[i];
+        const diM = ind.dmi?.diM?.[i];
+        const diPPrev = i > 0 ? ind.dmi?.diP?.[i - 1] : null;
+        const diMPrev = i > 0 ? ind.dmi?.diM?.[i - 1] : null;
+        if (adx != null && diP != null && diM != null) {
+          const diff = diP - diM;
+          const prevDiff = (diPPrev != null && diMPrev != null) ? (diPPrev - diMPrev) : diff;
+          const fuerza = adx >= 25 ? 'fuerte' : adx >= 18 ? 'media' : 'débil (lateral)';
+          if (diff >= 0 && prevDiff < 0) {
+            easyTips.push(`🚀 <b>DI+ acaba de cruzar arriba:</b> entran compradores con fuerza ${fuerza} (ADX ${adx.toFixed(0)}).`);
+          } else if (diff < 0 && prevDiff >= 0) {
+            easyTips.push(`🔻 <b>DI- acaba de cruzar arriba:</b> entran vendedores con fuerza ${fuerza} (ADX ${adx.toFixed(0)}).`);
+          } else if (diff < 0 && Math.abs(diff) <= 8 && diff > prevDiff) {
+            easyTips.push(`⏳ <b>DI+ se acerca a DI-:</b> posible giro alcista si termina de cruzar (aún mandan vendedores, fuerza ${fuerza}).`);
+          } else if (diff > 0 && Math.abs(diff) <= 8 && diff < prevDiff) {
+            easyTips.push(`⏳ <b>DI- se acerca a DI+:</b> los compradores pierden fuelle (fuerza ${fuerza}).`);
+          } else {
+            const quien = diff >= 0 ? 'compradores (DI+)' : 'vendedores (DI-)';
+            easyTips.push(`${diff >= 0 ? '🟢' : '🔴'} <b>Mandan ${quien}:</b> tendencia ${fuerza} (ADX ${adx.toFixed(0)}).`);
+          }
+        }
+        // RSI
+        const rsi = ind.rsi?.[i];
+        const rsiMa = ind.rsiMa?.[i];
+        if (rsi != null) {
+          const rsiDir = rsiMa != null ? (rsi >= rsiMa ? 'subiendo sobre su media' : 'bajando bajo su media') : '';
+          if (rsi <= 30) easyTips.push(`🟢 <b>RSI ${rsi.toFixed(0)} (sobrevendido):</b> muy castigado; posible rebote si entra volumen.`);
+          else if (rsi >= 70) easyTips.push(`🔴 <b>RSI ${rsi.toFixed(0)} (sobrecomprado):</b> muy estirado arriba; posible freno o recorte.`);
+          else easyTips.push(`📊 <b>RSI ${rsi.toFixed(0)}:</b> zona normal${rsiDir ? ', ' + rsiDir : ''}.`);
+        }
+        // MACD
+        const mc = ind.macd?.[i];
+        const ms = ind.macdSig?.[i];
+        if (mc != null && ms != null) {
+          const mcPrev = i > 0 ? ind.macd?.[i - 1] : null;
+          const msPrev = i > 0 ? ind.macdSig?.[i - 1] : null;
+          const crossUp = mcPrev != null && msPrev != null && mc >= ms && mcPrev < msPrev;
+          const crossDn = mcPrev != null && msPrev != null && mc < ms && mcPrev >= msPrev;
+          if (crossUp) easyTips.push(`✨ <b>MACD:</b> cruce alcista reciente; el impulso gira arriba.`);
+          else if (crossDn) easyTips.push(`⚠️ <b>MACD:</b> cruce bajista reciente; el impulso gira abajo.`);
+          else easyTips.push(`${mc >= ms ? '📈' : '📉'} <b>MACD:</b> impulso ${mc >= ms ? 'alcista (sobre su señal)' : 'bajista (bajo su señal)'}.`);
+        }
+        // Volumen relativo
+        const volRel = (ind.volSma20?.[i - 1] > 0) ? c.v / ind.volSma20[i - 1] : null;
+        if (volRel != null) {
+          if (volRel < 0.5) easyTips.push(`💤 <b>Volumen muy bajo (${volRel.toFixed(2)}×):</b> pocos participantes; no te fíes mucho de rupturas.`);
+          else if (volRel >= 1.5) easyTips.push(`🔥 <b>Volumen alto (${volRel.toFixed(2)}×):</b> movimiento con dinero real detrás.`);
+        }
+        // Volume Profile / POC
+        if (vp) {
+          if (c.c > vp.vah) easyTips.push(`⬆️ <b>Por encima del rango justo (VAH):</b> fuerza alcista si aguanta arriba.`);
+          else if (c.c < vp.val) easyTips.push(`⬇️ <b>Por debajo del rango justo (VAL):</b> barato, pero con presión vendedora.`);
+          else if (c.c < vp.poc) easyTips.push(`↔️ <b>Bajo el POC:</b> el precio suele querer volver hacia ${formatPrice(vp.poc)}.`);
+        }
+        // Resumen 1 linea
+        let resumen = 'Mercado mezclado: espera confirmación clara antes de entrar.';
+        if (tr === 1 && (diP ?? 0) > (diM ?? 0) && (mc ?? 0) >= (ms ?? 0)) resumen = 'Sesgo alcista alineado: priorizar largos o retrocesos.';
+        else if (tr === -1 && (diM ?? 0) > (diP ?? 0) && (mc ?? 0) < (ms ?? 0)) resumen = 'Sesgo bajista alineado: cuidado con largos, priorizar cortos.';
+        else if (adx != null && adx >= 25 && (diM ?? 0) > (diP ?? 0) && (mc ?? 0) >= (ms ?? 0)) resumen = 'Ojo: la tendencia grande es bajista, pero el impulso (MACD) está rebotando.';
+
+        html += `<div class="mt-1.5 pt-1.5 border-t border-amber-500/30 font-sans text-[10px] leading-snug space-y-1 text-slate-200">` +
+          `<div class="font-bold text-amber-300 text-[10px] flex items-center justify-between"><span>💡 En palabras fáciles</span></div>` +
+          easyTips.map((t) => `<div class="text-[#cfd5e3]">${t}</div>`).join('') +
+          `<div class="mt-1 px-1.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200 font-medium"><b>Resumen:</b> ${resumen}</div>` +
+          `</div>`;
       }
       body.innerHTML = html;
     }
@@ -20547,6 +20625,19 @@ Redacta el briefing en 4 bloques numerados:
         if (k === 'n') { e.preventDefault(); document.getElementById('btn-floating-notepad')?.click(); }
         else if (k === 'i') { e.preventDefault(); document.getElementById('btn-ai-briefing-modal')?.click(); }
         else if (k === 't') { e.preventDefault(); document.getElementById('btn-tocke-modal')?.click(); }
+      });
+    })();
+  </script>
+
+  <script>
+    (function wireDashEasyToggle() {
+      window.__visorEasyMode = true;
+      const btn = document.getElementById('btn-dash-easy');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        window.__visorEasyMode = !window.__visorEasyMode;
+        btn.style.opacity = window.__visorEasyMode ? '1' : '0.45';
+        if (typeof renderVisorDashboard === 'function') renderVisorDashboard();
       });
     })();
   </script>
