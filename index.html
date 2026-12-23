@@ -1236,6 +1236,9 @@
         <button id="btn-tw-modal" type="button" title="Sentimiento X (Twitter) y Social en vivo" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 flex items-center gap-1">
           <span>𝕏</span><span class="hidden sm:inline">Sentimiento</span>
         </button>
+        <button id="btn-floating-notepad" type="button" title="Bloc de notas flotante interno (ETFs, compras Revolut, precios medios) — se abre sobre el gráfico" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 flex items-center gap-1">
+          <span>📓</span><span class="hidden sm:inline">Bloc</span>
+        </button>
         <div id="ind-dropdown" class="hidden fixed w-72 max-h-[78vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
           <div class="px-3 py-1 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300 border-b border-tvBorder/60">
             <span>Pine Script (On / Off / Quitar)</span>
@@ -19927,7 +19930,7 @@ Redacta el briefing en 4 bloques numerados:
             }
           }
           const spotReady = !!(spot && spot.ready);
-          const majinReady = !!(majinPick && majinPick.score >= (majinKey === 'swing' ? 75 : 70));
+          const majinReady = !!(majinPick && majinPick.score >= (majinKey === 'swing' ? 60 : 55));
 
           const parts = [];
           if (majinPick) parts.push(`Majin ${scaleNames[majinKey] || ''} ${String(majinPick.dir || '').toUpperCase()} ${majinPick.score}/100`);
@@ -20143,6 +20146,256 @@ Redacta el briefing en 4 bloques numerados:
       };
       const obs = new MutationObserver(cleanText);
       obs.observe(outEl, { childList: true, characterData: true, subtree: true });
+    })();
+  </script>
+
+  <!-- BLOC DE NOTAS FLOTANTE INTERNO (DRAGGABLE · NO BLOQUEA EL GRÁFICO) -->
+  <div id="floating-notepad" class="hidden fixed right-4 top-16 z-40 w-[340px] sm:w-[400px] max-w-[94vw] max-h-[80vh] flex flex-col bg-[#0f1420]/96 backdrop-blur-md border border-amber-500/45 rounded-2xl shadow-2xl overflow-hidden text-xs">
+    <!-- Cabecera arrastrable -->
+    <div id="fnp-drag-handle" class="px-3 py-2 bg-[#161c2d] border-b border-[#242c40] flex items-center justify-between gap-2 cursor-move select-none shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span>📓</span>
+        <span class="font-bold text-amber-200 truncate">Bloc de Compras &amp; ETFs</span>
+        <span id="fnp-save-badge" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">GUARDADO</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="fnp-btn-min" type="button" title="Minimizar / Expandir" class="w-6 h-6 rounded bg-[#1e263b] hover:bg-[#2a3450] text-slate-200 font-bold flex items-center justify-center">−</button>
+        <button id="fnp-btn-close" type="button" title="Cerrar bloc" class="w-6 h-6 rounded bg-[#1e263b] hover:bg-red-500/25 text-slate-200 hover:text-red-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+    </div>
+
+    <!-- Cuerpo del Bloc -->
+    <div id="fnp-body" class="p-3 flex flex-col gap-2.5 overflow-y-auto">
+      <!-- Pestañas internas -->
+      <div class="grid grid-cols-2 gap-1 bg-[#0b0e14] p-0.5 rounded-lg border border-[#242c40] text-[11px] font-semibold">
+        <button type="button" id="fnp-tab-table" class="py-1 rounded bg-amber-500/25 text-amber-200">📋 Mis Compras / ETFs</button>
+        <button type="button" id="fnp-tab-free" class="py-1 rounded text-[#8a93a6] hover:text-white">📝 Notas Libres</button>
+      </div>
+
+      <!-- VISTA 1: Tabla rápida de ETFs / Compras (sin abrir Revolut) -->
+      <div id="fnp-pane-table" class="flex flex-col gap-2">
+        <div class="grid grid-cols-12 gap-1 font-mono text-[10px]">
+          <input id="fnp-in-sym" type="text" placeholder="Ticker (DAVV)" class="col-span-4 bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1.5 text-white uppercase focus:outline-none select-text" />
+          <input id="fnp-in-avg" type="text" placeholder="Media (8.4)" class="col-span-3 bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1.5 text-white focus:outline-none select-text" />
+          <input id="fnp-in-buy" type="text" placeholder="Comprar en..." class="col-span-3 bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1.5 text-white focus:outline-none select-text" />
+          <button id="fnp-btn-add" type="button" title="Añadir apunte" class="col-span-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-black text-xs">+</button>
+        </div>
+        <input id="fnp-in-note" type="text" placeholder="Nota opcional (ej. ETF Revolut · esperar caída)" class="w-full bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none select-text" />
+
+        <div class="bg-[#0b0e14] border border-[#1f2638] rounded-xl overflow-hidden">
+          <div class="grid grid-cols-12 gap-1 px-2 py-1.5 bg-[#141926] border-b border-[#1f2638] text-[9px] font-bold uppercase text-[#8a93a6]">
+            <div class="col-span-3">Ticker</div>
+            <div class="col-span-2 text-right">Media</div>
+            <div class="col-span-3 text-right">Compra</div>
+            <div class="col-span-3">Nota</div>
+            <div class="col-span-1 text-right">×</div>
+          </div>
+          <div id="fnp-list" class="max-h-56 overflow-y-auto divide-y divide-[#1f2638]/60 font-mono text-[11px]"></div>
+        </div>
+      </div>
+
+      <!-- VISTA 2: Bloc de texto libre -->
+      <div id="fnp-pane-free" class="hidden flex flex-col gap-1.5">
+        <textarea id="fnp-free-text" rows="10" placeholder="Apunta aquí tus ETFs de pago, precios medios de Revolut, zonas de compra, tesis o ideas mientras ves los gráficos en paralelo..." class="w-full bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-xl p-2.5 text-xs text-slate-100 leading-relaxed focus:outline-none resize-y select-text font-mono"></textarea>
+        <div class="flex items-center justify-between text-[10px] text-[#8a93a6]">
+          <span>Guardado automático en tu navegador</span>
+          <button type="button" id="fnp-btn-export" class="text-amber-300 hover:underline">⬇ Exportar .txt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initFloatingNotepad() {
+      const KEY_ITEMS = 'tvpro_v3_fnp_items';
+      const KEY_FREE  = 'tvpro_v3_fnp_free';
+      const KEY_POS   = 'tvpro_v3_fnp_pos';
+
+      const panel = document.getElementById('floating-notepad');
+      const handle = document.getElementById('fnp-drag-handle');
+      const btnOpen = document.getElementById('btn-floating-notepad');
+      const btnClose = document.getElementById('fnp-btn-close');
+      const btnMin = document.getElementById('fnp-btn-min');
+      const body = document.getElementById('fnp-body');
+      const badge = document.getElementById('fnp-save-badge');
+
+      const tabTable = document.getElementById('fnp-tab-table');
+      const tabFree = document.getElementById('fnp-tab-free');
+      const paneTable = document.getElementById('fnp-pane-table');
+      const paneFree = document.getElementById('fnp-pane-free');
+
+      const inSym = document.getElementById('fnp-in-sym');
+      const inAvg = document.getElementById('fnp-in-avg');
+      const inBuy = document.getElementById('fnp-in-buy');
+      const inNote = document.getElementById('fnp-in-note');
+      const btnAdd = document.getElementById('fnp-btn-add');
+      const listEl = document.getElementById('fnp-list');
+      const freeText = document.getElementById('fnp-free-text');
+      const btnExport = document.getElementById('fnp-btn-export');
+
+      if (!panel || !btnOpen) return;
+
+      let items = [];
+      try {
+        const raw = localStorage.getItem(KEY_ITEMS);
+        items = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(items)) items = [];
+      } catch (_) { items = []; }
+
+      try { freeText.value = localStorage.getItem(KEY_FREE) || ''; } catch (_) {}
+
+      // Restore saved position
+      try {
+        const pos = JSON.parse(localStorage.getItem(KEY_POS) || 'null');
+        if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
+          panel.style.right = 'auto';
+          panel.style.left = Math.max(8, Math.min(window.innerWidth - 180, pos.left)) + 'px';
+          panel.style.top = Math.max(48, Math.min(window.innerHeight - 60, pos.top)) + 'px';
+        }
+      } catch (_) {}
+
+      function flashSaved() {
+        if (!badge) return;
+        badge.textContent = 'GUARDADO';
+        badge.className = 'font-mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      }
+
+      function saveItems() {
+        try { localStorage.setItem(KEY_ITEMS, JSON.stringify(items)); } catch (_) {}
+        flashSaved();
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function renderItems() {
+        if (!items.length) {
+          listEl.innerHTML = '<div class="p-3 text-center font-sans text-[11px] text-[#8a93a6]">Sin apuntes aún. Añade arriba p.ej. <b>DAVV</b> · Media <b>8.4</b> · Comprar en <b>7.5</b></div>';
+          return;
+        }
+        listEl.innerHTML = items.map((it, idx) => `
+          <div class="grid grid-cols-12 gap-1 px-2 py-1.5 hover:bg-[#151a28]/80 items-center">
+            <div class="col-span-3 font-bold text-amber-300 truncate" title="${esc(it.sym)}">${esc(it.sym)}</div>
+            <div class="col-span-2 text-right text-white truncate" title="Media">${esc(it.avg || '--')}</div>
+            <div class="col-span-3 text-right text-emerald-300 font-semibold truncate" title="Objetivo compra">${esc(it.buy || '--')}</div>
+            <div class="col-span-3 font-sans text-[10px] text-slate-300 truncate" title="${esc(it.note || '')}">${esc(it.note || '')}</div>
+            <div class="col-span-1 text-right">
+              <button type="button" data-fnp-del="${idx}" class="text-[#8a93a6] hover:text-red-400 font-bold">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-fnp-del]').forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.fnpDel);
+            if (!isNaN(idx)) {
+              items.splice(idx, 1);
+              saveItems();
+              renderItems();
+            }
+          };
+        });
+      }
+
+      function addItem() {
+        const sym = (inSym.value || '').trim().toUpperCase();
+        const avg = (inAvg.value || '').trim();
+        const buy = (inBuy.value || '').trim();
+        const note = (inNote.value || '').trim();
+        if (!sym) { inSym.focus(); return; }
+        items.unshift({ sym, avg, buy, note, ts: Date.now() });
+        inSym.value = ''; inAvg.value = ''; inBuy.value = ''; inNote.value = '';
+        saveItems();
+        renderItems();
+        inSym.focus();
+      }
+
+      btnAdd.addEventListener('click', addItem);
+      [inSym, inAvg, inBuy, inNote].forEach((el) => {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); addItem(); }
+        });
+      });
+
+      let freeTimer = null;
+      freeText.addEventListener('input', () => {
+        if (badge) {
+          badge.textContent = 'GUARDANDO...';
+          badge.className = 'font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        }
+        clearTimeout(freeTimer);
+        freeTimer = setTimeout(() => {
+          try { localStorage.setItem(KEY_FREE, freeText.value); } catch (_) {}
+          flashSaved();
+        }, 300);
+      });
+
+      btnExport.addEventListener('click', () => {
+        const lines = ['=== MIS COMPRAS / ETFs (TRADEVIEW PRO) ==='];
+        items.forEach((it) => lines.push(`${it.sym} | Media: ${it.avg || '--'} | Comprar en: ${it.buy || '--'} | ${it.note || ''}`));
+        if (freeText.value.trim()) lines.push('', '=== NOTAS LIBRES ===', freeText.value);
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bloc-compras-etfs.txt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+
+      // Tabs
+      tabTable.addEventListener('click', () => {
+        paneTable.classList.remove('hidden');
+        paneFree.classList.add('hidden');
+        tabTable.className = 'py-1 rounded bg-amber-500/25 text-amber-200';
+        tabFree.className = 'py-1 rounded text-[#8a93a6] hover:text-white';
+      });
+      tabFree.addEventListener('click', () => {
+        paneFree.classList.remove('hidden');
+        paneTable.classList.add('hidden');
+        tabFree.className = 'py-1 rounded bg-amber-500/25 text-amber-200';
+        tabTable.className = 'py-1 rounded text-[#8a93a6] hover:text-white';
+      });
+
+      // Open / Close / Minimize
+      btnOpen.addEventListener('click', () => {
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) renderItems();
+      });
+      btnClose.addEventListener('click', () => panel.classList.add('hidden'));
+      btnMin.addEventListener('click', () => {
+        const hidden = body.classList.toggle('hidden');
+        btnMin.textContent = hidden ? '+' : '−';
+      });
+
+      // Dragging
+      let dragging = false, startX = 0, startY = 0, origL = 0, origT = 0;
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        const r = panel.getBoundingClientRect();
+        panel.style.right = 'auto';
+        panel.style.left = r.left + 'px';
+        panel.style.top = r.top + 'px';
+        startX = e.clientX; startY = e.clientY;
+        origL = r.left; origT = r.top;
+        e.preventDefault();
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const nx = Math.max(8, Math.min(window.innerWidth - 180, origL + (e.clientX - startX)));
+        const ny = Math.max(48, Math.min(window.innerHeight - 52, origT + (e.clientY - startY)));
+        panel.style.left = nx + 'px';
+        panel.style.top = ny + 'px';
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        const r = panel.getBoundingClientRect();
+        try { localStorage.setItem(KEY_POS, JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
+      });
+
+      renderItems();
     })();
   </script>
 </body>
