@@ -1746,12 +1746,6 @@
             <input id="obj-edit-color" type="color" class="w-8 h-7 rounded bg-tvBg border border-tvBorder cursor-pointer" />
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-                      <div id="tocke-bt-range-wrap" class="hidden flex-wrap items-center gap-2 pt-1.5 pb-1 px-2.5 rounded-lg bg-[#0b0e14] border border-amber-500/40 text-[11px] font-mono" style="display:none;">
-            <span class="text-amber-300 font-bold">📅 Franja personalizada:</span>
-            <label class="text-tvMuted">Desde <input id="tocke-bt-from" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
-            <label class="text-tvMuted">Hasta <input id="tocke-bt-to" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
-            <span class="text-[10px] text-tvMuted font-sans">(Ej: febrero a marzo · aplica a Backtest y Auto-Optimizar)</span>
-          </div>
           <div>
               <label id="obj-edit-p1-lbl" class="text-[10px] text-tvMuted block">Precio 1 ($)</label>
               <input id="obj-edit-p1" type="number" step="any" class="w-full bg-tvBg border border-tvBorder rounded-lg px-2 py-1 text-xs font-mono text-white" />
@@ -4173,7 +4167,13 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-tvBorder/60">
-            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                      <div id="tocke-bt-range-wrap" class="hidden flex-wrap items-center gap-2 py-1.5 px-2.5 rounded-lg bg-[#0b0e14] border border-amber-500/45 text-[11px] font-mono" style="display:none;">
+            <span class="text-amber-300 font-bold">📅 Franja personalizada:</span>
+            <label class="text-tvMuted">Desde <input id="tocke-bt-from" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
+            <label class="text-tvMuted">Hasta <input id="tocke-bt-to" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
+            <span class="text-[10px] text-tvMuted font-sans">(Ej: febrero a marzo · aplica a Backtest y Auto-Optimizar)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
               <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 font-semibold">
                 <input id="tocke-bt-be" type="checkbox" class="accent-emerald-500" checked />
                 <span>🛡️ Break-Even automático</span>
