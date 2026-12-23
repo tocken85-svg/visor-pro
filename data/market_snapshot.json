@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T10:35:24.749Z",
+  "generatedAt": "2026-12-23T10:40:33.022Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,10 +12,10 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T10:35:23.970Z",
+    "updatedAt": "2026-12-23T10:40:32.244Z",
     "fractals": {
       "swing": {
-        "spot": 47310.54,
+        "spot": 47264.32,
         "dir": "long",
         "score": 59,
         "supNote": "⚠️ CONTRA 1W (suave)",
@@ -28,10 +28,10 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T10:35:23.970Z",
+      "updatedAt": "2026-12-23T10:40:32.244Z",
       "fractals": {
         "swing": {
-          "spot": 47310.54,
+          "spot": 47264.32,
           "dir": "long",
           "score": 59,
           "supNote": "⚠️ CONTRA 1W (suave)",
@@ -43,10 +43,10 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T10:35:24.361Z",
+      "updatedAt": "2026-12-23T10:40:32.634Z",
       "fractals": {
         "swing": {
-          "spot": 1519.39,
+          "spot": 1518.11,
           "dir": "long",
           "score": 73,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -56,9 +56,9 @@
           "rsiDiv": null
         },
         "daytrade": {
-          "spot": 1519.32,
+          "spot": 1518.11,
           "dir": "short",
-          "score": 76,
+          "score": 71,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
           "rvol": 0.28,
@@ -68,7 +68,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T10:35:24.748Z",
+      "updatedAt": "2026-12-23T10:40:33.022Z",
       "fractals": {
         "swing": {
           "spot": 59.12,
@@ -81,9 +81,9 @@
           "rsiDiv": "bull_14b"
         },
         "intraday": {
-          "spot": 59.12,
+          "spot": 59.11,
           "dir": "long",
-          "score": 85,
+          "score": 90,
           "supNote": "1D ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 0.29,
