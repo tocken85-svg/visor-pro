@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:45:27.717Z",
+  "generatedAt": "2026-12-23T14:50:28.131Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,12 +12,12 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T14:45:26.377Z",
+    "updatedAt": "2026-12-23T14:50:27.312Z",
     "fractals": {
       "daytrade": {
-        "spot": 46552.34,
+        "spot": 46610.75,
         "dir": "short",
-        "score": 65,
+        "score": 70,
         "supNote": "⚠️ CONTRA 4H (suave)",
         "emaNote": "⚠️ Sobre EMA200 (-6)",
         "rvol": 4.18,
@@ -28,12 +28,12 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T14:45:26.377Z",
+      "updatedAt": "2026-12-23T14:50:27.312Z",
       "fractals": {
         "daytrade": {
-          "spot": 46552.34,
+          "spot": 46610.75,
           "dir": "short",
-          "score": 65,
+          "score": 70,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
           "rvol": 4.18,
@@ -43,12 +43,12 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T14:45:27.409Z",
+      "updatedAt": "2026-12-23T14:50:27.963Z",
       "fractals": {
         "daytrade": {
-          "spot": 1493.22,
+          "spot": 1497.33,
           "dir": "short",
-          "score": 79,
+          "score": 81,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "EMA200 ✓",
           "rvol": 4.09,
@@ -58,10 +58,10 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T14:45:27.717Z",
+      "updatedAt": "2026-12-23T14:50:28.131Z",
       "fractals": {
         "daytrade": {
-          "spot": 58.41,
+          "spot": 58.52,
           "dir": "short",
           "score": 75,
           "supNote": "⚠️ CONTRA 4H (suave)",
