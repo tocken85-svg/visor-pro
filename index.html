@@ -3461,7 +3461,7 @@
           </div>
 
           <!-- Tabla de últimas operaciones del Backtest -->
-          <div class="bg-[#0b0e14] border border-[#1f2638] rounded-xl overflow-hidden">
+          <div class="flex-1 min-h-0 flex flex-col bg-[#0b0e14] border border-[#1f2638] rounded-xl overflow-hidden">
             <div class="px-3 py-1.5 bg-[#151a28] border-b border-[#1f2638] flex items-center justify-between text-[10px]">
               <span class="font-bold text-white uppercase tracking-wider">Historial de Operaciones del Backtest (más recientes arriba)</span>
               <span id="op-bt-sample-info" class="font-mono text-[#8a93a6]">0 operaciones</span>
@@ -20307,7 +20307,7 @@ Redacta el briefing en 4 bloques numerados:
   </script>
 
   <!-- BLOC DE NOTAS FLOTANTE INTERNO (DRAGGABLE · NO BLOQUEA EL GRÁFICO) -->
-  <div id="floating-notepad" class="hidden fixed right-4 top-16 z-40 w-[340px] sm:w-[400px] max-w-[94vw] max-h-[80vh] flex flex-col bg-[#0f1420]/96 backdrop-blur-md border border-amber-500/45 rounded-2xl shadow-2xl overflow-hidden text-xs">
+  <div id="floating-notepad" class="hidden fixed right-0 top-12 bottom-0 z-40 w-[380px] sm:w-[430px] max-w-[96vw] flex flex-col bg-[#0f1420]/97 backdrop-blur-md border-l border-amber-500/45 shadow-2xl overflow-hidden text-xs transition-all duration-150">
     <!-- Cabecera arrastrable -->
     <div id="fnp-drag-handle" class="px-3 py-2 bg-[#161c2d] border-b border-[#242c40] flex items-center justify-between gap-2 cursor-move select-none shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -20316,13 +20316,14 @@ Redacta el briefing en 4 bloques numerados:
         <span id="fnp-save-badge" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">GUARDADO</span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
+        <button id="fnp-btn-max" type="button" title="Maximizar / Restaurar tamaño" class="w-6 h-6 rounded bg-[#1e263b] hover:bg-amber-500/25 text-amber-200 hover:text-white font-bold flex items-center justify-center text-[11px]">⛶</button>
         <button id="fnp-btn-min" type="button" title="Minimizar / Expandir" class="w-6 h-6 rounded bg-[#1e263b] hover:bg-[#2a3450] text-slate-200 font-bold flex items-center justify-center">−</button>
         <button id="fnp-btn-close" type="button" title="Cerrar bloc" class="w-6 h-6 rounded bg-[#1e263b] hover:bg-red-500/25 text-slate-200 hover:text-red-300 font-bold flex items-center justify-center">✕</button>
       </div>
     </div>
 
     <!-- Cuerpo del Bloc -->
-    <div id="fnp-body" class="p-3 flex flex-col gap-2.5 overflow-y-auto">
+    <div id="fnp-body" class="p-3 flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
       <!-- Pestañas internas -->
       <div class="grid grid-cols-2 gap-1 bg-[#0b0e14] p-0.5 rounded-lg border border-[#242c40] text-[11px] font-semibold">
         <button type="button" id="fnp-tab-table" class="py-1 rounded bg-amber-500/25 text-amber-200">📋 Mis Compras / ETFs</button>
@@ -20330,7 +20331,7 @@ Redacta el briefing en 4 bloques numerados:
       </div>
 
       <!-- VISTA 1: Tabla rápida de ETFs / Compras (sin abrir Revolut) -->
-      <div id="fnp-pane-table" class="flex flex-col gap-2">
+      <div id="fnp-pane-table" class="flex-1 min-h-0 flex flex-col gap-2">
         <div class="grid grid-cols-12 gap-1 font-mono text-[10px]">
           <input id="fnp-in-sym" type="text" placeholder="Ticker (DAVV)" class="col-span-4 bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1.5 text-white uppercase focus:outline-none select-text" />
           <input id="fnp-in-avg" type="text" placeholder="Media (8.4)" class="col-span-3 bg-[#0b0e14] border border-[#242c40] focus:border-amber-400 rounded-lg px-2 py-1.5 text-white focus:outline-none select-text" />
@@ -20347,7 +20348,7 @@ Redacta el briefing en 4 bloques numerados:
             <div class="col-span-3">Nota</div>
             <div class="col-span-2 text-right">Acción</div>
           </div>
-          <div id="fnp-list" class="max-h-56 overflow-y-auto divide-y divide-[#1f2638]/60 font-mono text-[11px]"></div>
+          <div id="fnp-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-[#1f2638]/60 font-mono text-[11px]"></div>
         </div>
       </div>
 
@@ -20405,9 +20406,7 @@ Redacta el briefing en 4 bloques numerados:
       try {
         const pos = JSON.parse(localStorage.getItem(KEY_POS) || 'null');
         if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
-          panel.style.right = 'auto';
-          panel.style.left = Math.max(8, Math.min(window.innerWidth - 180, pos.left)) + 'px';
-          panel.style.top = Math.max(48, Math.min(window.innerHeight - 60, pos.top)) + 'px';
+          // Acoplado a la derecha a lo largo de la pantalla por defecto
         }
       } catch (_) {}
 
@@ -20570,10 +20569,53 @@ Redacta el briefing en 4 bloques numerados:
         if (!panel.classList.contains('hidden')) renderItems();
       });
       btnClose.addEventListener('click', () => panel.classList.add('hidden'));
+      const btnMax = document.getElementById('fnp-btn-max');
+      let isMinimized = false;
+      let isMaximized = false;
+
+      function applyDockState() {
+        panel.style.left = 'auto';
+        panel.style.right = '0px';
+        if (isMinimized) {
+          body.classList.add('hidden');
+          panel.style.top = 'auto';
+          panel.style.bottom = '0px';
+          panel.style.height = 'auto';
+          panel.style.width = '300px';
+          btnMin.textContent = '+';
+          btnMin.title = 'Restaurar panel';
+        } else if (isMaximized) {
+          body.classList.remove('hidden');
+          panel.style.top = '48px';
+          panel.style.bottom = '0px';
+          panel.style.height = 'auto';
+          panel.style.width = 'min(96vw, 960px)';
+          btnMin.textContent = '−';
+          if (btnMax) { btnMax.textContent = '❐'; btnMax.title = 'Restaurar ancho lateral'; }
+        } else {
+          body.classList.remove('hidden');
+          panel.style.top = '48px';
+          panel.style.bottom = '0px';
+          panel.style.height = 'auto';
+          panel.style.width = window.innerWidth < 640 ? '96vw' : '430px';
+          btnMin.textContent = '−';
+          if (btnMax) { btnMax.textContent = '⛶'; btnMax.title = 'Maximizar ancho'; }
+        }
+      }
+
       btnMin.addEventListener('click', () => {
-        const hidden = body.classList.toggle('hidden');
-        btnMin.textContent = hidden ? '+' : '−';
+        isMinimized = !isMinimized;
+        if (!isMinimized) isMaximized = false;
+        applyDockState();
       });
+
+      if (btnMax) {
+        btnMax.addEventListener('click', () => {
+          isMinimized = false;
+          isMaximized = !isMaximized;
+          applyDockState();
+        });
+      }
 
       // Dragging
       let dragging = false, startX = 0, startY = 0, origL = 0, origT = 0;
