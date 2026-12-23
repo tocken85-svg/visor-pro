@@ -1746,10 +1746,10 @@
             <input id="obj-edit-color" type="color" class="w-8 h-7 rounded bg-tvBg border border-tvBorder cursor-pointer" />
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-                      <div id="tocke-bt-range-wrap" class="hidden flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono">
+                      <div id="tocke-bt-range-wrap" class="hidden flex-wrap items-center gap-2 pt-1.5 pb-1 px-2.5 rounded-lg bg-[#0b0e14] border border-amber-500/40 text-[11px] font-mono" style="display:none;">
             <span class="text-amber-300 font-bold">📅 Franja personalizada:</span>
-            <label class="text-tvMuted">Desde <input id="tocke-bt-from" type="date" class="ml-1 bg-tvPanel border border-tvBorder rounded-lg px-2 py-0.5 text-white" /></label>
-            <label class="text-tvMuted">Hasta <input id="tocke-bt-to" type="date" class="ml-1 bg-tvPanel border border-tvBorder rounded-lg px-2 py-0.5 text-white" /></label>
+            <label class="text-tvMuted">Desde <input id="tocke-bt-from" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
+            <label class="text-tvMuted">Hasta <input id="tocke-bt-to" type="date" style="color-scheme:dark;" class="ml-1 bg-tvPanel border border-amber-400/50 rounded-lg px-2 py-1 text-white cursor-pointer" /></label>
             <span class="text-[10px] text-tvMuted font-sans">(Ej: febrero a marzo · aplica a Backtest y Auto-Optimizar)</span>
           </div>
           <div>
@@ -18886,7 +18886,11 @@ Redacta el briefing en 4 bloques numerados:
         if (!sel) return;
         const val = sel.value || '90d';
         const isCustom = val === 'custom';
-        if (wrap) wrap.classList.toggle('hidden', !isCustom);
+        if (wrap) {
+          wrap.classList.toggle('hidden', !isCustom);
+          wrap.classList.toggle('flex', isCustom);
+          wrap.style.display = isCustom ? 'flex' : 'none';
+        }
         if (isCustom && fromEl && toEl) {
           if (!toEl.value) toEl.value = new Date().toISOString().slice(0, 10);
           if (!fromEl.value) fromEl.value = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
@@ -19182,7 +19186,7 @@ Redacta el briefing en 4 bloques numerados:
       }
 
       // 5. Auto-Optimizador de Operativa TOCKE (Grid Search sobre velas reales 1D + 4h)
-      function simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, cfg, fr, cSup = null, mSupHist = null) {
+      function simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, cfg, fr, cSup = null, mSupHist = null, endTime = Infinity) {
         let dIdx = 0, sIdx = 0, equity = 10000, peakEq = 10000, maxDd = 0, pos = null;
         let wins = 0, losses = 0, grossWin = 0, grossLoss = 0;
         const feePct = 0.08;
@@ -19320,7 +19324,7 @@ Redacta el briefing en 4 bloques numerados:
                     for (const bo of beOpts) {
                       const res = simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, {
                         d1Mode, dirFilter, minScore, rsiMaxLong, slMult, tpMult, lev, useBe: bo.useBe, beMult: bo.beMult, adxMin, useSup
-                      }, fr, cSup, mSupHist);
+                      }, fr, cSup, mSupHist, endTime);
                       if (!best || res.opScore > best.res.opScore || (res.opScore === best.res.opScore && res.pf > best.res.pf)) {
                         best = { cfg: { d1Mode, minScore, slMult, tpMult, useBe: bo.useBe, beMult: bo.beMult, adxMin }, res };
                       }
