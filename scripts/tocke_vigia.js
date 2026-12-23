@@ -62,6 +62,31 @@ const CONFIG = {
       beMult: 1.0
     },
     {
+      key: 'h2_m45',
+      name: '📐 2H → 30M (MAJIN)',
+      enabled: false,
+      supTf: '4h',
+      masterTf: '2h',
+      trigTf: '30m',
+      volTf: '5m',
+      rsi1Tf: '5m',
+      rsi2Tf: '15m',
+      useSup: true,
+      d1Mode: 'cross',
+      dirFilter: 'both',
+      minScore: 55,
+      adxMin: 18,
+      minRvol: 0.70,
+      rsiMaxLong: 55,
+      slMult: 2.0,
+      tpMult: 2.5,
+      minSlPct: 0.006,
+      maxSlPct: 0.025,
+      maxTpPct: 0.055,
+      useBe: true,
+      beMult: 1.0
+    },
+    {
       key: 'daytrade',
       name: '🎯 DAYTRADING (1h → 15m)',
       enabled: false,
@@ -605,7 +630,7 @@ async function computeBtcMarketRegime() {
 
   if (remoteCfg && remoteCfg.fractalMode) {
     const mode = String(remoteCfg.fractalMode);
-    const mapModeToKey = { swing: 'swing', intraday: 'intraday', h2_m45: 'intraday', daytrade: 'daytrade' };
+    const mapModeToKey = { swing: 'swing', intraday: 'intraday', h2_m45: 'h2_m45', daytrade: 'daytrade' };
     const targetKey = mapModeToKey[mode] || 'swing';
     CONFIG.fractals.forEach((f) => {
       if (remoteCfg.onlySelectedScale === true) {
@@ -680,7 +705,8 @@ async function computeBtcMarketRegime() {
           d1 = { gateOpen: true, dir: hT >= 0 ? 'long' : 'short', score: 35, badge: '🔓 1D LIBRE' };
         }
         if (!d1.gateOpen) { diagSkip('d1_gate', sym, fr.key, d1.badge); continue; }
-        if (fr.dirFilter !== 'both' && fr.dirFilter !== d1.dir) { diagSkip('dir_filter', sym, fr.key, `d1=${d1.dir}`); continue; }
+        if (fr.dirFilter === 'long' && d1.dir !== 'long') { diagSkip('dir_filter', sym, fr.key, `only_long d1=${d1.dir}`); continue; }
+        if (fr.dirFilter === 'short' && d1.dir !== 'short') { diagSkip('dir_filter', sym, fr.key, `only_short d1=${d1.dir}`); continue; }
 
         // Correlación BTC suave: penaliza -8 pts en vez de bloquear ETH/SOL en retrocesos
         let btcCorrPenalty = 0;
