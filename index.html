@@ -1446,7 +1446,8 @@
             <span id="tocke-guard-detail" class="text-[10px] text-tvText truncate">Leyendo snapshot...</span>
             <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 30m</span>
           </div>
-          <button type="button" id="btn-tocke-guard-refresh" class="ml-auto px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
+          <button type="button" id="btn-tocke-active-op" class="ml-auto px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
+          <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
 
         <!-- Dashboard flotante VISOR v3 -->
@@ -20158,7 +20159,8 @@ Redacta el briefing en 4 bloques numerados:
             lastSignalKey = sigKey;
           } else {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
-            statusEl.textContent = `VIGILANDO · ${activeSym}`;
+            const activeModeLbl = (window.__tockeRemoteScaleLbl || '2h→30m');
+            statusEl.textContent = `VIGILANDO ${activeModeLbl} · ${activeSym}`;
             detailEl.textContent = parts.length ? parts.join(' · ') : 'Sin setup activo (BTC/ETH/SOL)';
           }
         } catch (_) {}
@@ -20167,7 +20169,7 @@ Redacta el briefing en 4 bloques numerados:
       const pill = document.getElementById('tocke-guard-pill');
       if (pill) {
         pill.addEventListener('click', (e) => {
-          if (e.target.closest('#btn-tocke-guard-refresh')) return;
+          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op')) return;
           document.getElementById('btn-tocke-modal')?.click();
           refreshGuard();
         });
@@ -20901,5 +20903,125 @@ Redacta el briefing en 4 bloques numerados:
   </script>
 
   
+
+  <!-- Modal: Operativa Activa en GitHub (lectura directa de data/tocke_remote_cfg.json) -->
+  <div id="tocke-active-op-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="bg-[#111622] border border-sky-500/45 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden font-sans">
+      <div class="px-4 py-3 border-b border-tvBorder flex items-center justify-between bg-[#0c101a]">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📋</span>
+          <div>
+            <div class="text-xs font-extrabold text-white tracking-wide uppercase">Operativa Activa (GitHub 24/7)</div>
+            <div class="text-[10px] text-tvMuted font-mono">data/tocke_remote_cfg.json</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-active-op" class="text-tvMuted hover:text-white text-sm px-2 py-1 rounded">✕</button>
+      </div>
+      <div id="tocke-active-op-body" class="p-4 space-y-2.5 text-xs font-mono text-tvText">
+        <div class="text-tvMuted">Cargando configuración remota...</div>
+      </div>
+      <div class="px-4 py-3 border-t border-tvBorder bg-[#0c101a] flex items-center justify-between gap-2">
+        <button type="button" id="btn-active-op-open-majin" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-[11px]">⚡ Abrir Majin para cambiar</button>
+        <button type="button" id="btn-active-op-close2" class="px-3 py-1.5 rounded-lg bg-tvHover hover:bg-slate-700 text-white font-semibold text-[11px]">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function wireActiveOperativaModal() {
+      const btn = document.getElementById('btn-tocke-active-op');
+      const modal = document.getElementById('tocke-active-op-modal');
+      const body = document.getElementById('tocke-active-op-body');
+      if (!btn || !modal || !body) return;
+
+      const SCALE_META = {
+        h2_m45:   { short: '2h→30m', title: '📐 30m (Maestro 2h · Sup 4h)', tf: 'Sup: 4h · Maestro: 2h · Gatillo: 30m · RSI: 5m/15m · Vol: 5m' },
+        swing:    { short: '1D→4h',  title: '🏔️ Swing 4h (Maestro 1D · Sup 1S)', tf: 'Sup: 1S · Maestro: 1D · Gatillo: 4h · RSI: 15m/30m · Vol: 1h' },
+        intraday: { short: '4h→1h',  title: '⚡ Intradía 1h (Maestro 4h · Sup 1D)', tf: 'Sup: 1D · Maestro: 4h · Gatillo: 1h · RSI: 5m/15m · Vol: 15m' },
+        daytrade: { short: '1h→15m', title: '🎯 Daytrading 15m (Maestro 1h · Sup 4h)', tf: 'Sup: 4h · Maestro: 1h · Gatillo: 15m · RSI: 1m/5m · Vol: 5m' }
+      };
+
+      async function fetchRemoteCfg() {
+        try {
+          const r = await fetch(`./data/tocke_remote_cfg.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.fractalMode) {
+              const m = SCALE_META[j.fractalMode] || SCALE_META.h2_m45;
+              window.__tockeRemoteScaleLbl = m.short;
+              return { src: 'GitHub (Remoto 24/7)', cfg: j };
+            }
+          }
+        } catch (_) {}
+        const local = typeof window.readTockeUiCfg === 'function' ? window.readTockeUiCfg() : null;
+        return { src: 'Navegador (Local)', cfg: local };
+      }
+
+      // Precargar etiqueta de escala al arrancar para la píldora
+      fetchRemoteCfg().then(() => {
+        if (typeof window.__tockeRefreshGuard === 'function') window.__tockeRefreshGuard();
+      });
+
+      function fmtDateES(iso) {
+        if (!iso) return '--';
+        try {
+          return new Date(iso).toLocaleString('es-ES', {
+            timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        } catch (_) { return String(iso); }
+      }
+
+      async function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        body.innerHTML = '<div class="text-tvMuted">Leyendo operativa activa en GitHub...</div>';
+        const { src, cfg } = await fetchRemoteCfg();
+        if (!cfg) {
+          body.innerHTML = '<div class="text-red-300">No se pudo leer la configuración activa.</div>';
+          return;
+        }
+        const meta = SCALE_META[cfg.fractalMode] || SCALE_META.h2_m45;
+        const dirTxt = cfg.dirFilter === 'long' ? '🟢 Solo LONG' : cfg.dirFilter === 'short' ? '🔴 Solo SHORT' : '🟢🔴 LONG + SHORT';
+        const modeTxt = cfg.d1Mode === 'trend' ? 'Bola + Tendencia' : 'Solo Bola / Cruce inminente';
+        const supTxt = cfg.useSup === false ? 'OFF (Libre)' : 'ON (Respeta Superior)';
+        const scopeTxt = cfg.onlySelectedScale === false ? 'Multi-escala' : 'Solo esta escala (exclusiva)';
+        const beTxt = cfg.useBe ? `ON (${cfg.beMult ?? 1}× ATR)` : 'OFF';
+        const adxTxt = (cfg.adxMin && Number(cfg.adxMin) > 0) ? `≥ ${cfg.adxMin}` : 'OFF';
+
+        body.innerHTML = `
+          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/35">
+            <div class="text-[10px] text-sky-300 uppercase font-bold">Escala Activa (${src})</div>
+            <div class="text-sm font-extrabold text-white mt-0.5">${meta.title}</div>
+            <div class="text-[10px] text-slate-300 mt-1">${meta.tf}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">DIRECCIÓN</span><span class="text-white font-bold">${dirTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">ALCANCE VIGÍA</span><span class="text-white font-bold">${scopeTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">FILTRO MAESTRO</span><span class="text-white font-bold">${modeTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">FILTRO SUPERIOR</span><span class="text-white font-bold">${supTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">SCORE / ADX MÍN</span><span class="text-white font-bold">Score ≥ ${cfg.minScore ?? 55} · ADX ${adxTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">GESTIÓN RIESGO</span><span class="text-white font-bold">SL ${cfg.slMult ?? 2}× · TP ${cfg.tpMult ?? 2.5}× · ${cfg.leverage ?? cfg.lev ?? 3}×</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">BREAK-EVEN</span><span class="text-white font-bold">${beTxt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">RSI MÁX LONG</span><span class="text-white font-bold">${cfg.rsiMaxLong ?? 55}</span></div>
+          </div>
+          <div class="text-[10px] text-tvMuted text-right">Última actualización: <span class="text-slate-300">${fmtDateES(cfg.updatedAt)}</span></div>
+        `;
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openModal(); });
+      document.getElementById('btn-close-active-op')?.addEventListener('click', closeModal);
+      document.getElementById('btn-active-op-close2')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById('btn-active-op-open-majin')?.addEventListener('click', () => {
+        closeModal();
+        document.getElementById('btn-tocke-modal')?.click();
+      });
+    })();
+  </script>
 </body>
 </html>
