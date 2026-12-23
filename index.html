@@ -20862,5 +20862,30 @@ Redacta el briefing en 4 bloques numerados:
       });
     })();
   </script>
+
+  <script>
+    (function wireLiveDirFilterSync() {
+      const origRun = window.runTockeLive;
+      if (typeof origRun !== 'function') return;
+      window.runTockeLive = async function patchedRunTockeLive() {
+        await origRun.apply(this, arguments);
+        try {
+          const dirSel = document.getElementById('tocke-bt-dir');
+          const modeSel = document.getElementById('tocke-fractal-mode');
+          const dirVal = dirSel ? dirSel.value : 'both';
+          const lbl = document.getElementById('tocke-live-cfg-lbl');
+          if (lbl && !lbl.textContent.includes('Dir=')) {
+            lbl.textContent = `Dir=${dirVal} · ` + lbl.textContent;
+          }
+          const badge = document.getElementById('tocke-plan-side-pill');
+          const title = document.getElementById('tocke-verdict-title');
+          if (dirVal === 'long' && title && title.textContent.includes('SHORT')) {
+            title.textContent = '⏸️ SOLO LONG ACTIVO (SHORT bloqueado por filtro)';
+            if (badge) { badge.textContent = 'LONG ONLY'; badge.className = 'font-mono text-[11px] font-black px-2 py-0.5 rounded bg-emerald-700 text-white'; }
+          }
+        } catch (_) {}
+      };
+    })();
+  </script>
 </body>
 </html>
