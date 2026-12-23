@@ -14,7 +14,7 @@ const CONFIG = {
     {
       key: 'swing',
       name: '🏔️ SWING / SEMANAL (1D → 4h)',
-      enabled: true,
+      enabled: false,
       supTf: '1w',
       masterTf: '1d',
       trigTf: '4h',
@@ -39,7 +39,7 @@ const CONFIG = {
     {
       key: 'intraday',
       name: '⚡ 2 DÍAS / INTRADÍA (4h → 1h)',
-      enabled: true,
+      enabled: false,
       supTf: '1d',
       masterTf: '4h',
       trigTf: '1h',
@@ -64,7 +64,7 @@ const CONFIG = {
     {
       key: 'h2_m45',
       name: '📐 2H → 30M (MAJIN)',
-      enabled: false,
+      enabled: true,
       supTf: '4h',
       masterTf: '2h',
       trigTf: '30m',
@@ -638,8 +638,8 @@ async function computeBtcMarketRegime() {
       } else if (f.key === targetKey) {
         f.enabled = true;
       }
-      if (remoteCfg.useSup === false && f.key === targetKey) {
-        f.useSup = false;
+      if (typeof remoteCfg.useSup === 'boolean' && f.key === targetKey) {
+        f.useSup = remoteCfg.useSup;
       }
       if (f.key === targetKey) {
         if (remoteCfg.d1Mode) f.d1Mode = String(remoteCfg.d1Mode);
@@ -725,6 +725,10 @@ async function computeBtcMarketRegime() {
 
         const adxArr = calcADX(cTrig, 14);
         const adxVal = adxArr[trigIdx];
+        if (fr.adxMin > 0 && (adxVal == null || adxVal < fr.adxMin)) {
+          diagSkip('adx_min', sym, fr.key, `adx=${adxVal != null ? adxVal.toFixed(1) : 'null'} < ${fr.adxMin}`);
+          continue;
+        }
         const adxAdj = adxVal == null ? 0 : (adxVal >= 20 ? 5 : (adxVal < 12 ? -5 : 0));
 
         const mTrig = calcMacdHist(cTrig);
@@ -803,11 +807,12 @@ async function computeBtcMarketRegime() {
         const rr = slDistPct > 0 ? tpDistPct / slDistPct : 0;
         const sugLev = suggestLeverage(slDistPct);
 
+        const rsiDetailTxt = `${fr.rsi1Tf}:${r1 != null ? r1.toFixed(0) : '--'} / ${fr.rsi2Tf}:${r2 != null ? r2.toFixed(0) : '--'}`;
         const msg = [
-          `⚡ SEÑAL TOCKE FRACTAL v13 (Futuros) · ${formatTimeES()}`,
+          `⚡ SEÑAL TOCKE FRACTAL v14 (Majin) · ${formatTimeES()}`,
           `Escala: ${fr.name}`,
           `Activo: ${sym} · ${d1.dir === 'long' ? '🟢 LONG' : '🔴 SHORT'} · Apalanc. sugerido: ${sugLev}× (${CONFIG.minLev}×–${CONFIG.maxLev}×)`,
-          `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · RVOL: ${rvol != null ? rvol.toFixed(2) + '×' : '--'}`,
+          `Puntaje: ${score}/100 · ADX ${fr.trigTf}: ${adxVal != null ? adxVal.toFixed(1) : '--'} · RSI (${rsiDetailTxt}) · RVOL: ${rvol != null ? rvol.toFixed(2) + '×' : '--'}`,
           `Superior: ${supNote} · ${emaNote}`,
           `Maestro (${fr.masterTf}): ${d1.badge} | Gatillo (${fr.trigTf}): ${p1.badge}${div ? ` | ⚡ DIV RSI (${div.age}v)` : ''}`,
           `────────────────────`,
