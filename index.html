@@ -20341,11 +20341,11 @@ Redacta el briefing en 4 bloques numerados:
 
         <div class="bg-[#0b0e14] border border-[#1f2638] rounded-xl overflow-hidden">
           <div class="grid grid-cols-12 gap-1 px-2 py-1.5 bg-[#141926] border-b border-[#1f2638] text-[9px] font-bold uppercase text-[#8a93a6]">
-            <div class="col-span-3">Ticker</div>
+            <div class="col-span-2">Ticker</div>
             <div class="col-span-2 text-right">Media</div>
             <div class="col-span-3 text-right">Compra</div>
             <div class="col-span-3">Nota</div>
-            <div class="col-span-1 text-right">×</div>
+            <div class="col-span-2 text-right">Acción</div>
           </div>
           <div id="fnp-list" class="max-h-56 overflow-y-auto divide-y divide-[#1f2638]/60 font-mono text-[11px]"></div>
         </div>
@@ -20426,27 +20426,72 @@ Redacta el briefing en 4 bloques numerados:
         return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       }
 
+      let editingIdx = -1;
+
+      function cancelEdit() {
+        editingIdx = -1;
+        inSym.value = ''; inAvg.value = ''; inBuy.value = ''; inNote.value = '';
+        btnAdd.textContent = '+';
+        btnAdd.title = 'Añadir apunte';
+        btnAdd.className = 'col-span-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-black text-xs';
+      }
+
+      function startEdit(idx) {
+        const it = items[idx];
+        if (!it) return;
+        editingIdx = idx;
+        inSym.value = it.sym || '';
+        inAvg.value = it.avg || '';
+        inBuy.value = it.buy || '';
+        inNote.value = it.note || '';
+        btnAdd.textContent = '✓';
+        btnAdd.title = 'Guardar cambios (Enter)';
+        btnAdd.className = 'col-span-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs';
+        renderItems();
+        inAvg.focus();
+        inAvg.select();
+      }
+
       function renderItems() {
         if (!items.length) {
           listEl.innerHTML = '<div class="p-3 text-center font-sans text-[11px] text-[#8a93a6]">Sin apuntes aún. Añade arriba p.ej. <b>DAVV</b> · Media <b>8.4</b> · Comprar en <b>7.5</b></div>';
           return;
         }
         listEl.innerHTML = items.map((it, idx) => `
-          <div class="grid grid-cols-12 gap-1 px-2 py-1.5 hover:bg-[#151a28]/80 items-center">
-            <div class="col-span-3 font-bold text-amber-300 truncate" title="${esc(it.sym)}">${esc(it.sym)}</div>
+          <div data-fnp-row="${idx}" class="grid grid-cols-12 gap-1 px-2 py-1.5 hover:bg-[#151a28]/80 items-center cursor-pointer ${editingIdx === idx ? 'bg-amber-500/15 ring-1 ring-inset ring-amber-400/50' : ''}" title="Clic o ✎ para editar">
+            <div class="col-span-2 font-bold text-amber-300 truncate" title="${esc(it.sym)}">${esc(it.sym)}</div>
             <div class="col-span-2 text-right text-white truncate" title="Media">${esc(it.avg || '--')}</div>
             <div class="col-span-3 text-right text-emerald-300 font-semibold truncate" title="Objetivo compra">${esc(it.buy || '--')}</div>
             <div class="col-span-3 font-sans text-[10px] text-slate-300 truncate" title="${esc(it.note || '')}">${esc(it.note || '')}</div>
-            <div class="col-span-1 text-right">
-              <button type="button" data-fnp-del="${idx}" class="text-[#8a93a6] hover:text-red-400 font-bold">✕</button>
+            <div class="col-span-2 flex items-center justify-end gap-1.5">
+              <button type="button" data-fnp-edit="${idx}" class="text-amber-300 hover:text-white font-bold" title="Editar">✎</button>
+              <button type="button" data-fnp-del="${idx}" class="text-[#8a93a6] hover:text-red-400 font-bold" title="Eliminar">✕</button>
             </div>
           </div>
         `).join('');
 
+        listEl.querySelectorAll('[data-fnp-edit]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.fnpEdit);
+            if (!isNaN(idx)) startEdit(idx);
+          };
+        });
+
+        listEl.querySelectorAll('[data-fnp-row]').forEach((row) => {
+          row.onclick = () => {
+            const idx = Number(row.dataset.fnpRow);
+            if (!isNaN(idx)) startEdit(idx);
+          };
+        });
+
         listEl.querySelectorAll('[data-fnp-del]').forEach((btn) => {
-          btn.onclick = () => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
             const idx = Number(btn.dataset.fnpDel);
             if (!isNaN(idx)) {
+              if (editingIdx === idx) cancelEdit();
+              else if (editingIdx > idx) editingIdx--;
               items.splice(idx, 1);
               saveItems();
               renderItems();
@@ -20461,8 +20506,13 @@ Redacta el briefing en 4 bloques numerados:
         const buy = (inBuy.value || '').trim();
         const note = (inNote.value || '').trim();
         if (!sym) { inSym.focus(); return; }
-        items.unshift({ sym, avg, buy, note, ts: Date.now() });
-        inSym.value = ''; inAvg.value = ''; inBuy.value = ''; inNote.value = '';
+        if (editingIdx >= 0 && items[editingIdx]) {
+          items[editingIdx] = { sym, avg, buy, note, ts: Date.now() };
+          cancelEdit();
+        } else {
+          items.unshift({ sym, avg, buy, note, ts: Date.now() });
+          inSym.value = ''; inAvg.value = ''; inBuy.value = ''; inNote.value = '';
+        }
         saveItems();
         renderItems();
         inSym.focus();
