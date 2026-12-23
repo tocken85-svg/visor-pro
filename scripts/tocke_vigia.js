@@ -616,6 +616,17 @@ async function computeBtcMarketRegime() {
       if (remoteCfg.useSup === false && f.key === targetKey) {
         f.useSup = false;
       }
+      if (f.key === targetKey) {
+        if (remoteCfg.d1Mode) f.d1Mode = String(remoteCfg.d1Mode);
+        if (remoteCfg.dirFilter) f.dirFilter = String(remoteCfg.dirFilter);
+        if (typeof remoteCfg.minScore === 'number' && isFinite(remoteCfg.minScore)) f.minScore = remoteCfg.minScore;
+        if (typeof remoteCfg.rsiMaxLong === 'number' && isFinite(remoteCfg.rsiMaxLong)) f.rsiMaxLong = remoteCfg.rsiMaxLong;
+        if (typeof remoteCfg.slMult === 'number' && isFinite(remoteCfg.slMult)) f.slMult = remoteCfg.slMult;
+        if (typeof remoteCfg.tpMult === 'number' && isFinite(remoteCfg.tpMult)) f.tpMult = remoteCfg.tpMult;
+        if (typeof remoteCfg.useBe === 'boolean') f.useBe = remoteCfg.useBe;
+        if (typeof remoteCfg.beMult === 'number' && isFinite(remoteCfg.beMult)) f.beMult = remoteCfg.beMult;
+        if (typeof remoteCfg.adxMin === 'number' && isFinite(remoteCfg.adxMin)) f.adxMin = remoteCfg.adxMin;
+      }
     });
     console.log('[DIAG] remoteCfg applied', {
       fractalMode: mode,
