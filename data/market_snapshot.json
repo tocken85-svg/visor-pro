@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T15:10:25.673Z",
+  "generatedAt": "2026-12-23T15:15:27.521Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -12,62 +12,51 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T15:10:25.020Z",
+    "updatedAt": "2026-12-23T15:15:26.811Z",
     "fractals": {
       "daytrade": {
-        "spot": 46592.68,
+        "spot": 46465.88,
         "dir": "short",
         "score": 63,
         "supNote": "⚠️ CONTRA 4H (suave)",
         "emaNote": "⚠️ Sobre EMA200 (-6)",
-        "rvol": 3.38,
-        "adx": 20.1,
+        "rvol": 1.65,
+        "adx": 21.1,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T15:10:25.020Z",
+      "updatedAt": "2026-12-23T15:15:26.811Z",
       "fractals": {
         "daytrade": {
-          "spot": 46592.68,
+          "spot": 46465.88,
           "dir": "short",
           "score": 63,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
-          "rvol": 3.38,
-          "adx": 20.1,
+          "rvol": 1.65,
+          "adx": 21.1,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T15:10:25.537Z",
-      "fractals": {
-        "daytrade": {
-          "spot": 1498.49,
-          "dir": "short",
-          "score": 74,
-          "supNote": "⚠️ CONTRA 4H (suave)",
-          "emaNote": "EMA200 ✓",
-          "rvol": 1.3,
-          "adx": 24.4,
-          "rsiDiv": null
-        }
-      }
+      "updatedAt": "2026-12-23T15:15:27.371Z",
+      "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T15:10:25.673Z",
+      "updatedAt": "2026-12-23T15:15:27.521Z",
       "fractals": {
         "daytrade": {
-          "spot": 58.41,
+          "spot": 58.31,
           "dir": "short",
-          "score": 62,
+          "score": 66,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "EMA200 ✓",
-          "rvol": 0.8,
-          "adx": 19.3,
+          "rvol": 1.77,
+          "adx": 19,
           "rsiDiv": null
         }
       }
