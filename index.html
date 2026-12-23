@@ -4103,6 +4103,7 @@
               <button type="button" id="btn-tocke-bt-opt" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-extrabold shadow-md">✨ Auto-Optimizar</button>
               <button type="button" id="btn-tocke-bt-overlay" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 font-semibold">📍 Pintar Señales en Gráfico</button>
               <button type="button" id="btn-tocke-bt-clear-overlay" class="px-2 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvMuted text-[11px]" title="Quitar marcas TOCKE del gráfico">Quitar marcas</button>
+              <button type="button" id="btn-tocke-bt-csv" class="px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-cyan-500/40 text-cyan-300 text-[11px] font-semibold" title="Exportar operaciones del Backtest TOCKE a CSV">⬇ CSV</button>
             </div>
           </div>
 
@@ -4198,7 +4199,7 @@
               </div>
               <button type="button" id="btn-tocke-sync-live" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 font-bold text-[10px]" title="Guarda esta configuración exacta para que el Escáner en Vivo use las mismas reglas">⚡ Guardar y Aplicar a Directo</button>
             </div>
-            <div id="tocke-bt-status" class="text-[11px] font-mono text-cyan-300">Pulsa "▶ Ejecutar Backtest 2 Años" para simular y obtener tu Puntaje de Operativa.</div>
+            <div id="tocke-bt-status" class="text-[11px] font-mono text-cyan-300">Elige periodo o rango de fechas y pulsa "▶ Ejecutar Backtest" para obtener tu Puntaje de Operativa.</div>
           </div>
         </div>
 
@@ -10819,7 +10820,9 @@ ${msg}`);
         notesBySymbol: state.notesBySymbol,
         tagsBySymbol: state.tagsBySymbol,
         liqPoolsBySymbol: state.liqPoolsBySymbol,
-        riskSim: state.riskSim
+        riskSim: state.riskSim,
+        fnpItems: loadStorage('tvpro_v3_fnp_items', []),
+        fnpFree: (localStorage.getItem('tvpro_v3_fnp_free') || '')
       };
     }
 
@@ -10835,6 +10838,8 @@ ${msg}`);
       if (data.tagsBySymbol && typeof data.tagsBySymbol === 'object') state.tagsBySymbol = data.tagsBySymbol;
       if (data.liqPoolsBySymbol && typeof data.liqPoolsBySymbol === 'object') state.liqPoolsBySymbol = data.liqPoolsBySymbol;
       if (data.riskSim && typeof data.riskSim === 'object') state.riskSim = Object.assign(state.riskSim, data.riskSim);
+      if (Array.isArray(data.fnpItems)) saveStorage('tvpro_v3_fnp_items', data.fnpItems);
+      if (typeof data.fnpFree === 'string') { try { localStorage.setItem('tvpro_v3_fnp_free', data.fnpFree); } catch (_) {} }
       saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
       saveStorage(STORAGE_KEYS.DRAWINGS, state.drawingsBySymbol);
       saveStorage(STORAGE_KEYS.ALERTS, state.alerts);
@@ -18912,7 +18917,13 @@ Redacta el briefing en 4 bloques numerados:
           let startMs = fStr ? Date.parse(fStr + 'T00:00:00Z') : (now - 60 * 86400000);
           let endMs = tStr ? Date.parse(tStr + 'T23:59:59Z') : now;
           if (!isFinite(startMs)) startMs = now - 60 * 86400000;
-          if (!isFinite(endMs) || endMs < startMs) endMs = now;
+          if (!isFinite(endMs)) endMs = now;
+          if (endMs < startMs) {
+            const tmp = startMs; startMs = endMs; endMs = tmp;
+            const fEl = document.getElementById('tocke-bt-from');
+            const tEl = document.getElementById('tocke-bt-to');
+            if (fEl && tEl && fEl.value && tEl.value) { const sv = fEl.value; fEl.value = tEl.value; tEl.value = sv; }
+          }
           const needDays = Math.max(30, Math.ceil((now - startMs) / 86400000) + 15);
           return { startMs, endMs, needDays, label: `${fStr || 'Inicio'} → ${tStr || 'Hoy'}` };
         }
@@ -18925,7 +18936,7 @@ Redacta el briefing en 4 bloques numerados:
         const sym = state.symbol || 'BTCUSDT';
         const statusEl = document.getElementById('tocke-bt-status');
         if (state.market !== 'crypto') {
-          statusEl.textContent = 'El Backtest 2 Años solo está disponible para pares Cripto de Binance.';
+          statusEl.textContent = 'El Backtest TOCKE solo está disponible para pares Cripto de Binance.';
           return;
         }
         const btWin = getTockeBtWindow();
@@ -19076,8 +19087,9 @@ Redacta el briefing en 4 bloques numerados:
           document.getElementById('tbt-mdd').textContent = `-${maxDd.toFixed(1)}%`;
           document.getElementById('tbt-gross-win').textContent = '+$' + Math.round(grossWin).toLocaleString();
           document.getElementById('tbt-gross-loss').textContent = '-$' + Math.round(grossLoss).toLocaleString();
-          document.getElementById('tbt-range-lbl').textContent = `${formatDateAxis(startTime, '1D')} → ${formatDateAxis(c4h[c4h.length-1].t, '1D')} (${c4h.length} velas 4h)`;
-          statusEl.textContent = `✓ Backtest completado: ${trades.length} operaciones en ${years} año(s) sobre ${sym}. Pulsa "📍 Pintar Señales" o "🔍 Ver vela" para pulir.`;
+          const effEnd = isFinite(endTime) ? Math.min(endTime, c4h[c4h.length-1].t) : c4h[c4h.length-1].t;
+          document.getElementById('tbt-range-lbl').textContent = `${formatDateAxis(startTime, '1D')} → ${formatDateAxis(effEnd, '1D')} (${c4h.length} velas ${fr.trigTf})`;
+          statusEl.textContent = `✓ Backtest completado: ${trades.length} operaciones en ${btWin.label} sobre ${sym}. Pulsa "📍 Pintar Señales" o "🔍 Ver vela" para pulir.`;
 
           // Calcular Puntaje Profesional de Operativa (0-100 + Grado S/A/B/C/D)
           const beTrades = trades.filter((t) => t.reason === 'BE').length;
@@ -19157,7 +19169,7 @@ Redacta el briefing en 4 bloques numerados:
 
       async function applyTockeOverlayToChart(focusTime = null) {
         if (!lastBtResult || !lastBtResult.trades.length) {
-          showToast('Ejecuta primero el Backtest 2 Años', 'alert');
+          showToast('Ejecuta primero el Backtest TOCKE', 'alert');
           return;
         }
         state.tockeOverlay = { active: true, symbol: lastBtResult.symbol, trades: lastBtResult.trades };
@@ -20463,6 +20475,79 @@ Redacta el briefing en 4 bloques numerados:
       });
 
       renderItems();
+    })();
+  </script>
+
+  <script>
+    (function proUpgradesV17() {
+      // 1. Exportar Backtest TOCKE a CSV
+      document.getElementById('btn-tocke-bt-csv')?.addEventListener('click', () => {
+        const rows = document.querySelectorAll('#tocke-bt-trades-body > div');
+        if (!rows.length || (rows.length === 1 && rows[0].textContent.includes('Ejecuta el backtest'))) {
+          if (typeof showToast === 'function') showToast('Ejecuta primero el Backtest TOCKE para exportar CSV', 'alert');
+          return;
+        }
+        const lines = ['Fecha Entrada,Lado,Pts,Entrada,Salida,Fin,PnL %'];
+        rows.forEach((r) => {
+          const cols = [...r.children].slice(0, 7).map((c) => '"' + (c.textContent || '').trim().replace(/"/g, '""') + '"');
+          if (cols.length >= 7) lines.push(cols.join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tocke_backtest_${(window.state && window.state.symbol) || 'BTCUSDT'}_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        if (typeof showToast === 'function') showToast('Backtest TOCKE exportado a CSV ✓', 'ok');
+      });
+
+      // 2. Soporte táctil (móvil/tablet) para arrastrar el Bloc flotante
+      const panel = document.getElementById('floating-notepad');
+      const handle = document.getElementById('fnp-drag-handle');
+      if (panel && handle) {
+        let tDrag = false, sx = 0, sy = 0, ol = 0, ot = 0;
+        handle.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button') || !e.touches.length) return;
+          tDrag = true;
+          const r = panel.getBoundingClientRect();
+          panel.style.right = 'auto';
+          panel.style.left = r.left + 'px';
+          panel.style.top = r.top + 'px';
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+          ol = r.left; ot = r.top;
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (!tDrag || !e.touches.length) return;
+          const nx = Math.max(8, Math.min(window.innerWidth - 180, ol + (e.touches[0].clientX - sx)));
+          const ny = Math.max(48, Math.min(window.innerHeight - 52, ot + (e.touches[0].clientY - sy)));
+          panel.style.left = nx + 'px';
+          panel.style.top = ny + 'px';
+        }, { passive: true });
+        window.addEventListener('touchend', () => {
+          if (!tDrag) return;
+          tDrag = false;
+          const r = panel.getBoundingClientRect();
+          try { localStorage.setItem('tvpro_v3_fnp_pos', JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
+        });
+      }
+
+      // 3. Atajos de teclado profesionales (Alt+N Bloc, Alt+I IA PRO, Alt+T TOCKE, Esc cerrar modales)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        if (e.key === 'Escape') {
+          ['ai-briefing-modal', 'tocke-modal', 'onchain-modal', 'opt-modal', 'liq-modal', 'radar-modal', 'mc-modal', 'tw-modal', 'diag-modal', 'api-modal', 'visor-modal', 'pine-modal', 'defi-liq-v2-modal', 'asset-tag-modal', 'pwa-guide-modal'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+          });
+          return;
+        }
+        if (isTyping || !e.altKey) return;
+        const k = e.key.toLowerCase();
+        if (k === 'n') { e.preventDefault(); document.getElementById('btn-floating-notepad')?.click(); }
+        else if (k === 'i') { e.preventDefault(); document.getElementById('btn-ai-briefing-modal')?.click(); }
+        else if (k === 't') { e.preventDefault(); document.getElementById('btn-tocke-modal')?.click(); }
+      });
     })();
   </script>
 </body>
