@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T08:50:28.544Z",
+  "generatedAt": "2026-12-23T08:55:23.340Z",
   "btcRegime": {
     "d4": "long",
     "d1": "long",
@@ -12,19 +12,19 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-23T08:50:27.675Z",
+    "updatedAt": "2026-12-23T08:55:22.331Z",
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-23T08:50:27.675Z",
+      "updatedAt": "2026-12-23T08:55:22.331Z",
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-23T08:50:28.112Z",
+      "updatedAt": "2026-12-23T08:55:22.837Z",
       "fractals": {
         "swing": {
-          "spot": 1523.23,
+          "spot": 1521.86,
           "dir": "long",
           "score": 57,
           "supNote": "⏳ 1W a punto de cruzar",
@@ -36,7 +36,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-23T08:50:28.544Z",
+      "updatedAt": "2026-12-23T08:55:23.340Z",
       "fractals": {}
     }
   }
