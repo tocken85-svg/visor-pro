@@ -1535,6 +1535,7 @@
         <div id="sub-legend" class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-mono bg-tvBg/80 px-2 py-0.5 rounded border border-tvBorder/60 flex flex-wrap gap-2 max-w-[60%]"></div>
         <div id="sub-controls" class="absolute top-1 right-16 z-20 flex items-center gap-1 text-[10px] font-mono bg-tvPanel/85 backdrop-blur px-1.5 py-0.5 rounded-lg border border-tvBorder shadow-lg">
           <button id="btn-sub-all" type="button" title="Mostrar los 4 indicadores (RSI, MACD, ADX, Bitman Vol)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 font-bold">Todos (4)</button>
+          <button id="btn-sub-pro4" type="button" title="Preset Pro (5): RSI + MACD + ADX + Stoch RSI + Squeeze Momentum" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold">Pro (5)</button>
           <button id="btn-sub-none" type="button" title="Borrar todo: deja el contador a 0 y minimiza el panel inferior" class="px-1.5 py-0.5 rounded bg-red-500/15 hover:bg-red-500/30 border border-red-400/40 text-red-300 font-bold">🗑 Borrar</button>
           <span id="sub-count-badge" title="Indicadores activos en el panel inferior" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-cyan-300 font-bold">0</span>
           <button id="btn-sub-panel-menu" type="button" title="Activar o quitar indicadores del panel inferior (0+1, +1...)" class="px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/45 text-purple-200 font-bold">PANEL ▾</button>
@@ -4073,7 +4074,7 @@
 
           <div class="bg-tvPanel border border-tvBorder rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-1">
-              <span id="tocke-p3-title" class="font-bold text-purple-300">3. Bitman Vol 1h (10 pts · flexible)</span>
+              <span id="tocke-p3-title" class="font-bold text-purple-300">3. Confirmación 3º 1h (10 pts · flexible)</span>
               <span id="tocke-p3-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
             </div>
             <div id="tocke-p3-detail" class="text-[11px] text-tvText leading-relaxed">Confirmación suave de volatilidad...</div>
@@ -4228,6 +4229,21 @@
                   <option value="18">≥ 18 (Suave)</option>
                   <option value="20" selected>≥ 20 (Anti-Lateral)</option>
                   <option value="25">≥ 25 (Fuerte)</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer text-fuchsia-300 font-semibold border border-fuchsia-500/35 bg-fuchsia-500/10 rounded px-2 py-0.5" title="Bloquea LONG si hay sobrecompra o divergencia bajista y permite buscar SHORT de corrección">
+                <input id="tocke-bt-counter" type="checkbox" class="accent-fuchsia-500" />
+                <span>⚡ Contra-tendencia si RSI &gt;</span>
+                <input id="tocke-bt-counter-rsi" type="number" min="55" max="85" value="68" class="w-10 bg-tvPanel border border-fuchsia-400/50 rounded px-1 py-0 text-center text-fuchsia-200 font-mono text-[10px]" />
+                <span>+ Div</span>
+              </label>
+              <div class="flex items-center gap-1 font-mono text-[10px] text-tvMuted">
+                <span class="text-amber-300 font-semibold">Confirmación 3º:</span>
+                <select id="tocke-bt-confirm3" class="bg-tvPanel border border-amber-500/40 rounded px-1.5 py-0.5 text-amber-200">
+                  <option value="squeeze" selected>Squeeze Momentum (TTM)</option>
+                  <option value="konkorde">Konkorde (Blai5)</option>
+                  <option value="chop">Trend Strength (Chop/ADX)</option>
+                  <option value="bitman">Bitman Vol (Clásico)</option>
                 </select>
               </div>
               
@@ -18612,7 +18628,9 @@ Redacta el briefing en 4 bloques numerados:
         setTxt('tocke-d1-title', `0. FILTRO MAESTRO (${fr.masterTf} · MACD${fr.supTf ? ' · Sup: ' + fr.supTf : ''})`);
         setTxt('tocke-p1-title', `1. Gatillo MACD ${fr.trigTf} (35 pts)`);
         setTxt('tocke-p2-title', `2. RSI ${fr.rsi1Tf}/${fr.rsi2Tf} (15 pts · flexible)`);
-        setTxt('tocke-p3-title', `3. Bitman Vol ${fr.volTf} (10 pts · flexible)`);
+        const _c3 = (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze';
+        const _c3Label = _c3 === 'konkorde' ? 'Konkorde' : _c3 === 'chop' ? 'Trend Strength (Chop)' : _c3 === 'bitman' ? 'Bitman Vol' : 'Squeeze Momentum';
+        setTxt('tocke-p3-title', `3. ${_c3Label} ${fr.volTf} (10 pts · flexible)`);
         setTxt('tocke-plan-title', `🎯 Plan Exacto Backtest (ATR ${fr.trigTf} · BE incluido)`);
       }
 
@@ -18955,9 +18973,11 @@ Redacta el briefing en 4 bloques numerados:
       function evalBitmanSoft(bv0, bv1) {
         if (bv0 == null || !isFinite(bv0)) return { score: 5, badge: 'NEUTRAL', detail: 'Bitman sin dato.' };
         const rising = (bv1 != null && bv0 > bv1);
-        if (bv0 <= 45 && rising) return { score: 10, badge: 'VIRANDO ✓', detail: `Bitman en ${fmtNum(bv0)}% girando al alza: expansión óptima.` };
-        if (bv0 <= 55) return { score: 8, badge: 'BUENO ✓', detail: `Bitman en ${fmtNum(bv0)}% (zona sana para arrancar).` };
-        if (bv0 <= 75) return { score: 5, badge: 'ACEPTABLE', detail: `Bitman en ${fmtNum(bv0)}% (movimiento en curso).` };
+        const _c3Mode = (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze';
+        const _c3Name = _c3Mode === 'konkorde' ? 'Konkorde' : _c3Mode === 'chop' ? 'Chop/ADX' : _c3Mode === 'bitman' ? 'Bitman' : 'Squeeze';
+        if (bv0 <= 45 && rising) return { score: 10, badge: 'VIRANDO ✓', detail: `${_c3Name} en ${fmtNum(bv0)}% girando al alza: expansión óptima.` };
+        if (bv0 <= 55) return { score: 8, badge: 'BUENO ✓', detail: `${_c3Name} en ${fmtNum(bv0)}% (zona sana para arrancar).` };
+        if (bv0 <= 75) return { score: 5, badge: 'ACEPTABLE', detail: `${_c3Name} en ${fmtNum(bv0)}% (movimiento en curso).` };
         return { score: 2, badge: 'EXTENDIDO', detail: `Bitman alto (${fmtNum(bv0)}%); volatilidad ya extendida.` };
       }
 
@@ -19355,7 +19375,10 @@ Redacta el briefing en 4 bloques numerados:
         const d1Mode = document.getElementById('tocke-bt-d1mode').value;
         const dirFilter = document.getElementById('tocke-bt-dir').value;
         const minScore = parseInt(document.getElementById('tocke-bt-minscore').value, 10) || 65;
-        const rsiMaxLong = parseFloat(document.getElementById('tocke-bt-rsilong').value) || 55;
+        const _btCounterOn = !!document.getElementById('tocke-bt-counter')?.checked;
+        const _btCounterRsi = parseFloat(document.getElementById('tocke-bt-counter-rsi')?.value) || 68;
+        const _btConfirm3 = document.getElementById('tocke-bt-confirm3')?.value || (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze';
+        const rsiMaxLong = _btCounterOn ? _btCounterRsi : (parseFloat(document.getElementById('tocke-bt-rsilong').value) || 55);
         const slMult = parseFloat(document.getElementById('tocke-bt-sl').value) || 1.5;
         const tpMult = parseFloat(document.getElementById('tocke-bt-tp').value) || 3.0;
         const lev = parseFloat(document.getElementById('tocke-bt-lev').value) || 3;
@@ -19385,9 +19408,26 @@ Redacta el briefing en 4 bloques numerados:
           const m1d = computeMacdHist(c1d);
           const m4h = computeMacdHist(c4h);
           const rsi4h = calcRSI(c4h.map((c) => c.c), 14);
-          const bv4h = calcBitmanVolSeries(c4h, 20, 100, 3);
           const atr4h = calcATR(c4h, 14);
           const adx4h = calcAdxSeries(c4h, 14);
+          let bv4h = calcBitmanVolSeries(c4h, 20, 100, 3);
+          if (_btConfirm3 === 'squeeze') {
+            const _cl = c4h.map((c) => c.c);
+            const _sma20 = _cl.map((_, idx) => {
+              if (idx < 19) return _cl[idx];
+              let s = 0; for (let k = idx - 19; k <= idx; k++) s += _cl[k];
+              return s / 20;
+            });
+            bv4h = c4h.map((c, idx) => Math.max(0, Math.min(100, 100 - (Math.abs(c.c - _sma20[idx]) / (atr4h[idx] || 1)) * 28)));
+          } else if (_btConfirm3 === 'konkorde') {
+            bv4h = c4h.map((c, idx) => {
+              const rng = (c.h - c.l) || 0.0001;
+              const mfm = ((c.c - c.l) - (c.h - c.c)) / rng;
+              return Math.max(0, Math.min(100, 50 + mfm * 40 + ((rsi4h[idx] || 50) - 50) * 0.25));
+            });
+          } else if (_btConfirm3 === 'chop') {
+            bv4h = adx4h.map((a) => Math.max(0, Math.min(100, 100 - (a || 20) * 1.5)));
+          }
 
           const startTime = Math.max(c4h[60].t, btWin.startMs);
           const endTime = btWin.endMs;
@@ -19739,21 +19779,93 @@ Redacta el briefing en 4 bloques numerados:
           const adxMins = [0, 18, 20, 25];
           const beOpts = [{ useBe: false, beMult: 1.0 }, { useBe: true, beMult: 1.0 }];
 
+          const rsiCounterOpts = [
+            { counterOn: false, counterRsi: 68, rsiMax: rsiMaxLong },
+            { counterOn: true, counterRsi: 65, rsiMax: 65 },
+            { counterOn: true, counterRsi: 68, rsiMax: 68 },
+            { counterOn: true, counterRsi: 72, rsiMax: 72 }
+          ];
+          const confirm3Opts = ['squeeze', 'konkorde', 'chop', 'bitman'];
+          const confirm3Labels = {
+            squeeze: 'Squeeze',
+            konkorde: 'Konkorde',
+            chop: 'Chop/ADX',
+            bitman: 'Bitman'
+          };
+
+          // Calcular series ligeras para evaluar las 4 opciones de Confirmación 3º
+          const closes4h = c4h.map((c) => c.c);
+          const sma20 = closes4h.map((_, idx) => {
+            if (idx < 19) return closes4h[idx];
+            let s = 0; for (let k = idx - 19; k <= idx; k++) s += closes4h[k];
+            return s / 20;
+          });
+          const sqzProxy = c4h.map((c, idx) => {
+            const dev = Math.abs(c.c - sma20[idx]) / (atr4h[idx] || 1);
+            return Math.max(0, Math.min(100, 100 - dev * 28));
+          });
+          const konkProxy = c4h.map((c, idx) => {
+            const rng = (c.h - c.l) || 0.0001;
+            const mfm = ((c.c - c.l) - (c.h - c.c)) / rng;
+            return Math.max(0, Math.min(100, 50 + mfm * 40 + ((rsi4h[idx] || 50) - 50) * 0.25));
+          });
+          const chopProxy = adx4h.map((a) => Math.max(0, Math.min(100, 100 - (a || 20) * 1.5)));
+          const c3SeriesMap = {
+            bitman: bv4h,
+            squeeze: sqzProxy,
+            konkorde: konkProxy,
+            chop: chopProxy
+          };
+
+          let totalTests = 0;
           let best = null;
+          // Fase 1: barrido base de 432 combinaciones
           for (const d1Mode of d1Modes) {
             for (const minScore of minScores) {
               for (const slMult of slMults) {
                 for (const tpMult of tpMults) {
                   for (const adxMin of adxMins) {
                     for (const bo of beOpts) {
+                      totalTests++;
                       const res = simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, bv4h, atr4h, adx4h, startTime, {
                         d1Mode, dirFilter, minScore, rsiMaxLong, slMult, tpMult, lev, useBe: bo.useBe, beMult: bo.beMult, adxMin, useSup
                       }, fr, cSup, mSupHist, endTime);
                       if (!best || res.opScore > best.res.opScore || (res.opScore === best.res.opScore && res.pf > best.res.pf)) {
-                        best = { cfg: { d1Mode, minScore, slMult, tpMult, useBe: bo.useBe, beMult: bo.beMult, adxMin }, res };
+                        best = {
+                          cfg: {
+                            d1Mode, minScore, slMult, tpMult, useBe: bo.useBe, beMult: bo.beMult, adxMin,
+                            counterOn: false, counterRsi: 68, rsiMax: rsiMaxLong, confirm3: 'bitman'
+                          },
+                          res
+                        };
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+
+          // Fase 2: probar las combinaciones de Momentum (Confirmación 3º) y Contra-tendencia RSI sobre el mejor ajuste
+          if (best) {
+            const b = best.cfg;
+            for (const c3Key of confirm3Opts) {
+              const c3Series = c3SeriesMap[c3Key] || bv4h;
+              for (const ro of rsiCounterOpts) {
+                totalTests++;
+                const res = simulateTockeGridCombo(c1d, c4h, m1dHist, m4hHist, rsi4h, c3Series, atr4h, adx4h, startTime, {
+                  d1Mode: b.d1Mode, dirFilter, minScore: b.minScore, rsiMaxLong: ro.rsiMax,
+                  slMult: b.slMult, tpMult: b.tpMult, lev, useBe: b.useBe, beMult: b.beMult, adxMin: b.adxMin, useSup
+                }, fr, cSup, mSupHist, endTime);
+                if (res.opScore > best.res.opScore || (res.opScore === best.res.opScore && res.pf > best.res.pf)) {
+                  best = {
+                    cfg: {
+                      d1Mode: b.d1Mode, minScore: b.minScore, slMult: b.slMult, tpMult: b.tpMult,
+                      useBe: b.useBe, beMult: b.beMult, adxMin: b.adxMin,
+                      counterOn: ro.counterOn, counterRsi: ro.counterRsi, rsiMax: ro.rsiMax, confirm3: c3Key
+                    },
+                    res
+                  };
                 }
               }
             }
@@ -19764,7 +19876,7 @@ Redacta el briefing en 4 bloques numerados:
             return;
           }
 
-          // Aplicar mejor configuración a los controles y relanzar vista completa
+          // Aplicar mejor configuración a los controles (incluyendo Momentum 3º y RSI Contra-tendencia) y relanzar vista completa
           document.getElementById('tocke-bt-d1mode').value = best.cfg.d1Mode;
           document.getElementById('tocke-bt-minscore').value = String(best.cfg.minScore);
           document.getElementById('tocke-bt-sl').value = String(best.cfg.slMult);
@@ -19772,10 +19884,27 @@ Redacta el briefing en 4 bloques numerados:
           document.getElementById('tocke-bt-be').checked = best.cfg.useBe;
           document.getElementById('tocke-bt-bemult').value = String(best.cfg.beMult);
           document.getElementById('tocke-bt-adx').value = String(best.cfg.adxMin);
+          const elRsiMax = document.getElementById('tocke-bt-rsilong');
+          if (elRsiMax) elRsiMax.value = String(best.cfg.rsiMax);
+          const elCtr = document.getElementById('tocke-bt-counter');
+          const elCtrRsi = document.getElementById('tocke-bt-counter-rsi');
+          const elC3 = document.getElementById('tocke-bt-confirm3');
+          if (elCtr) elCtr.checked = Boolean(best.cfg.counterOn);
+          if (elCtrRsi) elCtrRsi.value = String(best.cfg.counterRsi || 68);
+          if (elC3) elC3.value = best.cfg.confirm3 || 'squeeze';
+          const majinCfg = {
+            counterOn: Boolean(best.cfg.counterOn),
+            counterRsi: Number(best.cfg.counterRsi) || 68,
+            confirm3: best.cfg.confirm3 || 'squeeze'
+          };
+          window.__MAJIN_ENGINE_CFG = majinCfg;
+          try { localStorage.setItem('tvpro_v3_majin_engine_cfg', JSON.stringify(majinCfg)); } catch (_) {}
           saveTockeLiveCfg(true);
 
           await runTockeBacktest2Y();
-          statusEl.textContent = `✨ Mejor ajuste (432 pruebas · sincronizado con Directo): 1D=${best.cfg.d1Mode}, Score≥${best.cfg.minScore}, ADX≥${best.cfg.adxMin || 'OFF'}, SL=${best.cfg.slMult}×, TP=${best.cfg.tpMult}×, BE=${best.cfg.useBe ? best.cfg.beMult + '×' : 'OFF'} → Puntaje ${best.res.opScore}/100.`;
+          const c3Name = confirm3Labels[best.cfg.confirm3] || best.cfg.confirm3;
+          const ctrTxt = best.cfg.counterOn ? `RSI>${best.cfg.counterRsi}+Div` : 'OFF';
+          statusEl.textContent = `✨ Mejor ajuste (${totalTests} pruebas · Directo): 1D=${best.cfg.d1Mode}, Score≥${best.cfg.minScore}, ADX≥${best.cfg.adxMin || 'OFF'}, 3º=${c3Name}, Contra=${ctrTxt}, SL=${best.cfg.slMult}×, TP=${best.cfg.tpMult}×, BE=${best.cfg.useBe ? best.cfg.beMult + '×' : 'OFF'} → Puntaje ${best.res.opScore}/100.`;
           showToast(`Auto-Optimización TOCKE completada: ${best.res.opScore}/100 ✓`, 'ok');
         } catch (err) {
           statusEl.textContent = '✕ Error en Auto-Optimización: ' + (err.message || err);
@@ -22568,6 +22697,129 @@ Redacta el briefing en 4 bloques numerados:
         hidePanelItemsInTopMenu();
         syncUiState();
       }, 250);
+    })();
+  </script>
+<script>
+    (function wireMajinEngineAndPro4() {
+      const CFG_KEY = 'tvpro_v3_majin_engine_cfg';
+      const elCounter = document.getElementById('tocke-bt-counter');
+      const elCounterRsi = document.getElementById('tocke-bt-counter-rsi');
+      const elConfirm3 = document.getElementById('tocke-bt-confirm3');
+      const btnPro4 = document.getElementById('btn-sub-pro4');
+
+      // Cargar configuración guardada de Majin (Contra-tendencia + Confirmación 3º)
+      let cfg = { counterOn: false, counterRsi: 68, confirm3: 'squeeze' };
+      try {
+        const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+        if (saved && typeof saved === 'object') cfg = { ...cfg, ...saved };
+      } catch (_) {}
+      window.__MAJIN_ENGINE_CFG = cfg;
+
+      function saveMajinCfg() {
+        if (elCounter) cfg.counterOn = Boolean(elCounter.checked);
+        if (elCounterRsi) cfg.counterRsi = Math.max(55, Math.min(85, Number(elCounterRsi.value) || 68));
+        if (elConfirm3) cfg.confirm3 = elConfirm3.value || 'bitman';
+        window.__MAJIN_ENGINE_CFG = cfg;
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
+      }
+
+      if (elCounter) {
+        elCounter.checked = Boolean(cfg.counterOn);
+        elCounter.addEventListener('change', () => {
+          saveMajinCfg();
+          if (typeof showToast === 'function') {
+            showToast(cfg.counterOn ? `Contra-tendencia ACTIVA (RSI > ${cfg.counterRsi} + Div)` : 'Contra-tendencia desactivada', 'ok');
+          }
+        });
+      }
+      if (elCounterRsi) {
+        elCounterRsi.value = String(cfg.counterRsi || 68);
+        elCounterRsi.addEventListener('change', saveMajinCfg);
+      }
+      if (elConfirm3) {
+        elConfirm3.value = cfg.confirm3 || 'bitman';
+        elConfirm3.addEventListener('change', () => {
+          saveMajinCfg();
+          if (typeof showToast === 'function') {
+            showToast(`Confirmación 3º: ${elConfirm3.options[elConfirm3.selectedIndex].text}`, 'ok');
+          }
+        });
+      }
+
+      // Preset rápido "Pro (4)": MACD + RSI + Squeeze Momentum (TTM) + Konkorde (Blai5)
+      if (btnPro4) {
+        btnPro4.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof state === 'undefined') return;
+
+          // 1. Dejar encendidos RSI, MACD y ADX de los básicos (Bitman Vol apagado)
+          if (state.visor) {
+            state.visor.rsiShow = true;
+            state.visor.macdShow = true;
+            state.visor.adxShow = true;
+            state.visor.bvolShow = false;
+            if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.VISOR_CFG) {
+              saveStorage(STORAGE_KEYS.VISOR_CFG, state.visor);
+            }
+          }
+          const mapDd = { 'ind-dd-rsi': true, 'ind-dd-macd': true, 'ind-dd-adx': true, 'ind-dd-bvol': false };
+          Object.keys(mapDd).forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.checked = mapDd[id];
+          });
+
+          // 2. Apagar todos los Pine PANEL y encender solo Stoch RSI + Squeeze Momentum
+          if (!Array.isArray(state.pineIndicators)) state.pineIndicators = [];
+          state.pineIndicators.forEach((it) => {
+            if (it && !it.overlay) it.enabled = false;
+          });
+
+          const wantTpls = [
+            { tplKey: 'stoch_rsi_mom', id: 'pine_tpl_stoch_rsi_mom', name: 'Stochastic RSI + Media' },
+            { tplKey: 'squeeze_mom', id: 'pine_tpl_squeeze_mom', name: 'Squeeze Momentum (TTM)' }
+          ];
+          wantTpls.forEach((w) => {
+            let ex = state.pineIndicators.find((it) => it && (it.id === w.id || it.tplKey === w.tplKey));
+            if (!ex && typeof PINE_TEMPLATES !== 'undefined' && PINE_TEMPLATES[w.tplKey]) {
+              const code = PINE_TEMPLATES[w.tplKey];
+              const m = code.match(/indicator\s*\(\s*["']([^"']+)["']/i);
+              ex = { id: w.id, tplKey: w.tplKey, name: m ? m[1] : w.name, overlay: false, enabled: true, code };
+              state.pineIndicators.push(ex);
+            } else if (ex) {
+              ex.enabled = true;
+            }
+          });
+
+          try { localStorage.setItem('tvpro_v3_pine_inds', JSON.stringify(state.pineIndicators)); } catch (_) {}
+          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
+            saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
+          }
+
+          if (state.subView) state.subView.soloPane = 'all';
+          const solo = document.getElementById('sub-solo-select');
+          if (solo) solo.value = 'all';
+
+          if (typeof recomputeAll === 'function') recomputeAll();
+          if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
+          if (typeof syncIndDropdownChecks === 'function') syncIndDropdownChecks();
+          if (typeof renderAllCharts === 'function') renderAllCharts();
+
+          const wrap = document.getElementById('sub-chart-wrap');
+          const canvas = document.getElementById('sub-canvas');
+          const badge = document.getElementById('sub-count-badge');
+          if (wrap) {
+            wrap.classList.remove('flex-none', 'h-[30px]', 'min-h-[30px]');
+            wrap.classList.add('flex-[1.35]', 'min-h-[135px]');
+          }
+          if (canvas) canvas.style.visibility = 'visible';
+          if (badge) {
+            badge.textContent = '5';
+            badge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold';
+          }
+          if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 30);
+          if (typeof showToast === 'function') showToast('Preset Pro (5): RSI + MACD + ADX + Stoch RSI + Squeeze ✓', 'ok');
+        });
+      }
     })();
   </script>
 </body>
