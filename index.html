@@ -22067,8 +22067,52 @@ Redacta el briefing en 4 bloques numerados:
         }
       });
 
-      // Aplicar estado guardado al cargar
-      setTimeout(() => setMin(isMin), 120);
+      // Permite abrir el panel inferior automáticamente cuando se activa cualquier indicador PANEL
+      window.__ensureSubPanelOpen = function () {
+        if (isMin) setMin(false);
+      };
+
+      // 1. Si el usuario marca cualquiera de los 4 indicadores fijos arriba, abrir panel automáticamente
+      ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          if (el.checked && isMin) setMin(false);
+        });
+      });
+
+      // 2. Si el usuario activa cualquier indicador Pine de tipo PANEL desde el menú desplegable o el editor
+      document.addEventListener('click', (ev) => {
+        if (!isMin) return;
+        const target = ev.target;
+        if (!target || !target.closest) return;
+        // No interferir si pulsa los propios botones de control del subpanel
+        if (target.closest('#btn-sub-none') || target.closest('#btn-sub-min')) return;
+        if (target.closest('#ind-dropdown') || target.closest('#pine-apply') || target.closest('#pine-list')) {
+          setTimeout(() => {
+            const hasPinePanel = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
+              ? state.pineResults.some((p) => !p.overlay)
+              : false;
+            const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
+            const hasFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
+            if (hasPinePanel || hasFixed) setMin(false);
+          }, 80);
+        }
+      });
+
+      // Aplicar estado guardado al cargar (pero si ya hay algún panel activo, abrirlo)
+      setTimeout(() => {
+        const hasPinePanel = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
+          ? state.pineResults.some((p) => !p.overlay)
+          : false;
+        const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
+        const hasFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
+        if (isMin && (hasPinePanel || hasFixed)) {
+          setMin(false);
+        } else {
+          setMin(isMin);
+        }
+      }, 150);
     })();
   </script>
 </body>
