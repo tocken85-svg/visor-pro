@@ -652,6 +652,9 @@ async function computeBtcMarketRegime() {
         if (typeof remoteCfg.beMult === 'number' && isFinite(remoteCfg.beMult)) f.beMult = remoteCfg.beMult;
         if (typeof remoteCfg.adxMin === 'number' && isFinite(remoteCfg.adxMin)) f.adxMin = remoteCfg.adxMin;
         if (typeof remoteCfg.leverage === 'number' && isFinite(remoteCfg.leverage)) f.leverage = Math.max(1, Math.min(20, Math.round(remoteCfg.leverage)));
+        if (remoteCfg.confirm3) f.confirm3 = String(remoteCfg.confirm3);
+        if (typeof remoteCfg.counterOn === 'boolean') f.counterOn = remoteCfg.counterOn;
+        if (typeof remoteCfg.counterRsi === 'number' && isFinite(remoteCfg.counterRsi)) f.counterRsi = remoteCfg.counterRsi;
       }
     });
     console.log('[DIAG] remoteCfg applied', {
@@ -759,10 +762,35 @@ async function computeBtcMarketRegime() {
         const rsiRef = r1 != null && r2 != null ? (r1 + r2) / 2 : (r1 ?? r2);
         const div = detectRecentRsiDiv(cRsi1, d1.dir, 18, Math.max(0, cRsi1.length - 2));
         const divBonus = div ? (div.age <= 4 ? 6 : 3) : 0;
-        const p2 = Math.min(21, evalRsiSoft(rsiRef, d1.dir, fr.rsiMaxLong) + divBonus);
+        const effRsiMax = fr.counterOn ? (fr.counterRsi || 68) : fr.rsiMaxLong;
+        if (fr.counterOn && d1.dir === 'long' && rsiRef != null && rsiRef > effRsiMax) {
+          diagSkip('counter_rsi_block', sym, fr.key, `rsi=${rsiRef.toFixed(1)} > ${effRsiMax}`);
+          continue;
+        }
+        const p2 = Math.min(21, evalRsiSoft(rsiRef, d1.dir, effRsiMax) + divBonus);
 
-        const bv = calcBitmanVol(cVol);
-        const p3 = evalBitmanSoft(bv[bv.length - 2], bv[bv.length - 3]);
+        const c3Mode = fr.confirm3 || 'bitman';
+        let p3Series = calcBitmanVol(cVol);
+        if (c3Mode === 'squeeze' && cVol.length >= 20) {
+          const atrV = calcATR(cVol, 14);
+          p3Series = cVol.map((c, idx) => {
+            if (idx < 19) return 50;
+            let s = 0; for (let k = idx - 19; k <= idx; k++) s += cVol[k].c;
+            const sma = s / 20;
+            return Math.max(0, Math.min(100, 100 - (Math.abs(c.c - sma) / (atrV[idx] || 1)) * 28));
+          });
+        } else if (c3Mode === 'konkorde' && cVol.length >= 14) {
+          const rsiV = calcRSI(cVol.map((c) => c.c), 14);
+          p3Series = cVol.map((c, idx) => {
+            const rng = (c.h - c.l) || 0.0001;
+            const mfm = ((c.c - c.l) - (c.h - c.c)) / rng;
+            return Math.max(0, Math.min(100, 50 + mfm * 40 + ((rsiV[idx] || 50) - 50) * 0.25));
+          });
+        } else if (c3Mode === 'chop' && adxVal != null) {
+          const vChop = Math.max(0, Math.min(100, 100 - adxVal * 1.5));
+          p3Series = cVol.map(() => vChop);
+        }
+        const p3 = evalBitmanSoft(p3Series[p3Series.length - 2], p3Series[p3Series.length - 3]);
 
         const rawScore = Math.round(d1.score * supMult) + p1.score + p2 + p3 - emaPenalty - btcCorrPenalty;
         const score = Math.max(0, Math.min(100, rawScore + rvolBonus + adxAdj));
