@@ -15,5 +15,23 @@
   "confirm3": "bitman",
   "counterOn": false,
   "counterRsi": 68,
-  "updatedAt": "2026-12-24T14:33:26.287Z"
+  "btHealth": {
+    "sym": "BTCUSDT",
+    "grade": "S",
+    "opScore": 94,
+    "verdict": "GRADO S · OPERATIVA INSTITUCIONAL EXCELENTE",
+    "beTrades": 13,
+    "totRet": 149.75,
+    "ops": 30,
+    "wr": 66.7,
+    "pf": 4.14,
+    "maxDd": 11.5,
+    "scPf": 25,
+    "scDd": 19,
+    "scRet": 20,
+    "scWin": 15,
+    "scOps": 15,
+    "updatedAt": "2026-12-24T14:33:59.405Z"
+  },
+  "updatedAt": "2026-12-24T14:34:02.402Z"
 }
