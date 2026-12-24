@@ -22196,18 +22196,34 @@ Redacta el briefing en 4 bloques numerados:
           { value: 'adx', label: 'Solo ADX (14)' },
           { value: 'bvol', label: 'Solo Bitman Vol' }
         ];
-        // Lee tanto de state.pineIndicators como de state.pineResults / PINE_TEMPLATES por si aún no se inicializó
+        // Lee de state.pineIndicators, tvpro_v3_pine_inds (clave real) y state.pineResults
         let pinePanels = [];
         if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators) && state.pineIndicators.length) {
           pinePanels = state.pineIndicators.filter((it) => it && !it.overlay);
-        } else if (typeof state !== 'undefined' && Array.isArray(state.pineResults) && state.pineResults.length) {
-          pinePanels = state.pineResults.filter((it) => it && !it.overlay).map((p, idx) => ({ id: p.id || ('res_' + idx), name: p.title || ('Panel ' + (idx + 1)) }));
         }
         if (!pinePanels.length && typeof localStorage !== 'undefined') {
           try {
-            const raw = JSON.parse(localStorage.getItem('tvpro_v3_pine_indicators') || localStorage.getItem('tvpro_pine_indicators') || '[]');
-            if (Array.isArray(raw)) pinePanels = raw.filter((it) => it && !it.overlay);
+            const raw = JSON.parse(localStorage.getItem('tvpro_v3_pine_inds') || localStorage.getItem('tvpro_v3_pine_indicators') || '[]');
+            if (Array.isArray(raw) && raw.length) pinePanels = raw.filter((it) => it && !it.overlay);
           } catch (_) {}
+        }
+        if (!pinePanels.length && typeof state !== 'undefined' && Array.isArray(state.pineResults) && state.pineResults.length) {
+          pinePanels = state.pineResults.filter((it) => it && !it.overlay).map((p, idx) => ({ id: p.id || ('res_' + idx), name: p.title || ('Panel ' + (idx + 1)) }));
+        }
+        // Respaldo: si tvpro_v3_pine_inds está vacío ([]), listar las plantillas Pine de tipo PANEL disponibles
+        if (!pinePanels.length && typeof PINE_TEMPLATES !== 'undefined') {
+          const tplNames = {
+            rsi_osc: 'Oscilador RSI + EMA',
+            rvol_vwap: 'Volumen Relativo vs VWAP',
+            zscore_mean: 'Z-Score vs Media',
+            stoch_rsi_mom: 'Stochastic RSI + Media',
+            vol_pressure_osc: 'Presión de Volumen (Up/Down)',
+            obv_trend: 'OBV + Media EMA',
+            squeeze_mom: 'Squeeze Momentum (TTM)'
+          };
+          pinePanels = Object.keys(PINE_TEMPLATES)
+            .filter((k) => /overlay\s*=\s*false/i.test(PINE_TEMPLATES[k]))
+            .map((k) => ({ id: 'tpl:' + k, name: tplNames[k] || k, isTemplate: true }));
         }
 
         // Reconstruir opciones solo si cambió la cantidad o nombres
@@ -22259,16 +22275,45 @@ Redacta el briefing en 4 bloques numerados:
         });
 
         // Dejar encendido únicamente el indicador Pine elegido (sin tocar los de PRECIO)
-        if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators)) {
-          state.pineIndicators.forEach((it) => {
-            if (it && !it.overlay) {
-              it.enabled = (it.id === targetId);
+        if (typeof state !== 'undefined') {
+          if (!Array.isArray(state.pineIndicators)) state.pineIndicators = [];
+
+          // Si el usuario eligió una plantilla (tpl:<key>) y aún no existe en state.pineIndicators, crearla al vuelo
+          if (targetId.startsWith('tpl:') && typeof PINE_TEMPLATES !== 'undefined') {
+            const tplKey = targetId.slice(4);
+            const code = PINE_TEMPLATES[tplKey];
+            if (code) {
+              const newId = 'pine_tpl_' + tplKey;
+              let existing = state.pineIndicators.find((it) => it && (it.id === newId || it.code === code));
+              if (!existing) {
+                const titleM = code.match(/indicator\s*\(\s*["']([^"']+)["']/i);
+                existing = {
+                  id: newId,
+                  name: titleM ? titleM[1] : tplKey,
+                  overlay: false,
+                  enabled: true,
+                  code
+                };
+                state.pineIndicators.push(existing);
+              }
+              state.pineIndicators.forEach((it) => {
+                if (it && !it.overlay) it.enabled = (it.id === existing.id);
+              });
             }
-          });
+          } else {
+            state.pineIndicators.forEach((it) => {
+              if (it && !it.overlay) {
+                it.enabled = (it.id === targetId);
+              }
+            });
+          }
+
+          try { localStorage.setItem('tvpro_v3_pine_inds', JSON.stringify(state.pineIndicators)); } catch (_) {}
           if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
             saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
           }
           if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
+          if (typeof renderPineModalList === 'function') renderPineModalList();
         }
 
         if (typeof state !== 'undefined' && state.subView) {
