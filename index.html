@@ -1151,11 +1151,55 @@
       <button data-tf="6M" title="Velas semestrales (6 meses)" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">6M</button>
       <button data-tf="1A" title="Velas anuales" class="tf-btn shrink-0 px-2 py-1 text-xs rounded font-medium text-tvMuted hover:text-white">1A</button>
     </div>
+    <div class="relative shrink-0">
+      <button id="btn-tf-fav-menu" type="button" title="Temporalidades favoritas (★)" class="px-1.5 py-1 text-xs rounded-lg bg-tvBg/80 hover:bg-tvHover border border-tvBorder text-amber-300 font-bold flex items-center gap-0.5">
+        <span>★</span><span class="text-[9px]">▾</span>
+      </button>
+      <div id="tf-fav-popover" class="hidden fixed w-64 bg-tvPanel border border-tvBorder rounded-xl shadow-2xl p-2.5 z-50 text-xs space-y-2">
+        <div class="flex items-center justify-between border-b border-tvBorder pb-1.5">
+          <span class="font-bold text-white">★ Temporalidades Favoritas</span>
+          <label class="flex items-center gap-1 text-[10px] text-amber-300 cursor-pointer">
+            <input id="tf-fav-only-chk" type="checkbox" class="accent-amber-400" />
+            <span>Solo ★</span>
+          </label>
+        </div>
+        <div id="tf-fav-grid" class="grid grid-cols-4 gap-1 font-mono text-[11px]"></div>
+        <div class="flex items-center justify-between pt-1 border-t border-tvBorder/60 text-[10px] text-tvMuted">
+          <span>Pulsa ★ para fijar en la barra</span>
+          <button type="button" id="btn-tf-fav-reset" class="text-blue-300 hover:underline">Restaurar</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Controles derechos -->
     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[62vw] sm:max-w-none shrink-0">
       <button id="btn-quote-unit" title="Cotizar en USDT ($) o en Bitcoin (₿)" class="px-2 py-1.5 text-xs font-mono font-semibold rounded-lg bg-tvHover hover:bg-[#272f45] border border-tvBorder text-amber-300">USDT</button>
       <button id="btn-scale-mode" title="Escala: $ / % / LOG" class="px-2 py-1.5 text-xs font-mono font-semibold rounded-lg bg-tvHover hover:bg-[#272f45] border border-tvBorder text-white">$</button>
+      <div class="relative shrink-0">
+        <button id="btn-multigrid-menu" type="button" title="Multi-Pantalla (1 a 8 gráficos mezclando Cripto y Bolsa · Alt+1..8)" class="px-2 py-1.5 text-xs font-mono font-bold rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 flex items-center gap-1">
+          <span>🧩</span><span id="hdr-mg-lbl">1×1</span><span class="text-[9px]">▾</span>
+        </button>
+        <div id="multigrid-dropdown" class="hidden fixed w-64 bg-tvPanel border border-tvBorder rounded-xl shadow-2xl p-2 z-50 text-xs space-y-2">
+          <div class="flex items-center justify-between border-b border-tvBorder pb-1.5 px-1">
+            <span class="font-bold text-cyan-300">🧩 Multi-Pantalla (Máx. 8)</span>
+            <span class="text-[9px] font-mono text-tvMuted">Cripto + Bolsa</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 font-mono">
+            <button type="button" data-mg-count="1" class="mg-opt-btn py-1.5 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">1 · 1×1</button>
+            <button type="button" data-mg-count="2" class="mg-opt-btn py-1.5 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">2 · 2×1</button>
+            <button type="button" data-mg-count="3" class="mg-opt-btn py-1.5 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">3 · 3×1</button>
+            <button type="button" data-mg-count="4" class="mg-opt-btn py-1.5 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">4 · 2×2</button>
+            <button type="button" data-mg-count="6" class="mg-opt-btn py-1.5 rounded-lg bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">6 · 3×2</button>
+            <button type="button" data-mg-count="8" class="mg-opt-btn py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/50 text-cyan-200 font-extrabold">8 · 4×2</button>
+          </div>
+          <div class="border-t border-tvBorder/70 pt-1.5 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-tvMuted px-1">Presets rápidos</div>
+            <button type="button" data-mg-preset="mix8" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-tvHover text-tvText flex justify-between"><span>🌐 Mixto Cripto + Bolsa (8)</span><span class="text-cyan-300 font-mono text-[10px]">4+4</span></button>
+            <button type="button" data-mg-preset="majin4" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-tvHover text-tvText flex justify-between"><span>⚡ Majin BTC/ETH/SOL + MSTR</span><span class="text-amber-300 font-mono text-[10px]">4</span></button>
+            <button type="button" data-mg-preset="multitf4" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-tvHover text-tvText flex justify-between"><span>⏱ Multi-TF Activo Actual</span><span class="text-emerald-300 font-mono text-[10px]">15m/30m/2h/1D</span></button>
+          </div>
+        </div>
+      </div>
 
       <!-- Desplegable unificado de Herramientas -->
       <div class="relative flex items-center gap-1">
@@ -1424,6 +1468,44 @@
         <button id="ctx-btn-del" class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 font-semibold" title="Borrar (Supr)">🗑</button>
       </div>
 
+      <!-- VISTA MULTI-PANTALLA PRO (HASTA 8 GRÁFICOS MIXTOS CRIPTO + BOLSA) -->
+      <div id="multigrid-workspace" class="hidden flex-1 flex flex-col min-h-0 w-full bg-[#090c12]">
+        <div class="px-2.5 py-1.5 bg-tvPanel border-b border-tvBorder flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-cyan-300 flex items-center gap-1"><span>🧩</span><span>Multi-Pantalla</span></span>
+            <div class="flex items-center gap-0.5 bg-tvBg p-0.5 rounded-lg border border-tvBorder font-mono text-[10px]">
+              <button type="button" data-mg-bar="2" class="mg-bar-btn px-2 py-0.5 rounded text-tvMuted hover:text-white font-bold">2</button>
+              <button type="button" data-mg-bar="3" class="mg-bar-btn px-2 py-0.5 rounded text-tvMuted hover:text-white font-bold">3</button>
+              <button type="button" data-mg-bar="4" class="mg-bar-btn px-2 py-0.5 rounded text-tvMuted hover:text-white font-bold">4</button>
+              <button type="button" data-mg-bar="6" class="mg-bar-btn px-2 py-0.5 rounded text-tvMuted hover:text-white font-bold">6</button>
+              <button type="button" data-mg-bar="8" class="mg-bar-btn px-2 py-0.5 rounded text-tvMuted hover:text-white font-bold">8</button>
+            </div>
+            <select id="mg-sync-tf" title="Aplicar misma temporalidad a todos los paneles" class="bg-tvBg border border-tvBorder rounded-lg px-2 py-0.5 font-mono text-[10px] text-white">
+              <option value="">Sync TF (Indep.)</option>
+              <option value="5m">Todos → 5m</option>
+              <option value="15m">Todos → 15m</option>
+              <option value="30m">Todos → 30m</option>
+              <option value="1h">Todos → 1h</option>
+              <option value="2h">Todos → 2h</option>
+              <option value="4h">Todos → 4h</option>
+              <option value="1D">Todos → 1D</option>
+              <option value="1S">Todos → 1S</option>
+            </select>
+            <label class="flex items-center gap-1 text-[10px] text-amber-200 cursor-pointer bg-tvBg px-2 py-0.5 rounded-lg border border-tvBorder">
+              <input id="mg-show-smas" type="checkbox" class="accent-amber-400" checked />
+              <span>SMAs</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="mg-ws-badge" class="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">● LIVE MIXTO</span>
+            <button type="button" id="btn-mg-refresh-all" class="px-2 py-0.5 rounded-lg bg-tvHover hover:bg-[#272f45] border border-tvBorder text-[10px] text-blue-300 font-semibold">↻ Refrescar</button>
+            <button type="button" id="btn-mg-exit" class="px-2.5 py-0.5 rounded-lg bg-tvBlue hover:bg-blue-600 text-[10px] text-white font-bold">✕ Volver a 1×1</button>
+          </div>
+        </div>
+        <div id="multigrid-cells" class="flex-1 min-h-0 grid gap-1.5 p-1.5 overflow-y-auto"></div>
+        <datalist id="mg-watchlist-datalist"></datalist>
+      </div>
+
       <!-- PANEL PRINCIPAL -->
       <div id="main-chart-wrap" class="relative flex-[3] min-h-[180px] w-full overflow-hidden">
         <canvas id="main-canvas"></canvas>
@@ -1450,6 +1532,7 @@
           <button type="button" id="btn-insilico-cfg" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-bold text-[10px] shrink-0 transition" title="Configurar alertas Telegram de InSilico (Solo abierta o BTC/ETH/SOL)">🎯 InSilico</button>
           <button type="button" id="btn-cycle-thermo" class="ml-auto px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
           <button type="button" id="btn-tocke-active-op" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
+          <button type="button" id="btn-tocke-sig-hist" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[10px] shrink-0 transition" title="Pintar/ocultar historial de señales reales del Vigía 24/7 en el gráfico (con auditoría TP/SL)">📍 Hist</button>
           <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
 
@@ -1782,6 +1865,27 @@
           <div class="flex justify-end">
             <button type="button" id="btn-clear-symbol-note" class="text-[10px] text-tvMuted hover:text-red-400">Borrar nota</button>
           </div>
+        </div>
+
+        <div class="bg-tvBg border border-amber-500/35 rounded-xl p-2.5 space-y-2 mb-3">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-amber-300">💼 Posición Real (<span id="rpos-sym-lbl">BTCUSDT</span>)</span>
+            <label class="flex items-center gap-1 cursor-pointer text-[10px] text-amber-200">
+              <input id="rpos-show-chart" type="checkbox" class="accent-amber-400" checked />
+              <span>📍 En gráfico</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-12 gap-1 font-mono text-[10px]">
+            <input id="rpos-price" type="number" step="any" placeholder="Precio $" class="col-span-5 bg-tvPanel border border-tvBorder rounded-lg px-1.5 py-1 text-white" />
+            <input id="rpos-amt" type="number" step="any" placeholder="Importe $" class="col-span-4 bg-tvPanel border border-tvBorder rounded-lg px-1.5 py-1 text-white" />
+            <button type="button" id="btn-rpos-add" class="col-span-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold">+ Tramo</button>
+          </div>
+          <div id="rpos-summary" class="bg-tvPanel border border-tvBorder/80 rounded-lg p-2 space-y-1 font-mono text-[10px]">
+            <div class="flex justify-between"><span class="text-tvMuted">Precio Medio:</span><span id="rpos-avg" class="text-amber-300 font-bold">--</span></div>
+            <div class="flex justify-between"><span class="text-tvMuted">Invertido / Unid:</span><span id="rpos-inv" class="text-white">--</span></div>
+            <div class="flex justify-between"><span class="text-tvMuted">PnL Flotante:</span><span id="rpos-pnl" class="font-bold text-tvMuted">--</span></div>
+          </div>
+          <div id="rpos-list" class="space-y-1 max-h-28 overflow-y-auto font-mono text-[10px]"></div>
         </div>
 
         <div class="bg-tvBg border border-tvBorder rounded-xl p-2.5 space-y-2">
@@ -9413,6 +9517,16 @@ hline(0, title="Media", color=color.gray)`
         drawLvl(tVal, '#22c55e', true, 'TP');
       }
 
+      // 7d. Posición Real / Precio Medio (Tramos) en gráfico
+      if (window.__TVPRO_V59__ && typeof window.__TVPRO_V59__.drawRealPosOverlay === 'function') {
+        window.__TVPRO_V59__.drawRealPosOverlay(ctx, plotW, plotH, priceToY);
+      }
+
+      // 7e. Historial de señales del Vigía 24/7 TOCKE con auditoría TP/SL
+      if (window.__TVPRO_V59__ && typeof window.__TVPRO_V59__.drawBotSignalsOverlay === 'function') {
+        window.__TVPRO_V59__.drawBotSignalsOverlay(ctx, plotW, plotH, start, end, idxToX, priceToY);
+      }
+
       // 8. Dibujos guardados y activo
       const draws = state.drawingsBySymbol[state.symbol] || [];
       if (!state.allDrawsHidden) draws.forEach((d) => { if (!d.hidden) drawObject(ctx, d, plotW, plotH, d.id === state.selectedDrawingId); });
@@ -11190,7 +11304,10 @@ ${msg}`);
         liqPoolsBySymbol: state.liqPoolsBySymbol,
         riskSim: state.riskSim,
         fnpItems: loadStorage('tvpro_v3_fnp_items', []),
-        fnpFree: (localStorage.getItem('tvpro_v3_fnp_free') || '')
+        fnpFree: (localStorage.getItem('tvpro_v3_fnp_free') || ''),
+        multiGrid: loadStorage('tvpro_v3_multigrid', null),
+        favTfs: loadStorage('tvpro_v3_fav_tfs', null),
+        realPosBySymbol: loadStorage('tvpro_v3_real_pos', {})
       };
     }
 
@@ -11208,6 +11325,10 @@ ${msg}`);
       if (data.riskSim && typeof data.riskSim === 'object') state.riskSim = Object.assign(state.riskSim, data.riskSim);
       if (Array.isArray(data.fnpItems)) saveStorage('tvpro_v3_fnp_items', data.fnpItems);
       if (typeof data.fnpFree === 'string') { try { localStorage.setItem('tvpro_v3_fnp_free', data.fnpFree); } catch (_) {} }
+      if (data.multiGrid && typeof data.multiGrid === 'object') saveStorage('tvpro_v3_multigrid', data.multiGrid);
+      if (data.favTfs && typeof data.favTfs === 'object') saveStorage('tvpro_v3_fav_tfs', data.favTfs);
+      if (data.realPosBySymbol && typeof data.realPosBySymbol === 'object') saveStorage('tvpro_v3_real_pos', data.realPosBySymbol);
+      if (window.__TVPRO_V59__ && typeof window.__TVPRO_V59__.onBackupRestored === 'function') window.__TVPRO_V59__.onBackupRestored();
       saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
       saveStorage(STORAGE_KEYS.DRAWINGS, state.drawingsBySymbol);
       saveStorage(STORAGE_KEYS.ALERTS, state.alerts);
@@ -14609,11 +14730,35 @@ ${msg}`);
       });
 
       window.addEventListener('resize', renderAllCharts);
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && state.market === 'crypto') {
+      let __tvLastHiddenAt = 0;
+      document.addEventListener('visibilitychange', async () => {
+        if (document.hidden) {
+          __tvLastHiddenAt = Date.now();
+          return;
+        }
+        const hiddenMs = __tvLastHiddenAt ? (Date.now() - __tvLastHiddenAt) : 0;
+        if (state.market === 'crypto') {
           if (!state.ws || state.ws.readyState > 1) connectBinanceWS(state.symbol, state.tf);
           if (!state.orderBook.ws || state.orderBook.ws.readyState > 1) openOrderBookWS(state.symbol);
           if (state.orderBook.mode === 'pools' || state.orderBook.showWalls) fetchSpotOrderBookPools(state.symbol);
+          if (hiddenMs >= 60000 && !(state.test && state.test.active) && state.rawCandles.length) {
+            try {
+              const fresh = await fetchBinanceKlines(state.symbol, state.tf, 40);
+              if (Array.isArray(fresh) && fresh.length) {
+                const map = new Map(state.rawCandles.map((c) => [c.t, c]));
+                fresh.forEach((c) => map.set(c.t, c));
+                state.rawCandles = Array.from(map.values()).sort((a, b) => a.t - b.t);
+                applyQuoteUnitTransform();
+                recomputeAll();
+                updateHeaderPrice();
+                renderAllCharts();
+                showToast('Velas resincronizadas tras volver del segundo plano ✓', 'info');
+              }
+            } catch (_) {}
+          }
+        }
+        if (hiddenMs >= 60000 && window.__TVPRO_V59__ && typeof window.__TVPRO_V59__.onVisibilityResume === 'function') {
+          window.__TVPRO_V59__.onVisibilityResume();
         }
       });
       window.addEventListener('beforeunload', () => {
@@ -22955,6 +23100,1049 @@ Redacta el briefing en 4 bloques numerados:
           window.__updateOperativaBtnBadge(savedH);
         }
       } catch (_) {}
+    })();
+  </script>
+
+  <!-- MODAL ATAJOS DE TECLADO (?) -->
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-tvPanel border border-tvBorder rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-xs">
+      <div class="px-4 py-3 border-b border-tvBorder flex items-center justify-between bg-[#161b29]">
+        <span class="font-bold text-white text-sm">⌨️ Atajos de Teclado · TradeView Pro</span>
+        <button type="button" id="btn-close-shortcuts" class="text-tvMuted hover:text-white text-lg px-1">✕</button>
+      </div>
+      <div class="p-4 space-y-2 font-mono text-[11px]">
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Multi-Pantalla (1 a 8 gráficos)</span><span class="text-cyan-300 font-bold">Alt + 1 / 2 / 3 / 4 / 6 / 8</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Siguiente / Anterior activo</span><span class="text-white font-bold">Espacio / Shift+Espacio</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Línea Horizontal S/R</span><span class="text-amber-300 font-bold">Alt + H</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Línea de Tendencia</span><span class="text-amber-300 font-bold">Alt + T</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Retroceso Fibonacci</span><span class="text-amber-300 font-bold">Alt + F</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Regla / Medidor (%)</span><span class="text-amber-300 font-bold">Alt + R</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Deshacer último dibujo</span><span class="text-emerald-300 font-bold">Ctrl + Z</span></div>
+        <div class="flex justify-between py-1 border-b border-tvBorder/40"><span class="text-tvMuted font-sans">Cursor / Soltar herramienta</span><span class="text-white font-bold">Esc</span></div>
+        <div class="flex justify-between py-1"><span class="text-tvMuted font-sans">Borrar objeto seleccionado</span><span class="text-red-300 font-bold">Supr / Retroceso</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initTradeViewProV59() {
+      'use strict';
+
+      const ALL_TFS = ['1m','5m','15m','30m','45m','90m','1h','2h','3h','4h','8h','1D','1S','10D','15D','1M','45D','2M','3M','5M','6M','1A'];
+      const DEFAULT_FAV_TFS = ['15m','30m','1h','2h','4h','1D','1S'];
+      const MG_TFS = ['1m','5m','15m','30m','1h','2h','4h','1D','1S','1M'];
+
+      const DEFAULT_MG_SLOTS = [
+        { symbol: 'BTCUSDT', market: 'crypto', tf: '2h' },
+        { symbol: 'BTCUSDT', market: 'crypto', tf: '30m' },
+        { symbol: 'ETHUSDT', market: 'crypto', tf: '30m' },
+        { symbol: 'SOLUSDT', market: 'crypto', tf: '30m' },
+        { symbol: 'MSTR',    market: 'stock',  tf: '1D' },
+        { symbol: 'NVDA',    market: 'stock',  tf: '1D' },
+        { symbol: 'COIN',    market: 'stock',  tf: '1D' },
+        { symbol: 'IBIT',    market: 'stock',  tf: '1D' }
+      ];
+
+      /* ===================== 1. TEMPORALIDADES FAVORITAS (★) ===================== */
+      let favState = loadStorage('tvpro_v3_fav_tfs', null) || { favs: DEFAULT_FAV_TFS.slice(), onlyFavs: false };
+      if (!Array.isArray(favState.favs) || !favState.favs.length) favState.favs = DEFAULT_FAV_TFS.slice();
+
+      function saveFavTfs() { saveStorage('tvpro_v3_fav_tfs', favState); }
+
+      function applyFavTfVisibility() {
+        const favSet = new Set(favState.favs);
+        document.querySelectorAll('#tf-bar .tf-btn').forEach((btn) => {
+          const tf = btn.dataset.tf;
+          const keep = !favState.onlyFavs || favSet.has(tf) || tf === state.tf;
+          btn.classList.toggle('hidden', !keep);
+        });
+        const chk = document.getElementById('tf-fav-only-chk');
+        if (chk) chk.checked = !!favState.onlyFavs;
+      }
+
+      function renderFavTfGrid() {
+        const grid = document.getElementById('tf-fav-grid');
+        if (!grid) return;
+        const favSet = new Set(favState.favs);
+        grid.innerHTML = ALL_TFS.map((tf) => {
+          const on = favSet.has(tf);
+          return `<button type="button" data-fav-tf="${tf}" class="px-1.5 py-1 rounded-lg border text-center font-semibold transition ${on ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-tvBg border-tvBorder text-tvMuted hover:text-white'}">${on ? '★ ' : ''}${tf}</button>`;
+        }).join('');
+        grid.querySelectorAll('[data-fav-tf]').forEach((b) => {
+          b.onclick = () => {
+            const tf = b.dataset.favTf;
+            const idx = favState.favs.indexOf(tf);
+            if (idx >= 0) {
+              if (favState.favs.length > 1) favState.favs.splice(idx, 1);
+            } else {
+              favState.favs.push(tf);
+            }
+            saveFavTfs();
+            renderFavTfGrid();
+            applyFavTfVisibility();
+          };
+        });
+      }
+
+      const btnFavMenu = document.getElementById('btn-tf-fav-menu');
+      const popFav = document.getElementById('tf-fav-popover');
+      if (btnFavMenu && popFav) {
+        btnFavMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rect = btnFavMenu.getBoundingClientRect();
+          popFav.style.top = (rect.bottom + 6) + 'px';
+          popFav.style.left = Math.max(8, Math.min(window.innerWidth - 266, rect.left - 80)) + 'px';
+          popFav.classList.toggle('hidden');
+          if (!popFav.classList.contains('hidden')) renderFavTfGrid();
+        });
+        document.getElementById('tf-fav-only-chk')?.addEventListener('change', (e) => {
+          favState.onlyFavs = !!e.target.checked;
+          saveFavTfs();
+          applyFavTfVisibility();
+        });
+        document.getElementById('btn-tf-fav-reset')?.addEventListener('click', () => {
+          favState = { favs: DEFAULT_FAV_TFS.slice(), onlyFavs: false };
+          saveFavTfs();
+          renderFavTfGrid();
+          applyFavTfVisibility();
+        });
+        document.addEventListener('click', (e) => {
+          if (!popFav.classList.contains('hidden') && !popFav.contains(e.target) && e.target !== btnFavMenu && !btnFavMenu.contains(e.target)) {
+            popFav.classList.add('hidden');
+          }
+        });
+      }
+      document.querySelectorAll('#tf-bar .tf-btn').forEach((b) => {
+        b.addEventListener('click', () => setTimeout(applyFavTfVisibility, 40));
+      });
+      applyFavTfVisibility();
+
+      /* ===================== 2. POSICIONES REALES / TRAMOS (PRECIO MEDIO) ===================== */
+      let realPosBySymbol = loadStorage('tvpro_v3_real_pos', {});
+      let showRealPosOnChart = true;
+
+      function saveRealPos() { saveStorage('tvpro_v3_real_pos', realPosBySymbol); }
+
+      function getRealPosStats(sym) {
+        const list = Array.isArray(realPosBySymbol[sym]) ? realPosBySymbol[sym] : [];
+        if (!list.length) return null;
+        let totalUsd = 0, totalQty = 0;
+        list.forEach((tr) => {
+          const p = Number(tr.price), amt = Number(tr.usd);
+          if (p > 0 && amt > 0) {
+            totalUsd += amt;
+            totalQty += amt / p;
+          }
+        });
+        if (totalQty <= 0) return null;
+        const avg = totalUsd / totalQty;
+        const live = (state.symbol === sym && state.rawCandles.length) ? state.rawCandles[state.rawCandles.length - 1].c : null;
+        const pnlUsd = live != null ? (live - avg) * totalQty : null;
+        const pnlPct = live != null && avg > 0 ? ((live - avg) / avg) * 100 : null;
+        return { list, totalUsd, totalQty, avg, live, pnlUsd, pnlPct };
+      }
+
+      function renderRealPosPanel() {
+        const sym = state.symbol;
+        const lbl = document.getElementById('rpos-sym-lbl');
+        if (lbl) lbl.textContent = sym;
+        const st = getRealPosStats(sym);
+        const avgEl = document.getElementById('rpos-avg');
+        const invEl = document.getElementById('rpos-inv');
+        const pnlEl = document.getElementById('rpos-pnl');
+        const listEl = document.getElementById('rpos-list');
+        if (!avgEl || !listEl) return;
+
+        if (!st) {
+          avgEl.textContent = '--';
+          invEl.textContent = '--';
+          pnlEl.textContent = '--';
+          pnlEl.className = 'font-bold text-tvMuted';
+          listEl.innerHTML = '<div class="text-center text-tvMuted font-sans py-1">Añade tus compras por tramos para pintar el precio medio</div>';
+          return;
+        }
+        avgEl.textContent = '$' + formatPrice(st.avg);
+        invEl.textContent = `$${st.totalUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })} · ${st.totalQty >= 1 ? st.totalQty.toFixed(3) : st.totalQty.toFixed(5)} u`;
+        if (st.pnlUsd != null) {
+          const sign = st.pnlUsd >= 0 ? '+' : '-';
+          pnlEl.textContent = `${sign}$${Math.abs(st.pnlUsd).toFixed(2)} (${formatSignedPct(st.pnlPct)})`;
+          pnlEl.className = `font-bold ${st.pnlUsd >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+        } else {
+          pnlEl.textContent = '--';
+          pnlEl.className = 'font-bold text-tvMuted';
+        }
+        listEl.innerHTML = st.list.map((tr, idx) => {
+          const qty = tr.usd / tr.price;
+          return `<div class="bg-tvPanel border border-tvBorder/60 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+            <span class="text-amber-200">T${idx + 1}: $${formatPrice(tr.price)}</span>
+            <span class="text-tvMuted">$${Number(tr.usd).toFixed(0)} (${qty >= 1 ? qty.toFixed(2) : qty.toFixed(4)})</span>
+            <button type="button" data-rpos-del="${idx}" class="text-tvMuted hover:text-red-400 font-bold">✕</button>
+          </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-rpos-del]').forEach((b) => {
+          b.onclick = () => {
+            const idx = parseInt(b.dataset.rposDel, 10);
+            if (Array.isArray(realPosBySymbol[sym])) {
+              realPosBySymbol[sym].splice(idx, 1);
+              if (!realPosBySymbol[sym].length) delete realPosBySymbol[sym];
+              saveRealPos();
+              renderRealPosPanel();
+              renderAllCharts();
+            }
+          };
+        });
+      }
+
+      document.getElementById('btn-rpos-add')?.addEventListener('click', () => {
+        const pInp = document.getElementById('rpos-price');
+        const aInp = document.getElementById('rpos-amt');
+        const price = parseFloat(pInp?.value);
+        const usd = parseFloat(aInp?.value);
+        if (!isFinite(price) || price <= 0 || !isFinite(usd) || usd <= 0) {
+          showToast('Introduce precio ($) e importe ($) válidos', 'alert');
+          return;
+        }
+        realPosBySymbol[state.symbol] ||= [];
+        realPosBySymbol[state.symbol].push({ price, usd, ts: Date.now() });
+        saveRealPos();
+        if (pInp) pInp.value = '';
+        if (aInp) aInp.value = '';
+        renderRealPosPanel();
+        renderAllCharts();
+        showToast(`Tramo añadido en ${state.symbol} ✓`, 'ok');
+      });
+
+      document.getElementById('rpos-show-chart')?.addEventListener('change', (e) => {
+        showRealPosOnChart = !!e.target.checked;
+        renderAllCharts();
+      });
+
+      function drawRealPosOverlay(ctx, plotW, plotH, priceToY) {
+        if (!showRealPosOnChart) return;
+        const st = getRealPosStats(state.symbol);
+        if (!st) return;
+        const avgChart = toChartPrice(st.avg);
+        if (!avgChart || !isFinite(avgChart)) return;
+
+        // Tramos individuales discretos
+        st.list.forEach((tr, i) => {
+          const yT = priceToY(toChartPrice(tr.price), plotH);
+          if (yT < -10 || yT > plotH + 10) return;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 176, 65, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(0, yT); ctx.lineTo(plotW, yT); ctx.stroke();
+          ctx.fillStyle = 'rgba(245, 176, 65, 0.8)';
+          ctx.font = '9px JetBrains Mono, monospace';
+          ctx.fillText(`T${i + 1}`, plotW - 22, yT - 2);
+          ctx.restore();
+        });
+
+        // Línea principal de Precio Medio
+        const y = priceToY(avgChart, plotH);
+        if (y < -20 || y > plotH + 20) return;
+        const col = st.pnlUsd != null && st.pnlUsd < 0 ? '#f59e0b' : '#22d3ee';
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 3]);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+        const pnlTxt = st.pnlUsd != null ? ` · ${formatSignedPct(st.pnlPct)} (${st.pnlUsd >= 0 ? '+' : '-'}$${Math.abs(st.pnlUsd).toFixed(0)})` : '';
+        const tag = `💼 AVG ${formatPrice(avgChart)}${pnlTxt}`;
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        const tw = ctx.measureText(tag).width + 12;
+        ctx.fillStyle = col;
+        ctx.fillRect(plotW - tw - 8, y - 15, tw, 14);
+        ctx.fillStyle = '#090c12';
+        ctx.fillText(tag, plotW - tw - 2, y - 4);
+        ctx.restore();
+      }
+
+      /* ===================== 3. HISTORIAL DE SEÑALES VIGÍA 24/7 + CONFIG REMOTA ===================== */
+      let botSignalsHistory = [];
+      let showBotSignals = false;
+
+      async function loadBotSignalsHistory(silent = true) {
+        try {
+          const r = await fetch('./data/tocke_signals_history.json?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr)) botSignalsHistory = arr;
+          }
+        } catch (_) {}
+        if (!silent) {
+          const cnt = botSignalsHistory.filter((s) => s.symbol === state.symbol).length;
+          showToast(cnt ? `Historial Vigía: ${cnt} señales en ${state.symbol}` : `Sin señales guardadas aún para ${state.symbol}`, 'info');
+        }
+        renderAllCharts();
+      }
+
+      async function syncRemoteCfgBadge() {
+        try {
+          const r = await fetch('./data/tocke_remote_cfg.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const cfg = await r.json();
+          const ageEl = document.getElementById('tocke-guard-age');
+          if (ageEl && cfg && cfg.fractalMode) {
+            const c3 = cfg.confirm3 || 'bitman';
+            ageEl.textContent = `S≥${cfg.minScore ?? 55} · ADX≥${cfg.adxMin ?? 0} · ${c3}`;
+            ageEl.title = `Config remota GitHub: escala ${cfg.fractalMode}, SL ${cfg.slMult}×, TP ${cfg.tpMult}×, actualizado ${cfg.updatedAt || '--'}`;
+          }
+        } catch (_) {}
+      }
+
+      const btnHist = document.getElementById('btn-tocke-sig-hist');
+      if (btnHist) {
+        btnHist.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showBotSignals = !showBotSignals;
+          btnHist.className = showBotSignals
+            ? 'px-2 py-0.5 rounded bg-emerald-500 text-black font-extrabold text-[10px] shrink-0 transition'
+            : 'px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[10px] shrink-0 transition';
+          if (showBotSignals) loadBotSignalsHistory(false);
+          else renderAllCharts();
+        });
+      }
+      loadBotSignalsHistory(true);
+      syncRemoteCfgBadge();
+      setInterval(syncRemoteCfgBadge, 120000);
+
+      function drawBotSignalsOverlay(ctx, plotW, plotH, start, end, idxToX, priceToY) {
+        if (!showBotSignals || !botSignalsHistory.length || !state.candles.length) return;
+        const symSigs = botSignalsHistory.filter((s) => s && s.symbol === state.symbol);
+        if (!symSigs.length) return;
+        const candles = state.candles;
+
+        symSigs.forEach((sig) => {
+          let bestIdx = -1, bestDiff = Infinity;
+          for (let i = 0; i < candles.length; i++) {
+            const d = Math.abs(candles[i].t - sig.ts);
+            if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+          }
+          if (bestIdx < start || bestIdx > end) return;
+
+          // Auditar si tocó TP o SL en velas posteriores
+          let outcome = '⏳';
+          const isL = sig.dir === 'long';
+          for (let j = bestIdx + 1; j < candles.length; j++) {
+            const c = candles[j];
+            if (isL) {
+              if (sig.sl && c.l <= toChartPrice(sig.sl)) { outcome = '🛑SL'; break; }
+              if (sig.tp && c.h >= toChartPrice(sig.tp)) { outcome = '✅TP'; break; }
+            } else {
+              if (sig.sl && c.h >= toChartPrice(sig.sl)) { outcome = '🛑SL'; break; }
+              if (sig.tp && c.l <= toChartPrice(sig.tp)) { outcome = '✅TP'; break; }
+            }
+          }
+
+          const x = idxToX(bestIdx, plotW);
+          const cBar = candles[bestIdx];
+          const y = priceToY(isL ? cBar.l : cBar.h, plotH);
+          const col = isL ? '#10b981' : '#ef4444';
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          if (isL) { ctx.moveTo(x, y + 6); ctx.lineTo(x - 6, y + 16); ctx.lineTo(x + 6, y + 16); }
+          else { ctx.moveTo(x, y - 6); ctx.lineTo(x - 6, y - 16); ctx.lineTo(x + 6, y - 16); }
+          ctx.closePath(); ctx.fill();
+
+          const lbl = `🤖${isL ? 'L' : 'S'} ${sig.score} ${outcome}`;
+          ctx.font = 'bold 9px JetBrains Mono, monospace';
+          const tw = ctx.measureText(lbl).width + 8;
+          const by = isL ? y + 18 : y - 30;
+          ctx.fillStyle = 'rgba(11,14,20,0.92)';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1;
+          ctx.fillRect(x - tw / 2, by, tw, 13);
+          ctx.strokeRect(x - tw / 2, by, tw, 13);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(lbl, x - tw / 2 + 4, by + 9.5);
+          ctx.restore();
+        });
+      }
+
+      /* ===================== 4. MOTOR MULTI-PANTALLA PRO (HASTA 8 GRÁFICOS MIXTOS) ===================== */
+      let mgState = loadStorage('tvpro_v3_multigrid', null) || {
+        count: 1,
+        showSmas: true,
+        slots: DEFAULT_MG_SLOTS.map((s) => Object.assign({}, s))
+      };
+      if (!Array.isArray(mgState.slots) || mgState.slots.length < 8) {
+        mgState.slots = DEFAULT_MG_SLOTS.map((s, i) => (mgState.slots && mgState.slots[i]) ? mgState.slots[i] : Object.assign({}, s));
+      }
+      mgState.count = [1, 2, 3, 4, 6, 8].includes(mgState.count) ? mgState.count : 1;
+
+      const mgCellsData = Array.from({ length: 8 }, () => ({
+        candles: [],
+        source: '',
+        loading: false,
+        err: null,
+        visibleCount: 80,
+        scrollOffset: 0,
+        hover: { active: false, x: 0, y: 0 },
+        drag: { active: false, startX: 0, startOffset: 0 }
+      }));
+
+      let mgCombinedWs = null;
+      let mgWsTimer = null;
+
+      function saveMgState() { saveStorage('tvpro_v3_multigrid', mgState); }
+
+      function detectMarketForTicker(rawSym) {
+        const s = String(rawSym || '').trim().toUpperCase();
+        if (MACRO_SYMBOLS.has(s) || normalizeMacroSymbol(s)) return { symbol: normalizeMacroSymbol(s) || s, market: 'macro' };
+        const found = (state.watchlist || []).find((w) => w.symbol.toUpperCase() === s);
+        if (found) return { symbol: found.symbol, market: found.market };
+        if (s.endsWith('USDT') || s.endsWith('BUSD') || s.endsWith('USDC') || (s.endsWith('BTC') && s.length > 3)) {
+          return { symbol: s, market: 'crypto' };
+        }
+        return { symbol: s, market: 'stock' };
+      }
+
+      function populateMgDatalist() {
+        const dl = document.getElementById('mg-watchlist-datalist');
+        if (!dl) return;
+        dl.innerHTML = (state.watchlist || []).map((w) => `<option value="${escapeHtml(w.symbol)}">${escapeHtml(w.name || w.symbol)} (${w.market.toUpperCase()})</option>`).join('');
+      }
+
+      function closeMgWs() {
+        clearTimeout(mgWsTimer);
+        if (mgCombinedWs) {
+          try { mgCombinedWs.onclose = null; mgCombinedWs.close(); } catch (_) {}
+          mgCombinedWs = null;
+        }
+      }
+
+      function connectMgCryptoWs() {
+        closeMgWs();
+        if (mgState.count <= 1) return;
+        const streams = [];
+        const streamToSlots = new Map();
+        for (let i = 0; i < mgState.count; i++) {
+          const sl = mgState.slots[i];
+          if (sl.market !== 'crypto') continue;
+          const bTf = BINANCE_TF[sl.tf] || '1d';
+          const stName = `${sl.symbol.toLowerCase()}@kline_${bTf}`;
+          if (!streamToSlots.has(stName)) {
+            streamToSlots.set(stName, []);
+            streams.push(stName);
+          }
+          streamToSlots.get(stName).push(i);
+        }
+        const badge = document.getElementById('mg-ws-badge');
+        if (!streams.length) {
+          if (badge) badge.textContent = '● BOLSA / MACRO';
+          return;
+        }
+        try {
+          const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams.join('/')}`);
+          mgCombinedWs = ws;
+          ws.onopen = () => { if (badge) badge.textContent = `● LIVE (${streams.length} cripto + bolsa)`; };
+          ws.onmessage = (ev) => {
+            try {
+              const payload = JSON.parse(ev.data);
+              const stName = payload.stream;
+              const k = payload.data && payload.data.k;
+              if (!stName || !k) return;
+              const targets = streamToSlots.get(stName) || [];
+              const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v };
+              targets.forEach((idx) => {
+                const cd = mgCellsData[idx];
+                if (!cd || !cd.candles.length) return;
+                const last = cd.candles[cd.candles.length - 1];
+                if (last.t === bar.t) cd.candles[cd.candles.length - 1] = bar;
+                else if (bar.t > last.t) cd.candles.push(bar);
+                updateMgCellPriceHeader(idx);
+                drawMgCell(idx);
+              });
+            } catch (_) {}
+          };
+          ws.onclose = () => {
+            if (mgCombinedWs === ws) mgCombinedWs = null;
+            if (mgState.count > 1 && !document.hidden) {
+              mgWsTimer = setTimeout(connectMgCryptoWs, 4000);
+            }
+          };
+        } catch (_) {}
+      }
+
+      async function loadMgSlotData(idx, force = false) {
+        const sl = mgState.slots[idx];
+        const cd = mgCellsData[idx];
+        if (!sl || !cd) return;
+        cd.loading = true;
+        cd.err = null;
+        drawMgCell(idx);
+
+        try {
+          let candles = [];
+          if (sl.market === 'macro' || MACRO_SYMBOLS.has(sl.symbol)) {
+            sl.market = 'macro';
+            candles = await buildMacroSeries(sl.symbol, sl.tf, 240);
+            cd.source = 'MACRO';
+          } else if (sl.market === 'crypto') {
+            candles = await fetchBinanceKlines(sl.symbol, sl.tf, 300);
+            cd.source = 'BINANCE';
+          } else {
+            try {
+              candles = await fetchTwelveData(sl.symbol, sl.tf, force);
+              cd.source = 'TWELVE DATA';
+            } catch (_) {
+              const autoRes = await fetchAutonomousAssetSeries(sl.symbol, sl.tf, 240, [sl.symbol]);
+              if (autoRes && autoRes.candles && autoRes.candles.length) {
+                candles = autoRes.candles;
+                cd.source = autoRes.source;
+              } else {
+                candles = await fetchFallbackStockSeries(sl.symbol, sl.tf, force);
+                cd.source = 'BOLSA LOCAL';
+              }
+            }
+          }
+          cd.candles = Array.isArray(candles) ? candles : [];
+          cd.scrollOffset = 0;
+          cd.visibleCount = Math.min(90, Math.max(30, cd.candles.length));
+        } catch (err) {
+          cd.err = err.message || 'Error de carga';
+        } finally {
+          cd.loading = false;
+          updateMgCellPriceHeader(idx);
+          drawMgCell(idx);
+        }
+      }
+
+      function updateMgCellPriceHeader(idx) {
+        const cd = mgCellsData[idx];
+        const sl = mgState.slots[idx];
+        const pEl = document.getElementById(`mg-price-${idx}`);
+        const cEl = document.getElementById(`mg-chg-${idx}`);
+        if (!pEl || !cEl || !cd || !cd.candles.length) return;
+        const last = cd.candles[cd.candles.length - 1];
+        const prev = cd.candles.length > 1 ? cd.candles[cd.candles.length - 2] : last;
+        const pct = prev.c > 0 ? ((last.c - prev.c) / prev.c) * 100 : 0;
+        pEl.textContent = sl.market === 'macro' ? formatMacroVal(sl.symbol, last.c) : formatPrice(last.c);
+        cEl.textContent = formatSignedPct(pct);
+        cEl.className = `font-mono text-[10px] font-bold ${pct >= 0 ? 'text-tvGreen' : 'text-tvRed'}`;
+      }
+
+      function calcQuickSma(candles, len) {
+        const out = new Array(candles.length).fill(null);
+        let sum = 0;
+        for (let i = 0; i < candles.length; i++) {
+          sum += candles[i].c;
+          if (i >= len) sum -= candles[i - len].c;
+          if (i >= len - 1) out[i] = sum / len;
+        }
+        return out;
+      }
+
+      function drawMgCell(idx) {
+        const canvas = document.getElementById(`mg-canvas-${idx}`);
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.floor(rect.width), h = Math.floor(rect.height);
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#0b0e14';
+        ctx.fillRect(0, 0, w, h);
+
+        const cd = mgCellsData[idx];
+        const sl = mgState.slots[idx];
+        if (cd.loading && !cd.candles.length) {
+          ctx.fillStyle = '#787b86';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Cargando ${sl.symbol} (${sl.tf})...`, w / 2, h / 2);
+          ctx.textAlign = 'left';
+          return;
+        }
+        if (cd.err && !cd.candles.length) {
+          ctx.fillStyle = '#ef5350';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(cd.err.slice(0, 48), w / 2, h / 2);
+          ctx.textAlign = 'left';
+          return;
+        }
+        const candles = cd.candles;
+        if (!candles.length) return;
+
+        const axisW = 54, axisH = 18;
+        const plotW = Math.max(40, w - axisW);
+        const plotH = Math.max(40, h - axisH);
+        const n = candles.length;
+        const vis = Math.max(15, Math.min(n, Math.round(cd.visibleCount)));
+        const maxOff = Math.max(0, n - vis);
+        cd.scrollOffset = Math.max(0, Math.min(maxOff, Math.round(cd.scrollOffset)));
+        const end = n - 1 - cd.scrollOffset;
+        const start = Math.max(0, end - vis + 1);
+
+        let minP = Infinity, maxP = -Infinity, maxV = 0;
+        for (let i = start; i <= end; i++) {
+          if (candles[i].l < minP) minP = candles[i].l;
+          if (candles[i].h > maxP) maxP = candles[i].h;
+          if ((candles[i].v || 0) > maxV) maxV = candles[i].v || 0;
+        }
+        if (!isFinite(minP) || !isFinite(maxP)) return;
+        const padP = (maxP - minP) * 0.08 || maxP * 0.01 || 1;
+        minP -= padP; maxP += padP;
+
+        const pToY = (p) => plotH - ((p - minP) / (maxP - minP)) * plotH;
+        const stepX = plotW / Math.max(1, vis + 2);
+        const iToX = (i) => (i - start + 0.5) * stepX;
+
+        // Rejilla suave
+        ctx.strokeStyle = 'rgba(36, 41, 56, 0.55)';
+        ctx.lineWidth = 1;
+        for (let g = 1; g <= 3; g++) {
+          const gy = (plotH / 4) * g;
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
+          const gp = maxP - ((maxP - minP) * (g / 4));
+          ctx.fillStyle = '#787b86';
+          ctx.font = '9px JetBrains Mono, monospace';
+          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, gp) : formatPrice(gp), plotW + 3, gy + 3);
+        }
+
+        // Volumen inferior
+        if (maxV > 0) {
+          const volH = plotH * 0.16;
+          for (let i = start; i <= end; i++) {
+            const c = candles[i];
+            const x = iToX(i);
+            const bh = ((c.v || 0) / maxV) * volH;
+            ctx.fillStyle = c.c >= c.o ? 'rgba(38,166,154,0.22)' : 'rgba(239,83,80,0.22)';
+            ctx.fillRect(x - stepX * 0.32, plotH - bh, Math.max(1, stepX * 0.64), bh);
+          }
+        }
+
+        // Velas japonesas
+        const bodyW = Math.max(1.5, Math.min(10, stepX * 0.66));
+        for (let i = start; i <= end; i++) {
+          const c = candles[i];
+          const x = iToX(i);
+          const up = c.c >= c.o;
+          const col = up ? '#26a69a' : '#ef5350';
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, pToY(c.h));
+          ctx.lineTo(x, pToY(c.l));
+          ctx.stroke();
+          const yO = pToY(c.o), yC = pToY(c.c);
+          ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1, Math.abs(yC - yO)));
+        }
+
+        // SMAs opcionales (20 / 50 / 200)
+        if (mgState.showSmas) {
+          [{ len: 20, col: '#facc15' }, { len: 50, col: '#fb923c' }, { len: 200, col: '#e879f9' }].forEach(({ len, col }) => {
+            if (candles.length < len) return;
+            const sma = calcQuickSma(candles, len);
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            let started = false;
+            for (let i = start; i <= end; i++) {
+              if (sma[i] == null) continue;
+              const x = iToX(i), y = pToY(sma[i]);
+              if (!started) { ctx.moveTo(x, y); started = true; }
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // Línea de precio actual
+        const last = candles[candles.length - 1];
+        const yLast = pToY(last.c);
+        const lastCol = last.c >= last.o ? '#26a69a' : '#ef5350';
+        if (yLast >= 0 && yLast <= plotH) {
+          ctx.save();
+          ctx.strokeStyle = lastCol;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(0, yLast); ctx.lineTo(plotW, yLast); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = lastCol;
+          ctx.fillRect(plotW, yLast - 7, axisW, 14);
+          ctx.fillStyle = '#0b0e14';
+          ctx.font = 'bold 9px JetBrains Mono, monospace';
+          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, last.c) : formatPrice(last.c), plotW + 3, yLast + 3);
+        }
+
+        // Eje tiempo inferior
+        ctx.fillStyle = '#131722';
+        ctx.fillRect(0, plotH, w, axisH);
+        ctx.strokeStyle = '#242938';
+        ctx.beginPath(); ctx.moveTo(0, plotH); ctx.lineTo(w, plotH); ctx.moveTo(plotW, 0); ctx.lineTo(plotW, h); ctx.stroke();
+        ctx.fillStyle = '#787b86';
+        ctx.font = '9px JetBrains Mono, monospace';
+        const ticks = Math.min(4, end - start + 1);
+        for (let t = 0; t < ticks; t++) {
+          const ci = Math.min(end, start + Math.round((t / Math.max(1, ticks - 1)) * (end - start)));
+          const tx = Math.max(4, Math.min(plotW - 44, iToX(ci) - 18));
+          ctx.fillText(formatDateAxis(candles[ci].t, sl.tf), tx, plotH + 12);
+        }
+
+        // Crosshair al pasar el ratón
+        if (cd.hover.active && cd.hover.x < plotW && cd.hover.y < plotH) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(209,212,220,0.35)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cd.hover.x, 0); ctx.lineTo(cd.hover.x, plotH);
+          ctx.moveTo(0, cd.hover.y); ctx.lineTo(plotW, cd.hover.y);
+          ctx.stroke();
+          ctx.restore();
+
+          const hiIdx = Math.max(start, Math.min(end, start + Math.floor(cd.hover.x / stepX)));
+          const hc = candles[hiIdx];
+          if (hc) {
+            const info = `O:${formatPrice(hc.o)} H:${formatPrice(hc.h)} L:${formatPrice(hc.l)} C:${formatPrice(hc.c)}`;
+            ctx.fillStyle = 'rgba(11,14,20,0.85)';
+            ctx.fillRect(4, 4, Math.min(plotW - 8, ctx.measureText(info).width + 10), 14);
+            ctx.fillStyle = '#d1d4dc';
+            ctx.font = '9px JetBrains Mono, monospace';
+            ctx.fillText(info, 8, 14);
+          }
+        }
+      }
+
+      function buildMgGridDOM() {
+        const container = document.getElementById('multigrid-cells');
+        if (!container) return;
+        populateMgDatalist();
+        const cnt = mgState.count;
+        const gridCls = cnt === 2 ? 'grid-cols-1 md:grid-cols-2 grid-rows-2 md:grid-rows-1'
+          : cnt === 3 ? 'grid-cols-1 md:grid-cols-3 grid-rows-3 md:grid-rows-1'
+          : cnt === 4 ? 'grid-cols-1 sm:grid-cols-2 grid-rows-4 sm:grid-rows-2'
+          : cnt === 6 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-6 sm:grid-rows-3 lg:grid-rows-2'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-rows-8 sm:grid-rows-4 lg:grid-rows-2';
+        container.className = `flex-1 min-h-0 grid gap-1.5 p-1.5 overflow-y-auto ${gridCls}`;
+
+        container.innerHTML = Array.from({ length: cnt }, (_, i) => {
+          const sl = mgState.slots[i];
+          const mCls = sl.market === 'crypto' ? 'bg-tvBlue/25 text-blue-300 border-tvBlue/40'
+            : sl.market === 'macro' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          const mLbl = sl.market === 'crypto' ? 'C' : sl.market === 'macro' ? 'M' : 'B';
+          const tfOpts = MG_TFS.map((t) => `<option value="${t}" ${t === sl.tf ? 'selected' : ''}>${t}</option>`).join('');
+          return `<div class="bg-tvPanel border border-tvBorder rounded-xl flex flex-col min-h-[210px] overflow-hidden shadow-lg">
+            <div class="px-2 py-1 bg-[#161b29] border-b border-tvBorder flex items-center justify-between gap-1 text-[10px] shrink-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <button type="button" data-mg-mkt="${i}" title="Cambiar mercado: Cripto (C) / Bolsa (B) / Macro (M)" class="px-1.5 py-0.5 rounded border font-mono font-bold text-[9px] shrink-0 ${mCls}">${mLbl}</button>
+                <input type="text" list="mg-watchlist-datalist" data-mg-sym="${i}" value="${escapeHtml(sl.symbol)}" class="w-20 sm:w-24 bg-tvBg border border-tvBorder focus:border-cyan-400 rounded px-1.5 py-0.5 font-mono font-bold text-white uppercase focus:outline-none" />
+                <select data-mg-tf="${i}" class="bg-tvBg border border-tvBorder rounded px-1 py-0.5 font-mono text-tvText">${tfOpts}</select>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="mg-price-${i}" class="font-mono font-bold text-white">--</span>
+                <span id="mg-chg-${i}" class="font-mono text-[10px] text-tvMuted">--</span>
+                <button type="button" data-mg-reload="${i}" title="Recargar panel" class="text-tvMuted hover:text-white px-0.5">↻</button>
+                <button type="button" data-mg-max="${i}" title="Abrir en pantalla completa (1×1)" class="text-cyan-300 hover:text-white font-bold px-0.5">⤢</button>
+              </div>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="mg-canvas-${i}" class="w-full h-full block cursor-crosshair"></canvas>
+            </div>
+          </div>`;
+        }).join('');
+
+        // Wire cell events
+        for (let i = 0; i < cnt; i++) {
+          const symInp = container.querySelector(`[data-mg-sym="${i}"]`);
+          const tfSel = container.querySelector(`[data-mg-tf="${i}"]`);
+          const mktBtn = container.querySelector(`[data-mg-mkt="${i}"]`);
+          const relBtn = container.querySelector(`[data-mg-reload="${i}"]`);
+          const maxBtn = container.querySelector(`[data-mg-max="${i}"]`);
+          const canvas = document.getElementById(`mg-canvas-${i}`);
+
+          if (symInp) {
+            const commitSym = () => {
+              const raw = symInp.value.trim().toUpperCase();
+              if (!raw) return;
+              const det = detectMarketForTicker(raw);
+              mgState.slots[i].symbol = det.symbol;
+              mgState.slots[i].market = det.market;
+              saveMgState();
+              buildMgGridDOM();
+              loadMgSlotData(i, true);
+              connectMgCryptoWs();
+            };
+            symInp.addEventListener('change', commitSym);
+            symInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); symInp.blur(); } });
+          }
+          if (tfSel) {
+            tfSel.addEventListener('change', () => {
+              mgState.slots[i].tf = tfSel.value;
+              saveMgState();
+              loadMgSlotData(i, true);
+              connectMgCryptoWs();
+            });
+          }
+          if (mktBtn) {
+            mktBtn.addEventListener('click', () => {
+              const cur = mgState.slots[i].market;
+              mgState.slots[i].market = cur === 'crypto' ? 'stock' : cur === 'stock' ? 'macro' : 'crypto';
+              saveMgState();
+              buildMgGridDOM();
+              loadMgSlotData(i, true);
+              connectMgCryptoWs();
+            });
+          }
+          if (relBtn) relBtn.addEventListener('click', () => loadMgSlotData(i, true));
+          if (maxBtn) {
+            maxBtn.addEventListener('click', () => {
+              const sl = mgState.slots[i];
+              setMultiGridCount(1);
+              loadSymbolData(sl.symbol, sl.market, sl.tf);
+            });
+          }
+          if (canvas) {
+            canvas.addEventListener('mousemove', (e) => {
+              const r = canvas.getBoundingClientRect();
+              const cd = mgCellsData[i];
+              cd.hover = { active: true, x: e.clientX - r.left, y: e.clientY - r.top };
+              if (cd.drag.active) {
+                const dx = e.clientX - cd.drag.startX;
+                const barsDelta = Math.round((dx / Math.max(40, r.width - 54)) * cd.visibleCount);
+                cd.scrollOffset = Math.max(0, cd.drag.startOffset + barsDelta);
+              }
+              drawMgCell(i);
+            });
+            canvas.addEventListener('mouseleave', () => {
+              mgCellsData[i].hover.active = false;
+              mgCellsData[i].drag.active = false;
+              drawMgCell(i);
+            });
+            canvas.addEventListener('mousedown', (e) => {
+              mgCellsData[i].drag = { active: true, startX: e.clientX, startOffset: mgCellsData[i].scrollOffset };
+            });
+            window.addEventListener('mouseup', () => { mgCellsData[i].drag.active = false; });
+            canvas.addEventListener('wheel', (e) => {
+              e.preventDefault();
+              const cd = mgCellsData[i];
+              const factor = e.deltaY > 0 ? 1.15 : 0.87;
+              cd.visibleCount = Math.max(15, Math.min(cd.candles.length || 300, Math.round(cd.visibleCount * factor)));
+              drawMgCell(i);
+            }, { passive: false });
+            canvas.addEventListener('dblclick', () => {
+              mgCellsData[i].scrollOffset = 0;
+              mgCellsData[i].visibleCount = 80;
+              drawMgCell(i);
+            });
+          }
+        }
+      }
+
+      function setMultiGridCount(count) {
+        const c = [1, 2, 3, 4, 6, 8].includes(count) ? count : 1;
+        mgState.count = c;
+        saveMgState();
+
+        const wsEl = document.getElementById('multigrid-workspace');
+        const mainWrap = document.getElementById('main-chart-wrap');
+        const resizer = document.getElementById('pane-resizer');
+        const subWrap = document.getElementById('sub-chart-wrap');
+        const hdrLbl = document.getElementById('hdr-mg-lbl');
+        const gridLabels = { 1: '1×1', 2: '2×1', 3: '3×1', 4: '2×2', 6: '3×2', 8: '4×2' };
+        if (hdrLbl) hdrLbl.textContent = gridLabels[c] || `${c}`;
+
+        document.querySelectorAll('.mg-bar-btn').forEach((b) => {
+          const active = Number(b.dataset.mgBar) === c;
+          b.className = `mg-bar-btn px-2 py-0.5 rounded font-bold ${active ? 'bg-cyan-500 text-black' : 'text-tvMuted hover:text-white'}`;
+        });
+
+        if (c === 1) {
+          closeMgWs();
+          wsEl?.classList.add('hidden');
+          mainWrap?.classList.remove('hidden');
+          resizer?.classList.remove('hidden');
+          subWrap?.classList.remove('hidden');
+          setTimeout(() => { if (typeof renderAllCharts === 'function') renderAllCharts(); }, 30);
+        } else {
+          mainWrap?.classList.add('hidden');
+          resizer?.classList.add('hidden');
+          subWrap?.classList.add('hidden');
+          wsEl?.classList.remove('hidden');
+          const smaChk = document.getElementById('mg-show-smas');
+          if (smaChk) smaChk.checked = !!mgState.showSmas;
+          buildMgGridDOM();
+          for (let i = 0; i < c; i++) loadMgSlotData(i, false);
+          connectMgCryptoWs();
+        }
+      }
+
+      function applyMgPreset(preset) {
+        if (preset === 'mix8') {
+          mgState.slots = DEFAULT_MG_SLOTS.map((s) => Object.assign({}, s));
+          setMultiGridCount(8);
+        } else if (preset === 'majin4') {
+          mgState.slots[0] = { symbol: 'BTCUSDT', market: 'crypto', tf: '30m' };
+          mgState.slots[1] = { symbol: 'ETHUSDT', market: 'crypto', tf: '30m' };
+          mgState.slots[2] = { symbol: 'SOLUSDT', market: 'crypto', tf: '30m' };
+          mgState.slots[3] = { symbol: 'MSTR',    market: 'stock',  tf: '1D' };
+          saveMgState();
+          setMultiGridCount(4);
+        } else if (preset === 'multitf4') {
+          const sym = state.symbol, mkt = state.market;
+          mgState.slots[0] = { symbol: sym, market: mkt, tf: '15m' };
+          mgState.slots[1] = { symbol: sym, market: mkt, tf: '30m' };
+          mgState.slots[2] = { symbol: sym, market: mkt, tf: '2h' };
+          mgState.slots[3] = { symbol: sym, market: mkt, tf: '1D' };
+          saveMgState();
+          setMultiGridCount(4);
+        }
+      }
+
+      const btnMgMenu = document.getElementById('btn-multigrid-menu');
+      const ddMg = document.getElementById('multigrid-dropdown');
+      if (btnMgMenu && ddMg) {
+        btnMgMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const r = btnMgMenu.getBoundingClientRect();
+          ddMg.style.top = (r.bottom + 6) + 'px';
+          ddMg.style.left = Math.max(8, Math.min(window.innerWidth - 266, r.left - 80)) + 'px';
+          ddMg.classList.toggle('hidden');
+        });
+        ddMg.querySelectorAll('[data-mg-count]').forEach((b) => {
+          b.addEventListener('click', () => {
+            ddMg.classList.add('hidden');
+            setMultiGridCount(parseInt(b.dataset.mgCount, 10));
+          });
+        });
+        ddMg.querySelectorAll('[data-mg-preset]').forEach((b) => {
+          b.addEventListener('click', () => {
+            ddMg.classList.add('hidden');
+            applyMgPreset(b.dataset.mgPreset);
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!ddMg.classList.contains('hidden') && !ddMg.contains(e.target) && e.target !== btnMgMenu && !btnMgMenu.contains(e.target)) {
+            ddMg.classList.add('hidden');
+          }
+        });
+      }
+
+      document.querySelectorAll('.mg-bar-btn').forEach((b) => {
+        b.addEventListener('click', () => setMultiGridCount(parseInt(b.dataset.mgBar, 10)));
+      });
+      document.getElementById('btn-mg-exit')?.addEventListener('click', () => setMultiGridCount(1));
+      document.getElementById('btn-mg-refresh-all')?.addEventListener('click', () => {
+        for (let i = 0; i < mgState.count; i++) loadMgSlotData(i, true);
+        showToast(`Actualizando ${mgState.count} pantallas...`, 'info');
+      });
+      document.getElementById('mg-show-smas')?.addEventListener('change', (e) => {
+        mgState.showSmas = !!e.target.checked;
+        saveMgState();
+        for (let i = 0; i < mgState.count; i++) drawMgCell(i);
+      });
+      document.getElementById('mg-sync-tf')?.addEventListener('change', (e) => {
+        const tf = e.target.value;
+        if (!tf) return;
+        for (let i = 0; i < mgState.count; i++) mgState.slots[i].tf = tf;
+        saveMgState();
+        buildMgGridDOM();
+        for (let i = 0; i < mgState.count; i++) loadMgSlotData(i, true);
+        connectMgCryptoWs();
+        e.target.value = '';
+        showToast(`Todas las pantallas sincronizadas a ${tf} ✓`, 'ok');
+      });
+
+      window.addEventListener('resize', () => {
+        if (mgState.count > 1) {
+          for (let i = 0; i < mgState.count; i++) drawMgCell(i);
+        }
+      });
+
+      /* ===================== 5. ATAJOS DE TECLADO ESTILO TRADINGVIEW ===================== */
+      const scModal = document.getElementById('shortcuts-modal');
+      document.getElementById('btn-close-shortcuts')?.addEventListener('click', () => scModal?.classList.add('hidden'));
+      scModal?.addEventListener('click', (e) => { if (e.target === scModal) scModal.classList.add('hidden'); });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+        if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+          e.preventDefault();
+          scModal?.classList.toggle('hidden');
+          return;
+        }
+        if (e.key === 'Escape' && scModal && !scModal.classList.contains('hidden')) {
+          scModal.classList.add('hidden');
+          return;
+        }
+        if (e.altKey) {
+          const k = e.key.toLowerCase();
+          if (k === 'h') { e.preventDefault(); if (typeof setTool === 'function') setTool('hline'); return; }
+          if (k === 't') { e.preventDefault(); if (typeof setTool === 'function') setTool('trend'); return; }
+          if (k === 'f') { e.preventDefault(); if (typeof setTool === 'function') setTool('fib'); return; }
+          if (k === 'r') { e.preventDefault(); if (typeof setTool === 'function') setTool('ruler'); return; }
+          if (['1','2','3','4','6','8'].includes(k)) {
+            e.preventDefault();
+            setMultiGridCount(parseInt(k, 10));
+            return;
+          }
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          document.getElementById('btn-undo-draw')?.click();
+          return;
+        }
+        if (e.code === 'Space' && mgState.count === 1) {
+          e.preventDefault();
+          const list = (state.watchlist || []).filter((w) => state.wlFilter === 'all' || w.market === state.wlFilter);
+          if (!list.length) return;
+          const idx = list.findIndex((w) => w.symbol === state.symbol);
+          const nextIdx = e.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx + 1) % list.length;
+          const nxt = list[nextIdx];
+          if (nxt) loadSymbolData(nxt.symbol, nxt.market, state.tf);
+        }
+      });
+
+      // Hook en renderNotesPanel y updateHeaderPrice para mantener Posición Real siempre al día
+      if (typeof renderNotesPanel === 'function') {
+        const origNotes = renderNotesPanel;
+        window.renderNotesPanel = function () {
+          origNotes.apply(this, arguments);
+          renderRealPosPanel();
+        };
+      }
+      renderRealPosPanel();
+      setInterval(() => {
+        if (!document.getElementById('rtab-notes')?.classList.contains('hidden')) renderRealPosPanel();
+      }, 3000);
+
+      // Restaurar Multi-Grid si el usuario lo dejó abierto (por defecto 1×1)
+      if (mgState.count > 1) setMultiGridCount(mgState.count);
+
+      window.__TVPRO_V59__ = {
+        drawRealPosOverlay,
+        drawBotSignalsOverlay,
+        setMultiGridCount,
+        onVisibilityResume() {
+          if (mgState.count > 1) {
+            for (let i = 0; i < mgState.count; i++) loadMgSlotData(i, false);
+            connectMgCryptoWs();
+          }
+        },
+        onBackupRestored() {
+          const mg = loadStorage('tvpro_v3_multigrid', null);
+          if (mg && Array.isArray(mg.slots)) { mgState = mg; setMultiGridCount(mgState.count || 1); }
+          const fv = loadStorage('tvpro_v3_fav_tfs', null);
+          if (fv && Array.isArray(fv.favs)) { favState = fv; applyFavTfVisibility(); }
+          realPosBySymbol = loadStorage('tvpro_v3_real_pos', {});
+          renderRealPosPanel();
+          renderAllCharts();
+        }
+      };
     })();
   </script>
 </body>
