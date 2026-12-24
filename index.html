@@ -22196,9 +22196,19 @@ Redacta el briefing en 4 bloques numerados:
           { value: 'adx', label: 'Solo ADX (14)' },
           { value: 'bvol', label: 'Solo Bitman Vol' }
         ];
-        const pinePanels = (typeof state !== 'undefined' && Array.isArray(state.pineIndicators))
-          ? state.pineIndicators.filter((it) => it && !it.overlay)
-          : [];
+        // Lee tanto de state.pineIndicators como de state.pineResults / PINE_TEMPLATES por si aún no se inicializó
+        let pinePanels = [];
+        if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators) && state.pineIndicators.length) {
+          pinePanels = state.pineIndicators.filter((it) => it && !it.overlay);
+        } else if (typeof state !== 'undefined' && Array.isArray(state.pineResults) && state.pineResults.length) {
+          pinePanels = state.pineResults.filter((it) => it && !it.overlay).map((p, idx) => ({ id: p.id || ('res_' + idx), name: p.title || ('Panel ' + (idx + 1)) }));
+        }
+        if (!pinePanels.length && typeof localStorage !== 'undefined') {
+          try {
+            const raw = JSON.parse(localStorage.getItem('tvpro_v3_pine_indicators') || localStorage.getItem('tvpro_pine_indicators') || '[]');
+            if (Array.isArray(raw)) pinePanels = raw.filter((it) => it && !it.overlay);
+          } catch (_) {}
+        }
 
         // Reconstruir opciones solo si cambió la cantidad o nombres
         const sig = fixedOpts.map((o) => o.value).join(',') + '|' + pinePanels.map((p) => p.id + ':' + (p.name || '')).join(',');
@@ -22279,10 +22289,14 @@ Redacta el briefing en 4 bloques numerados:
         obs.observe(indDropdown, { childList: true, subtree: true });
       }
 
-      setTimeout(() => {
-        hidePanelItemsInTopMenu();
-        syncSubSoloSelect();
-      }, 250);
+      soloSelect.addEventListener('mousedown', syncSubSoloSelect);
+      soloSelect.addEventListener('focus', syncSubSoloSelect);
+      soloSelect.addEventListener('click', syncSubSoloSelect);
+
+      // Reintentos iniciales por si state.pineIndicators se hidrata un poco después
+      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 250);
+      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 900);
+      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 2000);
     })();
   </script>
 </body>
