@@ -22081,38 +22081,64 @@ Redacta el briefing en 4 bloques numerados:
         });
       });
 
-      // 2. Si el usuario activa cualquier indicador Pine de tipo PANEL desde el menú desplegable o el editor
-      document.addEventListener('click', (ev) => {
-        if (!isMin) return;
-        const target = ev.target;
-        if (!target || !target.closest) return;
-        // No interferir si pulsa los propios botones de control del subpanel
-        if (target.closest('#btn-sub-none') || target.closest('#btn-sub-min')) return;
-        if (target.closest('#ind-dropdown') || target.closest('#pine-apply') || target.closest('#pine-list')) {
-          setTimeout(() => {
-            const hasPinePanel = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
-              ? state.pineResults.some((p) => !p.overlay)
-              : false;
-            const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
-            const hasFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
-            if (hasPinePanel || hasFixed) setMin(false);
-          }, 80);
-        }
-      });
-
-      // Aplicar estado guardado al cargar (pero si ya hay algún panel activo, abrirlo)
-      setTimeout(() => {
+      // Función auxiliar: comprueba si hay algún indicador inferior activo (fijo o Pine PANEL)
+      function hasAnyLowerIndicator() {
         const hasPinePanel = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
           ? state.pineResults.some((p) => !p.overlay)
           : false;
         const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
         const hasFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
-        if (isMin && (hasPinePanel || hasFixed)) {
+        return hasPinePanel || hasFixed;
+      }
+
+      // Hook directo a renderSubChart: garantiza que si se va a dibujar un panel inferior y estaba minimizado, SE ABRA
+      if (typeof renderSubChart === 'function' && !window.__origRenderSubChartHooked) {
+        const origRenderSub = renderSubChart;
+        window.__origRenderSubChartHooked = true;
+        renderSubChart = function () {
+          if (isMin && hasAnyLowerIndicator() && !window.__manualMinLock) {
+            setMin(false);
+          }
+          return origRenderSub.apply(this, arguments);
+        };
+      }
+
+      // También observamos cambios en el texto de #sub-legend por si algún indicador se activa por otra vía
+      const subLegend = document.getElementById('sub-legend');
+      if (subLegend && typeof MutationObserver !== 'undefined') {
+        const obs = new MutationObserver(() => {
+          if (isMin && !window.__manualMinLock && hasAnyLowerIndicator()) {
+            setMin(false);
+          }
+        });
+        obs.observe(subLegend, { childList: true, subtree: true, characterData: true });
+      }
+
+      // Cualquier clic en el menú de indicadores (#ind-dropdown) o editor Pine libera el bloqueo manual de "Ninguno"
+      document.addEventListener('click', (ev) => {
+        const target = ev.target;
+        if (!target || !target.closest) return;
+        if (target.closest('#btn-sub-none') || target.closest('#btn-sub-min')) {
+          window.__manualMinLock = true;
+          return;
+        }
+        if (target.closest('#ind-dropdown') || target.closest('#pine-apply') || target.closest('#pine-list') || target.closest('#btn-sub-all')) {
+          window.__manualMinLock = false;
+          setTimeout(() => {
+            if (isMin && hasAnyLowerIndicator()) setMin(false);
+          }, 60);
+        }
+      });
+
+      // Aplicar estado guardado al cargar (pero si ya hay algún panel activo, abrirlo)
+      setTimeout(() => {
+        window.__manualMinLock = false;
+        if (isMin && hasAnyLowerIndicator()) {
           setMin(false);
         } else {
           setMin(isMin);
         }
-      }, 150);
+      }, 180);
     })();
   </script>
 </body>
