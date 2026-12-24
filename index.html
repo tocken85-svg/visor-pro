@@ -1447,6 +1447,7 @@
             <span id="tocke-guard-detail" class="text-[10px] text-tvText truncate">Leyendo snapshot...</span>
             <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 30m</span>
           </div>
+          <button type="button" id="btn-insilico-cfg" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-bold text-[10px] shrink-0 transition" title="Configurar alertas Telegram de InSilico (Solo abierta o BTC/ETH/SOL)">🎯 InSilico</button>
           <button type="button" id="btn-cycle-thermo" class="ml-auto px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
           <button type="button" id="btn-tocke-active-op" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
           <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
@@ -20228,7 +20229,7 @@ Redacta el briefing en 4 bloques numerados:
       const pill = document.getElementById('tocke-guard-pill');
       if (pill) {
         pill.addEventListener('click', (e) => {
-          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo')) return;
+          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo') || e.target.closest('#btn-insilico-cfg')) return;
           document.getElementById('btn-tocke-modal')?.click();
           refreshGuard();
         });
@@ -21724,6 +21725,259 @@ Redacta el briefing en 4 bloques numerados:
       }
       window.addEventListener('resize', () => {
         if (!modal.classList.contains('hidden')) renderAll(loadState());
+      });
+    })();
+  </script>
+
+  <!-- Modal: Configuración InSilico Vigía (Independiente) -->
+  <div id="insilico-cfg-modal" class="fixed inset-0 z-[97] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-[#0f141f] border border-rose-500/45 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden font-sans">
+      <div class="px-4 py-3 border-b border-tvBorder flex items-center justify-between bg-[#0a0e17]">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎯</span>
+          <div>
+            <div class="text-xs font-extrabold text-white tracking-wide uppercase">InSilico Vigía · Telegram</div>
+            <div class="text-[10px] text-tvMuted font-mono">data/insilico_cfg.json (Independiente de Majin)</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-insilico-cfg" class="text-tvMuted hover:text-white text-sm px-2 py-1 rounded">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3.5 text-xs">
+        <!-- Modo -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Qué activos vigilar</div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#141a28] border border-tvBorder cursor-pointer hover:border-rose-400/50">
+              <input type="radio" name="ins-mode" value="single" class="accent-rose-500" checked />
+              <div>
+                <div class="font-bold text-white text-[11px]">Solo abierta</div>
+                <div class="text-[9px] text-tvMuted">1 activo elegido</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#141a28] border border-tvBorder cursor-pointer hover:border-rose-400/50">
+              <input type="radio" name="ins-mode" value="all" class="accent-rose-500" />
+              <div>
+                <div class="font-bold text-white text-[11px]">Todos (3)</div>
+                <div class="text-[9px] text-tvMuted">BTC · ETH · SOL</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Símbolo único -->
+        <div id="ins-single-wrap" class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Operación abierta</span>
+            <button type="button" id="btn-ins-use-current" class="text-[10px] text-sky-300 hover:text-sky-200 font-semibold">Usar gráfico actual</button>
+          </div>
+          <select id="ins-single-symbol" class="w-full bg-[#0b0f18] border border-tvBorder rounded-lg px-2.5 py-2 text-white font-mono text-xs">
+            <option value="ETHUSDT">ETHUSDT</option>
+            <option value="BTCUSDT">BTCUSDT</option>
+            <option value="SOLUSDT">SOLUSDT</option>
+          </select>
+        </div>
+
+        <!-- Temporalidades -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Temporalidades (al cierre de vela)</div>
+          <div class="flex flex-wrap gap-2">
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="4h" class="accent-rose-500" checked /> 4H
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="8h" class="accent-rose-500" checked /> 8H
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="1d" class="accent-rose-500" checked /> 1D
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="1w" class="accent-rose-500" checked /> 1W
+            </label>
+          </div>
+        </div>
+
+        <!-- Colores -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Colores de alerta</div>
+          <div class="flex gap-2">
+            <label class="flex-1 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/35 flex items-center gap-2 cursor-pointer text-[11px] text-red-300 font-bold">
+              <input type="checkbox" id="ins-col-red" class="accent-red-500" checked /> 🚨 Rojo (▼)
+            </label>
+            <label class="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 flex items-center gap-2 cursor-pointer text-[11px] text-emerald-300 font-bold">
+              <input type="checkbox" id="ins-col-green" class="accent-emerald-500" checked /> 🟢 Verde (▲)
+            </label>
+          </div>
+        </div>
+
+        <div id="ins-cfg-status" class="text-[10px] font-mono text-tvMuted bg-[#0b0f18] border border-tvBorder rounded-lg px-2.5 py-2">
+          Se sincroniza con data/insilico_cfg.json en GitHub sin tocar Majin.
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-tvBorder bg-[#0a0e17] flex items-center justify-between gap-2">
+        <button type="button" id="btn-ins-cfg-close2" class="px-3 py-1.5 rounded-lg bg-tvHover hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">Cerrar</button>
+        <button type="button" id="btn-ins-cfg-save" class="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-[11px]">💾 Guardar y Subir GH</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function wireInsilicoCfgModal() {
+      const btn = document.getElementById('btn-insilico-cfg');
+      const modal = document.getElementById('insilico-cfg-modal');
+      if (!btn || !modal) return;
+
+      const LS_KEY = 'tvpro_insilico_cfg_v1';
+      const DEFAULT = {
+        mode: 'single',
+        singleSymbol: 'ETHUSDT',
+        allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
+        timeframes: ['4h', '8h', '1d', '1w'],
+        alertColors: ['red', 'green'],
+        lookbackLeft: 5,
+        lookbackRight: 5
+      };
+
+      const statusEl = document.getElementById('ins-cfg-status');
+      const singleWrap = document.getElementById('ins-single-wrap');
+      const symSel = document.getElementById('ins-single-symbol');
+
+      function setStatus(msg, ok = true) {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = `text-[10px] font-mono rounded-lg px-2.5 py-2 border ${ok ? 'bg-[#0b0f18] border-tvBorder text-slate-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}`;
+      }
+
+      function applyToUi(cfg) {
+        const mode = cfg.mode === 'all' ? 'all' : 'single';
+        modal.querySelectorAll('input[name="ins-mode"]').forEach((r) => { r.checked = (r.value === mode); });
+        if (singleWrap) singleWrap.style.opacity = mode === 'all' ? '0.45' : '1';
+        if (symSel) {
+          const s = (cfg.singleSymbol || 'ETHUSDT').toUpperCase();
+          if (!Array.from(symSel.options).some((o) => o.value === s)) {
+            const opt = document.createElement('option');
+            opt.value = s; opt.textContent = s;
+            symSel.appendChild(opt);
+          }
+          symSel.value = s;
+        }
+        const tfs = new Set(cfg.timeframes || DEFAULT.timeframes);
+        modal.querySelectorAll('input[data-ins-tf]').forEach((c) => { c.checked = tfs.has(c.dataset.insTf); });
+        const cols = new Set(cfg.alertColors || DEFAULT.alertColors);
+        const rEl = document.getElementById('ins-col-red');
+        const gEl = document.getElementById('ins-col-green');
+        if (rEl) rEl.checked = cols.has('red');
+        if (gEl) gEl.checked = cols.has('green');
+      }
+
+      function readFromUi() {
+        const modeEl = modal.querySelector('input[name="ins-mode"]:checked');
+        const mode = modeEl ? modeEl.value : 'single';
+        const singleSymbol = symSel ? symSel.value : 'ETHUSDT';
+        const timeframes = Array.from(modal.querySelectorAll('input[data-ins-tf]:checked')).map((c) => c.dataset.insTf);
+        const alertColors = [];
+        if (document.getElementById('ins-col-red')?.checked) alertColors.push('red');
+        if (document.getElementById('ins-col-green')?.checked) alertColors.push('green');
+        return {
+          mode,
+          singleSymbol,
+          allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
+          timeframes: timeframes.length ? timeframes : ['4h', '8h', '1d', '1w'],
+          alertColors: alertColors.length ? alertColors : ['red'],
+          lookbackLeft: 5,
+          lookbackRight: 5,
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      async function loadCfg() {
+        try {
+          const r = await fetch(`./data/insilico_cfg.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            try { localStorage.setItem(LS_KEY, JSON.stringify(j)); } catch (_) {}
+            return Object.assign({}, DEFAULT, j);
+          }
+        } catch (_) {}
+        try {
+          const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+          if (s) return Object.assign({}, DEFAULT, s);
+        } catch (_) {}
+        return Object.assign({}, DEFAULT);
+      }
+
+      async function pushCfgToGitHub(cfg) {
+        // Reutiliza el token / repo de GitHub si ya está guardado en el visor
+        const tok = localStorage.getItem('tvpro_gh_token') || localStorage.getItem('tocke_gh_token') || '';
+        const repo = localStorage.getItem('tvpro_gh_repo') || localStorage.getItem('tocke_gh_repo') || 'tocken85-svg/visor-pro';
+        if (!tok) {
+          setStatus('Guardado en local ✓. (Añade tu token GH en Majin para subir data/insilico_cfg.json automático).', true);
+          return;
+        }
+        const path = 'data/insilico_cfg.json';
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+        const headers = { Authorization: `token ${tok}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' };
+        let sha;
+        try {
+          const g = await fetch(apiUrl, { headers });
+          if (g.ok) sha = (await g.json()).sha;
+        } catch (_) {}
+        const body = {
+          message: `chore(insilico): ${cfg.mode === 'all' ? 'all (BTC/ETH/SOL)' : cfg.singleSymbol}`,
+          content: btoa(unescape(encodeURIComponent(JSON.stringify(cfg, null, 2) + '\n'))),
+          ...(sha ? { sha } : {})
+        };
+        const p = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!p.ok) throw new Error(`GitHub HTTP ${p.status}`);
+        setStatus(`Guardado y subido a GitHub ✓ (${cfg.mode === 'all' ? 'BTC/ETH/SOL' : cfg.singleSymbol})`, true);
+      }
+
+      const openM = async () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const cfg = await loadCfg();
+        applyToUi(cfg);
+      };
+      const closeM = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openM(); });
+      document.getElementById('btn-close-insilico-cfg')?.addEventListener('click', closeM);
+      document.getElementById('btn-ins-cfg-close2')?.addEventListener('click', closeM);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeM(); });
+
+      modal.querySelectorAll('input[name="ins-mode"]').forEach((r) => {
+        r.addEventListener('change', () => {
+          if (singleWrap) singleWrap.style.opacity = r.value === 'all' && r.checked ? '0.45' : '1';
+        });
+      });
+
+      document.getElementById('btn-ins-use-current')?.addEventListener('click', () => {
+        const cur = (typeof state !== 'undefined' && state.symbol ? state.symbol : 'ETHUSDT').toUpperCase();
+        if (symSel) {
+          if (!Array.from(symSel.options).some((o) => o.value === cur)) {
+            const opt = document.createElement('option');
+            opt.value = cur; opt.textContent = cur;
+            symSel.appendChild(opt);
+          }
+          symSel.value = cur;
+        }
+        setStatus(`Seleccionado gráfico actual: ${cur}`, true);
+      });
+
+      document.getElementById('btn-ins-cfg-save')?.addEventListener('click', async () => {
+        const cfg = readFromUi();
+        try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (_) {}
+        setStatus('Guardando y sincronizando con GitHub...', true);
+        try {
+          await pushCfgToGitHub(cfg);
+          if (typeof showToast === 'function') showToast(`InSilico actualizado: ${cfg.mode === 'all' ? 'TODOS' : cfg.singleSymbol} ✓`, 'ok');
+        } catch (err) {
+          setStatus(`Error subiendo a GitHub: ${err.message}`, false);
+        }
       });
     })();
   </script>
