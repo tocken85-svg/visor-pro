@@ -18829,6 +18829,11 @@ Redacta el briefing en 4 bloques numerados:
             if (ctrRsiEl) ctrRsiEl.value = String(majinRemote.counterRsi);
             window.__MAJIN_ENGINE_CFG = majinRemote;
             try { localStorage.setItem('tvpro_v3_majin_engine_cfg', JSON.stringify(majinRemote)); } catch (_) {}
+            if (remote.btHealth && typeof remote.btHealth === 'object') {
+              window.__MAJIN_BT_HEALTH = remote.btHealth;
+              try { localStorage.setItem('tvpro_v3_tocke_bt_health', JSON.stringify(remote.btHealth)); } catch (_) {}
+              if (typeof window.__updateOperativaBtnBadge === 'function') window.__updateOperativaBtnBadge(remote.btHealth);
+            }
             try { localStorage.setItem(TOCKE_CFG_KEY, JSON.stringify(merged)); } catch (_) {}
           }
         } catch (_) {}
@@ -19596,6 +19601,27 @@ Redacta el briefing en 4 bloques numerados:
           document.getElementById('tbt-sc-ret').textContent = `${scRet}/20`;
           document.getElementById('tbt-sc-win').textContent = `${scWin}/15`;
           document.getElementById('tbt-sc-ops').textContent = `${scOps}/15`;
+
+          // Guardar Salud de la Operativa para mostrarla en el botón/modal "Operativa" y subirla a GitHub
+          try {
+            const btHealth = {
+              sym,
+              grade,
+              opScore,
+              verdict,
+              beTrades,
+              totRet: Number(totRet.toFixed(2)),
+              ops: trades.length,
+              wr: Number(wr.toFixed(1)),
+              pf: Number(pf.toFixed(2)),
+              maxDd: Number(maxDd.toFixed(1)),
+              scPf, scDd, scRet, scWin, scOps,
+              updatedAt: new Date().toISOString()
+            };
+            window.__MAJIN_BT_HEALTH = btHealth;
+            localStorage.setItem('tvpro_v3_tocke_bt_health', JSON.stringify(btHealth));
+            if (typeof window.__updateOperativaBtnBadge === 'function') window.__updateOperativaBtnBadge(btHealth);
+          } catch (_) {}
 
           drawTockeEquityCurve(eqCurve);
 
@@ -21279,6 +21305,7 @@ Redacta el briefing en 4 bloques numerados:
           confirm3: gVal('tocke-bt-confirm3') || (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze',
           counterOn: gChk('tocke-bt-counter'),
           counterRsi: Number(gVal('tocke-bt-counter-rsi') || 68),
+          btHealth: window.__MAJIN_BT_HEALTH || (function(){ try { return JSON.parse(localStorage.getItem('tvpro_v3_tocke_bt_health') || 'null'); } catch(_){ return null; } })(),
           updatedAt: new Date().toISOString()
         };
 
@@ -21420,26 +21447,90 @@ Redacta el briefing en 4 bloques numerados:
         const _ctrRsi = cfg.counterRsi ?? (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.counterRsi) ?? 68;
         const ctrTxt = _ctrOn ? `⚡ ON (RSI > ${_ctrRsi} + Div)` : 'OFF';
 
+        let hData = cfg.btHealth || window.__MAJIN_BT_HEALTH || null;
+        if (!hData) {
+          try { hData = JSON.parse(localStorage.getItem('tvpro_v3_tocke_bt_health') || 'null'); } catch (_) {}
+        }
+        const hGrade = (hData && hData.grade) ? hData.grade : '—';
+        const hScore = (hData && typeof hData.opScore === 'number') ? hData.opScore : null;
+        const hTheme = hGrade === 'S'
+          ? { ring: 'border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.35)]', bg: 'from-emerald-500/20 via-teal-500/10 to-cyan-500/15', text: 'text-emerald-300', bar: 'from-emerald-400 to-cyan-400', emoji: '🏆' }
+          : hGrade === 'A'
+          ? { ring: 'border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.28)]', bg: 'from-cyan-500/20 via-sky-500/10 to-indigo-500/15', text: 'text-cyan-300', bar: 'from-cyan-400 to-blue-400', emoji: '🚀' }
+          : hGrade === 'B'
+          ? { ring: 'border-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.25)]', bg: 'from-amber-500/20 via-orange-500/10 to-yellow-500/10', text: 'text-amber-300', bar: 'from-amber-400 to-yellow-400', emoji: '⚡' }
+          : { ring: 'border-slate-500', bg: 'from-slate-700/30 via-slate-800/30 to-slate-900/30', text: 'text-slate-300', bar: 'from-slate-400 to-slate-500', emoji: '🧪' };
+
+        const healthHtml = hData && hScore !== null ? `
+          <div class="p-3 rounded-2xl bg-gradient-to-br ${hTheme.bg} border ${hTheme.ring} space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-[#0b1020]/90 border-2 ${hTheme.ring} flex flex-col items-center justify-center shrink-0">
+                  <span class="text-xl font-black leading-none ${hTheme.text}">${hGrade}</span>
+                  <span class="text-[8px] text-slate-400 font-bold tracking-wider">GRADO</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-black text-amber-300 tracking-wide">${hTheme.emoji} SALUD OPERATIVA</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-black/50 text-white font-mono text-[11px] font-extrabold">${hScore} / 100</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold">${hData.beTrades ?? 0} BE</span>
+                  </div>
+                  <div class="text-[10px] text-white/90 font-semibold truncate mt-0.5">${hData.verdict || 'Backtest sincronizado'}</div>
+                </div>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/45 overflow-hidden border border-white/10">
+              <div class="h-full rounded-full bg-gradient-to-r ${hTheme.bar}" style="width:${Math.max(4, Math.min(100, hScore))}%"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
+              <div class="p-1.5 rounded-xl bg-black/35 border border-emerald-500/25">
+                <span class="block text-[8px] text-slate-400">RETORNO</span>
+                <span class="text-[11px] font-black ${(hData.totRet ?? 0) >= 0 ? 'text-emerald-300' : 'text-red-400'}">${(hData.totRet ?? 0) >= 0 ? '+' : ''}${hData.totRet ?? 0}%</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-black/35 border border-cyan-500/25">
+                <span class="block text-[8px] text-slate-400">PROFIT F.</span>
+                <span class="text-[11px] font-black text-cyan-300">${hData.pf ?? '--'}</span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-black/35 border border-indigo-500/25">
+                <span class="block text-[8px] text-slate-400">WIN / OPS</span>
+                <span class="text-[11px] font-black text-indigo-200">${hData.wr ?? 0}% <span class="text-[9px] text-slate-400">(${hData.ops ?? 0})</span></span>
+              </div>
+              <div class="p-1.5 rounded-xl bg-black/35 border border-rose-500/25">
+                <span class="block text-[8px] text-slate-400">MAX DD</span>
+                <span class="text-[11px] font-black text-rose-300">-${Math.abs(hData.maxDd ?? 0)}%</span>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500/15 to-purple-500/15 border border-indigo-400/35 text-[11px] text-indigo-200 flex items-center justify-between gap-2">
+            <span>🩺 <b>Salud de Operativa:</b> lanza un Backtest en Majin y pulsa <b>Guardar y Subir</b> para ver aquí tu Grado S/A/B y métricas.</span>
+          </div>
+        `;
+
         body.innerHTML = `
-          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/35">
-            <div class="text-[10px] text-sky-300 uppercase font-bold">Escala Activa (${src})</div>
-            <div class="text-sm font-extrabold text-white mt-0.5">${meta.title}</div>
-            <div class="text-[10px] text-slate-300 mt-1">${meta.tf}</div>
+          ${healthHtml}
+          <div class="p-3 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-purple-500/15 border border-sky-400/40">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10px] text-sky-300 uppercase font-extrabold tracking-wider">📡 Escala Activa (${src})</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">24/7 LIVE</span>
+            </div>
+            <div class="text-sm font-black text-white mt-1">${meta.title}</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">${meta.tf}</div>
           </div>
           <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">DIRECCIÓN</span><span class="text-white font-bold">${dirTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">ALCANCE VIGÍA</span><span class="text-white font-bold">${scopeTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">FILTRO MAESTRO</span><span class="text-white font-bold">${modeTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">FILTRO SUPERIOR</span><span class="text-white font-bold">${supTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">SCORE / ADX MÍN</span><span class="text-white font-bold">Score ≥ ${cfg.minScore ?? 55} · ADX ${adxTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">GESTIÓN RIESGO</span><span class="text-white font-bold">SL ${cfg.slMult ?? 2}× · TP ${cfg.tpMult ?? 2.5}× · ${cfg.leverage ?? cfg.lev ?? 3}×</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">BREAK-EVEN</span><span class="text-white font-bold">${beTxt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">RSI MÁX LONG</span><span class="text-white font-bold">${cfg.rsiMaxLong ?? 55}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-amber-500/35"><span class="text-amber-300 block text-[9px]">CONFIRMACIÓN 3º</span><span class="text-white font-bold">${c3Txt}</span></div>
-            <div class="p-2 rounded-lg bg-[#161c2b] border border-fuchsia-500/35"><span class="text-fuchsia-300 block text-[9px]">CONTRA-TENDENCIA RSI</span><span class="text-white font-bold">${ctrTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-white/10"><span class="text-sky-300/80 block text-[9px] font-bold">🎯 DIRECCIÓN</span><span class="text-white font-extrabold">${dirTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-white/10"><span class="text-sky-300/80 block text-[9px] font-bold">🛰️ ALCANCE VIGÍA</span><span class="text-white font-extrabold">${scopeTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-white/10"><span class="text-emerald-300/80 block text-[9px] font-bold">🧠 FILTRO MAESTRO</span><span class="text-white font-extrabold">${modeTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-white/10"><span class="text-emerald-300/80 block text-[9px] font-bold">👑 FILTRO SUPERIOR</span><span class="text-white font-extrabold">${supTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-cyan-500/25"><span class="text-cyan-300 block text-[9px] font-bold">📊 SCORE / ADX MÍN</span><span class="text-white font-extrabold">Score ≥ ${cfg.minScore ?? 55} · ADX ${adxTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-indigo-500/25"><span class="text-indigo-300 block text-[9px] font-bold">🛡️ GESTIÓN RIESGO</span><span class="text-white font-extrabold">SL ${cfg.slMult ?? 2}× · TP ${cfg.tpMult ?? 2.5}× · ${cfg.leverage ?? cfg.lev ?? 3}×</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-emerald-500/25"><span class="text-emerald-300 block text-[9px] font-bold">🔒 BREAK-EVEN</span><span class="text-white font-extrabold">${beTxt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-[#171f33] to-[#111726] border border-rose-500/25"><span class="text-rose-300 block text-[9px] font-bold">🔥 RSI MÁX LONG</span><span class="text-white font-extrabold">${cfg.rsiMaxLong ?? 55}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/15 to-[#141928] border border-amber-400/45"><span class="text-amber-300 block text-[9px] font-bold">⚡ CONFIRMACIÓN 3º</span><span class="text-white font-extrabold">${c3Txt}</span></div>
+            <div class="p-2.5 rounded-xl bg-gradient-to-br from-fuchsia-500/15 to-[#141928] border border-fuchsia-400/45"><span class="text-fuchsia-300 block text-[9px] font-bold">🔄 CONTRA-TENDENCIA</span><span class="text-white font-extrabold">${ctrTxt}</span></div>
           </div>
-          <div id="tocke-active-op-snap" class="p-2 rounded-lg bg-[#0d121d] border border-tvBorder text-[10px] text-tvMuted flex items-center justify-between gap-2">
-            <span>Última pasada Vigía 24/7:</span>
+          <div id="tocke-active-op-snap" class="p-2.5 rounded-xl bg-[#0b101b] border border-emerald-500/25 text-[10px] text-tvMuted flex items-center justify-between gap-2">
+            <span>🕒 Última pasada Vigía 24/7:</span>
             <span class="text-slate-300 font-bold">Comprobando...</span>
           </div>
           <div class="text-[10px] text-tvMuted text-right">Config subida: <span class="text-slate-300">${fmtDateES(cfg.updatedAt)}</span></div>
@@ -22763,6 +22854,9 @@ Redacta el briefing en 4 bloques numerados:
         elConfirm3.value = cfg.confirm3 || 'bitman';
         elConfirm3.addEventListener('change', () => {
           saveMajinCfg();
+          if (typeof window.runTockeLive === 'function' && !document.getElementById('tocke-view-live')?.classList.contains('hidden')) {
+            window.runTockeLive();
+          }
           if (typeof showToast === 'function') {
             showToast(`Confirmación 3º: ${elConfirm3.options[elConfirm3.selectedIndex].text}`, 'ok');
           }
@@ -22843,6 +22937,24 @@ Redacta el briefing en 4 bloques numerados:
           if (typeof showToast === 'function') showToast('Preset Pro (5): RSI + MACD + ADX + Stoch RSI + Squeeze ✓', 'ok');
         });
       }
+
+      // Pintar mini-insignia de Grado (ej. S·94) en el botón "Operativa" del HUD
+      window.__updateOperativaBtnBadge = function (h) {
+        const opBtn = document.getElementById('btn-tocke-active-op');
+        if (!opBtn || !h || !h.grade) return;
+        const col = h.grade === 'S' ? 'bg-emerald-500/30 text-emerald-200 border-emerald-400/60'
+          : h.grade === 'A' ? 'bg-cyan-500/30 text-cyan-200 border-cyan-400/60'
+          : h.grade === 'B' ? 'bg-amber-500/30 text-amber-200 border-amber-400/60'
+          : 'bg-rose-500/30 text-rose-200 border-rose-400/60';
+        opBtn.innerHTML = `📋 Operativa <span class="ml-1 px-1 py-0 rounded text-[9px] font-black border ${col}">${h.grade}·${h.opScore ?? ''}</span>`;
+      };
+      try {
+        const savedH = JSON.parse(localStorage.getItem('tvpro_v3_tocke_bt_health') || 'null');
+        if (savedH) {
+          window.__MAJIN_BT_HEALTH = savedH;
+          window.__updateOperativaBtnBadge(savedH);
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
