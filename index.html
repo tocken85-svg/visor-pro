@@ -21909,8 +21909,8 @@ Redacta el briefing en 4 bloques numerados:
 
       async function pushCfgToGitHub(cfg) {
         // Reutiliza el token / repo de GitHub si ya está guardado en el visor
-        const tok = localStorage.getItem('tvpro_gh_token') || localStorage.getItem('tocke_gh_token') || '';
-        const repo = localStorage.getItem('tvpro_gh_repo') || localStorage.getItem('tocke_gh_repo') || 'tocken85-svg/visor-pro';
+        const tok = localStorage.getItem('tvpro_v3_gist_token') || localStorage.getItem('tvpro_gh_token') || localStorage.getItem('tocke_gh_token') || '';
+        const repo = localStorage.getItem('tvpro_v3_gh_repo') || localStorage.getItem('tvpro_gh_repo') || localStorage.getItem('tocke_gh_repo') || 'tocken85-svg/visor-pro';
         if (!tok) {
           setStatus('Guardado en local ✓. (Añade tu token GH en Majin para subir data/insilico_cfg.json automático).', true);
           return;
