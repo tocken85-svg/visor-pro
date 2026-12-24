@@ -1,10 +1,28 @@
 {
-  "generatedAt": "2026-12-24T19:00:39.643Z",
+  "generatedAt": "2026-12-24T19:05:23.263Z",
   "btcRegime": {
     "d4": "long",
     "d1": "long",
     "strongBias": "long"
   },
+  "remoteCfgUpdatedAt": "2026-12-24T08:27:00.000Z",
+  "activeScales": [
+    {
+      "key": "h2_m45",
+      "name": "📐 2H → 30M (MAJIN)",
+      "masterTf": "2h",
+      "trigTf": "30m",
+      "supTf": "4h",
+      "d1Mode": "cross",
+      "dirFilter": "both",
+      "minScore": 55,
+      "adxMin": 18,
+      "slMult": 2,
+      "tpMult": 2.5,
+      "useBe": true,
+      "confirm3": "squeeze"
+    }
+  ],
   "allowedSymbols": [
     "BTCUSDT",
     "ETHUSDT",
@@ -12,20 +30,20 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-24T19:00:39.101Z",
+    "updatedAt": "2026-12-24T19:05:22.453Z",
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-24T19:00:39.101Z",
+      "updatedAt": "2026-12-24T19:05:22.453Z",
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-24T19:00:39.536Z",
+      "updatedAt": "2026-12-24T19:05:23.094Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-24T19:00:39.643Z",
+      "updatedAt": "2026-12-24T19:05:23.263Z",
       "fractals": {}
     }
   }
