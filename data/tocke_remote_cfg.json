@@ -12,5 +12,8 @@
   "useBe": true,
   "beMult": 1,
   "adxMin": 0,
-  "updatedAt": "2026-12-24T14:08:56.156Z"
+  "confirm3": "bitman",
+  "counterOn": false,
+  "counterRsi": 68,
+  "updatedAt": "2026-12-24T14:23:32.186Z"
 }
