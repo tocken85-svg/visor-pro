@@ -22196,34 +22196,39 @@ Redacta el briefing en 4 bloques numerados:
           { value: 'adx', label: 'Solo ADX (14)' },
           { value: 'bvol', label: 'Solo Bitman Vol' }
         ];
-        // Lee de state.pineIndicators, tvpro_v3_pine_inds (clave real) y state.pineResults
-        let pinePanels = [];
-        if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators) && state.pineIndicators.length) {
-          pinePanels = state.pineIndicators.filter((it) => it && !it.overlay);
-        }
-        if (!pinePanels.length && typeof localStorage !== 'undefined') {
-          try {
-            const raw = JSON.parse(localStorage.getItem('tvpro_v3_pine_inds') || localStorage.getItem('tvpro_v3_pine_indicators') || '[]');
-            if (Array.isArray(raw) && raw.length) pinePanels = raw.filter((it) => it && !it.overlay);
-          } catch (_) {}
-        }
-        if (!pinePanels.length && typeof state !== 'undefined' && Array.isArray(state.pineResults) && state.pineResults.length) {
-          pinePanels = state.pineResults.filter((it) => it && !it.overlay).map((p, idx) => ({ id: p.id || ('res_' + idx), name: p.title || ('Panel ' + (idx + 1)) }));
-        }
-        // Respaldo: si tvpro_v3_pine_inds está vacío ([]), listar las plantillas Pine de tipo PANEL disponibles
-        if (!pinePanels.length && typeof PINE_TEMPLATES !== 'undefined') {
-          const tplNames = {
-            rsi_osc: 'Oscilador RSI + EMA',
-            rvol_vwap: 'Volumen Relativo vs VWAP',
-            zscore_mean: 'Z-Score vs Media',
-            stoch_rsi_mom: 'Stochastic RSI + Media',
-            vol_pressure_osc: 'Presión de Volumen (Up/Down)',
-            obv_trend: 'OBV + Media EMA',
-            squeeze_mom: 'Squeeze Momentum (TTM)'
-          };
-          pinePanels = Object.keys(PINE_TEMPLATES)
+        // Siempre combinar: indicadores PANEL guardados + todas las plantillas PANEL de PINE_TEMPLATES (sin duplicados)
+        const tplNames = {
+          rsi_osc: 'Oscilador RSI + EMA',
+          rvol_vwap: 'Volumen Relativo vs VWAP',
+          zscore_mean: 'Z-Score vs Media',
+          stoch_rsi_mom: 'Stochastic RSI + Media',
+          vol_pressure_osc: 'Presión de Volumen (Up/Down)',
+          obv_trend: 'OBV + Media EMA',
+          squeeze_mom: 'Squeeze Momentum (TTM)'
+        };
+        const pinePanels = [];
+        const seenNames = new Set();
+
+        const saved = (typeof state !== 'undefined' && Array.isArray(state.pineIndicators))
+          ? state.pineIndicators.filter((it) => it && !it.overlay)
+          : [];
+        saved.forEach((it) => {
+          const nm = (it.name || it.id || '').trim();
+          pinePanels.push({ id: it.id, name: nm });
+          seenNames.add(nm.toLowerCase());
+        });
+
+        if (typeof PINE_TEMPLATES !== 'undefined') {
+          Object.keys(PINE_TEMPLATES)
             .filter((k) => /overlay\s*=\s*false/i.test(PINE_TEMPLATES[k]))
-            .map((k) => ({ id: 'tpl:' + k, name: tplNames[k] || k, isTemplate: true }));
+            .forEach((k) => {
+              const nm = (tplNames[k] || k).trim();
+              const alreadyById = saved.some((it) => it.id === ('pine_tpl_' + k));
+              if (!alreadyById && !seenNames.has(nm.toLowerCase())) {
+                pinePanels.push({ id: 'tpl:' + k, name: nm });
+                seenNames.add(nm.toLowerCase());
+              }
+            });
         }
 
         // Reconstruir opciones solo si cambió la cantidad o nombres
@@ -22262,12 +22267,15 @@ Redacta el briefing en 4 bloques numerados:
         if (!val.startsWith('pine:')) return;
         const targetId = val.slice(5);
 
-        // Apagar los 4 fijos
+        // Apagar los 4 fijos y guardar en storage
         if (typeof state !== 'undefined' && state.indicatorConfig) {
           state.indicatorConfig.rsiShow = false;
           state.indicatorConfig.macdShow = false;
           state.indicatorConfig.adxShow = false;
           state.indicatorConfig.bvolShow = false;
+          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.IND_CFG) {
+            saveStorage(STORAGE_KEYS.IND_CFG, state.indicatorConfig);
+          }
         }
         ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'].forEach((id) => {
           const el = document.getElementById(id);
