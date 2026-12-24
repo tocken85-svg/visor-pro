@@ -1,0 +1,22 @@
+{
+  "mode": "single",
+  "singleSymbol": "ETHUSDT",
+  "allSymbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+  ],
+  "timeframes": [
+    "4h",
+    "8h",
+    "1d",
+    "1w"
+  ],
+  "alertColors": [
+    "red",
+    "green"
+  ],
+  "lookbackLeft": 5,
+  "lookbackRight": 5,
+  "updatedAt": "2026-12-24T09:56:00.000Z"
+}
