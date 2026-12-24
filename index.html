@@ -1535,7 +1535,9 @@
         <div id="sub-legend" class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-mono bg-tvBg/80 px-2 py-0.5 rounded border border-tvBorder/60 flex flex-wrap gap-2 max-w-[60%]"></div>
         <div id="sub-controls" class="absolute top-1 right-16 z-20 flex items-center gap-1 text-[10px] font-mono bg-tvPanel/85 backdrop-blur px-1.5 py-0.5 rounded-lg border border-tvBorder shadow-lg">
           <button id="btn-sub-all" type="button" title="Mostrar los 4 indicadores (RSI, MACD, ADX, Bitman Vol)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 font-bold">Todos (4)</button>
-          <button id="btn-sub-none" type="button" title="Quitar los 4 indicadores del panel inferior" class="px-1.5 py-0.5 rounded bg-red-500/15 hover:bg-red-500/30 border border-red-400/40 text-red-300 font-bold">Ninguno</button>
+          <button id="btn-sub-none" type="button" title="Borrar todo: deja el contador a 0 y minimiza el panel inferior" class="px-1.5 py-0.5 rounded bg-red-500/15 hover:bg-red-500/30 border border-red-400/40 text-red-300 font-bold">🗑 Borrar</button>
+          <span id="sub-count-badge" title="Indicadores activos en el panel inferior" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-cyan-300 font-bold">0</span>
+          <button id="btn-sub-panel-menu" type="button" title="Activar o quitar indicadores del panel inferior (0+1, +1...)" class="px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/45 text-purple-200 font-bold">PANEL ▾</button>
           <button id="btn-sub-min" type="button" title="Minimizar / Expandir panel inferior" class="px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">▾</button>
           <select id="sub-solo-select" title="Ver todos o aislar un indicador en grande" class="bg-tvBg border border-tvBorder rounded px-1.5 py-0.5 text-[10px] text-white cursor-pointer focus:outline-none">
             <option value="all">Todos</option>
@@ -21986,197 +21988,39 @@ Redacta el briefing en 4 bloques numerados:
   </script>
 
   <script>
-    (function wireSubPanelToggle() {
+    (function unifiedSubPanelManager() {
       const wrap = document.getElementById('sub-chart-wrap');
       const canvas = document.getElementById('sub-canvas');
       const btnAll = document.getElementById('btn-sub-all');
-      const btnNone = document.getElementById('btn-sub-none');
+      const btnClear = document.getElementById('btn-sub-none');
       const btnMin = document.getElementById('btn-sub-min');
-      if (!wrap || !btnAll || !btnNone || !btnMin) return;
+      const btnMenu = document.getElementById('btn-sub-panel-menu');
+      const badge = document.getElementById('sub-count-badge');
+      const soloSelect = document.getElementById('sub-solo-select');
+      const indDropdown = document.getElementById('ind-dropdown');
+      if (!wrap || !btnAll || !btnClear || !btnMin || !btnMenu) return;
 
-      const MIN_KEY = 'tvpro_subpanel_min_v1';
-      let isMin = localStorage.getItem(MIN_KEY) === '1';
+      const FIXED_DEFS = [
+        { key: 'rsi', cfgKey: 'rsiShow', ddId: 'ind-dd-rsi', label: 'RSI (14)' },
+        { key: 'macd', cfgKey: 'macdShow', ddId: 'ind-dd-macd', label: 'MACD (12,26,9)' },
+        { key: 'adx', cfgKey: 'adxShow', ddId: 'ind-dd-adx', label: 'ADX / DMI (14)' },
+        { key: 'bvol', cfgKey: 'bvolShow', ddId: 'ind-dd-bvol', label: 'Bitman Vol (%)' }
+      ];
 
-      function setMin(minState) {
-        isMin = Boolean(minState);
-        try { localStorage.setItem(MIN_KEY, isMin ? '1' : '0'); } catch (_) {}
-        if (isMin) {
-          wrap.classList.remove('flex-[1.35]', 'min-h-[135px]');
-          wrap.classList.add('flex-none', 'h-[30px]', 'min-h-[30px]');
-          if (canvas) canvas.style.visibility = 'hidden';
-          btnMin.textContent = '▸ Abrir 4';
-          btnMin.className = 'px-1.5 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-200 font-bold';
-        } else {
-          wrap.classList.remove('flex-none', 'h-[30px]', 'min-h-[30px]');
-          wrap.classList.add('flex-[1.35]', 'min-h-[135px]');
-          if (canvas) canvas.style.visibility = 'visible';
-          btnMin.textContent = '▾';
-          btnMin.className = 'px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold';
-        }
-        setTimeout(() => {
-          if (typeof resizeCanvases === 'function') resizeCanvases();
-          if (typeof renderAllCharts === 'function') renderAllCharts();
-        }, 20);
-      }
-
-      function setFourIndicators(on) {
-        const ids = ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'];
-        if (typeof state !== 'undefined' && state.indicatorConfig) {
-          state.indicatorConfig.rsiShow = on;
-          state.indicatorConfig.macdShow = on;
-          state.indicatorConfig.adxShow = on;
-          state.indicatorConfig.bvolShow = on;
-        }
-        ids.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.checked = on;
-        });
-        if (on) {
-          const solo = document.getElementById('sub-solo-select');
-          if (solo) solo.value = 'all';
-          if (typeof state !== 'undefined' && state.subView) state.subView.soloPane = 'all';
-        }
-        if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.IND_CFG && typeof state !== 'undefined') {
-          saveStorage(STORAGE_KEYS.IND_CFG, state.indicatorConfig);
-        }
-      }
-
-      // Al pulsar "Ninguno" también apagamos los indicadores Pine de tipo PANEL (solo los de panel inferior)
-      function disableAllPinePanels() {
-        if (typeof state === 'undefined' || !Array.isArray(state.pineIndicators)) return;
-        let changed = false;
-        state.pineIndicators.forEach((it) => {
-          if (it && !it.overlay && it.enabled) {
-            it.enabled = false;
-            changed = true;
-          }
-        });
-        if (changed) {
-          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
-            saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
-          }
-          if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
-          if (typeof renderPineModalList === 'function') renderPineModalList();
-        }
-      }
-
-      btnAll.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setFourIndicators(true);
-        setMin(false);
-        if (typeof showToast === 'function') showToast('4 indicadores activados ✓', 'ok');
-      });
-
-      btnNone.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setFourIndicators(false);
-        disableAllPinePanels();
-        setMin(true);
-        if (typeof showToast === 'function') showToast('Todos los paneles apagados', 'ok');
-      });
-
-      btnMin.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (isMin) {
-          const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
-          const anyFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
-          const anyPine = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
-            ? state.pineResults.some((p) => !p.overlay)
-            : false;
-          if (!anyFixed && !anyPine) setFourIndicators(true);
-          setMin(false);
-        } else {
-          setMin(true);
-        }
-      });
-
-      // Permite abrir el panel inferior automáticamente cuando se activa cualquier indicador PANEL
-      window.__ensureSubPanelOpen = function () {
-        if (isMin) setMin(false);
+      const TPL_LABELS = {
+        rsi_osc: 'Oscilador RSI + EMA',
+        rvol_vwap: 'Volumen Relativo vs VWAP',
+        zscore_mean: 'Z-Score vs Media',
+        stoch_rsi_mom: 'Stochastic RSI + Media',
+        vol_pressure_osc: 'Presión de Volumen (Up/Down)',
+        obv_trend: 'OBV + Media EMA',
+        squeeze_mom: 'Squeeze Momentum (TTM)'
       };
 
-      // 1. Si el usuario marca cualquiera de los 4 indicadores fijos arriba, abrir panel automáticamente
-      ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('change', () => {
-          if (el.checked && isMin) setMin(false);
-        });
-      });
-
-      // Función auxiliar: comprueba si hay algún indicador inferior activo (fijo o Pine PANEL)
-      function hasAnyLowerIndicator() {
-        const hasPinePanel = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
-          ? state.pineResults.some((p) => !p.overlay)
-          : false;
-        const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
-        const hasFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
-        return hasPinePanel || hasFixed;
-      }
-
-      // Hook directo a renderSubChart: garantiza que si se va a dibujar un panel inferior y estaba minimizado, SE ABRA
-      if (typeof renderSubChart === 'function' && !window.__origRenderSubChartHooked) {
-        const origRenderSub = renderSubChart;
-        window.__origRenderSubChartHooked = true;
-        renderSubChart = function () {
-          if (isMin && hasAnyLowerIndicator() && !window.__manualMinLock) {
-            setMin(false);
-          }
-          return origRenderSub.apply(this, arguments);
-        };
-      }
-
-      // También observamos cambios en el texto de #sub-legend por si algún indicador se activa por otra vía
-      const subLegend = document.getElementById('sub-legend');
-      if (subLegend && typeof MutationObserver !== 'undefined') {
-        const obs = new MutationObserver(() => {
-          if (isMin && !window.__manualMinLock && hasAnyLowerIndicator()) {
-            setMin(false);
-          }
-        });
-        obs.observe(subLegend, { childList: true, subtree: true, characterData: true });
-      }
-
-      // Cualquier clic en el menú de indicadores (#ind-dropdown) o editor Pine libera el bloqueo manual de "Ninguno"
-      document.addEventListener('click', (ev) => {
-        const target = ev.target;
-        if (!target || !target.closest) return;
-        if (target.closest('#btn-sub-none') || target.closest('#btn-sub-min')) {
-          window.__manualMinLock = true;
-          return;
-        }
-        if (target.closest('#ind-dropdown') || target.closest('#pine-apply') || target.closest('#pine-list') || target.closest('#btn-sub-all')) {
-          window.__manualMinLock = false;
-          setTimeout(() => {
-            if (isMin && hasAnyLowerIndicator()) setMin(false);
-          }, 60);
-        }
-      });
-
-      // Aplicar estado guardado al cargar (pero si ya hay algún panel activo, abrirlo)
-      setTimeout(() => {
-        window.__manualMinLock = false;
-        if (isMin && hasAnyLowerIndicator()) {
-          setMin(false);
-        } else {
-          setMin(isMin);
-        }
-      }, 180);
-    })();
-  </script>
-
-  <script>
-    (function separatePriceAndPanelMenus() {
-      const indDropdown = document.getElementById('ind-dropdown');
-      const soloSelect = document.getElementById('sub-solo-select');
-      if (!soloSelect) return;
-
-      // 1. Ocultar del menú superior (#ind-dropdown) los indicadores Pine de tipo PANEL
+      // Ocultar los indicadores Pine de tipo PANEL en el menú superior (#ind-dropdown) para dejar arriba solo PRECIO
       function hidePanelItemsInTopMenu() {
         if (!indDropdown) return;
-        const rows = indDropdown.querySelectorAll('div, li, label, button');
-        rows.forEach((el) => {
-          // Solo filas individuales que contengan el badge "PANEL" pero NO sean contenedores grandes
+        indDropdown.querySelectorAll('div, li, label, button').forEach((el) => {
           const txt = (el.textContent || '').trim();
           if (el.children.length > 0 && el.children.length <= 5 && /\bPANEL\b/.test(txt) && !/\bPRECIO\b/.test(txt)) {
             if (el.offsetHeight > 0 && el.offsetHeight < 52) {
@@ -22186,170 +22030,288 @@ Redacta el briefing en 4 bloques numerados:
         });
       }
 
-      // 2. Poblar dinámicamente #sub-solo-select con los 4 fijos + todos los Pine de tipo PANEL
-      function syncSubSoloSelect() {
-        const curVal = soloSelect.value || 'all';
-        const fixedOpts = [
-          { value: 'all', label: 'Todos' },
-          { value: 'rsi', label: 'Solo RSI' },
-          { value: 'macd', label: 'Solo MACD' },
-          { value: 'adx', label: 'Solo ADX (14)' },
-          { value: 'bvol', label: 'Solo Bitman Vol' }
-        ];
-        // Siempre combinar: indicadores PANEL guardados + todas las plantillas PANEL de PINE_TEMPLATES (sin duplicados)
-        const tplNames = {
-          rsi_osc: 'Oscilador RSI + EMA',
-          rvol_vwap: 'Volumen Relativo vs VWAP',
-          zscore_mean: 'Z-Score vs Media',
-          stoch_rsi_mom: 'Stochastic RSI + Media',
-          vol_pressure_osc: 'Presión de Volumen (Up/Down)',
-          obv_trend: 'OBV + Media EMA',
-          squeeze_mom: 'Squeeze Momentum (TTM)'
-        };
-        const pinePanels = [];
-        const seenNames = new Set();
+      // Contar cuántos indicadores inferiores están activos ahora mismo (fijos + Pine PANEL)
+      function getActiveCount() {
+        let count = 0;
+        if (typeof state !== 'undefined' && state.indicatorConfig) {
+          FIXED_DEFS.forEach((d) => {
+            if (state.indicatorConfig[d.cfgKey]) count++;
+          });
+        }
+        if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators)) {
+          state.pineIndicators.forEach((it) => {
+            if (it && !it.overlay && it.enabled) count++;
+          });
+        }
+        return count;
+      }
 
+      let isMin = false;
+      function setMin(minState) {
+        isMin = Boolean(minState);
+        if (isMin) {
+          wrap.classList.remove('flex-[1.35]', 'min-h-[135px]');
+          wrap.classList.add('flex-none', 'h-[30px]', 'min-h-[30px]');
+          if (canvas) canvas.style.visibility = 'hidden';
+          btnMin.textContent = '▸';
+        } else {
+          wrap.classList.remove('flex-none', 'h-[30px]', 'min-h-[30px]');
+          wrap.classList.add('flex-[1.35]', 'min-h-[135px]');
+          if (canvas) canvas.style.visibility = 'visible';
+          btnMin.textContent = '▾';
+        }
+        setTimeout(() => {
+          if (typeof resizeCanvases === 'function') resizeCanvases();
+          if (typeof renderAllCharts === 'function') renderAllCharts();
+        }, 20);
+      }
+
+      function syncUiState() {
+        const n = getActiveCount();
+        if (badge) {
+          badge.textContent = String(n);
+          badge.className = n > 0
+            ? 'px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-bold'
+            : 'px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-400 font-bold';
+        }
+        btnAll.textContent = 'Todos (4)';
+        if (n === 0 && !isMin) setMin(true);
+        if (n > 0 && isMin) setMin(false);
+        renderMenu();
+      }
+
+      function saveIndCfg() {
+        if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.IND_CFG && typeof state !== 'undefined') {
+          saveStorage(STORAGE_KEYS.IND_CFG, state.indicatorConfig);
+        }
+      }
+
+      function savePineCfg() {
+        if (typeof state === 'undefined') return;
+        try { localStorage.setItem('tvpro_v3_pine_inds', JSON.stringify(state.pineIndicators || [])); } catch (_) {}
+        if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
+          saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
+        }
+      }
+
+      function toggleFixed(def) {
+        if (typeof state === 'undefined' || !state.indicatorConfig) return;
+        const next = !state.indicatorConfig[def.cfgKey];
+        state.indicatorConfig[def.cfgKey] = next;
+        const dd = document.getElementById(def.ddId);
+        if (dd) dd.checked = next;
+        if (state.subView) state.subView.soloPane = 'all';
+        if (soloSelect) soloSelect.value = 'all';
+        saveIndCfg();
+        syncUiState();
+        if (typeof renderAllCharts === 'function') renderAllCharts();
+      }
+
+      function getAllPinePanels() {
+        const list = [];
+        const seen = new Set();
         const saved = (typeof state !== 'undefined' && Array.isArray(state.pineIndicators))
           ? state.pineIndicators.filter((it) => it && !it.overlay)
           : [];
         saved.forEach((it) => {
           const nm = (it.name || it.id || '').trim();
-          pinePanels.push({ id: it.id, name: nm });
-          seenNames.add(nm.toLowerCase());
+          list.push({ id: it.id, name: nm, enabled: Boolean(it.enabled), isSaved: true });
+          seen.add(nm.toLowerCase());
         });
-
         if (typeof PINE_TEMPLATES !== 'undefined') {
           Object.keys(PINE_TEMPLATES)
             .filter((k) => /overlay\s*=\s*false/i.test(PINE_TEMPLATES[k]))
             .forEach((k) => {
-              const nm = (tplNames[k] || k).trim();
-              const alreadyById = saved.some((it) => it.id === ('pine_tpl_' + k));
-              if (!alreadyById && !seenNames.has(nm.toLowerCase())) {
-                pinePanels.push({ id: 'tpl:' + k, name: nm });
-                seenNames.add(nm.toLowerCase());
+              const nm = (TPL_LABELS[k] || k).trim();
+              const tplId = 'pine_tpl_' + k;
+              const already = saved.some((it) => it.id === tplId);
+              if (!already && !seen.has(nm.toLowerCase())) {
+                list.push({ id: tplId, tplKey: k, name: nm, enabled: false, isSaved: false });
+                seen.add(nm.toLowerCase());
               }
             });
         }
-
-        // Reconstruir opciones solo si cambió la cantidad o nombres
-        const sig = fixedOpts.map((o) => o.value).join(',') + '|' + pinePanels.map((p) => p.id + ':' + (p.name || '')).join(',');
-        if (soloSelect.dataset.sig === sig) return;
-        soloSelect.dataset.sig = sig;
-
-        soloSelect.innerHTML = '';
-        fixedOpts.forEach((o) => {
-          const opt = document.createElement('option');
-          opt.value = o.value;
-          opt.textContent = o.label;
-          soloSelect.appendChild(opt);
-        });
-
-        if (pinePanels.length) {
-          const grp = document.createElement('optgroup');
-          grp.label = 'Indicadores PANEL (Pine)';
-          pinePanels.forEach((p) => {
-            const opt = document.createElement('option');
-            opt.value = 'pine:' + p.id;
-            opt.textContent = p.name || p.id;
-            grp.appendChild(opt);
-          });
-          soloSelect.appendChild(grp);
-        }
-
-        if (Array.from(soloSelect.options).some((o) => o.value === curVal)) {
-          soloSelect.value = curVal;
-        }
+        return list;
       }
 
-      // 3. Al elegir una opción "pine:<id>" en #sub-solo-select, activar solo ese indicador en el panel inferior
-      soloSelect.addEventListener('change', () => {
-        const val = soloSelect.value || 'all';
-        if (!val.startsWith('pine:')) return;
-        const targetId = val.slice(5);
+      function togglePinePanel(item) {
+        if (typeof state === 'undefined') return;
+        if (!Array.isArray(state.pineIndicators)) state.pineIndicators = [];
 
-        // Apagar los 4 fijos y guardar en storage
-        if (typeof state !== 'undefined' && state.indicatorConfig) {
-          state.indicatorConfig.rsiShow = false;
-          state.indicatorConfig.macdShow = false;
-          state.indicatorConfig.adxShow = false;
-          state.indicatorConfig.bvolShow = false;
-          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.IND_CFG) {
-            saveStorage(STORAGE_KEYS.IND_CFG, state.indicatorConfig);
+        let existing = state.pineIndicators.find((it) => it && it.id === item.id);
+        if (!existing && item.tplKey && typeof PINE_TEMPLATES !== 'undefined') {
+          const code = PINE_TEMPLATES[item.tplKey];
+          if (code) {
+            const titleM = code.match(/indicator\s*\(\s*["']([^"']+)["']/i);
+            existing = {
+              id: item.id,
+              name: titleM ? titleM[1] : item.name,
+              overlay: false,
+              enabled: true,
+              code
+            };
+            state.pineIndicators.push(existing);
           }
+        } else if (existing) {
+          existing.enabled = !existing.enabled;
         }
-        ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.checked = false;
+
+        if (state.subView) state.subView.soloPane = 'all';
+        if (soloSelect) soloSelect.value = 'all';
+        savePineCfg();
+        if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
+        if (typeof renderPineModalList === 'function') renderPineModalList();
+        syncUiState();
+        if (typeof renderAllCharts === 'function') renderAllCharts();
+      }
+
+      // Crear menú desplegable flotante con checkboxes (la lógica de toda la vida: clic activa, clic quita)
+      const menu = document.createElement('div');
+      menu.id = 'sub-panel-checklist';
+      menu.className = 'hidden fixed z-[99] w-64 max-h-[60vh] overflow-y-auto bg-[#0f141f] border border-purple-400/50 rounded-xl shadow-2xl p-2 text-[11px] font-mono space-y-1';
+      document.body.appendChild(menu);
+
+      function renderMenu() {
+        if (menu.classList.contains('hidden')) return;
+        menu.innerHTML = '';
+
+        const h1 = document.createElement('div');
+        h1.className = 'text-[9px] uppercase tracking-wider text-slate-400 font-bold px-1.5 pt-0.5';
+        h1.textContent = 'Básicos (4)';
+        menu.appendChild(h1);
+
+        FIXED_DEFS.forEach((d) => {
+          const on = Boolean(typeof state !== 'undefined' && state.indicatorConfig && state.indicatorConfig[d.cfgKey]);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left transition ${on ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40' : 'hover:bg-slate-800 text-slate-200 border border-transparent'}`;
+          row.innerHTML = `<span>${d.label}</span><span class="font-bold">${on ? '✓' : '+'}</span>`;
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFixed(d);
+          });
+          menu.appendChild(row);
         });
 
-        // Dejar encendido únicamente el indicador Pine elegido (sin tocar los de PRECIO)
-        if (typeof state !== 'undefined') {
-          if (!Array.isArray(state.pineIndicators)) state.pineIndicators = [];
+        const h2 = document.createElement('div');
+        h2.className = 'text-[9px] uppercase tracking-wider text-purple-300 font-bold px-1.5 pt-2 border-t border-slate-700/70 mt-1';
+        h2.textContent = 'Indicadores PANEL (Pine)';
+        menu.appendChild(h2);
 
-          // Si el usuario eligió una plantilla (tpl:<key>) y aún no existe en state.pineIndicators, crearla al vuelo
-          if (targetId.startsWith('tpl:') && typeof PINE_TEMPLATES !== 'undefined') {
-            const tplKey = targetId.slice(4);
-            const code = PINE_TEMPLATES[tplKey];
-            if (code) {
-              const newId = 'pine_tpl_' + tplKey;
-              let existing = state.pineIndicators.find((it) => it && (it.id === newId || it.code === code));
-              if (!existing) {
-                const titleM = code.match(/indicator\s*\(\s*["']([^"']+)["']/i);
-                existing = {
-                  id: newId,
-                  name: titleM ? titleM[1] : tplKey,
-                  overlay: false,
-                  enabled: true,
-                  code
-                };
-                state.pineIndicators.push(existing);
-              }
-              state.pineIndicators.forEach((it) => {
-                if (it && !it.overlay) it.enabled = (it.id === existing.id);
-              });
-            }
-          } else {
-            state.pineIndicators.forEach((it) => {
-              if (it && !it.overlay) {
-                it.enabled = (it.id === targetId);
-              }
-            });
-          }
+        getAllPinePanels().forEach((it) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left transition ${it.enabled ? 'bg-purple-500/25 text-purple-100 border border-purple-400/50' : 'hover:bg-slate-800 text-slate-200 border border-transparent'}`;
+          row.innerHTML = `<span class="truncate pr-2">${it.name}</span><span class="font-bold shrink-0">${it.enabled ? '✓' : '+'}</span>`;
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinePanel(it);
+          });
+          menu.appendChild(row);
+        });
+      }
 
-          try { localStorage.setItem('tvpro_v3_pine_inds', JSON.stringify(state.pineIndicators)); } catch (_) {}
-          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
-            saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
-          }
-          if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
-          if (typeof renderPineModalList === 'function') renderPineModalList();
+      function positionMenu() {
+        const rect = btnMenu.getBoundingClientRect();
+        const menuW = 256;
+        let left = rect.right - menuW;
+        if (left < 8) left = 8;
+        let bottom = window.innerHeight - rect.top + 6;
+        if (window.innerHeight - bottom < 180) {
+          menu.style.bottom = '';
+          menu.style.top = (rect.bottom + 6) + 'px';
+        } else {
+          menu.style.top = '';
+          menu.style.bottom = bottom + 'px';
         }
+        menu.style.left = left + 'px';
+      }
 
-        if (typeof state !== 'undefined' && state.subView) {
-          state.subView.soloPane = 'all';
+      btnMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (menu.classList.contains('hidden')) {
+          menu.classList.remove('hidden');
+          renderMenu();
+          positionMenu();
+        } else {
+          menu.classList.add('hidden');
         }
-        if (typeof window.__ensureSubPanelOpen === 'function') {
-          window.__ensureSubPanelOpen();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== btnMenu) {
+          menu.classList.add('hidden');
         }
+      });
+
+      // BOTÓN "Todos (4)": enciende los 4 básicos y abre el panel
+      btnAll.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof state !== 'undefined' && state.indicatorConfig) {
+          FIXED_DEFS.forEach((d) => {
+            state.indicatorConfig[d.cfgKey] = true;
+            const dd = document.getElementById(d.ddId);
+            if (dd) dd.checked = true;
+          });
+          if (state.subView) state.subView.soloPane = 'all';
+          if (soloSelect) soloSelect.value = 'all';
+          saveIndCfg();
+        }
+        setMin(false);
+        syncUiState();
         if (typeof renderAllCharts === 'function') renderAllCharts();
       });
 
-      // Observar cuando se abre o actualiza #ind-dropdown
+      // BOTÓN "🗑 Borrar": apaga absolutamente todos (los 4 básicos + todos los Pine PANEL) y deja el contador a 0
+      btnClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof state !== 'undefined' && state.indicatorConfig) {
+          FIXED_DEFS.forEach((d) => {
+            state.indicatorConfig[d.cfgKey] = false;
+            const dd = document.getElementById(d.ddId);
+            if (dd) dd.checked = false;
+          });
+          if (state.subView) state.subView.soloPane = 'all';
+          if (soloSelect) soloSelect.value = 'all';
+          saveIndCfg();
+        }
+        if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators)) {
+          state.pineIndicators.forEach((it) => {
+            if (it && !it.overlay) it.enabled = false;
+          });
+          savePineCfg();
+          if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
+          if (typeof renderPineModalList === 'function') renderPineModalList();
+        }
+        setMin(true);
+        syncUiState();
+        if (typeof renderAllCharts === 'function') renderAllCharts();
+        if (typeof showToast === 'function') showToast('Panel inferior a 0', 'ok');
+      });
+
+      // BOTÓN Minimizar / Expandir
+      btnMin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMin(!isMin);
+      });
+
+      // Sincronizar también si se pulsa algún checkbox de los 4 básicos en el menú superior
+      FIXED_DEFS.forEach((d) => {
+        const dd = document.getElementById(d.ddId);
+        if (dd) dd.addEventListener('change', () => setTimeout(syncUiState, 30));
+      });
+
       if (indDropdown && typeof MutationObserver !== 'undefined') {
         const obs = new MutationObserver(() => {
           hidePanelItemsInTopMenu();
-          syncSubSoloSelect();
         });
         obs.observe(indDropdown, { childList: true, subtree: true });
       }
 
-      soloSelect.addEventListener('mousedown', syncSubSoloSelect);
-      soloSelect.addEventListener('focus', syncSubSoloSelect);
-      soloSelect.addEventListener('click', syncSubSoloSelect);
-
-      // Reintentos iniciales por si state.pineIndicators se hidrata un poco después
-      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 250);
-      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 900);
-      setTimeout(() => { hidePanelItemsInTopMenu(); syncSubSoloSelect(); }, 2000);
+      setTimeout(() => {
+        hidePanelItemsInTopMenu();
+        syncUiState();
+      }, 250);
     })();
   </script>
 </body>
