@@ -2,6 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b0e14%27/%3E%3Cpath d=%27M14 44 L26 28 L36 36 L50 18%27 fill=%27none%27 stroke=%27%2322d3ee%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%2750%27 cy=%2718%27 r=%274.5%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1071,8 +1072,8 @@
           name: 'TradeView Pro · VISOR v3 + On-Chain + Pine',
           short_name: 'TradeView Pro',
           description: 'Visor de mercados financieros, análisis técnico VISOR v3, indicadores Pine Script y termómetro On-Chain.',
-          start_url: './',
-          scope: './',
+          start_url: new URL('./', window.location.href).href,
+          scope: new URL('./', window.location.href).href,
           display: 'standalone',
           orientation: 'any',
           background_color: '#0b0e14',
@@ -1446,7 +1447,8 @@
             <span id="tocke-guard-detail" class="text-[10px] text-tvText truncate">Leyendo snapshot...</span>
             <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 30m</span>
           </div>
-          <button type="button" id="btn-tocke-active-op" class="ml-auto px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
+          <button type="button" id="btn-cycle-thermo" class="ml-auto px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
+          <button type="button" id="btn-tocke-active-op" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
           <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
 
@@ -2449,6 +2451,9 @@
               <button data-pine-tpl="obv_trend" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🌊 OBV + Media EMA</button>
               <button data-pine-tpl="vwap_bands" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📏 VWAP + Bandas ATR</button>
               <button data-pine-tpl="bitman_vol" class="text-left px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold">🌡️ Volatilidad Bitman (0–100%)</button>
+              <button data-pine-tpl="squeeze_mom" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🔥 Squeeze Momentum (TTM)</button>
+              <button data-pine-tpl="donchian_breakout" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📦 Canal Donchian + Breakout</button>
+              <button data-pine-tpl="ichimoku_cloud" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">☁️ Nube Ichimoku (9/26/52)</button>
             </div>
           </div>
         </div>
@@ -7000,7 +7005,62 @@ hline(50, title="Equilibrio 50%", color=color.gray)
 hline(20, title="Compresión 20%", color=color.blue)
 hline(0, title="Suelo 0%", color=color.navy)
 
-plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
+plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`,
+
+      squeeze_mom: `//@version=5
+indicator("Squeeze Momentum (TTM)", overlay=false)
+len = input.int(20, "Periodo BB/KC")
+multBB = input.float(2.0, "Mult BB")
+multKC = input.float(1.5, "Mult KC")
+
+[mid, bbUp, bbDn] = ta.bb(close, len, multBB)
+maKC = ta.sma(close, len)
+rngKC = ta.atr(len) * multKC
+kcUp = maKC + rngKC
+kcDn = maKC - rngKC
+
+sqzOn = (bbDn > kcDn) and (bbUp < kcUp)
+hiLo = (ta.highest(high, len) + ta.lowest(low, len)) / 2
+mom = ta.ema(close - (hiLo + maKC) / 2, 5)
+
+hline(0, "Cero", color=color.gray)
+plot(mom, title="Momentum", color = mom >= 0 ? (mom > mom[1] ? color.lime : color.green) : (mom < mom[1] ? color.red : color.maroon), linewidth=2, style=plot.style_histogram)
+plot(0, title="Squeeze", color = sqzOn ? color.orange : color.aqua, linewidth=3, style=plot.style_circles)`,
+
+      donchian_breakout: `//@version=5
+indicator("Canal Donchian + Breakout", overlay=true)
+len = input.int(20, "Periodo Canal")
+
+up = ta.highest(high, len)
+dn = ta.lowest(low, len)
+mid = (up + dn) / 2
+
+pUp = plot(up, title="Techo Donchian", color=color.aqua, linewidth=1)
+plot(mid, title="Media Donchian", color=color.gray, linewidth=1)
+pDn = plot(dn, title="Suelo Donchian", color=color.orange, linewidth=1)
+fill(pUp, pDn, color=color.new(color.aqua, 92))
+
+bullBrk = ta.crossover(close, up[1])
+bearBrk = ta.crossunder(close, dn[1])
+plotshape(bullBrk, title="Breakout Alcista", style=shape.triangleup, location=location.belowbar, color=color.lime, text="BRK▲")
+plotshape(bearBrk, title="Breakout Bajista", style=shape.triangledown, location=location.abovebar, color=color.red, text="BRK▼")`,
+
+      ichimoku_cloud: `//@version=5
+indicator("Nube Ichimoku (9/26/52)", overlay=true)
+tenkanLen = input.int(9, "Tenkan")
+kijunLen = input.int(26, "Kijun")
+spanBLen = input.int(52, "Span B")
+
+tenkan = (ta.highest(high, tenkanLen) + ta.lowest(low, tenkanLen)) / 2
+kijun = (ta.highest(high, kijunLen) + ta.lowest(low, kijunLen)) / 2
+spanA = (tenkan + kijun) / 2
+spanB = (ta.highest(high, spanBLen) + ta.lowest(low, spanBLen)) / 2
+
+plot(tenkan, title="Tenkan (9)", color=color.aqua, linewidth=1)
+plot(kijun, title="Kijun (26)", color=color.orange, linewidth=2)
+pA = plot(spanA, title="Span A", color=color.new(color.green, 40), linewidth=1)
+pB = plot(spanB, title="Span B", color=color.new(color.red, 40), linewidth=1)
+fill(pA, pB, color = spanA >= spanB ? color.new(color.green, 84) : color.new(color.red, 84))`
     };
 
     const PINE_COLORS = {
@@ -7113,7 +7173,7 @@ plot(volPct, title="Volatilidad %", color=volCol, linewidth=2.5)`
         const trimmed = clean.trim();
         if (!trimmed) continue;
         const indent = clean.match(/^\s*/)[0].replace(/\t/g, '    ').length;
-        if (parenDepth > 0 || (buf && (/^[?:,]/.test(trimmed) || /[?:,]|\b(and|or)\s*$/i.test(buf)))) {
+        if (parenDepth > 0 || (buf && (/^[?:,]/.test(trimmed) || /[?:,]\s*$|\b(and|or)\s*$/i.test(buf)))) {
           buf += ' ' + trimmed;
           parenDepth += countParens(trimmed);
         } else {
@@ -19910,7 +19970,6 @@ Redacta el briefing en 4 bloques numerados:
       syncTockePeriodUi();
       document.getElementById('btn-tocke-bt-run')?.addEventListener('click', runTockeBacktest2Y);
       document.getElementById('btn-tocke-bt-opt')?.addEventListener('click', runTockeAutoOptimize);
-      document.getElementById('btn-tocke-sync-live')?.addEventListener('click', () => { saveTockeLiveCfg(false); switchTockeTab('live'); runTockeLive(); });
       document.getElementById('btn-tocke-bt-overlay')?.addEventListener('click', () => applyTockeOverlayToChart(null));
       document.getElementById('btn-tocke-bt-clear-overlay')?.addEventListener('click', () => {
         state.tockeOverlay = { active: false, symbol: null, trades: [] };
@@ -20169,7 +20228,7 @@ Redacta el briefing en 4 bloques numerados:
       const pill = document.getElementById('tocke-guard-pill');
       if (pill) {
         pill.addEventListener('click', (e) => {
-          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op')) return;
+          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo')) return;
           document.getElementById('btn-tocke-modal')?.click();
           refreshGuard();
         });
@@ -20920,8 +20979,11 @@ Redacta el briefing en 4 bloques numerados:
       <div id="tocke-active-op-body" class="p-4 space-y-2.5 text-xs font-mono text-tvText">
         <div class="text-tvMuted">Cargando configuración remota...</div>
       </div>
-      <div class="px-4 py-3 border-t border-tvBorder bg-[#0c101a] flex items-center justify-between gap-2">
-        <button type="button" id="btn-active-op-open-majin" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-[11px]">⚡ Abrir Majin para cambiar</button>
+      <div class="px-4 py-3 border-t border-tvBorder bg-[#0c101a] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-active-op-restore" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold text-[11px]" title="Descarta cambios locales y restaura los parámetros exactos de GitHub">↩ Restaurar GH</button>
+          <button type="button" id="btn-active-op-open-majin" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-[11px]">⚡ Abrir Majin</button>
+        </div>
         <button type="button" id="btn-active-op-close2" class="px-3 py-1.5 rounded-lg bg-tvHover hover:bg-slate-700 text-white font-semibold text-[11px]">Cerrar</button>
       </div>
     </div>
@@ -21004,8 +21066,25 @@ Redacta el briefing en 4 bloques numerados:
             <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">BREAK-EVEN</span><span class="text-white font-bold">${beTxt}</span></div>
             <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">RSI MÁX LONG</span><span class="text-white font-bold">${cfg.rsiMaxLong ?? 55}</span></div>
           </div>
-          <div class="text-[10px] text-tvMuted text-right">Última actualización: <span class="text-slate-300">${fmtDateES(cfg.updatedAt)}</span></div>
+          <div id="tocke-active-op-snap" class="p-2 rounded-lg bg-[#0d121d] border border-tvBorder text-[10px] text-tvMuted flex items-center justify-between gap-2">
+            <span>Última pasada Vigía 24/7:</span>
+            <span class="text-slate-300 font-bold">Comprobando...</span>
+          </div>
+          <div class="text-[10px] text-tvMuted text-right">Config subida: <span class="text-slate-300">${fmtDateES(cfg.updatedAt)}</span></div>
         `;
+        try {
+          const rs = await fetch(`./data/market_snapshot.json?t=${Date.now()}`, { cache: 'no-store' });
+          const snapEl = document.getElementById('tocke-active-op-snap');
+          if (snapEl) {
+            if (rs.ok) {
+              const s = await rs.json();
+              const reg = s.btcRegime ? ` · BTC ${s.btcRegime.strongBias === 'long' ? '🟢' : s.btcRegime.strongBias === 'short' ? '🔴' : '🟡'}` : '';
+              snapEl.innerHTML = `<span>Última pasada Vigía 24/7:</span><span class="text-emerald-300 font-bold">${fmtDateES(s.generatedAt)}${reg}</span>`;
+            } else {
+              snapEl.innerHTML = `<span>Última pasada Vigía 24/7:</span><span class="text-amber-300 font-bold">Sin snapshot aún</span>`;
+            }
+          }
+        } catch (_) {}
       }
 
       function closeModal() {
@@ -21017,9 +21096,634 @@ Redacta el briefing en 4 bloques numerados:
       document.getElementById('btn-close-active-op')?.addEventListener('click', closeModal);
       document.getElementById('btn-active-op-close2')?.addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById('btn-active-op-restore')?.addEventListener('click', async () => {
+        const { cfg } = await fetchRemoteCfg();
+        if (!cfg) {
+          if (typeof showToast === 'function') showToast('No se pudo leer la config de GitHub', 'err');
+          return;
+        }
+        const merged = {
+          fractalMode: cfg.fractalMode || 'h2_m45',
+          useSup: cfg.useSup != null ? !!cfg.useSup : true,
+          d1Mode: cfg.d1Mode || 'cross',
+          dirFilter: cfg.dirFilter || 'both',
+          minScore: cfg.minScore != null ? cfg.minScore : 55,
+          rsiMaxLong: cfg.rsiMaxLong != null ? cfg.rsiMaxLong : 55,
+          slMult: cfg.slMult != null ? cfg.slMult : 2.0,
+          tpMult: cfg.tpMult != null ? cfg.tpMult : 2.5,
+          lev: cfg.leverage != null ? cfg.leverage : (cfg.lev != null ? cfg.lev : 3),
+          useBe: cfg.useBe != null ? !!cfg.useBe : true,
+          beMult: cfg.beMult != null ? cfg.beMult : 1.0,
+          adxMin: cfg.adxMin != null ? cfg.adxMin : 18,
+          updatedAt: cfg.updatedAt || new Date().toISOString()
+        };
+        try { localStorage.setItem('tvpro_tocke_live_cfg', JSON.stringify(merged)); } catch (_) {}
+        if (typeof window.applyTockeCfgToUi === 'function') window.applyTockeCfgToUi(merged);
+        const onlyEl = document.getElementById('tocke-gh-only-scale');
+        if (onlyEl && typeof cfg.onlySelectedScale === 'boolean') onlyEl.checked = cfg.onlySelectedScale;
+        if (typeof window.runTockeLive === 'function') window.runTockeLive();
+        if (typeof showToast === 'function') showToast('Operativa restaurada desde GitHub ✓', 'ok');
+        closeModal();
+      });
       document.getElementById('btn-active-op-open-majin')?.addEventListener('click', () => {
         closeModal();
         document.getElementById('btn-tocke-modal')?.click();
+      });
+    })();
+  </script>
+
+  <!-- Modal: Termómetro Técnico de Ciclo 6D Pro (OI + TOTAL + DXY + USDT.D + BTC + Fear & Greed) -->
+  <div id="cycle-thermo-modal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-[#0f141f] border border-amber-500/45 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden font-sans max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-tvBorder flex items-center justify-between bg-[#0a0e17] shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🌡️</span>
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide uppercase">Termómetro Técnico Suelo / Techo (6D Pro)</div>
+            <div class="text-[10px] text-tvMuted font-mono">OI · TOTAL · DXY (inv.) · USDT.D (inv.) · BTC · Fear &amp; Greed → Índice 0–100</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-cycle-refresh-live" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[10px] transition" title="Actualizar BTC, TOTAL, USDT.D y Fear & Greed en vivo">↻ Auto-leer</button>
+          <button type="button" id="btn-close-cycle-thermo" class="text-tvMuted hover:text-white text-sm px-2 py-1 rounded">✕</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <!-- Global Combined Score -->
+        <div id="cycle-global-card" class="rounded-xl p-3.5 border border-sky-500/40 bg-sky-500/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Índice Técnico Compuesto (Suma Ponderada)</div>
+              <div id="cycle-global-label" class="text-base sm:text-lg font-extrabold text-sky-300 mt-0.5">--</div>
+            </div>
+            <div class="text-right font-mono">
+              <div id="cycle-global-score" class="text-2xl font-black text-white">-- / 100</div>
+              <div id="cycle-global-sub" class="text-[10px] text-slate-300">Suma pesos: <span id="cycle-weight-sum">100%</span></div>
+            </div>
+          </div>
+          <!-- 6-Zone Color Scale Bar -->
+          <div class="relative h-4 rounded-full overflow-hidden flex border border-white/15 bg-[#090c12]">
+            <div class="h-full bg-cyan-400/80" style="width:15%" title="Capitulación (0-15)"></div>
+            <div class="h-full bg-sky-500/80" style="width:20%" title="Suelo frío (15-35)"></div>
+            <div class="h-full bg-slate-400/70" style="width:30%" title="Normal (35-65)"></div>
+            <div class="h-full bg-yellow-400/85" style="width:15%" title="Calentándose (65-80)"></div>
+            <div class="h-full bg-orange-500/90" style="width:12%" title="Muy caliente (80-92)"></div>
+            <div class="h-full bg-red-600/95" style="width:8%" title="Euforia / Techo (92-100)"></div>
+            <div id="cycle-global-marker" class="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-300" style="left:25%"></div>
+          </div>
+          <div class="flex justify-between text-[9px] font-mono text-tvMuted mt-1 px-0.5">
+            <span>0 Capitulación</span>
+            <span>25 Suelo</span>
+            <span>50 Normal</span>
+            <span>75 Caliente</span>
+            <span>92+ Euforia</span>
+          </div>
+        </div>
+
+        <!-- 6 Editable Bars with Manual Weights -->
+        <div class="space-y-2">
+          <!-- 1. BTC -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-amber-500/35 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-amber-300 text-xs">1. Precio Bitcoin (BTC)</span>
+                <span id="cycle-lbl-btc" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-btc" type="number" step="100" class="w-20 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">$</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-btc" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-btc" type="range" min="30000" max="145000" step="250" class="w-full accent-amber-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-btc" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Suelo: $35k–$42k (ref $38.5k) → Techo: $124k–$130k (ref $127k)</span>
+              <span id="cycle-pct-btc">--</span>
+            </div>
+          </div>
+
+          <!-- 2. OI -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-tvBorder space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-xs">2. Open Interest (OI)</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40" title="Se introduce manualmente">MANUAL</span>
+                <span id="cycle-lbl-oi" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-oi" type="number" step="0.01" class="w-16 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">B$</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-oi" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-oi" type="range" min="14" max="60" step="0.1" class="w-full accent-cyan-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-oi" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Suelo: 18.0B → Techo (Euforia): 52.83B</span>
+              <span id="cycle-pct-oi">--</span>
+            </div>
+          </div>
+
+          <!-- 3. TOTAL -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-tvBorder space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-xs">3. Market Cap TOTAL</span>
+                <span id="cycle-lbl-total" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-total" type="number" step="0.01" class="w-16 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">T$</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-total" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-total" type="range" min="1.2" max="5.0" step="0.01" class="w-full accent-sky-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-total" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Suelo: 1.52T → Techo (Euforia): 4.30T</span>
+              <span id="cycle-pct-total">--</span>
+            </div>
+          </div>
+
+          <!-- 4. DXY (Invertido) -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-tvBorder space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-xs">4. Índice Dólar (DXY · inv.)</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40" title="Se introduce manualmente">MANUAL</span>
+                <span id="cycle-lbl-dxy" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-dxy" type="number" step="0.05" class="w-16 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">pts</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-dxy" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-dxy" type="range" min="90" max="112" step="0.05" class="w-full accent-orange-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-dxy" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Suelo cripto (DXY alto): 107 → Techo cripto (DXY bajo): 94</span>
+              <span id="cycle-pct-dxy">--</span>
+            </div>
+          </div>
+
+          <!-- 5. USDT.D (Invertido) -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-tvBorder space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-xs">5. Dominancia USDT (inv.)</span>
+                <span id="cycle-lbl-usdtd" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-usdtd" type="number" step="0.05" class="w-16 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">%</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-usdtd" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-usdtd" type="range" min="3.0" max="12.5" step="0.05" class="w-full accent-emerald-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-usdtd" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Suelo cripto: 11.37% → Techo (Euforia): 3.72%</span>
+              <span id="cycle-pct-usdtd">--</span>
+            </div>
+          </div>
+
+          <!-- 6. Fear & Greed -->
+          <div class="p-2.5 rounded-xl bg-[#141a28] border border-tvBorder space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-xs">6. Fear &amp; Greed Index</span>
+                <span id="cycle-lbl-fng" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/20 text-sky-300">--</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="text-tvMuted">Valor:</span>
+                <input id="cycle-in-fng" type="number" min="0" max="100" step="1" class="w-16 bg-[#0b0f18] border border-tvBorder rounded px-1 py-0.5 text-right text-white text-[11px]" />
+                <span class="text-tvMuted">pts</span>
+                <span class="text-amber-300 ml-1">Peso:</span>
+                <input id="cycle-w-fng" type="number" min="0" max="100" step="1" class="w-12 bg-[#0b0f18] border border-amber-500/40 rounded px-1 py-0.5 text-right text-amber-200 text-[11px]" />
+                <span class="text-tvMuted">%</span>
+              </div>
+            </div>
+            <input id="cycle-sl-fng" type="range" min="0" max="100" step="1" class="w-full accent-purple-400 h-1.5 cursor-pointer" />
+            <div class="relative h-2 rounded-full bg-[#090c12] overflow-hidden border border-white/10">
+              <div id="cycle-bar-fng" class="h-full transition-all duration-200 rounded-full" style="width:20%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono text-tvMuted">
+              <span>Miedo extremo: 0–15 → Euforia extrema: 85–100</span>
+              <span id="cycle-pct-fng">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combined Chart (Canvas) -->
+        <div class="rounded-xl bg-[#090c12] border border-tvBorder p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-white uppercase tracking-wide">📈 Gráfica Compuesta 6D</span>
+              <span class="text-[9px] font-mono text-tvMuted">(Zonas de calor + tu curva de registros)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-cycle-save-pt" class="px-2 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/45 border border-emerald-400/50 text-emerald-200 font-bold text-[10px]">📸 Guardar punto</button>
+              <button type="button" id="btn-cycle-clear-hist" class="px-2 py-1 rounded bg-tvHover hover:bg-red-900/40 border border-tvBorder text-tvMuted hover:text-red-300 font-semibold text-[10px]">Limpiar</button>
+            </div>
+          </div>
+          <canvas id="cycle-6d-canvas" class="w-full h-44 rounded-lg block"></canvas>
+          <div id="cycle-hist-note" class="text-[9px] font-mono text-tvMuted flex justify-between">
+            <span>Cada cambio en valores/pesos mueve el punto «Ahora»; pulsa «Guardar punto» para fijarlo en la curva.</span>
+            <span id="cycle-hist-count">0 pts</span>
+          </div>
+        </div>
+
+        <div id="cycle-auto-note" class="text-[10px] text-tvMuted font-mono bg-[#0b0f18] border border-tvBorder rounded-lg px-3 py-2">
+          Tus suelos y techos exactos ya están fijados (BTC 38.5k→127k · OI 18B→52.83B · TOTAL 1.52T→4.30T · DXY 107→94 · USDT.D 11.37%→3.72% · F&amp;G 0→100). Los pesos se auto-normalizan si no suman 100%.
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-2.5 border-t border-tvBorder bg-[#0a0e17] flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btn-cycle-reset" class="px-2.5 py-1.5 rounded-lg bg-tvHover hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">↺ Valores iniciales</button>
+        <button type="button" id="btn-cycle-close2" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-[11px]">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function wireCycleThermo6D() {
+      const KEY = 'tvpro_cycle_thermo_6d_v1';
+      const HIST_KEY = 'tvpro_cycle_thermo_6d_hist_v1';
+      const KEYS = ['btc', 'oi', 'total', 'dxy', 'usdtd', 'fng'];
+      const DEFAULTS = {
+        btc: 47148,
+        oi: 20.01,
+        total: 1.74,
+        dxy: 106.26,
+        usdtd: 9.76,
+        fng: 24,
+        weights: { btc: 25, oi: 20, total: 15, dxy: 15, usdtd: 15, fng: 10 }
+      };
+      const RANGES = {
+        btc:   { min: 38500, max: 127000, inv: false },
+        oi:    { min: 18.0,  max: 52.83,  inv: false },
+        total: { min: 1.52,  max: 4.30,   inv: false },
+        dxy:   { min: 94.0,  max: 107.0,  inv: true  },
+        usdtd: { min: 3.72,  max: 11.37,  inv: true  },
+        fng:   { min: 0,     max: 100,    inv: false }
+      };
+
+      const btn = document.getElementById('btn-cycle-thermo');
+      if (btn) {
+        btn.textContent = '🌡️ Ciclo 6D';
+        btn.title = 'Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear & Greed)';
+      }
+      const modal = document.getElementById('cycle-thermo-modal');
+      if (!btn || !modal) return;
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+      function normPct(val, cfg) {
+        if (!isFinite(val)) return 50;
+        const raw = ((val - cfg.min) / (cfg.max - cfg.min)) * 100;
+        return clamp(cfg.inv ? (100 - raw) : raw, 0, 100);
+      }
+
+      function zoneMeta(p) {
+        if (p < 15) return { lbl: 'CAPITULACIÓN', bar: '#22d3ee', badge: 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40', card: 'border-cyan-500/45 bg-cyan-500/10', txt: 'text-cyan-300' };
+        if (p < 35) return { lbl: 'SUELO FRÍO',   bar: '#38bdf8', badge: 'bg-sky-500/20 text-sky-300 border border-sky-400/40',   card: 'border-sky-500/45 bg-sky-500/10',   txt: 'text-sky-300' };
+        if (p < 65) return { lbl: 'NORMAL',       bar: '#94a3b8', badge: 'bg-slate-500/20 text-slate-200 border border-slate-400/35', card: 'border-slate-500/40 bg-slate-500/10', txt: 'text-slate-200' };
+        if (p < 80) return { lbl: 'CALENTÁNDOSE', bar: '#facc15', badge: 'bg-yellow-500/20 text-yellow-300 border border-yellow-400/40', card: 'border-yellow-500/45 bg-yellow-500/10', txt: 'text-yellow-300' };
+        if (p < 92) return { lbl: 'MUY CALIENTE', bar: '#f97316', badge: 'bg-orange-500/20 text-orange-300 border border-orange-400/40', card: 'border-orange-500/45 bg-orange-500/10', txt: 'text-orange-300' };
+        return             { lbl: 'EUFORIA / TECHO', bar: '#ef4444', badge: 'bg-red-500/25 text-red-300 border border-red-400/50', card: 'border-red-500/55 bg-red-500/12', txt: 'text-red-300' };
+      }
+
+      function loadState() {
+        try {
+          const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (s && typeof s.btc === 'number') {
+            return Object.assign({}, DEFAULTS, s, {
+              weights: Object.assign({}, DEFAULTS.weights, s.weights || {})
+            });
+          }
+        } catch (_) {}
+        return {
+          btc: DEFAULTS.btc, oi: DEFAULTS.oi, total: DEFAULTS.total,
+          dxy: DEFAULTS.dxy, usdtd: DEFAULTS.usdtd, fng: DEFAULTS.fng,
+          weights: Object.assign({}, DEFAULTS.weights)
+        };
+      }
+
+      function saveState(s) {
+        try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {}
+      }
+
+      function loadHist() {
+        try {
+          const h = JSON.parse(localStorage.getItem(HIST_KEY) || 'null');
+          if (Array.isArray(h) && h.length) return h;
+        } catch (_) {}
+        return [{ t: 'Base', score: 12 }];
+      }
+
+      function saveHist(h) {
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-60))); } catch (_) {}
+      }
+
+      function computeScore(st) {
+        const w = st.weights || DEFAULTS.weights;
+        const wSum = KEYS.reduce((acc, k) => acc + Math.max(0, Number(w[k]) || 0), 0);
+        const pcts = {};
+        let num = 0;
+        for (const k of KEYS) {
+          pcts[k] = normPct(Number(st[k]), RANGES[k]);
+          num += pcts[k] * Math.max(0, Number(w[k]) || 0);
+        }
+        const total = wSum > 0 ? num / wSum : 50;
+        return { pcts, wSum, total: Math.round(total) };
+      }
+
+      function drawChart(currentScore, pcts) {
+        const canvas = document.getElementById('cycle-6d-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.max(260, Math.round(rect.width || 580));
+        const ch = Math.max(140, Math.round(rect.height || 176));
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const padL = 32, padR = 14, padT = 12, padB = 22;
+        const pw = cw - padL - padR;
+        const ph = ch - padT - padB;
+        const yOf = (v) => padT + ph - (clamp(v, 0, 100) / 100) * ph;
+
+        const bands = [
+          [0, 15, 'rgba(34,211,238,0.14)'],
+          [15, 35, 'rgba(56,189,248,0.10)'],
+          [35, 65, 'rgba(148,163,184,0.06)'],
+          [65, 80, 'rgba(250,204,21,0.11)'],
+          [80, 92, 'rgba(249,115,22,0.13)'],
+          [92, 100, 'rgba(239,68,68,0.16)']
+        ];
+        ctx.fillStyle = '#090c12';
+        ctx.fillRect(0, 0, cw, ch);
+        for (const [lo, hi, col] of bands) {
+          const y1 = yOf(hi), y2 = yOf(lo);
+          ctx.fillStyle = col;
+          ctx.fillRect(padL, y1, pw, y2 - y1);
+        }
+
+        ctx.font = '9px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (const v of [0, 15, 35, 65, 80, 92, 100]) {
+          const y = yOf(v);
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+          ctx.fillStyle = '#7c8598';
+          ctx.fillText(String(v), padL - 5, y);
+        }
+
+        const hist = loadHist();
+        const cntEl = document.getElementById('cycle-hist-count');
+        if (cntEl) cntEl.textContent = `${hist.length} pt${hist.length === 1 ? '' : 's'}`;
+        const pts = hist.concat([{ t: 'Ahora', score: currentScore, live: true }]);
+
+        const xOf = (i) => padL + (pts.length > 1 ? (i / (pts.length - 1)) * pw : pw / 2);
+        if (pts.length > 1) {
+          const grad = ctx.createLinearGradient(0, yOf(0), 0, yOf(100));
+          grad.addColorStop(0.0, '#22d3ee');
+          grad.addColorStop(0.35, '#38bdf8');
+          grad.addColorStop(0.55, '#e2e8f0');
+          grad.addColorStop(0.75, '#facc15');
+          grad.addColorStop(0.90, '#f97316');
+          grad.addColorStop(1.0, '#ef4444');
+
+          ctx.beginPath();
+          ctx.moveTo(xOf(0), yOf(0));
+          pts.forEach((p, i) => ctx.lineTo(xOf(i), yOf(p.score)));
+          ctx.lineTo(xOf(pts.length - 1), yOf(0));
+          ctx.closePath();
+          const aGrad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+          aGrad.addColorStop(0, 'rgba(56,189,248,0.22)');
+          aGrad.addColorStop(1, 'rgba(9,12,18,0.0)');
+          ctx.fillStyle = aGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          pts.forEach((p, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(p.score)); else ctx.lineTo(xOf(i), yOf(p.score)); });
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yOf(p.score);
+          const m = zoneMeta(p.score);
+          ctx.beginPath();
+          ctx.arc(x, y, p.live ? 5.5 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.live ? '#ffffff' : m.bar;
+          ctx.fill();
+          if (p.live) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = m.bar;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.textAlign = x > cw - 55 ? 'right' : 'left';
+            ctx.fillText(`Ahora: ${p.score}`, x > cw - 55 ? x - 8 : x + 8, Math.max(padT + 8, y - 6));
+          }
+        });
+
+        ctx.fillStyle = '#7c8598';
+        ctx.font = '9px JetBrains Mono, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(hist[0]?.t || 'Inicio', padL, ch - 8);
+        ctx.textAlign = 'right';
+        ctx.fillText('Ahora', padL + pw, ch - 8);
+
+        const colors = { btc: '#fbbf24', oi: '#22d3ee', total: '#38bdf8', dxy: '#fb923c', usdtd: '#34d399', fng: '#c084fc' };
+        for (const k of KEYS) {
+          const y = yOf(pcts[k]);
+          ctx.fillStyle = colors[k];
+          ctx.fillRect(padL + pw + 2, y - 2, 6, 4);
+        }
+      }
+
+      function renderAll(st) {
+        const { pcts, wSum, total } = computeScore(st);
+        for (const k of KEYS) {
+          const inp = document.getElementById('cycle-in-' + k);
+          const sl = document.getElementById('cycle-sl-' + k);
+          const winp = document.getElementById('cycle-w-' + k);
+          if (inp && document.activeElement !== inp) inp.value = st[k];
+          if (sl && document.activeElement !== sl) sl.value = st[k];
+          if (winp && document.activeElement !== winp) winp.value = st.weights[k];
+
+          const p = pcts[k];
+          const effW = wSum > 0 ? Math.round((Math.max(0, Number(st.weights[k]) || 0) / wSum) * 100) : Math.round(100 / KEYS.length);
+          const m = zoneMeta(p);
+          const bar = document.getElementById('cycle-bar-' + k);
+          const lbl = document.getElementById('cycle-lbl-' + k);
+          const pct = document.getElementById('cycle-pct-' + k);
+          if (bar) { bar.style.width = `${Math.max(2, p).toFixed(1)}%`; bar.style.background = m.bar; }
+          if (lbl) { lbl.textContent = m.lbl; lbl.className = `px-1.5 py-0.5 rounded text-[9px] font-bold ${m.badge}`; }
+          if (pct) pct.textContent = `P${Math.round(p)} · Peso efect. ${effW}%`;
+        }
+
+        const wSumEl = document.getElementById('cycle-weight-sum');
+        if (wSumEl) wSumEl.textContent = `${wSum}%${wSum !== 100 ? ' (auto-normalizado)' : ''}`;
+
+        const gm = zoneMeta(total);
+        const gCard = document.getElementById('cycle-global-card');
+        const gLbl = document.getElementById('cycle-global-label');
+        const gScore = document.getElementById('cycle-global-score');
+        const gMark = document.getElementById('cycle-global-marker');
+        if (gCard) gCard.className = `rounded-xl p-3.5 border ${gm.card}`;
+        if (gLbl) { gLbl.textContent = gm.lbl; gLbl.className = `text-base sm:text-lg font-extrabold mt-0.5 ${gm.txt}`; }
+        if (gScore) gScore.textContent = `${total} / 100`;
+        if (gMark) gMark.style.left = `calc(${clamp(total, 1, 98)}% - 3px)`;
+
+        drawChart(total, pcts);
+      }
+
+      async function tryAutoFetchLive() {
+        const note = document.getElementById('cycle-auto-note');
+        if (note) note.textContent = 'Actualizando BTC, TOTAL, USDT.D y Fear & Greed en vivo...';
+        const st = loadState();
+        const updates = [];
+        try {
+          const rPx = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', { signal: AbortSignal.timeout(6000) });
+          if (rPx.ok) {
+            const jPx = await rPx.json();
+            const px = Math.round(Number(jPx.price));
+            if (isFinite(px) && px > 1000) { st.btc = px; updates.push(`BTC: $${px.toLocaleString('en-US')}`); }
+          }
+        } catch (_) {}
+        try {
+          const rCg = await fetch('https://api.coingecko.com/api/v3/global', { signal: AbortSignal.timeout(7000) });
+          if (rCg.ok) {
+            const cg = await rCg.json();
+            const mcapT = cg?.data?.total_market_cap?.usd ? cg.data.total_market_cap.usd / 1e12 : null;
+            const usdtD = cg?.data?.market_cap_percentage?.usdt ?? null;
+            if (mcapT && isFinite(mcapT)) { st.total = Number(mcapT.toFixed(2)); updates.push(`TOTAL: ${st.total}T`); }
+            if (usdtD && isFinite(usdtD)) { st.usdtd = Number(usdtD.toFixed(2)); updates.push(`USDT.D: ${st.usdtd}%`); }
+          }
+        } catch (_) {}
+        try {
+          const rFng = await fetch('https://api.alternative.me/fng/?limit=1', { signal: AbortSignal.timeout(6000) });
+          if (rFng.ok) {
+            const jf = await rFng.json();
+            const val = Number(jf?.data?.[0]?.value);
+            if (isFinite(val)) { st.fng = val; updates.push(`F&G: ${val}`); }
+          }
+        } catch (_) {}
+        saveState(st);
+        renderAll(st);
+        if (note) {
+          note.textContent = updates.length
+            ? `Actualizado en vivo: ${updates.join(' · ')}. (Puedes ajustar OI y DXY manualmente).`
+            : 'Sin respuesta de APIs externas; manteniendo tus valores guardados.';
+        }
+      }
+
+      const openM = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => renderAll(loadState()), 10);
+      };
+      const closeM = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openM(); });
+      document.getElementById('btn-close-cycle-thermo')?.addEventListener('click', closeM);
+      document.getElementById('btn-cycle-close2')?.addEventListener('click', closeM);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeM(); });
+      document.getElementById('btn-cycle-refresh-live')?.addEventListener('click', tryAutoFetchLive);
+
+      document.getElementById('btn-cycle-reset')?.addEventListener('click', () => {
+        const fresh = {
+          btc: DEFAULTS.btc, oi: DEFAULTS.oi, total: DEFAULTS.total,
+          dxy: DEFAULTS.dxy, usdtd: DEFAULTS.usdtd, fng: DEFAULTS.fng,
+          weights: Object.assign({}, DEFAULTS.weights)
+        };
+        saveState(fresh);
+        renderAll(fresh);
+      });
+
+      document.getElementById('btn-cycle-save-pt')?.addEventListener('click', () => {
+        const st = loadState();
+        const { total } = computeScore(st);
+        const hist = loadHist();
+        const label = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+        hist.push({ t: label, score: total });
+        saveHist(hist);
+        renderAll(st);
+        if (typeof showToast === 'function') showToast(`Punto guardado en gráfica: ${total}/100 ✓`, 'ok');
+      });
+
+      document.getElementById('btn-cycle-clear-hist')?.addEventListener('click', () => {
+        const st = loadState();
+        const { total } = computeScore(st);
+        saveHist([{ t: 'Base', score: total }]);
+        renderAll(st);
+      });
+
+      for (const k of KEYS) {
+        const onValChange = (el) => {
+          const st = loadState();
+          const num = parseFloat(el.value);
+          if (isFinite(num)) {
+            st[k] = num;
+            saveState(st);
+            renderAll(st);
+          }
+        };
+        document.getElementById('cycle-in-' + k)?.addEventListener('input', (e) => onValChange(e.target));
+        document.getElementById('cycle-sl-' + k)?.addEventListener('input', (e) => onValChange(e.target));
+        document.getElementById('cycle-w-' + k)?.addEventListener('input', (e) => {
+          const st = loadState();
+          const num = parseFloat(e.target.value);
+          st.weights[k] = isFinite(num) ? clamp(num, 0, 100) : 0;
+          saveState(st);
+          renderAll(st);
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (!modal.classList.contains('hidden')) renderAll(loadState());
       });
     })();
   </script>
