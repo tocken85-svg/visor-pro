@@ -22041,6 +22041,25 @@ Redacta el briefing en 4 bloques numerados:
         }
       }
 
+      // Al pulsar "Ninguno" también apagamos los indicadores Pine de tipo PANEL (solo los de panel inferior)
+      function disableAllPinePanels() {
+        if (typeof state === 'undefined' || !Array.isArray(state.pineIndicators)) return;
+        let changed = false;
+        state.pineIndicators.forEach((it) => {
+          if (it && !it.overlay && it.enabled) {
+            it.enabled = false;
+            changed = true;
+          }
+        });
+        if (changed) {
+          if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.PINE_INDS) {
+            saveStorage(STORAGE_KEYS.PINE_INDS, state.pineIndicators);
+          }
+          if (typeof recomputePineIndicators === 'function') recomputePineIndicators();
+          if (typeof renderPineModalList === 'function') renderPineModalList();
+        }
+      }
+
       btnAll.addEventListener('click', (e) => {
         e.stopPropagation();
         setFourIndicators(true);
@@ -22051,16 +22070,20 @@ Redacta el briefing en 4 bloques numerados:
       btnNone.addEventListener('click', (e) => {
         e.stopPropagation();
         setFourIndicators(false);
+        disableAllPinePanels();
         setMin(true);
-        if (typeof showToast === 'function') showToast('Panel inferior minimizado', 'ok');
+        if (typeof showToast === 'function') showToast('Todos los paneles apagados', 'ok');
       });
 
       btnMin.addEventListener('click', (e) => {
         e.stopPropagation();
         if (isMin) {
           const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
-          const anyOn = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow !== false || cfg.bvolShow !== false);
-          if (!anyOn) setFourIndicators(true);
+          const anyFixed = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow || cfg.bvolShow);
+          const anyPine = (typeof state !== 'undefined' && Array.isArray(state.pineResults))
+            ? state.pineResults.some((p) => !p.overlay)
+            : false;
+          if (!anyFixed && !anyPine) setFourIndicators(true);
           setMin(false);
         } else {
           setMin(true);
