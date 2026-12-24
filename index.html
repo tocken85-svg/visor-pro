@@ -1534,6 +1534,9 @@
         <canvas id="sub-canvas"></canvas>
         <div id="sub-legend" class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-mono bg-tvBg/80 px-2 py-0.5 rounded border border-tvBorder/60 flex flex-wrap gap-2 max-w-[60%]"></div>
         <div id="sub-controls" class="absolute top-1 right-16 z-20 flex items-center gap-1 text-[10px] font-mono bg-tvPanel/85 backdrop-blur px-1.5 py-0.5 rounded-lg border border-tvBorder shadow-lg">
+          <button id="btn-sub-all" type="button" title="Mostrar los 4 indicadores (RSI, MACD, ADX, Bitman Vol)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 font-bold">Todos (4)</button>
+          <button id="btn-sub-none" type="button" title="Quitar los 4 indicadores del panel inferior" class="px-1.5 py-0.5 rounded bg-red-500/15 hover:bg-red-500/30 border border-red-400/40 text-red-300 font-bold">Ninguno</button>
+          <button id="btn-sub-min" type="button" title="Minimizar / Expandir panel inferior" class="px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold">▾</button>
           <select id="sub-solo-select" title="Ver todos o aislar un indicador en grande" class="bg-tvBg border border-tvBorder rounded px-1.5 py-0.5 text-[10px] text-white cursor-pointer focus:outline-none">
             <option value="all">Todos</option>
             <option value="rsi">Solo RSI</option>
@@ -21979,6 +21982,93 @@ Redacta el briefing en 4 bloques numerados:
           setStatus(`Error subiendo a GitHub: ${err.message}`, false);
         }
       });
+    })();
+  </script>
+
+  <script>
+    (function wireSubPanelToggle() {
+      const wrap = document.getElementById('sub-chart-wrap');
+      const canvas = document.getElementById('sub-canvas');
+      const btnAll = document.getElementById('btn-sub-all');
+      const btnNone = document.getElementById('btn-sub-none');
+      const btnMin = document.getElementById('btn-sub-min');
+      if (!wrap || !btnAll || !btnNone || !btnMin) return;
+
+      const MIN_KEY = 'tvpro_subpanel_min_v1';
+      let isMin = localStorage.getItem(MIN_KEY) === '1';
+
+      function setMin(minState) {
+        isMin = Boolean(minState);
+        try { localStorage.setItem(MIN_KEY, isMin ? '1' : '0'); } catch (_) {}
+        if (isMin) {
+          wrap.classList.remove('flex-[1.35]', 'min-h-[135px]');
+          wrap.classList.add('flex-none', 'h-[30px]', 'min-h-[30px]');
+          if (canvas) canvas.style.visibility = 'hidden';
+          btnMin.textContent = '▸ Abrir 4';
+          btnMin.className = 'px-1.5 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-200 font-bold';
+        } else {
+          wrap.classList.remove('flex-none', 'h-[30px]', 'min-h-[30px]');
+          wrap.classList.add('flex-[1.35]', 'min-h-[135px]');
+          if (canvas) canvas.style.visibility = 'visible';
+          btnMin.textContent = '▾';
+          btnMin.className = 'px-1.5 py-0.5 rounded bg-tvBg hover:bg-tvHover border border-tvBorder text-white font-bold';
+        }
+        setTimeout(() => {
+          if (typeof resizeCanvases === 'function') resizeCanvases();
+          if (typeof renderAllCharts === 'function') renderAllCharts();
+        }, 20);
+      }
+
+      function setFourIndicators(on) {
+        const ids = ['ind-dd-rsi', 'ind-dd-macd', 'ind-dd-adx', 'ind-dd-bvol'];
+        if (typeof state !== 'undefined' && state.indicatorConfig) {
+          state.indicatorConfig.rsiShow = on;
+          state.indicatorConfig.macdShow = on;
+          state.indicatorConfig.adxShow = on;
+          state.indicatorConfig.bvolShow = on;
+        }
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = on;
+        });
+        if (on) {
+          const solo = document.getElementById('sub-solo-select');
+          if (solo) solo.value = 'all';
+          if (typeof state !== 'undefined' && state.subView) state.subView.soloPane = 'all';
+        }
+        if (typeof saveStorage === 'function' && typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.IND_CFG && typeof state !== 'undefined') {
+          saveStorage(STORAGE_KEYS.IND_CFG, state.indicatorConfig);
+        }
+      }
+
+      btnAll.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFourIndicators(true);
+        setMin(false);
+        if (typeof showToast === 'function') showToast('4 indicadores activados ✓', 'ok');
+      });
+
+      btnNone.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFourIndicators(false);
+        setMin(true);
+        if (typeof showToast === 'function') showToast('Panel inferior minimizado', 'ok');
+      });
+
+      btnMin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isMin) {
+          const cfg = (typeof state !== 'undefined' && state.indicatorConfig) ? state.indicatorConfig : {};
+          const anyOn = Boolean(cfg.rsiShow || cfg.macdShow || cfg.adxShow !== false || cfg.bvolShow !== false);
+          if (!anyOn) setFourIndicators(true);
+          setMin(false);
+        } else {
+          setMin(true);
+        }
+      });
+
+      // Aplicar estado guardado al cargar
+      setTimeout(() => setMin(isMin), 120);
     })();
   </script>
 </body>
