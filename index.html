@@ -22001,11 +22001,17 @@ Redacta el briefing en 4 bloques numerados:
       if (!wrap || !btnAll || !btnClear || !btnMin || !btnMenu) return;
 
       const FIXED_DEFS = [
-        { key: 'rsi', cfgKey: 'rsiShow', ddId: 'ind-dd-rsi', label: 'RSI (14)' },
-        { key: 'macd', cfgKey: 'macdShow', ddId: 'ind-dd-macd', label: 'MACD (12,26,9)' },
-        { key: 'adx', cfgKey: 'adxShow', ddId: 'ind-dd-adx', label: 'ADX / DMI (14)' },
-        { key: 'bvol', cfgKey: 'bvolShow', ddId: 'ind-dd-bvol', label: 'Bitman Vol (%)' }
+        { key: 'rsi', cfgKey: 'rsiShow', ddId: 'ind-dd-rsi', label: 'RSI (14)', defOn: false },
+        { key: 'macd', cfgKey: 'macdShow', ddId: 'ind-dd-macd', label: 'MACD (12,26,9)', defOn: false },
+        { key: 'adx', cfgKey: 'adxShow', ddId: 'ind-dd-adx', label: 'ADX / DMI (14)', defOn: true },
+        { key: 'bvol', cfgKey: 'bvolShow', ddId: 'ind-dd-bvol', label: 'Bitman Vol (%)', defOn: true }
       ];
+
+      function isFixedOn(d) {
+        if (typeof state === 'undefined' || !state.visor) return false;
+        const v = state.visor[d.cfgKey];
+        return d.defOn ? (v !== false) : Boolean(v);
+      }
 
       const TPL_LABELS = {
         rsi_osc: 'Oscilador RSI + EMA',
@@ -22035,7 +22041,7 @@ Redacta el briefing en 4 bloques numerados:
         let count = 0;
         if (typeof state !== 'undefined' && state.visor) {
           FIXED_DEFS.forEach((d) => {
-            if (state.visor[d.cfgKey]) count++;
+            if (isFixedOn(d)) count++;
           });
         }
         if (typeof state !== 'undefined' && Array.isArray(state.pineIndicators)) {
@@ -22096,7 +22102,7 @@ Redacta el briefing en 4 bloques numerados:
 
       function toggleFixed(def) {
         if (typeof state === 'undefined' || !state.visor) return;
-        const next = !state.visor[def.cfgKey];
+        const next = !isFixedOn(def);
         state.visor[def.cfgKey] = next;
         const dd = document.getElementById(def.ddId);
         if (dd) dd.checked = next;
@@ -22122,7 +22128,7 @@ Redacta el briefing en 4 bloques numerados:
         });
         if (typeof PINE_TEMPLATES !== 'undefined') {
           Object.keys(PINE_TEMPLATES)
-            .filter((k) => /overlay\s*=\s*false/i.test(PINE_TEMPLATES[k]))
+            .filter((k) => k !== 'bitman_vol' && /overlay\s*=\s*false/i.test(PINE_TEMPLATES[k]))
             .forEach((k) => {
               const nm = (TPL_LABELS[k] || k).trim();
               const tplId = 'pine_tpl_' + k;
@@ -22183,7 +22189,7 @@ Redacta el briefing en 4 bloques numerados:
         menu.appendChild(h1);
 
         FIXED_DEFS.forEach((d) => {
-          const on = Boolean(typeof state !== 'undefined' && state.visor && state.visor[d.cfgKey]);
+          const on = isFixedOn(d);
           const row = document.createElement('button');
           row.type = 'button';
           row.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left transition ${on ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40' : 'hover:bg-slate-800 text-slate-200 border border-transparent'}`;
@@ -22300,6 +22306,27 @@ Redacta el briefing en 4 bloques numerados:
         e.stopPropagation();
         setMin(!isMin);
       });
+
+      // Si el usuario elige "Solo RSI/MACD/ADX/Bitman Vol" en el desplegable, asegurar que esté activo y expandir el panel
+      if (soloSelect) {
+        soloSelect.addEventListener('change', () => {
+          const val = soloSelect.value;
+          const match = FIXED_DEFS.find((d) => d.key === val);
+          if (match && typeof state !== 'undefined' && state.visor) {
+            if (!isFixedOn(match)) {
+              state.visor[match.cfgKey] = true;
+              const dd = document.getElementById(match.ddId);
+              if (dd) dd.checked = true;
+              saveIndCfg();
+              if (typeof recomputeAll === 'function') recomputeAll();
+              if (typeof syncIndDropdownChecks === 'function') syncIndDropdownChecks();
+            }
+            if (isMin) setMin(false);
+            syncUiState();
+            if (typeof renderAllCharts === 'function') renderAllCharts();
+          }
+        });
+      }
 
       // Sincronizar también si se pulsa algún checkbox de los 4 básicos en el menú superior
       FIXED_DEFS.forEach((d) => {
