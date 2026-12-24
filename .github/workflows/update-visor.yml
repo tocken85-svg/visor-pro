@@ -11,11 +11,6 @@ on:
         required: false
         default: 'false'
         type: string
-      force_spot_check:
-        description: 'Forzar recálculo inmediato del Bot Spot 1S+1D (true/false)'
-        required: false
-        default: 'false'
-        type: string
 
 concurrency:
   group: update-visor-snapshot
@@ -40,10 +35,10 @@ jobs:
         env:
           WRITE_SNAPSHOT: 'true'
           SNAPSHOT_FILE: 'data/market_snapshot.json'
+          HISTORY_FILE: 'data/tocke_signals_history.json'
           STATE_FILE: 'tocke_state.json'
           DIAG_SKIP: 'true'
           FORCE_TEST_TG: ${{ inputs.force_test_tg == 'true' && '1' || '0' }}
-          FORCE_SPOT_CHECK: ${{ inputs.force_spot_check == 'true' && '1' || '0' }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node scripts/tocke_vigia.js
@@ -55,6 +50,9 @@ jobs:
           if [ -f data/market_snapshot.json ]; then
             git add data/market_snapshot.json
           fi
+          if [ -f data/tocke_signals_history.json ]; then
+            git add data/tocke_signals_history.json
+          fi
           if [ -f tocke_state.json ]; then
             git add tocke_state.json
           fi
@@ -62,7 +60,7 @@ jobs:
             echo "Sin cambios en el snapshot"
             exit 0
           fi
-          git commit -m "chore(visor): update 30m market snapshot"
+          git commit -m "chore(visor): update 30m market snapshot & signals history"
           for i in 1 2 3; do
             if git push; then
               exit 0
