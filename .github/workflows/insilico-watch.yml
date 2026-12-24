@@ -1,0 +1,77 @@
+name: InSilico Watch (Independiente)
+
+on:
+  schedule:
+    # Cada hora al minuto 05 (tras cierre de velas 4h / 8h / 1d / 1w)
+    - cron: '5 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Modo de vigilancia (single = solo abierta, all = BTC/ETH/SOL)'
+        required: false
+        default: 'single'
+        type: choice
+        options:
+          - single
+          - all
+      symbol:
+        description: 'Activo si mode=single (ej. ETHUSDT, BTCUSDT, SOLUSDT)'
+        required: false
+        default: 'ETHUSDT'
+        type: string
+      force_test_tg:
+        description: 'Enviar mensaje de prueba a Telegram'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: insilico-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check-insilico:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ejecutar InSilico Vigía
+        env:
+          INSILICO_CFG_FILE: 'data/insilico_cfg.json'
+          INSILICO_STATE_FILE: 'insilico_state.json'
+          INSILICO_MODE: ${{ inputs.mode || '' }}
+          INSILICO_SYMBOL: ${{ inputs.symbol || '' }}
+          FORCE_TEST_TG: ${{ inputs.force_test_tg && '1' || '0' }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: node scripts/insilico_vigia.js
+
+      - name: Guardar insilico_state.json si cambió
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f insilico_state.json ]; then
+            git add insilico_state.json
+          fi
+          if git diff --staged --quiet; then
+            echo "Sin cambios en insilico_state.json"
+            exit 0
+          fi
+          git commit -m "chore(insilico): update alert state"
+          for i in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rechazado, sincronizando con origin/main (intento $i)..."
+            git pull --rebase --autostash origin main || exit 1
+          done
+          git push
