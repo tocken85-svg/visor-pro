@@ -1,16 +1,16 @@
 {
-  "fractalMode": "h2_m45",
+  "fractalMode": "daytrade",
   "useSup": true,
   "onlySelectedScale": true,
   "d1Mode": "trend",
   "dirFilter": "short",
-  "minScore": 55,
-  "rsiMaxLong": 55,
-  "slMult": 1.25,
+  "minScore": 75,
+  "rsiMaxLong": 65,
+  "slMult": 1.5,
   "tpMult": 3,
-  "leverage": 3,
-  "useBe": true,
+  "leverage": 5,
+  "useBe": false,
   "beMult": 1,
   "adxMin": 0,
-  "updatedAt": "2026-12-24T13:20:07.720Z"
+  "updatedAt": "2026-12-24T13:34:34.444Z"
 }
