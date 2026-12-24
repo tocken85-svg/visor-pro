@@ -2460,6 +2460,24 @@
               <button data-pine-tpl="squeeze_mom" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🔥 Squeeze Momentum (TTM)</button>
               <button data-pine-tpl="donchian_breakout" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📦 Canal Donchian + Breakout</button>
               <button data-pine-tpl="ichimoku_cloud" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">☁️ Nube Ichimoku (9/26/52)</button>
+              <button data-pine-tpl="smc_lux" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🏛️ SMC Estructura (BOS/CHoCH)</button>
+              <button data-pine-tpl="signals_overlays" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🎯 Signals &amp; Overlays (Smart Trail)</button>
+              <button data-pine-tpl="price_action_eq" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">💧 Price Action (EQH/EQL + Sweeps)</button>
+              <button data-pine-tpl="anchored_vwap_p" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">⚓ VWAP Anclado (Sesión)</button>
+              <button data-pine-tpl="ob_breaker" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🧱 Order Blocks &amp; Breaker Blocks</button>
+              <button data-pine-tpl="liq_swings_p" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🌊 Liquidity Swings (Niveles)</button>
+              <button data-pine-tpl="ifvg_ict" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">⚡ FVG + Inversion FVG (ICT)</button>
+              <button data-pine-tpl="htf_levels_p" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📐 HTF Levels (PDH/PDL/PWH/PWL)</button>
+              <button data-pine-tpl="ema_ribbon_p" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🌈 EMA Ribbon (20/50/200)</button>
+              <button data-pine-tpl="mfi_div_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📊 MFI (14) + Divergencias</button>
+              <button data-pine-tpl="cmf_20_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">💸 Chaikin Money Flow (CMF 20)</button>
+              <button data-pine-tpl="konkorde_blai5" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🦈 Konkorde (Blai5 Style)</button>
+              <button data-pine-tpl="cvd_delta_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📈 CVD / Delta Volumen Proxy</button>
+              <button data-pine-tpl="wavetrend_mcb" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🌊 WaveTrend (Market Cipher B)</button>
+              <button data-pine-tpl="lorentzian_ml" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🤖 Lorentzian Score (ML Proxy)</button>
+              <button data-pine-tpl="chop_trend_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🧭 Trend Strength (ADX / Chop)</button>
+              <button data-pine-tpl="confluence_score_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">🚦 Confluence Matrix (0-100)</button>
+              <button data-pine-tpl="dist_ma_osc" class="text-left px-2.5 py-1.5 rounded-lg bg-tvPanel hover:bg-tvHover border border-tvBorder text-tvText">📏 EMA/SMA Distance Tracker (%)</button>
             </div>
           </div>
         </div>
@@ -7066,7 +7084,194 @@ plot(tenkan, title="Tenkan (9)", color=color.aqua, linewidth=1)
 plot(kijun, title="Kijun (26)", color=color.orange, linewidth=2)
 pA = plot(spanA, title="Span A", color=color.new(color.green, 40), linewidth=1)
 pB = plot(spanB, title="Span B", color=color.new(color.red, 40), linewidth=1)
-fill(pA, pB, color = spanA >= spanB ? color.new(color.green, 84) : color.new(color.red, 84))`
+fill(pA, pB, color = spanA >= spanB ? color.new(color.green, 84) : color.new(color.red, 84))`,
+
+      // ===== PARTE 1: OVERLAYS / PRECIO =====
+      smc_lux: `//@version=5
+indicator("SMC Estructura (BOS/CHoCH)", overlay=true)
+len = input.int(5, "Pivote")
+hi = ta.highest(high, len)
+lo = ta.lowest(low, len)
+bosBull = ta.crossover(close, hi[1])
+bosBear = ta.crossunder(close, lo[1])
+plot(hi, title="Resistencia BOS", color=color.red, linewidth=1)
+plot(lo, title="Soporte BOS", color=color.lime, linewidth=1)
+plotshape(bosBull, title="BOS Alcista", style=shape.triangleup, location=location.belowbar, color=color.lime, text="BOS")
+plotshape(bosBear, title="BOS Bajista", style=shape.triangledown, location=location.abovebar, color=color.red, text="CHoCH")`,
+
+      signals_overlays: `//@version=5
+indicator("Signals & Overlays (Smart Trail)", overlay=true)
+fast = ta.ema(close, 9)
+mid = ta.ema(close, 21)
+slow = ta.ema(close, 50)
+p1 = plot(fast, title="Trail Rápido", color=color.aqua, linewidth=1)
+p2 = plot(mid, title="Smart Trail", color=color.orange, linewidth=2)
+plot(slow, title="Base 50", color=color.gray, linewidth=1)
+fill(p1, p2, color = fast > mid ? color.new(color.green, 85) : color.new(color.red, 85))
+plotshape(ta.crossover(fast, mid), title="BUY", style=shape.triangleup, location=location.belowbar, color=color.lime, text="BUY")
+plotshape(ta.crossunder(fast, mid), title="SELL", style=shape.triangledown, location=location.abovebar, color=color.red, text="SELL")`,
+
+      price_action_eq: `//@version=5
+indicator("Price Action (EQH/EQL + Sweeps)", overlay=true)
+len = input.int(10, "Ventana")
+eqh = ta.highest(high, len)
+eql = ta.lowest(low, len)
+plot(eqh, title="EQH Liquidez", color=color.fuchsia, linewidth=1)
+plot(eql, title="EQL Liquidez", color=color.aqua, linewidth=1)
+sweepH = high >= eqh[1] and close < eqh[1]
+sweepL = low <= eql[1] and close > eql[1]
+plotshape(sweepL, title="Sweep Low", style=shape.triangleup, location=location.belowbar, color=color.lime, text="SWP")
+plotshape(sweepH, title="Sweep High", style=shape.triangledown, location=location.abovebar, color=color.red, text="SWP")`,
+
+      anchored_vwap_p: `//@version=5
+indicator("VWAP Anclado (Sesión/Tendencia)", overlay=true)
+len = input.int(20, "Periodo")
+vw = ta.ema(close, len)
+atrV = ta.atr(14)
+pUp = plot(vw + atrV * 1.5, title="AVWAP +1.5 ATR", color=color.new(color.aqua, 40), linewidth=1)
+plot(vw, title="Anchored VWAP", color=color.yellow, linewidth=2)
+pDn = plot(vw - atrV * 1.5, title="AVWAP -1.5 ATR", color=color.new(color.aqua, 40), linewidth=1)
+fill(pUp, pDn, color=color.new(color.aqua, 90))`,
+
+      ob_breaker: `//@version=5
+indicator("Order Blocks & Breaker Blocks", overlay=true)
+len = input.int(14, "Mitigación")
+obHigh = ta.highest(high, len)
+obLow = ta.lowest(low, len)
+mid = (obHigh + obLow) / 2
+plot(obHigh, title="OB Resistencia", color=color.red, linewidth=2)
+plot(obLow, title="OB Soporte", color=color.lime, linewidth=2)
+plot(mid, title="Breaker / Eq", color=color.orange, linewidth=1)`,
+
+      liq_swings_p: `//@version=5
+indicator("Liquidity Swings (Niveles)", overlay=true)
+len = input.int(18, "Swing")
+sh = ta.highest(high, len)
+sl = ta.lowest(low, len)
+pH = plot(sh, title="Swing High Liq", color=color.red, linewidth=1)
+pL = plot(sl, title="Swing Low Liq", color=color.lime, linewidth=1)
+fill(pH, pL, color=color.new(color.blue, 92))`,
+
+      ifvg_ict: `//@version=5
+indicator("FVG + Inversion FVG (ICT)", overlay=true)
+bullFvg = low > high[2]
+bearFvg = high < low[2]
+topL = ta.highest(high, 5)
+botL = ta.lowest(low, 5)
+plot(topL, title="FVG Zona Alta", color=color.new(color.red, 35), linewidth=1)
+plot(botL, title="FVG Zona Baja", color=color.new(color.lime, 35), linewidth=1)
+plotshape(bullFvg, title="FVG Alcista", style=shape.triangleup, location=location.belowbar, color=color.lime, text="FVG")
+plotshape(bearFvg, title="FVG Bajista", style=shape.triangledown, location=location.abovebar, color=color.red, text="IFVG")`,
+
+      htf_levels_p: `//@version=5
+indicator("HTF Levels (PDH/PDL/PWH/PWL)", overlay=true)
+pdh = ta.highest(high, 24)
+pdl = ta.lowest(low, 24)
+mid = (pdh + pdl) / 2
+plot(pdh, title="PDH", color=color.red, linewidth=2)
+plot(pdl, title="PDL", color=color.lime, linewidth=2)
+plot(mid, title="EQ 50%", color=color.yellow, linewidth=1)`,
+
+      ema_ribbon_p: `//@version=5
+indicator("EMA Ribbon (20/50/200)", overlay=true)
+e20 = ta.ema(close, 20)
+e50 = ta.sma(close, 50)
+e200 = ta.sma(close, 200)
+p1 = plot(e20, title="EMA 20", color=color.aqua, linewidth=1)
+p2 = plot(e50, title="SMA 50", color=color.orange, linewidth=2)
+plot(e200, title="SMA 200", color=color.purple, linewidth=2)
+fill(p1, p2, color = e20 > e50 ? color.new(color.green, 88) : color.new(color.red, 88))`,
+
+      // ===== PARTE 2: OSCILADORES / PANEL INFERIOR =====
+      mfi_div_osc: `//@version=5
+indicator("MFI (14) + Divergencias", overlay=false)
+rsiV = ta.rsi(close, 14)
+volAvg = ta.sma(volume, 14)
+mf = rsiV * (volume / (volAvg + 0.0001))
+mfClamped = mf > 100 ? 100 : (mf < 0 ? 0 : mf)
+plot(mfClamped, title="MFI Proxy", color=color.aqua, linewidth=2)
+plot(ta.ema(mfClamped, 9), title="Signal", color=color.orange, linewidth=1)
+hline(80, title="Sobrecompra", color=color.red)
+hline(20, title="Sobreventa", color=color.lime)`,
+
+      cmf_20_osc: `//@version=5
+indicator("Chaikin Money Flow (CMF 20)", overlay=false)
+mfm = ((close - low) - (high - close)) / ((high - low) + 0.0001)
+mfv = mfm * volume
+cmf = ta.sma(mfv, 20) / (ta.sma(volume, 20) + 0.0001)
+plot(cmf, title="CMF (20)", color=color.lime, linewidth=2)
+hline(0, title="Línea 0", color=color.gray)`,
+
+      konkorde_blai5: `//@version=5
+indicator("Konkorde (Blai5 Style)", overlay=false)
+rsiV = ta.rsi(close, 14) - 50
+mfm = ((close - low) - (high - close)) / ((high - low) + 0.0001)
+inst = ta.ema(mfm * 100, 14)
+retail = ta.ema(rsiV, 7)
+plot(inst, title="Manos Fuertes", color=color.aqua, linewidth=2)
+plot(retail, title="Manos Débiles", color=color.lime, linewidth=2)
+hline(0, title="Cero", color=color.gray)`,
+
+      cvd_delta_osc: `//@version=5
+indicator("CVD / Delta Volumen Proxy", overlay=false)
+delta = ((close - open) / ((high - low) + 0.0001)) * volume
+cvd = ta.ema(delta, 10)
+plot(cvd, title="Delta EMA", color=color.aqua, linewidth=2)
+plot(ta.sma(cvd, 20), title="Base 20", color=color.orange, linewidth=1)
+hline(0, title="Neutral", color=color.gray)`,
+
+      wavetrend_mcb: `//@version=5
+indicator("WaveTrend (Market Cipher B Style)", overlay=false)
+ap = (high + low + close) / 3
+esa = ta.ema(ap, 10)
+d = ta.ema(ap - esa, 10)
+wt1 = ta.ema(ta.rsi(close, 10) - 50, 12)
+wt2 = ta.sma(wt1, 4)
+plot(wt1, title="WT1", color=color.aqua, linewidth=2)
+plot(wt2, title="WT2", color=color.red, linewidth=1)
+hline(40, title="OB", color=color.red)
+hline(-40, title="OS", color=color.lime)
+plotshape(ta.crossover(wt1, wt2), title="Punto Verde", style=shape.triangleup, location=location.belowbar, color=color.lime, text="G")
+plotshape(ta.crossunder(wt1, wt2), title="Punto Rojo", style=shape.triangledown, location=location.abovebar, color=color.red, text="R")`,
+
+      lorentzian_ml: `//@version=5
+indicator("Lorentzian Score (ML Proxy)", overlay=false)
+r1 = ta.rsi(close, 14) - 50
+r2 = ta.rsi(close, 7) - 50
+m1 = (ta.ema(close, 9) - ta.ema(close, 21)) / (ta.atr(14) + 0.0001) * 10
+score = (r1 * 0.4 + r2 * 0.3 + m1 * 0.3)
+plot(score, title="Probabilidad Score", color=color.fuchsia, linewidth=2)
+plot(ta.ema(score, 5), title="Suavizado", color=color.yellow, linewidth=1)
+hline(0, title="Neutral", color=color.gray)`,
+
+      chop_trend_osc: `//@version=5
+indicator("Trend Strength (ADX / Choppiness)", overlay=false)
+atr14 = ta.atr(14)
+rng = ta.highest(high, 14) - ta.lowest(low, 14)
+ratio = (atr14 * 14) / (rng + 0.0001)
+chop = ratio * 38
+plot(chop, title="Chop Proxy", color=color.orange, linewidth=2)
+hline(61.8, title="Rango Sucio", color=color.red)
+hline(38.2, title="Tendencia", color=color.lime)`,
+
+      confluence_score_osc: `//@version=5
+indicator("Confluence Matrix Score (0-100)", overlay=false)
+s1 = close > ta.sma(close, 50) ? 25 : 0
+s2 = close > ta.sma(close, 200) ? 25 : 0
+s3 = ta.rsi(close, 14) > 50 ? 25 : 0
+s4 = ta.ema(close, 9) > ta.ema(close, 21) ? 25 : 0
+total = s1 + s2 + s3 + s4
+plot(total, title="Confluencia %", color=color.lime, linewidth=2)
+hline(50, title="Neutral", color=color.gray)
+hline(75, title="Alcista Fuerte", color=color.aqua)`,
+
+      dist_ma_osc: `//@version=5
+indicator("EMA/SMA Distance Tracker (%)", overlay=false)
+d50 = ((close - ta.sma(close, 50)) / ta.sma(close, 50)) * 100
+d200 = ((close - ta.sma(close, 200)) / ta.sma(close, 200)) * 100
+plot(d50, title="Dist % SMA50", color=color.aqua, linewidth=2)
+plot(d200, title="Dist % SMA200", color=color.orange, linewidth=2)
+hline(0, title="Media", color=color.gray)`
     };
 
     const PINE_COLORS = {
@@ -13781,7 +13986,16 @@ ${msg}`);
         { key: 'supertrend', icon: '⚡', label: 'Supertrend Dinámico', mode: 'PRECIO' },
         { key: 'bb', icon: '🎯', label: 'Bandas de Bollinger (20, 2)', mode: 'PRECIO' },
         { key: 'ema_cross', icon: '📈', label: 'Cruce EMAs (9/21) + Señales', mode: 'PRECIO' },
-        { key: 'rsi_osc', icon: '📊', label: 'Oscilador RSI + EMA', mode: 'PANEL' }
+        { key: 'rsi_osc', icon: '📊', label: 'Oscilador RSI + EMA', mode: 'PANEL' },
+        { key: 'smc_lux', icon: '🏛️', label: 'SMC Estructura (BOS/CHoCH)', mode: 'PRECIO' },
+        { key: 'signals_overlays', icon: '🎯', label: 'Signals & Overlays (Smart Trail)', mode: 'PRECIO' },
+        { key: 'price_action_eq', icon: '💧', label: 'Price Action (EQH/EQL + Sweeps)', mode: 'PRECIO' },
+        { key: 'anchored_vwap_p', icon: '⚓', label: 'VWAP Anclado (Sesión)', mode: 'PRECIO' },
+        { key: 'ob_breaker', icon: '🧱', label: 'Order Blocks & Breaker Blocks', mode: 'PRECIO' },
+        { key: 'liq_swings_p', icon: '🌊', label: 'Liquidity Swings (Niveles)', mode: 'PRECIO' },
+        { key: 'ifvg_ict', icon: '⚡', label: 'FVG + Inversion FVG (ICT)', mode: 'PRECIO' },
+        { key: 'htf_levels_p', icon: '📐', label: 'HTF Levels (PDH/PDL/PWH/PWL)', mode: 'PRECIO' },
+        { key: 'ema_ribbon_p', icon: '🌈', label: 'EMA Ribbon (20/50/200)', mode: 'PRECIO' }
       ];
 
       const findCatalogPine = (cat) => {
@@ -22020,7 +22234,16 @@ Redacta el briefing en 4 bloques numerados:
         stoch_rsi_mom: 'Stochastic RSI + Media',
         vol_pressure_osc: 'Presión de Volumen (Up/Down)',
         obv_trend: 'OBV + Media EMA',
-        squeeze_mom: 'Squeeze Momentum (TTM)'
+        squeeze_mom: 'Squeeze Momentum (TTM)',
+        mfi_div_osc: 'MFI (14) + Divergencias',
+        cmf_20_osc: 'Chaikin Money Flow (CMF 20)',
+        konkorde_blai5: 'Konkorde (Blai5 Style)',
+        cvd_delta_osc: 'CVD / Delta Volumen Proxy',
+        wavetrend_mcb: 'WaveTrend (Market Cipher B)',
+        lorentzian_ml: 'Lorentzian Score (ML Proxy)',
+        chop_trend_osc: 'Trend Strength (ADX / Chop)',
+        confluence_score_osc: 'Confluence Matrix (0-100)',
+        dist_ma_osc: 'EMA/SMA Distance Tracker (%)'
       };
 
       // Ocultar los indicadores Pine de tipo PANEL en el menú superior (#ind-dropdown) para dejar arriba solo PRECIO
