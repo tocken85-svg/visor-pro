@@ -113,19 +113,9 @@ const CONFIG = {
     }
   ],
 
-  // BOT 2: SPOT (Semanal 1w + Diario 1d cerrado · InSilico + ADX/DMI + RSI + Cruces MACD + SMA 200)
-  spotBot: {
-    enabled: true,
-    minScore: 70,
-    adxMin: 18,
-    rsiBuyMax: 42,
-    rsiSellMin: 60,
-    leleLen: 40,
-    leleBars: 10,
-    insLookback: 6,
-    slAtrMult: 2.2,
-    tpAtrMult: 4.5
-  },
+  // Historial visual de señales enviadas (para pintar y auditar TP/SL en el visor)
+  historyFile: process.env.HISTORY_FILE || 'data/tocke_signals_history.json',
+  maxHistoryItems: 50,
 
   ema200Penalty: 6,
   minLev: 2,
@@ -141,7 +131,6 @@ const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const STATE_FILE = process.env.STATE_FILE || 'tocke_state.json';
 const DIAG_SKIP = (process.env.DIAG_SKIP || 'true') !== 'false';
 const FORCE_TEST_TG = process.env.FORCE_TEST_TG === '1';
-const FORCE_SPOT_CHECK = process.env.FORCE_SPOT_CHECK === '1';
 
 function getTodayES() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -598,7 +587,6 @@ async function computeBtcMarketRegime() {
     hasChat: Boolean(TG_CHAT),
     chatId: TG_CHAT,
     forceTest: FORCE_TEST_TG,
-    forceSpot: FORCE_SPOT_CHECK,
     stateFile: STATE_FILE,
     symbols: CONFIG.symbols
   });
@@ -669,12 +657,13 @@ async function computeBtcMarketRegime() {
   const activeFractals = CONFIG.fractals.filter((f) => f.enabled);
   const snapshotSymbols = {};
   const todayES = getTodayES();
-  let prevSnapshot = null;
+  const histPath = path.resolve(CONFIG.historyFile);
+  let signalsHistory = [];
   try {
-    prevSnapshot = JSON.parse(fs.readFileSync(path.resolve(CONFIG.snapshotFile), 'utf8'));
+    const parsedHist = JSON.parse(fs.readFileSync(histPath, 'utf8'));
+    if (Array.isArray(parsedHist)) signalsHistory = parsedHist;
   } catch (_) {}
-  const prevSpotDay = prevSnapshot && prevSnapshot.spotCheckedDay ? prevSnapshot.spotCheckedDay : null;
-  let spotRanNow = false;
+  let historyChanged = false;
 
   // Régimen BTC (4h + 1h cerrado) para filtrar entradas contracorriente en ETH y SOL
   const btcRegime = await computeBtcMarketRegime();
@@ -857,6 +846,34 @@ async function computeBtcMarketRegime() {
           sentMap[dedupKey] = Date.now();
           changed = true;
           diagStats.sent++;
+          if (!signalsHistory.some((h) => h && h.id === dedupKey)) {
+            signalsHistory.unshift({
+              id: dedupKey,
+              ts: trigTs,
+              sentAt: new Date().toISOString(),
+              symbol: sym,
+              fractalKey: fr.key,
+              fractalName: fr.name,
+              masterTf: fr.masterTf,
+              trigTf: fr.trigTf,
+              dir: d1.dir,
+              score,
+              entry1: Number(entry1.toFixed(6)),
+              entry2: Number(entry2.toFixed(6)),
+              entry: Number(entry.toFixed(6)),
+              sl: Number(sl.toFixed(6)),
+              tp: Number(tp.toFixed(6)),
+              be: fr.useBe ? Number(be.toFixed(6)) : null,
+              rr: Number(rr.toFixed(2)),
+              lev: sugLev,
+              adx: adxVal != null ? Number(adxVal.toFixed(1)) : null,
+              rvol: rvol != null ? Number(rvol.toFixed(2)) : null
+            });
+            if (signalsHistory.length > CONFIG.maxHistoryItems) {
+              signalsHistory = signalsHistory.slice(0, CONFIG.maxHistoryItems);
+            }
+            historyChanged = true;
+          }
           console.log(`Enviada señal ${dedupKey} (${sugLev}x)`);
         } else {
           console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
@@ -876,14 +893,36 @@ async function computeBtcMarketRegime() {
   if (CONFIG.writeSnapshot) {
     const snapPath = path.resolve(CONFIG.snapshotFile);
     fs.mkdirSync(path.dirname(snapPath), { recursive: true });
+    const activeCfgSummary = activeFractals.map((f) => ({
+      key: f.key,
+      name: f.name,
+      masterTf: f.masterTf,
+      trigTf: f.trigTf,
+      supTf: f.useSup ? f.supTf : null,
+      d1Mode: f.d1Mode,
+      dirFilter: f.dirFilter,
+      minScore: f.minScore,
+      adxMin: f.adxMin,
+      slMult: f.slMult,
+      tpMult: f.tpMult,
+      useBe: Boolean(f.useBe),
+      confirm3: f.confirm3 || 'bitman'
+    }));
     fs.writeFileSync(snapPath, JSON.stringify({
       generatedAt: new Date().toISOString(),
       btcRegime,
+      remoteCfgUpdatedAt: remoteCfg ? (remoteCfg.updatedAt || null) : null,
+      activeScales: activeCfgSummary,
       allowedSymbols: CONFIG.symbols,
       prioritySymbol: 'BTCUSDT',
       primary: snapshotSymbols.BTCUSDT || null,
       symbols: snapshotSymbols
     }, null, 2) + '\n');
+  }
+
+  if (historyChanged || !fs.existsSync(histPath)) {
+    fs.mkdirSync(path.dirname(histPath), { recursive: true });
+    fs.writeFileSync(histPath, JSON.stringify(signalsHistory, null, 2) + '\n');
   }
 
 
