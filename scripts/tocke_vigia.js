@@ -651,6 +651,7 @@ async function computeBtcMarketRegime() {
         if (typeof remoteCfg.useBe === 'boolean') f.useBe = remoteCfg.useBe;
         if (typeof remoteCfg.beMult === 'number' && isFinite(remoteCfg.beMult)) f.beMult = remoteCfg.beMult;
         if (typeof remoteCfg.adxMin === 'number' && isFinite(remoteCfg.adxMin)) f.adxMin = remoteCfg.adxMin;
+        if (typeof remoteCfg.leverage === 'number' && isFinite(remoteCfg.leverage)) f.leverage = Math.max(1, Math.min(20, Math.round(remoteCfg.leverage)));
       }
     });
     console.log('[DIAG] remoteCfg applied', {
@@ -805,7 +806,7 @@ async function computeBtcMarketRegime() {
         const slDistPct = Math.abs((entry - sl) / entry) * 100;
         const tpDistPct = Math.abs((tp - entry) / entry) * 100;
         const rr = slDistPct > 0 ? tpDistPct / slDistPct : 0;
-        const sugLev = suggestLeverage(slDistPct);
+        const sugLev = (fr.leverage && fr.leverage >= 1) ? fr.leverage : suggestLeverage(slDistPct);
 
         const rsiDetailTxt = `${fr.rsi1Tf}:${r1 != null ? r1.toFixed(0) : '--'} / ${fr.rsi2Tf}:${r2 != null ? r2.toFixed(0) : '--'}`;
         const msg = [
@@ -856,6 +857,29 @@ async function computeBtcMarketRegime() {
       symbols: snapshotSymbols
     }, null, 2) + '\n');
   }
+
+
+  // Resumen diario opcional en Telegram (una vez al día a partir de las 22:00 hora España)
+  try {
+    const hourES = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(new Date()));
+    const summaryKey = `__daily_summary_${todayES}`;
+    if (hourES === 22 && !sentMap[summaryKey]) {
+      const activeNames = activeFractals.map((f) => f.key).join(', ') || 'ninguna';
+      const biasTxt = (btcRegime && btcRegime.strongBias === 'long') ? '🟢 LONG' : (btcRegime && btcRegime.strongBias === 'short') ? '🔴 SHORT' : '🟡 MIXTO';
+      const sMsg = [
+        `🌙 Resumen Vigía TOCKE · ${todayES}`,
+        `Escala activa: ${activeNames}`,
+        `Régimen BTC (4h/1h): ${biasTxt}`,
+        `Chequeos en esta pasada: ${diagStats.checked} · Señales enviadas ahora: ${diagStats.sent}`,
+        `Estado: operativo 24/7 ✓`
+      ].join('\n');
+      const sOk = await sendTelegram(sMsg);
+      if (sOk) {
+        sentMap[summaryKey] = Date.now();
+        changed = true;
+      }
+    }
+  } catch (_) {}
 
   if (changed) {
     const keys = Object.keys(sentMap);
