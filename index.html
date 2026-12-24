@@ -18816,6 +18816,19 @@ Redacta el briefing en 4 bloques numerados:
             applyTockeCfgToUi(merged);
             const onlyEl = document.getElementById('tocke-gh-only-scale');
             if (onlyEl && typeof remote.onlySelectedScale === 'boolean') onlyEl.checked = remote.onlySelectedScale;
+            const c3El = document.getElementById('tocke-bt-confirm3');
+            const ctrEl = document.getElementById('tocke-bt-counter');
+            const ctrRsiEl = document.getElementById('tocke-bt-counter-rsi');
+            const majinRemote = {
+              confirm3: remote.confirm3 || 'squeeze',
+              counterOn: typeof remote.counterOn === 'boolean' ? remote.counterOn : false,
+              counterRsi: typeof remote.counterRsi === 'number' ? remote.counterRsi : 68
+            };
+            if (c3El) c3El.value = majinRemote.confirm3;
+            if (ctrEl) ctrEl.checked = majinRemote.counterOn;
+            if (ctrRsiEl) ctrRsiEl.value = String(majinRemote.counterRsi);
+            window.__MAJIN_ENGINE_CFG = majinRemote;
+            try { localStorage.setItem('tvpro_v3_majin_engine_cfg', JSON.stringify(majinRemote)); } catch (_) {}
             try { localStorage.setItem(TOCKE_CFG_KEY, JSON.stringify(merged)); } catch (_) {}
           }
         } catch (_) {}
@@ -21263,6 +21276,9 @@ Redacta el briefing en 4 bloques numerados:
           useBe: gChk('tocke-bt-be'),
           beMult: Number(gVal('tocke-bt-bemult') || 1.0),
           adxMin: Number(gVal('tocke-bt-adx') || 0),
+          confirm3: gVal('tocke-bt-confirm3') || (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze',
+          counterOn: gChk('tocke-bt-counter'),
+          counterRsi: Number(gVal('tocke-bt-counter-rsi') || 68),
           updatedAt: new Date().toISOString()
         };
 
@@ -21398,6 +21414,11 @@ Redacta el briefing en 4 bloques numerados:
         const scopeTxt = cfg.onlySelectedScale === false ? 'Multi-escala' : 'Solo esta escala (exclusiva)';
         const beTxt = cfg.useBe ? `ON (${cfg.beMult ?? 1}× ATR)` : 'OFF';
         const adxTxt = (cfg.adxMin && Number(cfg.adxMin) > 0) ? `≥ ${cfg.adxMin}` : 'OFF';
+        const _c3Val = cfg.confirm3 || (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.confirm3) || 'squeeze';
+        const c3Txt = _c3Val === 'konkorde' ? 'Konkorde (Blai5)' : _c3Val === 'chop' ? 'Trend Strength (Chop)' : _c3Val === 'bitman' ? 'Bitman Vol (Clásico)' : 'Squeeze Momentum (TTM)';
+        const _ctrOn = typeof cfg.counterOn === 'boolean' ? cfg.counterOn : Boolean(window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.counterOn);
+        const _ctrRsi = cfg.counterRsi ?? (window.__MAJIN_ENGINE_CFG && window.__MAJIN_ENGINE_CFG.counterRsi) ?? 68;
+        const ctrTxt = _ctrOn ? `⚡ ON (RSI > ${_ctrRsi} + Div)` : 'OFF';
 
         body.innerHTML = `
           <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/35">
@@ -21414,6 +21435,8 @@ Redacta el briefing en 4 bloques numerados:
             <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">GESTIÓN RIESGO</span><span class="text-white font-bold">SL ${cfg.slMult ?? 2}× · TP ${cfg.tpMult ?? 2.5}× · ${cfg.leverage ?? cfg.lev ?? 3}×</span></div>
             <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">BREAK-EVEN</span><span class="text-white font-bold">${beTxt}</span></div>
             <div class="p-2 rounded-lg bg-[#161c2b] border border-tvBorder"><span class="text-tvMuted block text-[9px]">RSI MÁX LONG</span><span class="text-white font-bold">${cfg.rsiMaxLong ?? 55}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-amber-500/35"><span class="text-amber-300 block text-[9px]">CONFIRMACIÓN 3º</span><span class="text-white font-bold">${c3Txt}</span></div>
+            <div class="p-2 rounded-lg bg-[#161c2b] border border-fuchsia-500/35"><span class="text-fuchsia-300 block text-[9px]">CONTRA-TENDENCIA RSI</span><span class="text-white font-bold">${ctrTxt}</span></div>
           </div>
           <div id="tocke-active-op-snap" class="p-2 rounded-lg bg-[#0d121d] border border-tvBorder text-[10px] text-tvMuted flex items-center justify-between gap-2">
             <span>Última pasada Vigía 24/7:</span>
