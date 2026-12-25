@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "id": "BTCUSDT_h2_m45_short_1798205400000",
+    "ts": 1798205400000,
+    "sentAt": "2026-12-25T14:00:42.600Z",
+    "symbol": "BTCUSDT",
+    "fractalKey": "h2_m45",
+    "fractalName": "📐 2H → 30M (MAJIN)",
+    "masterTf": "2h",
+    "trigTf": "30m",
+    "dir": "short",
+    "score": 61,
+    "entry1": 49826.76821,
+    "entry2": 50082.714562,
+    "entry": 49954.741386,
+    "sl": 50661.852747,
+    "tp": 48681.940935,
+    "be": 49601.185705,
+    "rr": 1.8,
+    "lev": 3,
+    "adx": 36.8,
+    "rvol": 0.68
+  }
+]
