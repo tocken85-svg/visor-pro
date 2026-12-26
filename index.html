@@ -23684,6 +23684,10 @@ Redacta el briefing en 4 bloques numerados:
         if (!sl || !cd) return;
         cd.loading = true;
         cd.err = null;
+        cd.autoScale = true;
+        cd.minP = null;
+        cd.maxP = null;
+        cd.scrollOffset = 0;
         drawMgCell(idx);
 
         try {
@@ -23711,6 +23715,9 @@ Redacta el briefing en 4 bloques numerados:
             }
           }
           cd.candles = Array.isArray(candles) ? candles : [];
+          cd.autoScale = true;
+          cd.minP = null;
+          cd.maxP = null;
           cd.scrollOffset = 0;
           cd.visibleCount = Math.min(90, Math.max(30, cd.candles.length));
         } catch (err) {
