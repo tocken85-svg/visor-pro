@@ -23660,7 +23660,8 @@ Redacta el briefing en 4 bloques numerados:
               const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v };
               targets.forEach((idx) => {
                 const cd = mgCellsData[idx];
-                if (!cd || !cd.candles.length) return;
+                const sl = mgState.slots[idx];
+                if (!cd || !sl || cd.loading || !cd.candles.length || cd.symbol !== sl.symbol) return;
                 const last = cd.candles[cd.candles.length - 1];
                 if (last.t === bar.t) cd.candles[cd.candles.length - 1] = bar;
                 else if (bar.t > last.t) cd.candles.push(bar);
@@ -23682,6 +23683,10 @@ Redacta el briefing en 4 bloques numerados:
         const sl = mgState.slots[idx];
         const cd = mgCellsData[idx];
         if (!sl || !cd) return;
+        const reqId = (cd._reqId || 0) + 1;
+        cd._reqId = reqId;
+        cd.symbol = sl.symbol;
+        cd.candles = [];
         cd.loading = true;
         cd.err = null;
         cd.autoScale = true;
@@ -23714,6 +23719,8 @@ Redacta el briefing en 4 bloques numerados:
               }
             }
           }
+          if (cd._reqId !== reqId) return;
+          cd.symbol = sl.symbol;
           cd.candles = Array.isArray(candles) ? candles : [];
           cd.autoScale = true;
           cd.minP = null;
@@ -23721,11 +23728,14 @@ Redacta el briefing en 4 bloques numerados:
           cd.scrollOffset = 0;
           cd.visibleCount = Math.min(90, Math.max(30, cd.candles.length));
         } catch (err) {
+          if (cd._reqId !== reqId) return;
           cd.err = err.message || 'Error de carga';
         } finally {
-          cd.loading = false;
-          updateMgCellPriceHeader(idx);
-          drawMgCell(idx);
+          if (cd._reqId === reqId) {
+            cd.loading = false;
+            updateMgCellPriceHeader(idx);
+            drawMgCell(idx);
+          }
         }
       }
 
