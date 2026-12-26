@@ -38,7 +38,9 @@
 
     /* === Scoped DeFi Monitor v2 CSS === */
 
-    #defi-liq-v2-modal {
+  
+
+    :root {
       --bg-app: #090d16;
       --bg-panel: #111827;
       --bg-card: #161f33;
@@ -1217,6 +1219,10 @@
           <button id="btn-onchain-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-tvText">
             <span class="flex items-center gap-2"><span>⛓</span><span class="font-medium text-white">On-Chain y Ciclo</span></span>
             <span id="hdr-onchain-score" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tvBg text-tvMuted">--</span>
+          </button>
+          <button id="btn-ccchy-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-rose-200 border-b border-tvBorder/40">
+            <span class="flex items-center gap-2"><span>🩸</span><span class="font-semibold text-white">Brecha CCC–HY vs. BTC</span></span>
+            <span id="hdr-ccchy-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">977 pb</span>
           </button>
           <button id="btn-whale-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-cyan-200">
             <span class="flex items-center gap-2"><span>🐋</span><span class="font-semibold text-white">Radar de Ballenas (Whale Score)</span></span>
@@ -6152,52 +6158,6 @@
         state.ws = null;
       }
     }
-
-    const TvLifecycle = (() => {
-      let bound = false;
-      function suspendAll() {
-        try { closeWS(); } catch (_) {}
-        try {
-          if (state.orderBook && state.orderBook.ws) {
-            clearTimeout(state.orderBook.wsReconnectTimer);
-            state.orderBook.ws.onclose = null;
-            state.orderBook.ws.close();
-            state.orderBook.ws = null;
-          }
-        } catch (_) {}
-        try {
-          if (state.liq && state.liq.ws) {
-            clearTimeout(state.liq.wsReconnectTimer);
-            state.liq.ws.onclose = null;
-            state.liq.ws.close();
-            state.liq.ws = null;
-            state.liq.wsConnected = false;
-          }
-        } catch (_) {}
-      }
-      function resumeAll() {
-        const mgEl = document.getElementById('multigrid-workspace');
-        const inMultigrid = Boolean(mgEl && !mgEl.classList.contains('hidden'));
-        if (!inMultigrid && state.market === 'crypto' && !(state.test && state.test.active)) {
-          try { if (typeof connectBinanceWS === 'function') connectBinanceWS(state.symbol, state.tf); } catch (_) {}
-          try { if (typeof connectOrderBook === 'function') connectOrderBook(state.symbol, state.market); } catch (_) {}
-        }
-        if (state.liq && state.liq.userWantedWs && typeof connectLiqStreamWSInternal === 'function') {
-          try { connectLiqStreamWSInternal(); } catch (_) {}
-        }
-      }
-      function bind() {
-        if (bound) return;
-        bound = true;
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden) suspendAll();
-          else resumeAll();
-        });
-        window.addEventListener('beforeunload', () => suspendAll());
-      }
-      return { bind, suspendAll, resumeAll };
-    })();
-    TvLifecycle.bind();
 
     async function fetchBinanceKlines(symbol, tf, limit = 1000, endTime = null) {
       const interval = BINANCE_TF[tf] || '1d';
@@ -20755,9 +20715,7 @@ Redacta el briefing en 4 bloques numerados:
 
           const genTs = snap.generatedAt ? Date.parse(snap.generatedAt) : 0;
           const minsAgo = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : null;
-          const hasSymErr = data && data.ok === false;
-          const verTag = snap.engineVersion ? ` · ${snap.engineVersion}` : '';
-          if (ageEl && minsAgo != null) ageEl.textContent = `GH 30m · hace ${minsAgo}m${verTag}${hasSymErr ? ' · ⚠ERR' : ''}`;
+          if (ageEl && minsAgo != null) ageEl.textContent = `GH 30m · hace ${minsAgo}m`;
 
           if (minsAgo != null && minsAgo > 45) {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
@@ -22436,18 +22394,6 @@ Redacta el briefing en 4 bloques numerados:
           <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Temporalidades (al cierre de vela)</div>
           <div class="flex flex-wrap gap-2">
             <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
-              <input type="checkbox" data-ins-tf="15m" class="accent-rose-500" /> 15M
-            </label>
-            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
-              <input type="checkbox" data-ins-tf="30m" class="accent-rose-500" /> 30M
-            </label>
-            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
-              <input type="checkbox" data-ins-tf="1h" class="accent-rose-500" checked /> 1H
-            </label>
-            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
-              <input type="checkbox" data-ins-tf="2h" class="accent-rose-500" checked /> 2H
-            </label>
-            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
               <input type="checkbox" data-ins-tf="4h" class="accent-rose-500" checked /> 4H
             </label>
             <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
@@ -22475,25 +22421,6 @@ Redacta el briefing en 4 bloques numerados:
           </div>
         </div>
 
-        <!-- Detector y Sensibilidad -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="space-y-1">
-            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Detector</div>
-            <select id="ins-detector" class="w-full bg-[#0b0f18] border border-tvBorder rounded-lg px-2 py-1.5 text-white font-mono text-[11px]">
-              <option value="leledec" selected>Leledec (Gráfico)</option>
-              <option value="pivot">Pivote local</option>
-            </select>
-          </div>
-          <div id="ins-lookback-wrap" class="space-y-1">
-            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Sensibilidad Pivote</div>
-            <select id="ins-lookback" class="w-full bg-[#0b0f18] border border-tvBorder rounded-lg px-2 py-1.5 text-white font-mono text-[11px]">
-              <option value="5" selected>5 · Estándar</option>
-              <option value="7">7 · Menos ruido</option>
-              <option value="10">10 · Estricto</option>
-            </select>
-          </div>
-        </div>
-
         <div id="ins-cfg-status" class="text-[10px] font-mono text-tvMuted bg-[#0b0f18] border border-tvBorder rounded-lg px-2.5 py-2">
           Se sincroniza con data/insilico_cfg.json en GitHub sin tocar Majin.
         </div>
@@ -22517,11 +22444,8 @@ Redacta el briefing en 4 bloques numerados:
         mode: 'single',
         singleSymbol: 'ETHUSDT',
         allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
-        timeframes: ['15m', '30m', '1h', '2h', '4h', '8h', '1d', '1w'],
+        timeframes: ['4h', '8h', '1d', '1w'],
         alertColors: ['red', 'green'],
-        detector: 'leledec',
-        leleLen: 40,
-        leleBars: 10,
         lookbackLeft: 5,
         lookbackRight: 5
       };
@@ -22529,14 +22453,6 @@ Redacta el briefing en 4 bloques numerados:
       const statusEl = document.getElementById('ins-cfg-status');
       const singleWrap = document.getElementById('ins-single-wrap');
       const symSel = document.getElementById('ins-single-symbol');
-      const detSel = document.getElementById('ins-detector');
-      const lbSel = document.getElementById('ins-lookback');
-      const lbWrap = document.getElementById('ins-lookback-wrap');
-      if (detSel && lbWrap) {
-        detSel.addEventListener('change', () => {
-          lbWrap.style.opacity = detSel.value === 'pivot' ? '1' : '0.45';
-        });
-      }
 
       function setStatus(msg, ok = true) {
         if (!statusEl) return;
@@ -22564,18 +22480,6 @@ Redacta el briefing en 4 bloques numerados:
         const gEl = document.getElementById('ins-col-green');
         if (rEl) rEl.checked = cols.has('red');
         if (gEl) gEl.checked = cols.has('green');
-        const det = cfg.detector === 'pivot' ? 'pivot' : 'leledec';
-        if (detSel) detSel.value = det;
-        if (lbWrap) lbWrap.style.opacity = det === 'pivot' ? '1' : '0.45';
-        if (lbSel) {
-          const lbVal = String(Number(cfg.lookbackLeft) || 5);
-          if (!Array.from(lbSel.options).some((o) => o.value === lbVal)) {
-            const opt = document.createElement('option');
-            opt.value = lbVal; opt.textContent = `${lbVal} · Custom`;
-            lbSel.appendChild(opt);
-          }
-          lbSel.value = lbVal;
-        }
       }
 
       function readFromUi() {
@@ -22586,19 +22490,14 @@ Redacta el briefing en 4 bloques numerados:
         const alertColors = [];
         if (document.getElementById('ins-col-red')?.checked) alertColors.push('red');
         if (document.getElementById('ins-col-green')?.checked) alertColors.push('green');
-        const detector = detSel && detSel.value === 'pivot' ? 'pivot' : 'leledec';
-        const lb = lbSel ? (Number(lbSel.value) || 5) : 5;
         return {
           mode,
           singleSymbol,
           allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
-          timeframes: timeframes.length ? timeframes : DEFAULT.timeframes.slice(),
+          timeframes: timeframes.length ? timeframes : ['4h', '8h', '1d', '1w'],
           alertColors: alertColors.length ? alertColors : ['red'],
-          detector,
-          leleLen: DEFAULT.leleLen,
-          leleBars: DEFAULT.leleBars,
-          lookbackLeft: lb,
-          lookbackRight: lb,
+          lookbackLeft: 5,
+          lookbackRight: 5,
           updatedAt: new Date().toISOString()
         };
       }
@@ -23660,8 +23559,7 @@ Redacta el briefing en 4 bloques numerados:
               const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v };
               targets.forEach((idx) => {
                 const cd = mgCellsData[idx];
-                const sl = mgState.slots[idx];
-                if (!cd || !sl || cd.loading || !cd.candles.length || cd.symbol !== sl.symbol) return;
+                if (!cd || !cd.candles.length) return;
                 const last = cd.candles[cd.candles.length - 1];
                 if (last.t === bar.t) cd.candles[cd.candles.length - 1] = bar;
                 else if (bar.t > last.t) cd.candles.push(bar);
@@ -23683,16 +23581,8 @@ Redacta el briefing en 4 bloques numerados:
         const sl = mgState.slots[idx];
         const cd = mgCellsData[idx];
         if (!sl || !cd) return;
-        const reqId = (cd._reqId || 0) + 1;
-        cd._reqId = reqId;
-        cd.symbol = sl.symbol;
-        cd.candles = [];
         cd.loading = true;
         cd.err = null;
-        cd.autoScale = true;
-        cd.minP = null;
-        cd.maxP = null;
-        cd.scrollOffset = 0;
         drawMgCell(idx);
 
         try {
@@ -23719,23 +23609,15 @@ Redacta el briefing en 4 bloques numerados:
               }
             }
           }
-          if (cd._reqId !== reqId) return;
-          cd.symbol = sl.symbol;
           cd.candles = Array.isArray(candles) ? candles : [];
-          cd.autoScale = true;
-          cd.minP = null;
-          cd.maxP = null;
           cd.scrollOffset = 0;
           cd.visibleCount = Math.min(90, Math.max(30, cd.candles.length));
         } catch (err) {
-          if (cd._reqId !== reqId) return;
           cd.err = err.message || 'Error de carga';
         } finally {
-          if (cd._reqId === reqId) {
-            cd.loading = false;
-            updateMgCellPriceHeader(idx);
-            drawMgCell(idx);
-          }
+          cd.loading = false;
+          updateMgCellPriceHeader(idx);
+          drawMgCell(idx);
         }
       }
 
@@ -24334,6 +24216,434 @@ Redacta el briefing en 4 bloques numerados:
           renderAllCharts();
         }
       };
+    })();
+  </script>
+
+  <!-- MODAL: BRECHA CCC - HIGH YIELD VS. MÍNIMOS DE BITCOIN (2011-2026+) -->
+  <div id="ccchy-modal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-6xl max-h-[94vh] bg-[#0b0f19] border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-slate-800 bg-gradient-to-r from-[#111827] via-[#0f172a] to-[#1a1020] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-black text-white tracking-tight flex items-center gap-2">
+            <span>🩸</span>
+            <span>Brecha CCC – High Yield vs. mínimos de Bitcoin (2011–2026+)</span>
+          </h2>
+          <p class="text-[11px] text-slate-400">Arriba: Bitcoin (USD, escala log) · Abajo: brecha OAS CCC y menores − OAS High Yield general (pb) · FRED (<span class="font-mono text-slate-300">BAMLH0A3HYC − BAMLH0A0HYM2</span>)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ccchy-sync-status" class="text-[10px] font-mono px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300">Base 2011–2026</span>
+          <button id="btn-ccchy-refresh" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-bold">🔄 Actualizar FRED + BTC</button>
+          <button id="btn-ccchy-close" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-3 sm:p-4 overflow-y-auto space-y-3">
+        <!-- 4 KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="p-2.5 rounded-xl bg-[#111625] border-l-4 border-rose-500 border-y border-r border-slate-800">
+            <div id="ccchy-kpi-spread-lbl" class="text-[10px] text-slate-400">Brecha CCC – HY actual</div>
+            <div id="ccchy-kpi-spread-val" class="text-lg font-black text-rose-400 font-mono mt-0.5">977 pb</div>
+            <div id="ccchy-kpi-spread-sub" class="text-[10px] text-slate-400 font-mono">Pico reciente: 1.041 pb · 27 nov 2026</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#111625] border-l-4 border-amber-400 border-y border-r border-slate-800">
+            <div id="ccchy-kpi-btc-lbl" class="text-[10px] text-slate-400">Bitcoin actual (Binance)</div>
+            <div id="ccchy-kpi-btc-val" class="text-lg font-black text-amber-300 font-mono mt-0.5">US$ 47.013</div>
+            <div id="ccchy-kpi-btc-sub" class="text-[10px] text-slate-400 font-mono">-63% desde máximo US$ 126.272</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#111625] border-l-4 border-emerald-400 border-y border-r border-slate-800">
+            <div class="text-[10px] text-slate-400">Retorno BTC a 12m tras pico brecha</div>
+            <div class="text-lg font-black text-emerald-300 font-mono mt-0.5">+131% mediana</div>
+            <div class="text-[10px] text-slate-400">Positivo en 8 de los 9 picos (2011–2025)</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#111625] border-l-4 border-sky-400 border-y border-r border-slate-800">
+            <div class="text-[10px] text-slate-400">Piso de BTC vs. pico brecha CCC–HY</div>
+            <div class="text-lg font-black text-sky-300 mt-0.5">Sin timing fijo</div>
+            <div class="text-[10px] text-slate-400">El piso llegó antes, junto o tras el pico</div>
+          </div>
+        </div>
+
+        <!-- Chart container -->
+        <div class="rounded-xl bg-[#070b14] border border-slate-800 p-2 relative">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 text-[10px] font-mono text-slate-300">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-amber-400"></span> Bitcoin (USD, log)</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span> Mínimo de ciclo</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-rose-400"></span> Brecha CCC – HY (pb)</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-rose-400"></span> Pico de estrés</span>
+            </div>
+            <div id="ccchy-hover-readout" class="text-amber-200 font-bold">Pasa el ratón por el gráfico para inspeccionar fechas</div>
+          </div>
+          <canvas id="ccchy-canvas" class="w-full block rounded-lg" style="height: 470px;"></canvas>
+        </div>
+
+        <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2 px-1">
+          <span>Fórmula: <span class="font-mono text-slate-300">Brecha = (OAS CCC [BAMLH0A3HYC] − OAS HY [BAMLH0A0HYM2]) × 100</span> (pb).</span>
+          <span>Mínimo reciente 2026: <span class="font-mono text-sky-300">US$ 40.782 (5 dic)</span> · Máximo ciclo: <span class="font-mono text-amber-300">US$ 126.272 (6 oct 2025)</span>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function wireCccHyVsBtcTool() {
+      const CACHE_KEY = 'tvpro_v3_ccchy_live_cache_v1';
+      const modal = document.getElementById('ccchy-modal');
+      const btnOpen = document.getElementById('btn-ccchy-modal');
+      const btnClose = document.getElementById('btn-ccchy-close');
+      const btnRefresh = document.getElementById('btn-ccchy-refresh');
+      const canvas = document.getElementById('ccchy-canvas');
+      const readoutEl = document.getElementById('ccchy-hover-readout');
+      const statusEl = document.getElementById('ccchy-sync-status');
+
+      if (!modal || !btnOpen || !canvas) return;
+
+      // Serie histórica base 2011–2026 (fecha YYYY-MM-DD, BTC USD cierre aprox, Brecha CCC-HY en pb)
+      const BASE_SERIES = [
+        ['2011-05-01', 3.5, 340], ['2011-06-08', 29.6, 330], ['2011-08-15', 11.0, 490],
+        ['2011-10-04', 4.9, 650], ['2011-10-20', 2.22, 620], ['2011-11-21', 2.25, 610],
+        ['2012-03-01', 4.9, 510], ['2012-07-01', 6.7, 560], ['2012-11-01', 11.2, 470],
+        ['2013-04-10', 230, 405], ['2013-07-05', 68, 420], ['2013-11-30', 1120, 350],
+        ['2014-04-10', 360, 330], ['2014-09-01', 480, 360], ['2014-12-15', 345, 450],
+        ['2015-01-14', 152, 490], ['2015-05-01', 235, 420], ['2015-08-25', 198, 540],
+        ['2015-12-15', 455, 860], ['2016-02-29', 435, 1295], ['2016-06-15', 750, 760],
+        ['2016-11-01', 730, 620], ['2017-05-01', 1420, 440], ['2017-09-15', 3650, 475],
+        ['2017-12-17', 19660, 445], ['2018-02-06', 6900, 430], ['2018-06-25', 6150, 415],
+        ['2018-10-15', 6450, 400], ['2018-12-15', 3122, 540], ['2018-12-24', 4020, 578],
+        ['2019-04-15', 5150, 495], ['2019-06-26', 12900, 560], ['2019-10-01', 8300, 645],
+        ['2019-12-02', 7320, 741], ['2020-02-15', 10200, 620], ['2020-03-13', 3850, 960],
+        ['2020-05-11', 8600, 1040], ['2020-08-15', 11850, 690], ['2020-11-15', 16000, 510],
+        ['2021-04-14', 63500, 355], ['2021-07-20', 29800, 330], ['2021-11-10', 67500, 360],
+        ['2022-03-01', 44300, 415], ['2022-06-18', 18900, 635], ['2022-09-25', 19000, 705],
+        ['2022-11-09', 15880, 762], ['2022-11-21', 15479, 735], ['2023-03-15', 24300, 690],
+        ['2023-06-15', 25500, 615], ['2023-10-20', 29600, 560], ['2024-03-14', 73000, 520],
+        ['2024-08-05', 54000, 630], ['2024-11-20', 94300, 480], ['2025-01-20', 106000, 470],
+        ['2025-04-08', 76500, 650], ['2025-07-15', 114000, 530], ['2025-10-06', 126272, 560],
+        ['2026-01-15', 98000, 620], ['2026-04-15', 79000, 690], ['2026-07-15', 66000, 740],
+        ['2026-09-20', 59500, 815], ['2026-11-27', 46200, 1041], ['2026-12-05', 40782, 1005],
+        ['2026-12-23', 47013, 977]
+      ];
+
+      const BTC_LOWS = [
+        { date: '2011-10-20', label: 'Piso 2011: $2.22', dy: 24 },
+        { date: '2015-01-14', label: 'Piso 2015: $152', dy: 24 },
+        { date: '2018-12-15', label: 'Piso 2018: $3.122', dy: 24 },
+        { date: '2020-03-13', label: 'Piso COVID: $3.850', dy: 30 },
+        { date: '2022-11-21', label: 'Piso 2022: $15.479', dy: 26 },
+        { date: '2026-12-05', label: 'Mín 2026: $40.782', dy: 24 }
+      ];
+
+      const SPREAD_PEAKS = [
+        { date: '2011-10-04', label: '650 pb' },
+        { date: '2016-02-29', label: '1.295 pb' },
+        { date: '2018-12-24', label: '578 pb' },
+        { date: '2019-12-02', label: '741 pb' },
+        { date: '2020-05-11', label: '1.040 pb' },
+        { date: '2022-11-09', label: '762 pb' },
+        { date: '2026-11-27', label: '1.041 pb' }
+      ];
+
+      let series = BASE_SERIES.map(([d, b, s]) => ({ date: d, t: Date.parse(d + 'T00:00:00Z'), btc: b, spread: s }));
+      let hoverX = null;
+
+      function parseFredCsv(csvText) {
+        const map = new Map();
+        const lines = String(csvText || '').trim().split(/\r?\n/);
+        for (let i = 1; i < lines.length; i++) {
+          const parts = lines[i].split(',');
+          if (parts.length < 2) continue;
+          const d = parts[0].trim();
+          const v = parseFloat(parts[1]);
+          if (d && isFinite(v)) map.set(d, v);
+        }
+        return map;
+      }
+
+      async function fetchWithProxies(url) {
+        const tries = [
+          url,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+          `https://corsproxy.io/?${encodeURIComponent(url)}`
+        ];
+        for (const u of tries) {
+          try {
+            const r = await fetch(u, { cache: 'no-store' });
+            if (r.ok) {
+              const txt = await r.text();
+              if (txt && txt.length > 40 && txt.includes(',')) return txt;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      function updateKpis() {
+        if (!series.length) return;
+        const last = series[series.length - 1];
+        const maxBtc = 126272;
+        const ddPct = ((last.btc - maxBtc) / maxBtc) * 100;
+        const elSp = document.getElementById('ccchy-kpi-spread-val');
+        const elSpL = document.getElementById('ccchy-kpi-spread-lbl');
+        const elBtc = document.getElementById('ccchy-kpi-btc-val');
+        const elBtcS = document.getElementById('ccchy-kpi-btc-sub');
+        const hdrBadge = document.getElementById('hdr-ccchy-badge');
+        if (elSp) elSp.textContent = `${Math.round(last.spread).toLocaleString('es-ES')} pb`;
+        if (elSpL) elSpL.textContent = `Brecha CCC – HY (${last.date})`;
+        if (elBtc) elBtc.textContent = `US$ ${Math.round(last.btc).toLocaleString('es-ES')}`;
+        if (elBtcS) elBtcS.textContent = `${ddPct.toFixed(0)}% desde máximo US$ 126.272`;
+        if (hdrBadge) hdrBadge.textContent = `${Math.round(last.spread)} pb`;
+      }
+
+      async function syncLiveData() {
+        if (statusEl) statusEl.textContent = '⏳ Sincronizando FRED + Binance...';
+        let liveBtc = null;
+        let liveSpread = null;
+        let liveDate = null;
+
+        try {
+          const rb = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+          if (rb.ok) {
+            const jb = await rb.json();
+            if (jb && jb.price) liveBtc = parseFloat(jb.price);
+          }
+        } catch (_) {}
+
+        try {
+          const [cccCsv, hyCsv] = await Promise.all([
+            fetchWithProxies('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A3HYC'),
+            fetchWithProxies('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2')
+          ]);
+          if (cccCsv && hyCsv) {
+            const mCcc = parseFredCsv(cccCsv);
+            const mHy = parseFredCsv(hyCsv);
+            const dates = Array.from(mCcc.keys()).filter((d) => mHy.has(d)).sort();
+            if (dates.length) {
+              const lastD = dates[dates.length - 1];
+              liveDate = lastD;
+              liveSpread = Math.round((mCcc.get(lastD) - mHy.get(lastD)) * 100);
+            }
+          }
+        } catch (_) {}
+
+        const todayStr = liveDate || new Date().toISOString().slice(0, 10);
+        const lastBase = series[series.length - 1];
+        const nextBtc = liveBtc || lastBase.btc;
+        const nextSp = liveSpread != null ? liveSpread : lastBase.spread;
+
+        if (todayStr > lastBase.date) {
+          series.push({ date: todayStr, t: Date.parse(todayStr + 'T00:00:00Z'), btc: nextBtc, spread: nextSp });
+        } else {
+          lastBase.btc = nextBtc;
+          lastBase.spread = nextSp;
+        }
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ date: todayStr, btc: nextBtc, spread: nextSp, ts: Date.now() }));
+        } catch (_) {}
+
+        updateKpis();
+        renderChart();
+        if (statusEl) {
+          statusEl.textContent = liveSpread != null
+            ? `✓ FRED + Binance (${todayStr})`
+            : (liveBtc != null ? `✓ BTC en vivo · FRED caché (${lastBase.date})` : `Base 2011–2026`);
+        }
+      }
+
+      function renderChart() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 40) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.floor(rect.width), h = Math.floor(rect.height);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 62, padR = 24, padT = 16, padB = 26, gap = 28;
+        const plotW = Math.max(80, w - padL - padR);
+        const topH = Math.floor((h - padT - padB - gap) * 0.56);
+        const botY0 = padT + topH + gap;
+        const botH = h - botY0 - padB;
+
+        const minT = series[0].t;
+        const maxT = series[series.length - 1].t;
+        const xOf = (t) => padL + ((t - minT) / Math.max(1, maxT - minT)) * plotW;
+
+        // --- TOP CHART: BITCOIN (LOG) ---
+        const logMin = Math.log10(1);
+        const logMax = Math.log10(200000);
+        const yBtc = (p) => padT + topH - ((Math.log10(Math.max(1, p)) - logMin) / (logMax - logMin)) * topH;
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+        ctx.lineWidth = 1;
+        ctx.font = '10px JetBrains Mono, monospace';
+        [1, 10, 100, 1000, 10000, 100000].forEach((lvl) => {
+          const y = yBtc(lvl);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'right';
+          ctx.fillText('$' + lvl.toLocaleString('es-ES'), padL - 6, y + 3);
+        });
+        ctx.textAlign = 'left';
+
+        // Vertical stress peak guide lines across both charts
+        SPREAD_PEAKS.forEach((pk) => {
+          const pt = series.find((s) => s.date === pk.date);
+          if (!pt) return;
+          const x = xOf(pt.t);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244,63,94,0.22)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x, padT); ctx.lineTo(x, padT + topH);
+          ctx.moveTo(x, botY0); ctx.lineTo(x, botY0 + botH);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // BTC Line
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = xOf(pt.t), y = yBtc(pt.btc);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // BTC Low markers
+        BTC_LOWS.forEach((lw) => {
+          const pt = series.find((s) => s.date === lw.date);
+          if (!pt) return;
+          const x = xOf(pt.t), y = yBtc(pt.btc);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#070b14'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 9px JetBrains Mono, monospace';
+          const lx = Math.max(padL + 4, Math.min(padL + plotW - 95, x - 34));
+          ctx.fillText(lw.label, lx, Math.min(padT + topH - 4, y + lw.dy));
+        });
+
+        // --- BOTTOM CHART: BRECHA CCC - HY (pb) ---
+        const maxSp = Math.max(1350, ...series.map((s) => s.spread + 60));
+        const minSp = 200;
+        const ySp = (v) => botY0 + botH - ((v - minSp) / (maxSp - minSp)) * botH;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillText('Brecha CCC – High Yield general (puntos básicos)', padL, botY0 - 8);
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+        ctx.font = '10px JetBrains Mono, monospace';
+        [300, 600, 900, 1200].forEach((lvl) => {
+          const y = ySp(lvl);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(lvl), padL - 6, y + 3);
+        });
+        ctx.textAlign = 'left';
+
+        // Current spread dashed line
+        const lastPt = series[series.length - 1];
+        const yCurSp = ySp(lastPt.spread);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244,63,94,0.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, yCurSp); ctx.lineTo(padL + plotW, yCurSp); ctx.stroke();
+        ctx.restore();
+
+        // Spread area + line
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = xOf(pt.t), y = ySp(pt.spread);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Spread peak dots + labels
+        SPREAD_PEAKS.forEach((pk) => {
+          const pt = series.find((s) => s.date === pk.date);
+          if (!pt) return;
+          const x = xOf(pt.t), y = ySp(pt.spread);
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fda4af';
+          ctx.font = 'bold 9px JetBrains Mono, monospace';
+          const lx = Math.max(padL + 2, Math.min(padL + plotW - 48, x - 18));
+          ctx.fillText(pk.label, lx, Math.max(botY0 + 10, y - 7));
+        });
+
+        // X Axis Years
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '10px JetBrains Mono, monospace';
+        for (let yr = 2011; yr <= 2026; yr += 2) {
+          const yt = Date.parse(`${yr}-01-01T00:00:00Z`);
+          const x = xOf(yt);
+          if (x >= padL && x <= padL + plotW) {
+            ctx.fillText(String(yr), x - 12, h - 7);
+          }
+        }
+
+        // Crosshair hover
+        if (hoverX != null && hoverX >= padL && hoverX <= padL + plotW) {
+          const ratio = (hoverX - padL) / plotW;
+          const targetT = minT + ratio * (maxT - minT);
+          let nearest = series[0];
+          let bestD = Infinity;
+          for (const pt of series) {
+            const d = Math.abs(pt.t - targetT);
+            if (d < bestD) { bestD = d; nearest = pt; }
+          }
+          const nx = xOf(nearest.t);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226,232,240,0.45)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(nx, padT); ctx.lineTo(nx, botY0 + botH);
+          ctx.stroke();
+          ctx.restore();
+
+          if (readoutEl) {
+            readoutEl.textContent = `${nearest.date}  ·  BTC: $${Math.round(nearest.btc).toLocaleString('es-ES')}  ·  Brecha CCC–HY: ${Math.round(nearest.spread)} pb`;
+          }
+        }
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        hoverX = e.clientX - r.left;
+        renderChart();
+      });
+      canvas.addEventListener('mouseleave', () => {
+        hoverX = null;
+        if (readoutEl) readoutEl.textContent = 'Pasa el ratón por el gráfico para inspeccionar fechas';
+        renderChart();
+      });
+
+      btnOpen.addEventListener('click', () => {
+        document.getElementById('tools-dropdown')?.classList.add('hidden');
+        modal.classList.remove('hidden');
+        updateKpis();
+        setTimeout(() => {
+          renderChart();
+          syncLiveData();
+        }, 40);
+      });
+      if (btnClose) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      if (btnRefresh) btnRefresh.addEventListener('click', syncLiveData);
+      window.addEventListener('resize', () => {
+        if (!modal.classList.contains('hidden')) renderChart();
+      });
     })();
   </script>
 </body>
