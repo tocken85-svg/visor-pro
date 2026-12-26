@@ -1,5 +1,5 @@
 {
-  "mode": "single",
+  "mode": "all",
   "singleSymbol": "ETHUSDT",
   "allSymbols": [
     "BTCUSDT",
@@ -25,5 +25,5 @@
   "leleBars": 10,
   "lookbackLeft": 5,
   "lookbackRight": 5,
-  "updatedAt": "2026-12-26T11:25:00.000Z"
+  "updatedAt": "2026-12-26T10:43:14.206Z"
 }
