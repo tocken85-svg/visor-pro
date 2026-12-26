@@ -38,9 +38,7 @@
 
     /* === Scoped DeFi Monitor v2 CSS === */
 
-  
-
-    :root {
+    #defi-liq-v2-modal {
       --bg-app: #090d16;
       --bg-panel: #111827;
       --bg-card: #161f33;
@@ -6155,6 +6153,52 @@
       }
     }
 
+    const TvLifecycle = (() => {
+      let bound = false;
+      function suspendAll() {
+        try { closeWS(); } catch (_) {}
+        try {
+          if (state.orderBook && state.orderBook.ws) {
+            clearTimeout(state.orderBook.wsReconnectTimer);
+            state.orderBook.ws.onclose = null;
+            state.orderBook.ws.close();
+            state.orderBook.ws = null;
+          }
+        } catch (_) {}
+        try {
+          if (state.liq && state.liq.ws) {
+            clearTimeout(state.liq.wsReconnectTimer);
+            state.liq.ws.onclose = null;
+            state.liq.ws.close();
+            state.liq.ws = null;
+            state.liq.wsConnected = false;
+          }
+        } catch (_) {}
+      }
+      function resumeAll() {
+        const mgEl = document.getElementById('multigrid-workspace');
+        const inMultigrid = Boolean(mgEl && !mgEl.classList.contains('hidden'));
+        if (!inMultigrid && state.market === 'crypto' && !(state.test && state.test.active)) {
+          try { if (typeof connectBinanceWS === 'function') connectBinanceWS(state.symbol, state.tf); } catch (_) {}
+          try { if (typeof connectOrderBook === 'function') connectOrderBook(state.symbol, state.market); } catch (_) {}
+        }
+        if (state.liq && state.liq.userWantedWs && typeof connectLiqStreamWSInternal === 'function') {
+          try { connectLiqStreamWSInternal(); } catch (_) {}
+        }
+      }
+      function bind() {
+        if (bound) return;
+        bound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) suspendAll();
+          else resumeAll();
+        });
+        window.addEventListener('beforeunload', () => suspendAll());
+      }
+      return { bind, suspendAll, resumeAll };
+    })();
+    TvLifecycle.bind();
+
     async function fetchBinanceKlines(symbol, tf, limit = 1000, endTime = null) {
       const interval = BINANCE_TF[tf] || '1d';
       const q = `symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}` + (endTime ? `&endTime=${endTime}` : '');
@@ -8939,8 +8983,8 @@ hline(0, title="Media", color=color.gray)`
 
       ctx.strokeStyle = '#1b2030';
       ctx.lineWidth = 1;
-      ctx.font = '10px JetBrains Mono, monospace';
-      ctx.fillStyle = '#787b86';
+      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      ctx.fillStyle = '#e2e8f0';
       const rows = 6;
       for (let i = 0; i <= rows; i++) {
         const y = (plotH / rows) * i;
@@ -20711,7 +20755,9 @@ Redacta el briefing en 4 bloques numerados:
 
           const genTs = snap.generatedAt ? Date.parse(snap.generatedAt) : 0;
           const minsAgo = genTs ? Math.max(0, Math.round((Date.now() - genTs) / 60000)) : null;
-          if (ageEl && minsAgo != null) ageEl.textContent = `GH 30m · hace ${minsAgo}m`;
+          const hasSymErr = data && data.ok === false;
+          const verTag = snap.engineVersion ? ` · ${snap.engineVersion}` : '';
+          if (ageEl && minsAgo != null) ageEl.textContent = `GH 30m · hace ${minsAgo}m${verTag}${hasSymErr ? ' · ⚠ERR' : ''}`;
 
           if (minsAgo != null && minsAgo > 45) {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
@@ -22390,6 +22436,18 @@ Redacta el briefing en 4 bloques numerados:
           <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Temporalidades (al cierre de vela)</div>
           <div class="flex flex-wrap gap-2">
             <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="15m" class="accent-rose-500" /> 15M
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="30m" class="accent-rose-500" /> 30M
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="1h" class="accent-rose-500" checked /> 1H
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
+              <input type="checkbox" data-ins-tf="2h" class="accent-rose-500" checked /> 2H
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
               <input type="checkbox" data-ins-tf="4h" class="accent-rose-500" checked /> 4H
             </label>
             <label class="px-2.5 py-1 rounded-lg bg-[#141a28] border border-tvBorder flex items-center gap-1.5 cursor-pointer text-[11px] font-mono">
@@ -22417,6 +22475,25 @@ Redacta el briefing en 4 bloques numerados:
           </div>
         </div>
 
+        <!-- Detector y Sensibilidad -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1">
+            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Detector</div>
+            <select id="ins-detector" class="w-full bg-[#0b0f18] border border-tvBorder rounded-lg px-2 py-1.5 text-white font-mono text-[11px]">
+              <option value="leledec" selected>Leledec (Gráfico)</option>
+              <option value="pivot">Pivote local</option>
+            </select>
+          </div>
+          <div id="ins-lookback-wrap" class="space-y-1">
+            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Sensibilidad Pivote</div>
+            <select id="ins-lookback" class="w-full bg-[#0b0f18] border border-tvBorder rounded-lg px-2 py-1.5 text-white font-mono text-[11px]">
+              <option value="5" selected>5 · Estándar</option>
+              <option value="7">7 · Menos ruido</option>
+              <option value="10">10 · Estricto</option>
+            </select>
+          </div>
+        </div>
+
         <div id="ins-cfg-status" class="text-[10px] font-mono text-tvMuted bg-[#0b0f18] border border-tvBorder rounded-lg px-2.5 py-2">
           Se sincroniza con data/insilico_cfg.json en GitHub sin tocar Majin.
         </div>
@@ -22440,8 +22517,11 @@ Redacta el briefing en 4 bloques numerados:
         mode: 'single',
         singleSymbol: 'ETHUSDT',
         allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
-        timeframes: ['4h', '8h', '1d', '1w'],
+        timeframes: ['15m', '30m', '1h', '2h', '4h', '8h', '1d', '1w'],
         alertColors: ['red', 'green'],
+        detector: 'leledec',
+        leleLen: 40,
+        leleBars: 10,
         lookbackLeft: 5,
         lookbackRight: 5
       };
@@ -22449,6 +22529,14 @@ Redacta el briefing en 4 bloques numerados:
       const statusEl = document.getElementById('ins-cfg-status');
       const singleWrap = document.getElementById('ins-single-wrap');
       const symSel = document.getElementById('ins-single-symbol');
+      const detSel = document.getElementById('ins-detector');
+      const lbSel = document.getElementById('ins-lookback');
+      const lbWrap = document.getElementById('ins-lookback-wrap');
+      if (detSel && lbWrap) {
+        detSel.addEventListener('change', () => {
+          lbWrap.style.opacity = detSel.value === 'pivot' ? '1' : '0.45';
+        });
+      }
 
       function setStatus(msg, ok = true) {
         if (!statusEl) return;
@@ -22476,6 +22564,18 @@ Redacta el briefing en 4 bloques numerados:
         const gEl = document.getElementById('ins-col-green');
         if (rEl) rEl.checked = cols.has('red');
         if (gEl) gEl.checked = cols.has('green');
+        const det = cfg.detector === 'pivot' ? 'pivot' : 'leledec';
+        if (detSel) detSel.value = det;
+        if (lbWrap) lbWrap.style.opacity = det === 'pivot' ? '1' : '0.45';
+        if (lbSel) {
+          const lbVal = String(Number(cfg.lookbackLeft) || 5);
+          if (!Array.from(lbSel.options).some((o) => o.value === lbVal)) {
+            const opt = document.createElement('option');
+            opt.value = lbVal; opt.textContent = `${lbVal} · Custom`;
+            lbSel.appendChild(opt);
+          }
+          lbSel.value = lbVal;
+        }
       }
 
       function readFromUi() {
@@ -22486,14 +22586,19 @@ Redacta el briefing en 4 bloques numerados:
         const alertColors = [];
         if (document.getElementById('ins-col-red')?.checked) alertColors.push('red');
         if (document.getElementById('ins-col-green')?.checked) alertColors.push('green');
+        const detector = detSel && detSel.value === 'pivot' ? 'pivot' : 'leledec';
+        const lb = lbSel ? (Number(lbSel.value) || 5) : 5;
         return {
           mode,
           singleSymbol,
           allSymbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
-          timeframes: timeframes.length ? timeframes : ['4h', '8h', '1d', '1w'],
+          timeframes: timeframes.length ? timeframes : DEFAULT.timeframes.slice(),
           alertColors: alertColors.length ? alertColors : ['red'],
-          lookbackLeft: 5,
-          lookbackRight: 5,
+          detector,
+          leleLen: DEFAULT.leleLen,
+          leleBars: DEFAULT.leleBars,
+          lookbackLeft: lb,
+          lookbackRight: lb,
           updatedAt: new Date().toISOString()
         };
       }
@@ -23480,9 +23585,15 @@ Redacta el briefing en 4 bloques numerados:
         err: null,
         visibleCount: 80,
         scrollOffset: 0,
+        autoScale: true,
+        minP: null,
+        maxP: null,
         hover: { active: false, x: 0, y: 0 },
-        drag: { active: false, startX: 0, startOffset: 0 }
+        drag: { active: false, mode: 'pan', startX: 0, startY: 0, startOffset: 0, startMinP: 0, startMaxP: 0 }
       }));
+      window.addEventListener('mouseup', () => {
+        for (let k = 0; k < mgCellsData.length; k++) mgCellsData[k].drag.active = false;
+      });
 
       let mgCombinedWs = null;
       let mgWsTimer = null;
@@ -23673,7 +23784,7 @@ Redacta el briefing en 4 bloques numerados:
         const candles = cd.candles;
         if (!candles.length) return;
 
-        const axisW = 54, axisH = 18;
+        const axisW = 64, axisH = 19;
         const plotW = Math.max(40, w - axisW);
         const plotH = Math.max(40, h - axisH);
         const n = candles.length;
@@ -23693,20 +23804,32 @@ Redacta el briefing en 4 bloques numerados:
         const padP = (maxP - minP) * 0.08 || maxP * 0.01 || 1;
         minP -= padP; maxP += padP;
 
+        if (!cd.autoScale && isFinite(cd.minP) && isFinite(cd.maxP) && cd.maxP > cd.minP) {
+          minP = cd.minP;
+          maxP = cd.maxP;
+        } else {
+          cd.minP = minP;
+          cd.maxP = maxP;
+        }
+
         const pToY = (p) => plotH - ((p - minP) / (maxP - minP)) * plotH;
         const stepX = plotW / Math.max(1, vis + 2);
         const iToX = (i) => (i - start + 0.5) * stepX;
 
-        // Rejilla suave
-        ctx.strokeStyle = 'rgba(36, 41, 56, 0.55)';
+        // Fondo ligeramente diferenciado para el eje de precios derecho
+        ctx.fillStyle = '#10141f';
+        ctx.fillRect(plotW, 0, axisW, plotH);
+
+        // Rejilla suave y números de precio en alto contraste
+        ctx.strokeStyle = 'rgba(36, 41, 56, 0.6)';
         ctx.lineWidth = 1;
-        for (let g = 1; g <= 3; g++) {
-          const gy = (plotH / 4) * g;
+        for (let g = 1; g <= 4; g++) {
+          const gy = (plotH / 5) * g;
           ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
-          const gp = maxP - ((maxP - minP) * (g / 4));
-          ctx.fillStyle = '#787b86';
-          ctx.font = '9px JetBrains Mono, monospace';
-          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, gp) : formatPrice(gp), plotW + 3, gy + 3);
+          const gp = maxP - ((maxP - minP) * (g / 5));
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, gp) : formatPrice(gp), plotW + 4, gy + 3);
         }
 
         // Volumen inferior
@@ -23772,9 +23895,9 @@ Redacta el briefing en 4 bloques numerados:
           ctx.restore();
           ctx.fillStyle = lastCol;
           ctx.fillRect(plotW, yLast - 7, axisW, 14);
-          ctx.fillStyle = '#0b0e14';
-          ctx.font = 'bold 9px JetBrains Mono, monospace';
-          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, last.c) : formatPrice(last.c), plotW + 3, yLast + 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.fillText(sl.market === 'macro' ? formatMacroVal(sl.symbol, last.c) : formatPrice(last.c), plotW + 4, yLast + 3.5);
         }
 
         // Eje tiempo inferior
@@ -23782,8 +23905,8 @@ Redacta el briefing en 4 bloques numerados:
         ctx.fillRect(0, plotH, w, axisH);
         ctx.strokeStyle = '#242938';
         ctx.beginPath(); ctx.moveTo(0, plotH); ctx.lineTo(w, plotH); ctx.moveTo(plotW, 0); ctx.lineTo(plotW, h); ctx.stroke();
-        ctx.fillStyle = '#787b86';
-        ctx.font = '9px JetBrains Mono, monospace';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '10px JetBrains Mono, monospace';
         const ticks = Math.min(4, end - start + 1);
         for (let t = 0; t < ticks; t++) {
           const ci = Math.min(end, start + Math.round((t / Math.max(1, ticks - 1)) * (end - start)));
@@ -23905,36 +24028,87 @@ Redacta el briefing en 4 bloques numerados:
             });
           }
           if (canvas) {
+            canvas.style.cursor = 'grab';
             canvas.addEventListener('mousemove', (e) => {
               const r = canvas.getBoundingClientRect();
               const cd = mgCellsData[i];
-              cd.hover = { active: true, x: e.clientX - r.left, y: e.clientY - r.top };
+              const lx = e.clientX - r.left;
+              const ly = e.clientY - r.top;
+              const plotW = Math.max(40, r.width - 64);
+              const plotH = Math.max(40, r.height - 19);
+              cd.hover = { active: true, x: lx, y: ly };
               if (cd.drag.active) {
+                canvas.style.cursor = cd.drag.mode === 'yaxis' ? 'ns-resize' : 'grabbing';
                 const dx = e.clientX - cd.drag.startX;
-                const barsDelta = Math.round((dx / Math.max(40, r.width - 54)) * cd.visibleCount);
-                cd.scrollOffset = Math.max(0, cd.drag.startOffset + barsDelta);
+                const dy = e.clientY - cd.drag.startY;
+                if (cd.drag.mode === 'yaxis') {
+                  cd.autoScale = false;
+                  const factor = Math.max(0.15, Math.min(10, Math.exp(dy * 0.007)));
+                  const mid = (cd.drag.startMinP + cd.drag.startMaxP) / 2;
+                  const half = Math.max(Math.abs(mid) * 1e-5, ((cd.drag.startMaxP - cd.drag.startMinP) / 2) * factor);
+                  cd.minP = mid - half;
+                  cd.maxP = mid + half;
+                } else {
+                  const barsDelta = Math.round((dx / plotW) * cd.visibleCount);
+                  cd.scrollOffset = Math.max(0, cd.drag.startOffset + barsDelta);
+                  if (Math.abs(dy) > 3 && isFinite(cd.drag.startMinP) && isFinite(cd.drag.startMaxP)) {
+                    cd.autoScale = false;
+                    const range = cd.drag.startMaxP - cd.drag.startMinP;
+                    const shift = (dy / plotH) * range;
+                    cd.minP = cd.drag.startMinP + shift;
+                    cd.maxP = cd.drag.startMaxP + shift;
+                  }
+                }
+              } else {
+                canvas.style.cursor = lx > plotW ? 'ns-resize' : 'grab';
               }
               drawMgCell(i);
             });
             canvas.addEventListener('mouseleave', () => {
               mgCellsData[i].hover.active = false;
               mgCellsData[i].drag.active = false;
+              canvas.style.cursor = 'grab';
               drawMgCell(i);
             });
             canvas.addEventListener('mousedown', (e) => {
-              mgCellsData[i].drag = { active: true, startX: e.clientX, startOffset: mgCellsData[i].scrollOffset };
+              e.preventDefault();
+              const r = canvas.getBoundingClientRect();
+              const cd = mgCellsData[i];
+              const lx = e.clientX - r.left;
+              const plotW = Math.max(40, r.width - 64);
+              cd.drag = {
+                active: true,
+                mode: lx > plotW ? 'yaxis' : 'pan',
+                startX: e.clientX,
+                startY: e.clientY,
+                startOffset: cd.scrollOffset,
+                startMinP: cd.minP,
+                startMaxP: cd.maxP
+              };
+              canvas.style.cursor = lx > plotW ? 'ns-resize' : 'grabbing';
             });
-            window.addEventListener('mouseup', () => { mgCellsData[i].drag.active = false; });
             canvas.addEventListener('wheel', (e) => {
               e.preventDefault();
+              const r = canvas.getBoundingClientRect();
               const cd = mgCellsData[i];
+              const lx = e.clientX - r.left;
+              const plotW = Math.max(40, r.width - 64);
               const factor = e.deltaY > 0 ? 1.15 : 0.87;
-              cd.visibleCount = Math.max(15, Math.min(cd.candles.length || 300, Math.round(cd.visibleCount * factor)));
+              if (lx > plotW && isFinite(cd.minP) && isFinite(cd.maxP)) {
+                cd.autoScale = false;
+                const mid = (cd.minP + cd.maxP) / 2;
+                const half = Math.max(Math.abs(mid) * 1e-5, ((cd.maxP - cd.minP) / 2) * factor);
+                cd.minP = mid - half;
+                cd.maxP = mid + half;
+              } else {
+                cd.visibleCount = Math.max(15, Math.min(cd.candles.length || 300, Math.round(cd.visibleCount * factor)));
+              }
               drawMgCell(i);
             }, { passive: false });
             canvas.addEventListener('dblclick', () => {
               mgCellsData[i].scrollOffset = 0;
               mgCellsData[i].visibleCount = 80;
+              mgCellsData[i].autoScale = true;
               drawMgCell(i);
             });
           }
