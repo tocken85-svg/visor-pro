@@ -2,8 +2,7 @@ name: Update Visor Snapshot
 
 on:
   schedule:
-    # Cada 30 min (minuto 02 y 32, tras cierre de vela 30m) de 06:02 a 23:32 hora España
-    - cron: '2,32 5-22 * * *'
+    - cron: '2,32 * * * *'
   workflow_dispatch:
     inputs:
       force_test_tg:
@@ -25,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -43,29 +44,22 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node scripts/tocke_vigia.js
 
-      - name: Commit & push if changed
+      - name: Validar JSON y commit si cambió
         run: |
+          node -e "const fs=require('fs'); for (const f of ['data/market_snapshot.json','data/tocke_signals_history.json','tocke_state.json']) { if(fs.existsSync(f)) JSON.parse(fs.readFileSync(f,'utf8')); }"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f data/market_snapshot.json ]; then
-            git add data/market_snapshot.json
-          fi
-          if [ -f data/tocke_signals_history.json ]; then
-            git add data/tocke_signals_history.json
-          fi
-          if [ -f tocke_state.json ]; then
-            git add tocke_state.json
-          fi
+          for f in data/market_snapshot.json data/tocke_signals_history.json tocke_state.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --staged --quiet; then
             echo "Sin cambios en el snapshot"
             exit 0
           fi
-          git commit -m "chore(visor): update 30m market snapshot & signals history"
+          git commit -m "chore(visor): update market snapshot & signals history"
           for i in 1 2 3; do
-            if git push; then
-              exit 0
-            fi
-            echo "Push rechazado, sincronizando con origin/main (intento $i)..."
+            if git push; then exit 0; fi
+            echo "Push rechazado, reintento $i..."
             git pull --rebase --autostash origin main || exit 1
           done
           git push

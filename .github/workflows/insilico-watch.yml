@@ -2,8 +2,8 @@ name: InSilico Watch (Independiente)
 
 on:
   schedule:
-    # Cada hora al minuto 05 (tras cierre de velas 4h / 8h / 1d / 1w)
-    - cron: '5 * * * *'
+    # Cada 15 min para cubrir 15m/30m/1h/2h/4h/8h/1d/1w (si usas 1m/5m, súbelo a */5 o */1)
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -38,6 +38,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -55,23 +57,20 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node scripts/insilico_vigia.js
 
-      - name: Guardar insilico_state.json si cambió
+      - name: Validar JSON y guardar estado
         run: |
+          node -e "const fs=require('fs'); if(fs.existsSync('insilico_state.json')) JSON.parse(fs.readFileSync('insilico_state.json','utf8'));"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f insilico_state.json ]; then
-            git add insilico_state.json
-          fi
+          [ -f insilico_state.json ] && git add insilico_state.json
           if git diff --staged --quiet; then
             echo "Sin cambios en insilico_state.json"
             exit 0
           fi
           git commit -m "chore(insilico): update alert state"
           for i in 1 2 3; do
-            if git push; then
-              exit 0
-            fi
-            echo "Push rechazado, sincronizando con origin/main (intento $i)..."
+            if git push; then exit 0; fi
+            echo "Push rechazado, reintento $i..."
             git pull --rebase --autostash origin main || exit 1
           done
           git push
