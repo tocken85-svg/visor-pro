@@ -7,9 +7,6 @@
     "SOLUSDT"
   ],
   "timeframes": [
-    "15m",
-    "30m",
-    "1h",
     "2h",
     "4h",
     "8h",
@@ -25,5 +22,5 @@
   "leleBars": 10,
   "lookbackLeft": 5,
   "lookbackRight": 5,
-  "updatedAt": "2026-12-26T10:43:14.206Z"
+  "updatedAt": "2026-12-26T10:43:25.520Z"
 }
