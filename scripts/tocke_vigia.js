@@ -1,15 +1,13 @@
-// tocke_vigia.js · Vigía 24/7 Futuros v13: TOCKE FRACTAL (Majin Vegeta)
+// tocke_vigia.js · Vigía 24/7 Futuros v13.1: TOCKE FRACTAL (Majin Vegeta)
 // Universo exclusivo: BTCUSDT, ETHUSDT, SOLUSDT · Node 20/22 nativo (sin dependencias)
-// Auditoría v11: Vela cerrada anti-repintado, SL/TP por escala desde entry medio, RVOL, EMA 200 (-12 pts),
-//                filtro correlación BTC para ETH/SOL, Sup 1W en Swing, y Bot Spot diario sobre vela cerrada.
+// Mejoras v13.1: escritura atómica, validación estricta de remoteCfg, configHash y observabilidad por símbolo.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
-// === CONFIGURACIÓN PRINCIPAL (EXCLUSIVAMENTE BTC, ETH, SOL) ===
 const CONFIG = {
   symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
 
-  // BOT 1: TOCKE FRACTAL v11 (Majin Vegeta - Apalancado / Intradía-Swing)
   fractals: [
     {
       key: 'swing',
@@ -113,7 +111,6 @@ const CONFIG = {
     }
   ],
 
-  // Historial visual de señales enviadas (para pintar y auditar TP/SL en el visor)
   historyFile: process.env.HISTORY_FILE || 'data/tocke_signals_history.json',
   maxHistoryItems: 50,
 
@@ -131,6 +128,19 @@ const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const STATE_FILE = process.env.STATE_FILE || 'tocke_state.json';
 const DIAG_SKIP = (process.env.DIAG_SKIP || 'true') !== 'false';
 const FORCE_TEST_TG = process.env.FORCE_TEST_TG === '1';
+
+function writeJsonAtomic(filePath, data) {
+  const abs = path.resolve(filePath);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  const tmp = `${abs}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmp, abs);
+}
+
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
 
 function getTodayES() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -186,17 +196,6 @@ async function fetchKlines(symbol, interval, limit = 160) {
     } catch (_) {}
   }
   throw new Error(`Sin velas ${interval} para ${symbol}`);
-}
-
-function calcSMA(vals, len) {
-  const out = new Array(vals.length).fill(null);
-  let sum = 0;
-  for (let i = 0; i < vals.length; i++) {
-    sum += vals[i];
-    if (i >= len) sum -= vals[i - len];
-    if (i >= len - 1) out[i] = sum / len;
-  }
-  return out;
 }
 
 function calcEMA(vals, len) {
@@ -333,69 +332,6 @@ function calcADX(candles, len = 14) {
   return adx;
 }
 
-function calcADXDMI(candles, len = 14) {
-  const n = candles.length;
-  const adx = new Array(n).fill(null);
-  const pdi = new Array(n).fill(null);
-  const mdi = new Array(n).fill(null);
-  if (n < len * 2 + 2) return { adx, pdi, mdi };
-  const tr = new Array(n).fill(0), pdm = new Array(n).fill(0), mdm = new Array(n).fill(0);
-  for (let i = 1; i < n; i++) {
-    const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
-    tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
-    const up = h - candles[i - 1].h, dn = candles[i - 1].l - l;
-    pdm[i] = up > dn && up > 0 ? up : 0;
-    mdm[i] = dn > up && dn > 0 ? dn : 0;
-  }
-  let sTr = 0, sPdm = 0, sMdm = 0;
-  for (let i = 1; i <= len; i++) { sTr += tr[i]; sPdm += pdm[i]; sMdm += mdm[i]; }
-  const dx = new Array(n).fill(0);
-  for (let i = len; i < n; i++) {
-    if (i > len) {
-      sTr = sTr - sTr / len + tr[i];
-      sPdm = sPdm - sPdm / len + pdm[i];
-      sMdm = sMdm - sMdm / len + mdm[i];
-    }
-    const p = sTr > 0 ? (100 * sPdm) / sTr : 0;
-    const m = sTr > 0 ? (100 * sMdm) / sTr : 0;
-    pdi[i] = p;
-    mdi[i] = m;
-    dx[i] = p + m > 0 ? (100 * Math.abs(p - m)) / (p + m) : 0;
-  }
-  let prev = dx.slice(len, len * 2).reduce((a, b) => a + b, 0) / len;
-  adx[len * 2 - 1] = prev;
-  for (let i = len * 2; i < n; i++) {
-    prev = (prev * (len - 1) + dx[i]) / len;
-    adx[i] = prev;
-  }
-  return { adx, pdi, mdi };
-}
-
-function calcInSilicoSignals(candles, leleLen = 40, leleBars = 10) {
-  const n = candles.length;
-  const signals = new Array(n).fill(null);
-  let bIndex = 0;
-  let sIndex = 0;
-  for (let i = 4; i < n; i++) {
-    if (candles[i].c > candles[i - 4].c) bIndex++;
-    if (candles[i].c < candles[i - 4].c) sIndex++;
-    let hi = -Infinity, lo = Infinity;
-    const from = Math.max(0, i - leleLen + 1);
-    for (let j = from; j <= i; j++) {
-      if (candles[j].h > hi) hi = candles[j].h;
-      if (candles[j].l < lo) lo = candles[j].l;
-    }
-    if (bIndex >= leleBars && candles[i].c < candles[i].o && candles[i].h >= hi) {
-      signals[i] = 'down';
-      bIndex = 0;
-    } else if (sIndex >= leleBars && candles[i].c > candles[i].o && candles[i].l <= lo) {
-      signals[i] = 'up';
-      sIndex = 0;
-    }
-  }
-  return signals;
-}
-
 function calcBitmanVol(candles, bbLen = 20, rankLen = 100, smooth = 3) {
   const n = candles.length;
   const bbw = new Array(n).fill(null);
@@ -464,16 +400,10 @@ function evalSuperiorGate(hist, dir, supTf) {
       ((h0 >= 0 && h0 < h1) || (h0 < 0 && h1 >= 0) || (h2 != null && h0 >= 0 && h0 <= h1 && h1 < h2 && nearZero)));
 
   const supDir = h0 != null && h0 >= 0 ? 'long' : 'short';
-  if (supDir === dir) {
-    return { allowed: true, mult: 1.0, note: `${supTf.toUpperCase()} ✓ a favor` };
-  }
+  if (supDir === dir) return { allowed: true, mult: 1.0, note: `${supTf.toUpperCase()} ✓ a favor` };
   if (approaching) {
     const crossed = (dir === 'long' && h0 > 0) || (dir === 'short' && h0 < 0);
-    return {
-      allowed: true,
-      mult: crossed ? 0.85 : 0.65,
-      note: `⏳ ${supTf.toUpperCase()} a punto de cruzar`
-    };
+    return { allowed: true, mult: crossed ? 0.85 : 0.65, note: `⏳ ${supTf.toUpperCase()} a punto de cruzar` };
   }
   return { allowed: true, mult: 0.72, note: `⚠️ CONTRA ${supTf.toUpperCase()} (suave)` };
 }
@@ -580,7 +510,7 @@ async function computeBtcMarketRegime() {
   }
 }
 
-(async () => {
+async function main() {
   console.log('[DIAG] tgEnv', {
     hasToken: Boolean(TG_TOKEN),
     tokenLen: TG_TOKEN.length,
@@ -592,7 +522,7 @@ async function computeBtcMarketRegime() {
   });
 
   if (FORCE_TEST_TG) {
-    const ok = await sendTelegram(`🧪 Test TOCKE FUTUROS v13 (Majin) · ${formatTimeES()}`);
+    const ok = await sendTelegram(`🧪 Test TOCKE FUTUROS v13.1 (Majin) · ${formatTimeES()}`);
     console.log('[DIAG] forceTestResult', ok);
     return;
   }
@@ -607,14 +537,16 @@ async function computeBtcMarketRegime() {
     if (DIAG_SKIP) console.log(`[DIAG] skip ${sym} [${frKey}] reason=${reason} ${extra}`.trim());
   };
 
-  // Cargar configuración remota opcional guardada desde el Majin (GitHub API)
   let remoteCfg = null;
+  let configHash = 'default';
   try {
     const rCfgPath = path.resolve('data/tocke_remote_cfg.json');
     if (fs.existsSync(rCfgPath)) {
       remoteCfg = JSON.parse(fs.readFileSync(rCfgPath, 'utf8'));
     }
-  } catch (_) {}
+  } catch (e) {
+    console.warn('[WARN] Error leyendo tocke_remote_cfg.json:', e.message);
+  }
 
   if (remoteCfg && remoteCfg.fractalMode) {
     const mode = String(remoteCfg.fractalMode);
@@ -622,32 +554,32 @@ async function computeBtcMarketRegime() {
     const targetKey = mapModeToKey[mode] || 'swing';
     CONFIG.fractals.forEach((f) => {
       if (remoteCfg.onlySelectedScale === true) {
-        f.enabled = (f.key === targetKey);
+        f.enabled = f.key === targetKey;
       } else if (f.key === targetKey) {
         f.enabled = true;
       }
-      if (typeof remoteCfg.useSup === 'boolean' && f.key === targetKey) {
-        f.useSup = remoteCfg.useSup;
-      }
       if (f.key === targetKey) {
+        if (typeof remoteCfg.useSup === 'boolean') f.useSup = remoteCfg.useSup;
         if (remoteCfg.d1Mode) f.d1Mode = String(remoteCfg.d1Mode);
         if (remoteCfg.dirFilter) f.dirFilter = String(remoteCfg.dirFilter);
-        if (typeof remoteCfg.minScore === 'number' && isFinite(remoteCfg.minScore)) f.minScore = remoteCfg.minScore;
-        if (typeof remoteCfg.rsiMaxLong === 'number' && isFinite(remoteCfg.rsiMaxLong)) f.rsiMaxLong = remoteCfg.rsiMaxLong;
-        if (typeof remoteCfg.slMult === 'number' && isFinite(remoteCfg.slMult)) f.slMult = remoteCfg.slMult;
-        if (typeof remoteCfg.tpMult === 'number' && isFinite(remoteCfg.tpMult)) f.tpMult = remoteCfg.tpMult;
+        f.minScore = clampNum(remoteCfg.minScore, 20, 95, f.minScore);
+        f.rsiMaxLong = clampNum(remoteCfg.rsiMaxLong, 25, 80, f.rsiMaxLong);
+        f.slMult = clampNum(remoteCfg.slMult, 0.5, 5, f.slMult);
+        f.tpMult = clampNum(remoteCfg.tpMult, 1, 10, f.tpMult);
         if (typeof remoteCfg.useBe === 'boolean') f.useBe = remoteCfg.useBe;
-        if (typeof remoteCfg.beMult === 'number' && isFinite(remoteCfg.beMult)) f.beMult = remoteCfg.beMult;
-        if (typeof remoteCfg.adxMin === 'number' && isFinite(remoteCfg.adxMin)) f.adxMin = remoteCfg.adxMin;
-        if (typeof remoteCfg.leverage === 'number' && isFinite(remoteCfg.leverage)) f.leverage = Math.max(1, Math.min(20, Math.round(remoteCfg.leverage)));
+        f.beMult = clampNum(remoteCfg.beMult, 0.25, 3, f.beMult);
+        f.adxMin = clampNum(remoteCfg.adxMin, 0, 60, f.adxMin);
+        if (remoteCfg.leverage != null) f.leverage = Math.round(clampNum(remoteCfg.leverage, 1, 20, 3));
         if (remoteCfg.confirm3) f.confirm3 = String(remoteCfg.confirm3);
         if (typeof remoteCfg.counterOn === 'boolean') f.counterOn = remoteCfg.counterOn;
-        if (typeof remoteCfg.counterRsi === 'number' && isFinite(remoteCfg.counterRsi)) f.counterRsi = remoteCfg.counterRsi;
+        f.counterRsi = clampNum(remoteCfg.counterRsi, 55, 85, f.counterRsi || 68);
       }
     });
+    configHash = crypto.createHash('sha1').update(JSON.stringify(remoteCfg)).digest('hex').slice(0, 10);
     console.log('[DIAG] remoteCfg applied', {
       fractalMode: mode,
       targetKey,
+      configHash,
       onlySelectedScale: Boolean(remoteCfg.onlySelectedScale),
       useSup: remoteCfg.useSup,
       updatedAt: remoteCfg.updatedAt || null
@@ -665,19 +597,19 @@ async function computeBtcMarketRegime() {
   } catch (_) {}
   let historyChanged = false;
 
-  // Régimen BTC (4h + 1h cerrado) para filtrar entradas contracorriente en ETH y SOL
   const btcRegime = await computeBtcMarketRegime();
   console.log('[DIAG] btcRegime', btcRegime);
 
   for (const sym of CONFIG.symbols) {
     const tfSummary = {};
+    const symErrors = [];
 
     for (const fr of activeFractals) {
       diagStats.checked++;
       try {
         const reqs = [
           fetchKlines(sym, fr.masterTf, 120),
-          fetchKlines(sym, fr.trigTf, 240), // 240 velas para EMA 200 real
+          fetchKlines(sym, fr.trigTf, 240),
           fetchKlines(sym, fr.volTf, 160),
           fetchKlines(sym, fr.rsi2Tf, 100),
           fetchKlines(sym, fr.rsi1Tf, 100)
@@ -687,7 +619,7 @@ async function computeBtcMarketRegime() {
         const [cMaster, cTrig, cVol, cRsi2, cRsi1] = resArr;
         const cSup = fr.supTf && fr.useSup ? resArr[5] : null;
 
-        const trigIdx = Math.max(0, cTrig.length - 2); // Vela CERRADA (anti-repintado)
+        const trigIdx = Math.max(0, cTrig.length - 2);
         const spot = cRsi1[cRsi1.length - 1].c;
         const mMaster = calcMacdHist(cMaster);
         let d1 = evalMasterAt(mMaster, Math.max(0, mMaster.length - 2), fr.d1Mode);
@@ -701,7 +633,6 @@ async function computeBtcMarketRegime() {
         if (fr.dirFilter === 'long' && d1.dir !== 'long') { diagSkip('dir_filter', sym, fr.key, `only_long d1=${d1.dir}`); continue; }
         if (fr.dirFilter === 'short' && d1.dir !== 'short') { diagSkip('dir_filter', sym, fr.key, `only_short d1=${d1.dir}`); continue; }
 
-        // Correlación BTC suave: penaliza -8 pts en vez de bloquear ETH/SOL en retrocesos
         let btcCorrPenalty = 0;
         if (sym !== 'BTCUSDT' && btcRegime.strongBias !== 'mixed' && btcRegime.strongBias !== 'neutral' && btcRegime.strongBias !== d1.dir) {
           btcCorrPenalty = 8;
@@ -728,11 +659,9 @@ async function computeBtcMarketRegime() {
         const p1 = evalTrigAt(mTrig, trigIdx, d1.dir);
         if (!p1.ready) { diagSkip('trig_macd', sym, fr.key, p1.badge); continue; }
 
-        // RVOL informativo (no bloquea señales si hay cruce válido)
         const rvol = calcRVOL(cTrig, trigIdx, 20);
         const rvolBonus = (rvol != null && rvol >= 1.15) ? 4 : 0;
 
-        // Penalización suave EMA 200 (-12 pts si va contra estructura EMA 200 en gatillo)
         const ema200Trig = calcEMA(cTrig.map((c) => c.c), 200)[trigIdx];
         let emaPenalty = 0;
         let emaNote = 'EMA200 ✓';
@@ -796,7 +725,6 @@ async function computeBtcMarketRegime() {
         const dedupKey = `${sym}_${fr.key}_${d1.dir}_${trigTs}`;
         if (sentMap[dedupKey]) { diagSkip('dedup', sym, fr.key, dedupKey); continue; }
 
-        // SL/TP proporcionales a la escala y coherentes desde entry medio
         const atrArr = calcATR(cTrig, 14);
         const atr = atrArr[trigIdx] || spot * 0.012;
         const capDist = Math.min(atr * 1.1, spot * (fr.maxSlPct * 0.45));
@@ -879,11 +807,14 @@ async function computeBtcMarketRegime() {
           console.warn(`Señal NO marcada como enviada (${dedupKey}): Telegram no configurado o fallo de entrega.`);
         }
       } catch (e) {
+        symErrors.push(`${fr.key}:${e.message}`);
         console.error(`Error en ${sym} [${fr.key}]:`, e.message);
       }
     }
     snapshotSymbols[sym] = {
       updatedAt: new Date().toISOString(),
+      ok: symErrors.length === 0,
+      errors: symErrors.slice(0, 10),
       fractals: tfSummary
     };
   }
@@ -891,8 +822,6 @@ async function computeBtcMarketRegime() {
   console.log('[DIAG] summary', diagStats);
 
   if (CONFIG.writeSnapshot) {
-    const snapPath = path.resolve(CONFIG.snapshotFile);
-    fs.mkdirSync(path.dirname(snapPath), { recursive: true });
     const activeCfgSummary = activeFractals.map((f) => ({
       key: f.key,
       name: f.name,
@@ -908,7 +837,9 @@ async function computeBtcMarketRegime() {
       useBe: Boolean(f.useBe),
       confirm3: f.confirm3 || 'bitman'
     }));
-    fs.writeFileSync(snapPath, JSON.stringify({
+    writeJsonAtomic(CONFIG.snapshotFile, {
+      engineVersion: 'v13.1',
+      configHash,
       generatedAt: new Date().toISOString(),
       btcRegime,
       remoteCfgUpdatedAt: remoteCfg ? (remoteCfg.updatedAt || null) : null,
@@ -917,16 +848,13 @@ async function computeBtcMarketRegime() {
       prioritySymbol: 'BTCUSDT',
       primary: snapshotSymbols.BTCUSDT || null,
       symbols: snapshotSymbols
-    }, null, 2) + '\n');
+    });
   }
 
   if (historyChanged || !fs.existsSync(histPath)) {
-    fs.mkdirSync(path.dirname(histPath), { recursive: true });
-    fs.writeFileSync(histPath, JSON.stringify(signalsHistory, null, 2) + '\n');
+    writeJsonAtomic(CONFIG.historyFile, signalsHistory);
   }
 
-
-  // Resumen diario opcional en Telegram (una vez al día a partir de las 22:00 hora España)
   try {
     const hourES = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(new Date()));
     const summaryKey = `__daily_summary_${todayES}`;
@@ -953,6 +881,15 @@ async function computeBtcMarketRegime() {
     if (keys.length > 250) {
       keys.sort((a, b) => sentMap[a] - sentMap[b]).slice(0, keys.length - 250).forEach((k) => delete sentMap[k]);
     }
-    fs.writeFileSync(STATE_FILE, JSON.stringify(sentMap, null, 2));
+    writeJsonAtomic(STATE_FILE, sentMap);
   }
-})();
+}
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('[FATAL]', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { evalMasterAt, evalTrigAt, calcRSI, calcATR, calcADX, clampNum };
