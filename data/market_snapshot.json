@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T21:40:24.972Z",
+  "generatedAt": "2026-12-27T21:45:26.406Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,59 +32,59 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T21:40:24.127Z",
+    "updatedAt": "2026-12-27T21:45:25.471Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 49549.36,
+        "spot": 49552.62,
         "dir": "short",
-        "score": 89,
+        "score": 85,
         "supNote": "4H ✓ a favor",
         "emaNote": "EMA200 ✓",
-        "rvol": 4.89,
-        "adx": 28.2,
+        "rvol": 0.62,
+        "adx": 27.9,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T21:40:24.127Z",
+      "updatedAt": "2026-12-27T21:45:25.471Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 49549.36,
+          "spot": 49552.62,
           "dir": "short",
-          "score": 89,
+          "score": 85,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
-          "rvol": 4.89,
-          "adx": 28.2,
+          "rvol": 0.62,
+          "adx": 27.9,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T21:40:24.800Z",
+      "updatedAt": "2026-12-27T21:45:26.243Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1583.65,
+          "spot": 1583.32,
           "dir": "short",
-          "score": 79,
+          "score": 75,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "EMA200 ✓",
-          "rvol": 2.27,
-          "adx": 25.3,
+          "rvol": 0.57,
+          "adx": 25.6,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T21:40:24.972Z",
+      "updatedAt": "2026-12-27T21:45:26.406Z",
       "ok": true,
       "errors": [],
       "fractals": {}
