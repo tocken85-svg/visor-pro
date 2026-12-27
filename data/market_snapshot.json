@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "b0c40d82bc",
-  "generatedAt": "2026-12-27T15:55:21.482Z",
+  "generatedAt": "2026-12-27T16:00:42.629Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,51 +32,62 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T15:55:20.838Z",
+    "updatedAt": "2026-12-27T16:00:41.754Z",
     "ok": true,
     "errors": [],
-    "fractals": {}
+    "fractals": {
+      "h2_m45": {
+        "spot": 49944.08,
+        "dir": "long",
+        "score": 76,
+        "supNote": "⏳ 4H a punto de cruzar",
+        "emaNote": "EMA200 ✓",
+        "rvol": 1.09,
+        "adx": 28.1,
+        "rsiDiv": null
+      }
+    }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T15:55:20.838Z",
-      "ok": true,
-      "errors": [],
-      "fractals": {}
-    },
-    "ETHUSDT": {
-      "updatedAt": "2026-12-27T15:55:21.317Z",
+      "updatedAt": "2026-12-27T16:00:41.754Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "h2_m45": {
-          "spot": 1598.78,
+          "spot": 49944.08,
           "dir": "long",
           "score": 76,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
-          "rvol": 0.45,
-          "adx": 24,
+          "rvol": 1.09,
+          "adx": 28.1,
+          "rsiDiv": null
+        }
+      }
+    },
+    "ETHUSDT": {
+      "updatedAt": "2026-12-27T16:00:42.485Z",
+      "ok": true,
+      "errors": [],
+      "fractals": {
+        "h2_m45": {
+          "spot": 1599.22,
+          "dir": "long",
+          "score": 90,
+          "supNote": "4H ✓ a favor",
+          "emaNote": "EMA200 ✓",
+          "rvol": 0.57,
+          "adx": 22.3,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T15:55:21.481Z",
+      "updatedAt": "2026-12-27T16:00:42.629Z",
       "ok": true,
       "errors": [],
-      "fractals": {
-        "h2_m45": {
-          "spot": 60.7,
-          "dir": "long",
-          "score": 77,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "EMA200 ✓",
-          "rvol": 0.66,
-          "adx": 18.7,
-          "rsiDiv": null
-        }
-      }
+      "fractals": {}
     }
   }
 }
