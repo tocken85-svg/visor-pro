@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T21:20:27.041Z",
+  "generatedAt": "2026-12-27T21:25:25.068Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,16 +32,16 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T21:20:26.293Z",
+    "updatedAt": "2026-12-27T21:25:24.488Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 49797.59,
+        "spot": 49509.45,
         "dir": "short",
-        "score": 83,
+        "score": 78,
         "supNote": "4H ✓ a favor",
-        "emaNote": "⚠️ Sobre EMA200 (-6)",
+        "emaNote": "EMA200 ✓",
         "rvol": 2.08,
         "adx": 28.6,
         "rsiDiv": null
@@ -50,16 +50,16 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T21:20:26.293Z",
+      "updatedAt": "2026-12-27T21:25:24.488Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 49797.59,
+          "spot": 49509.45,
           "dir": "short",
-          "score": 83,
+          "score": 78,
           "supNote": "4H ✓ a favor",
-          "emaNote": "⚠️ Sobre EMA200 (-6)",
+          "emaNote": "EMA200 ✓",
           "rvol": 2.08,
           "adx": 28.6,
           "rsiDiv": null
@@ -67,16 +67,16 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T21:20:26.897Z",
+      "updatedAt": "2026-12-27T21:25:24.950Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1589.1,
+          "spot": 1583.55,
           "dir": "short",
-          "score": 73,
+          "score": 68,
           "supNote": "⚠️ CONTRA 4H (suave)",
-          "emaNote": "⚠️ Sobre EMA200 (-6)",
+          "emaNote": "EMA200 ✓",
           "rvol": 1.73,
           "adx": 25,
           "rsiDiv": null
@@ -84,7 +84,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T21:20:27.040Z",
+      "updatedAt": "2026-12-27T21:25:25.068Z",
       "ok": true,
       "errors": [],
       "fractals": {}
