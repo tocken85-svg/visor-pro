@@ -1,5 +1,27 @@
 [
   {
+    "id": "SOLUSDT_daytrade_long_1798396200000",
+    "ts": 1798396200000,
+    "sentAt": "2026-12-27T18:45:37.774Z",
+    "symbol": "SOLUSDT",
+    "fractalKey": "daytrade",
+    "fractalName": "🎯 DAYTRADING (1h → 15m)",
+    "masterTf": "1h",
+    "trigTf": "15m",
+    "dir": "long",
+    "score": 78,
+    "entry1": 60.94844,
+    "entry2": 60.814742,
+    "entry": 60.881591,
+    "sl": 60.520214,
+    "tp": 61.604345,
+    "be": null,
+    "rr": 2,
+    "lev": 5,
+    "adx": 26.5,
+    "rvol": 1.48
+  },
+  {
     "id": "SOLUSDT_daytrade_long_1798395300000",
     "ts": 1798395300000,
     "sentAt": "2026-12-27T18:40:33.747Z",
