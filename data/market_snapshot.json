@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T21:35:37.409Z",
+  "generatedAt": "2026-12-27T21:40:24.972Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,12 +32,12 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T21:35:36.366Z",
+    "updatedAt": "2026-12-27T21:40:24.127Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 49591.3,
+        "spot": 49549.36,
         "dir": "short",
         "score": 89,
         "supNote": "4H ✓ a favor",
@@ -50,12 +50,12 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T21:35:36.366Z",
+      "updatedAt": "2026-12-27T21:40:24.127Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 49591.3,
+          "spot": 49549.36,
           "dir": "short",
           "score": 89,
           "supNote": "4H ✓ a favor",
@@ -67,12 +67,12 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T21:35:37.301Z",
+      "updatedAt": "2026-12-27T21:40:24.800Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1584.93,
+          "spot": 1583.65,
           "dir": "short",
           "score": 79,
           "supNote": "⚠️ CONTRA 4H (suave)",
@@ -84,7 +84,7 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T21:35:37.408Z",
+      "updatedAt": "2026-12-27T21:40:24.972Z",
       "ok": true,
       "errors": [],
       "fractals": {}
