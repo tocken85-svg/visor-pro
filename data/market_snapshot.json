@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "b0c40d82bc",
-  "generatedAt": "2026-12-27T14:15:24.879Z",
+  "generatedAt": "2026-12-27T14:20:25.300Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,14 +32,14 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T14:15:24.175Z",
+    "updatedAt": "2026-12-27T14:20:24.723Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "h2_m45": {
-        "spot": 49808.43,
+        "spot": 49767.62,
         "dir": "short",
-        "score": 98,
+        "score": 95,
         "supNote": "4H ✓ a favor",
         "emaNote": "⚠️ Sobre EMA200 (-6)",
         "rvol": 4.68,
@@ -50,14 +50,14 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T14:15:24.175Z",
+      "updatedAt": "2026-12-27T14:20:24.723Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "h2_m45": {
-          "spot": 49808.43,
+          "spot": 49767.62,
           "dir": "short",
-          "score": 98,
+          "score": 95,
           "supNote": "4H ✓ a favor",
           "emaNote": "⚠️ Sobre EMA200 (-6)",
           "rvol": 4.68,
@@ -67,13 +67,13 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T14:15:24.744Z",
+      "updatedAt": "2026-12-27T14:20:25.157Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T14:15:24.879Z",
+      "updatedAt": "2026-12-27T14:20:25.300Z",
       "ok": true,
       "errors": [],
       "fractals": {}
