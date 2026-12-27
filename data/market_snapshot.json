@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "b0c40d82bc",
-  "generatedAt": "2026-12-27T11:35:22.723Z",
+  "generatedAt": "2026-12-27T11:40:45.824Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,26 +32,26 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T11:35:21.907Z",
+    "updatedAt": "2026-12-27T11:40:45.311Z",
     "ok": true,
     "errors": [],
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T11:35:21.907Z",
+      "updatedAt": "2026-12-27T11:40:45.311Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T11:35:22.553Z",
+      "updatedAt": "2026-12-27T11:40:45.716Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T11:35:22.722Z",
+      "updatedAt": "2026-12-27T11:40:45.824Z",
       "ok": true,
       "errors": [],
       "fractals": {}
