@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T21:25:25.068Z",
+  "generatedAt": "2026-12-27T21:30:48.660Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,59 +32,59 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T21:25:24.488Z",
+    "updatedAt": "2026-12-27T21:30:48.147Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 49509.45,
+        "spot": 49685.68,
         "dir": "short",
-        "score": 78,
+        "score": 89,
         "supNote": "4H ✓ a favor",
         "emaNote": "EMA200 ✓",
-        "rvol": 2.08,
-        "adx": 28.6,
+        "rvol": 4.89,
+        "adx": 28.2,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T21:25:24.488Z",
+      "updatedAt": "2026-12-27T21:30:48.147Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 49509.45,
+          "spot": 49685.68,
           "dir": "short",
-          "score": 78,
+          "score": 89,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
-          "rvol": 2.08,
-          "adx": 28.6,
+          "rvol": 4.89,
+          "adx": 28.2,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T21:25:24.950Z",
+      "updatedAt": "2026-12-27T21:30:48.552Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1583.55,
+          "spot": 1588.6,
           "dir": "short",
-          "score": 68,
+          "score": 73,
           "supNote": "⚠️ CONTRA 4H (suave)",
-          "emaNote": "EMA200 ✓",
-          "rvol": 1.73,
-          "adx": 25,
+          "emaNote": "⚠️ Sobre EMA200 (-6)",
+          "rvol": 2.27,
+          "adx": 25.3,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T21:25:25.068Z",
+      "updatedAt": "2026-12-27T21:30:48.660Z",
       "ok": true,
       "errors": [],
       "fractals": {}

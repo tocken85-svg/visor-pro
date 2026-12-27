@@ -1,5 +1,27 @@
 [
   {
+    "id": "BTCUSDT_daytrade_short_1798406100000",
+    "ts": 1798406100000,
+    "sentAt": "2026-12-27T21:30:48.147Z",
+    "symbol": "BTCUSDT",
+    "fractalKey": "daytrade",
+    "fractalName": "🎯 DAYTRADING (1h → 15m)",
+    "masterTf": "1h",
+    "trigTf": "15m",
+    "dir": "short",
+    "score": 89,
+    "entry1": 49760.20852,
+    "entry2": 49871.405993,
+    "entry": 49815.807256,
+    "sl": 50113.763395,
+    "tp": 49219.89498,
+    "be": null,
+    "rr": 2,
+    "lev": 5,
+    "adx": 28.2,
+    "rvol": 4.89
+  },
+  {
     "id": "BTCUSDT_daytrade_short_1798405200000",
     "ts": 1798405200000,
     "sentAt": "2026-12-27T21:15:25.938Z",
