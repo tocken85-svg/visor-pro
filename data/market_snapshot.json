@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T18:25:33.633Z",
+  "generatedAt": "2026-12-27T18:30:34.158Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,51 +32,62 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T18:25:32.869Z",
+    "updatedAt": "2026-12-27T18:30:33.599Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 50228.61,
+        "spot": 50154.73,
         "dir": "long",
-        "score": 74,
+        "score": 70,
         "supNote": "⏳ 4H a punto de cruzar",
         "emaNote": "EMA200 ✓",
-        "rvol": 1.22,
-        "adx": 27.9,
+        "rvol": 0.76,
+        "adx": 29.5,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T18:25:32.869Z",
+      "updatedAt": "2026-12-27T18:30:33.599Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 50228.61,
+          "spot": 50154.73,
           "dir": "long",
-          "score": 74,
+          "score": 70,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
-          "rvol": 1.22,
-          "adx": 27.9,
+          "rvol": 0.76,
+          "adx": 29.5,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T18:25:33.477Z",
+      "updatedAt": "2026-12-27T18:30:34.038Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T18:25:33.633Z",
+      "updatedAt": "2026-12-27T18:30:34.158Z",
       "ok": true,
       "errors": [],
-      "fractals": {}
+      "fractals": {
+        "daytrade": {
+          "spot": 61.03,
+          "dir": "long",
+          "score": 71,
+          "supNote": "⏳ 4H a punto de cruzar",
+          "emaNote": "EMA200 ✓",
+          "rvol": 1.01,
+          "adx": 25.8,
+          "rsiDiv": null
+        }
+      }
     }
   }
 }
