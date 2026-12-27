@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "b0c40d82bc",
-  "generatedAt": "2026-12-27T09:55:22.983Z",
+  "generatedAt": "2026-12-27T10:00:40.608Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,73 +32,29 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T09:55:22.459Z",
+    "updatedAt": "2026-12-27T10:00:40.165Z",
     "ok": true,
     "errors": [],
-    "fractals": {
-      "h2_m45": {
-        "spot": 49713.7,
-        "dir": "long",
-        "score": 76,
-        "supNote": "⏳ 4H a punto de cruzar",
-        "emaNote": "EMA200 ✓",
-        "rvol": 1.78,
-        "adx": 24.4,
-        "rsiDiv": null
-      }
-    }
+    "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T09:55:22.459Z",
+      "updatedAt": "2026-12-27T10:00:40.165Z",
       "ok": true,
       "errors": [],
-      "fractals": {
-        "h2_m45": {
-          "spot": 49713.7,
-          "dir": "long",
-          "score": 76,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "EMA200 ✓",
-          "rvol": 1.78,
-          "adx": 24.4,
-          "rsiDiv": null
-        }
-      }
+      "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T09:55:22.871Z",
+      "updatedAt": "2026-12-27T10:00:40.498Z",
       "ok": true,
       "errors": [],
-      "fractals": {
-        "h2_m45": {
-          "spot": 1594.79,
-          "dir": "long",
-          "score": 76,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "EMA200 ✓",
-          "rvol": 1.46,
-          "adx": 22.1,
-          "rsiDiv": null
-        }
-      }
+      "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T09:55:22.983Z",
+      "updatedAt": "2026-12-27T10:00:40.608Z",
       "ok": true,
       "errors": [],
-      "fractals": {
-        "h2_m45": {
-          "spot": 60.37,
-          "dir": "long",
-          "score": 67,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "EMA200 ✓",
-          "rvol": 0.9,
-          "adx": 19.2,
-          "rsiDiv": null
-        }
-      }
+      "fractals": {}
     }
   }
 }
