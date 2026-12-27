@@ -1,11 +1,11 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-27T21:55:24.633Z",
+  "generatedAt": "2026-12-27T22:00:52.022Z",
   "btcRegime": {
     "d4": "short",
-    "d1": "long",
-    "strongBias": "mixed"
+    "d1": "short",
+    "strongBias": "short"
   },
   "remoteCfgUpdatedAt": "2026-12-27T18:15:26.442Z",
   "activeScales": [
@@ -32,62 +32,51 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T21:55:24.107Z",
+    "updatedAt": "2026-12-27T22:00:50.792Z",
     "ok": true,
     "errors": [],
-    "fractals": {
-      "daytrade": {
-        "spot": 49652.55,
-        "dir": "short",
-        "score": 85,
-        "supNote": "4H ✓ a favor",
-        "emaNote": "EMA200 ✓",
-        "rvol": 0.62,
-        "adx": 27.9,
-        "rsiDiv": null
-      }
-    }
+    "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T21:55:24.107Z",
+      "updatedAt": "2026-12-27T22:00:50.792Z",
       "ok": true,
       "errors": [],
-      "fractals": {
-        "daytrade": {
-          "spot": 49652.55,
-          "dir": "short",
-          "score": 85,
-          "supNote": "4H ✓ a favor",
-          "emaNote": "EMA200 ✓",
-          "rvol": 0.62,
-          "adx": 27.9,
-          "rsiDiv": null
-        }
-      }
+      "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T21:55:24.525Z",
+      "updatedAt": "2026-12-27T22:00:51.722Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1584.95,
+          "spot": 1585.68,
           "dir": "short",
-          "score": 72,
+          "score": 77,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "EMA200 ✓",
-          "rvol": 0.57,
-          "adx": 25.6,
+          "rvol": 0.64,
+          "adx": 25.9,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T21:55:24.633Z",
+      "updatedAt": "2026-12-27T22:00:52.022Z",
       "ok": true,
       "errors": [],
-      "fractals": {}
+      "fractals": {
+        "daytrade": {
+          "spot": 60.28,
+          "dir": "short",
+          "score": 82,
+          "supNote": "4H ✓ a favor",
+          "emaNote": "EMA200 ✓",
+          "rvol": 0.39,
+          "adx": 26.9,
+          "rsiDiv": null
+        }
+      }
     }
   }
 }
