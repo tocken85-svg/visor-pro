@@ -1,5 +1,27 @@
 [
   {
+    "id": "ETHUSDT_daytrade_short_1798406100000",
+    "ts": 1798406100000,
+    "sentAt": "2026-12-27T21:35:37.301Z",
+    "symbol": "ETHUSDT",
+    "fractalKey": "daytrade",
+    "fractalName": "🎯 DAYTRADING (1h → 15m)",
+    "masterTf": "1h",
+    "trigTf": "15m",
+    "dir": "short",
+    "score": 79,
+    "entry1": 1587.307395,
+    "entry2": 1591.29889,
+    "entry": 1589.303143,
+    "sl": 1599.520614,
+    "tp": 1568.8682,
+    "be": null,
+    "rr": 2,
+    "lev": 5,
+    "adx": 25.3,
+    "rvol": 2.27
+  },
+  {
     "id": "BTCUSDT_daytrade_short_1798406100000",
     "ts": 1798406100000,
     "sentAt": "2026-12-27T21:30:48.147Z",
