@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "b0c40d82bc",
-  "generatedAt": "2026-12-27T09:20:29.725Z",
+  "generatedAt": "2026-12-27T09:25:23.121Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -32,14 +32,14 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-27T09:20:29.016Z",
+    "updatedAt": "2026-12-27T09:25:22.469Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "h2_m45": {
-        "spot": 49827.55,
+        "spot": 49882.79,
         "dir": "long",
-        "score": 63,
+        "score": 66,
         "supNote": "⏳ 4H a punto de cruzar",
         "emaNote": "EMA200 ✓",
         "rvol": 1.44,
@@ -50,14 +50,14 @@
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-27T09:20:29.016Z",
+      "updatedAt": "2026-12-27T09:25:22.469Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "h2_m45": {
-          "spot": 49827.55,
+          "spot": 49882.79,
           "dir": "long",
-          "score": 63,
+          "score": 66,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
           "rvol": 1.44,
@@ -67,14 +67,14 @@
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-27T09:20:29.578Z",
+      "updatedAt": "2026-12-27T09:25:22.990Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "h2_m45": {
-          "spot": 1598.57,
+          "spot": 1601.11,
           "dir": "long",
-          "score": 64,
+          "score": 58,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
           "rvol": 2.64,
@@ -84,14 +84,14 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-27T09:20:29.725Z",
+      "updatedAt": "2026-12-27T09:25:23.121Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "h2_m45": {
-          "spot": 60.5,
+          "spot": 60.58,
           "dir": "long",
-          "score": 65,
+          "score": 60,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
           "rvol": 1,
