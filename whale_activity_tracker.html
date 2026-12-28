@@ -1434,6 +1434,7 @@
       }
 
       function renderLiveFeedUI() {
+        try {
         const st = state.liveStats;
         if (!st) return;
 
@@ -1495,6 +1496,9 @@
               </tr>
             `;
           }).join('');
+        }
+        } catch (err) {
+          console.error('[WhaleTracker] Error en renderLiveFeedUI:', err);
         }
       }
 
@@ -1893,8 +1897,12 @@
 
         // Selector de activo
         safeAddListener('asset-selector', 'change', (e) => {
+          persistWhaleSession(state.asset);
           state.asset = e.target.value;
-          state.liveStats = seedInitialLiveTrades(state.asset);
+          const prevSaved = loadPersistedWhaleSession(state.asset);
+          state.liveStats = prevSaved
+            ? Object.assign(createEmptyLiveStats(), prevSaved.stats, { trades: prevSaved.trades, accumSince: prevSaved.accumSince || Date.now() })
+            : seedInitialLiveTrades(state.asset);
           state.history = generateHistoricalData(state.asset);
           state.timelineIndex = state.history.length - 1;
           const slider = safeGetEl('timeline-slider');
@@ -2083,11 +2091,11 @@
           state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
         }
 
+        setupEvents();
         updateLiveHeaderPrice(state.livePrice);
         renderCurrentSnapshot();
         renderLiveFeedUI();
 
-        setupEvents();
         startRefreshCountdown();
         connectBinanceWS(true);
         fetchMempoolWhales();
