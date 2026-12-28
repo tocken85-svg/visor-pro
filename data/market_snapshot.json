@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-28T07:35:22.907Z",
+  "generatedAt": "2026-12-28T07:40:31.463Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
@@ -32,47 +32,47 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-28T07:35:22.164Z",
+    "updatedAt": "2026-12-28T07:40:30.875Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 48112.94,
+        "spot": 47961.87,
         "dir": "short",
-        "score": 88,
+        "score": 94,
         "supNote": "4H ✓ a favor",
         "emaNote": "EMA200 ✓",
         "rvol": 2.22,
         "adx": 45.6,
-        "rsiDiv": null
+        "rsiDiv": "bear_4b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-28T07:35:22.164Z",
+      "updatedAt": "2026-12-28T07:40:30.875Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 48112.94,
+          "spot": 47961.87,
           "dir": "short",
-          "score": 88,
+          "score": 94,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 2.22,
           "adx": 45.6,
-          "rsiDiv": null
+          "rsiDiv": "bear_4b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-28T07:35:22.752Z",
+      "updatedAt": "2026-12-28T07:40:31.344Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1538.75,
+          "spot": 1531.68,
           "dir": "short",
           "score": 85,
           "supNote": "4H ✓ a favor",
@@ -84,12 +84,12 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-28T07:35:22.907Z",
+      "updatedAt": "2026-12-28T07:40:31.463Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 58.48,
+          "spot": 58.27,
           "dir": "short",
           "score": 79,
           "supNote": "4H ✓ a favor",
