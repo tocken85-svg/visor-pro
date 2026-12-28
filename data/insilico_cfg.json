@@ -1,13 +1,12 @@
 {
-  "mode": "all",
-  "singleSymbol": "ETHUSDT",
+  "mode": "single",
+  "singleSymbol": "BTCUSDT",
   "allSymbols": [
     "BTCUSDT",
     "ETHUSDT",
     "SOLUSDT"
   ],
   "timeframes": [
-    "2h",
     "4h",
     "8h",
     "1d",
@@ -17,10 +16,7 @@
     "red",
     "green"
   ],
-  "detector": "leledec",
-  "leleLen": 40,
-  "leleBars": 10,
   "lookbackLeft": 5,
   "lookbackRight": 5,
-  "updatedAt": "2026-12-26T10:43:36.720Z"
+  "updatedAt": "2026-12-28T12:54:37.017Z"
 }
