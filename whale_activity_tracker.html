@@ -1162,33 +1162,92 @@
       // 8. RENDERIZADO DEL SNAPSHOT ACTUAL + COHORTES HOLDERS
       // =========================================================================
       function renderHoldersView(snap) {
-        const c1 = snap.metrics.pos_1k_10k_chg ? snap.metrics.pos_1k_10k_chg.score : 0.75;
-        const c2 = snap.metrics.pos_10k_plus_chg ? snap.metrics.pos_10k_plus_chg.score : 0.72;
-        const dom = snap.metrics.pos_supply_share ? snap.metrics.pos_supply_share.score : 0.74;
+        const c1 = snap.metrics.pos_1k_10k_chg ? snap.metrics.pos_1k_10k_chg.score : 0.5;
+        const c2 = snap.metrics.pos_10k_plus_chg ? snap.metrics.pos_10k_plus_chg.score : 0.5;
+        const dom = snap.metrics.pos_supply_share ? snap.metrics.pos_supply_share.score : 0.5;
+        const c0 = clamp01((c1 + dom) / 2);
         const ticker = (ASSETS[state.asset] || ASSETS.BTC).ticker;
+        const isLive = state.timelineIndex === state.history.length - 1;
+
+        // Calcular flujo neto real de la sesión por tamaño de orden desde el WebSocket de Binance
+        const trades = (state.liveStats && Array.isArray(state.liveStats.trades)) ? state.liveStats.trades : [];
+        let liveMidQty = 0, liveInstQty = 0, liveMegaQty = 0;
+        trades.forEach((t) => {
+          const signed = t.isBuy ? t.qty : -t.qty;
+          if (t.usd >= 1000000) liveMegaQty += signed;
+          else if (t.usd >= 250000) liveInstQty += signed;
+          else liveMidQty += signed;
+        });
+
+        // Estimación dinámica 30d según el score actual del snapshot (reacciona al timeline, activo y trades)
+        const scaleMult = ticker === 'ETH' ? 12 : ticker === 'SOL' ? 180 : 1;
+        const estMid = Math.round(((c0 - 0.45) * 42000) * scaleMult + (isLive ? liveMidQty : 0));
+        const estInst = Math.round(((c1 - 0.45) * 110000) * scaleMult + (isLive ? liveInstQty : 0));
+        const estMega = Math.round(((c2 - 0.45) * 65000) * scaleMult + (isLive ? liveMegaQty : 0));
+
+        const fmtSignedQty = (v) => `${v >= 0 ? '+' : '-'}${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: v && Math.abs(v) < 10 ? 2 : 0 })}`;
+        const getCohortStatus = (sc) => {
+          if (sc >= 0.72) return 'Compra Fuerte';
+          if (sc >= 0.56) return 'Acumulando';
+          if (sc >= 0.44) return 'Manteniendo';
+          if (sc >= 0.30) return 'Reduciendo';
+          return 'Distribución';
+        };
 
         const cohorts = [
-          { name: 'Sharks / Ballenas Medianas', range: `100 – 1,000 ${ticker}`, delta: '+14,320', score: clamp01((c1 + dom) / 2), status: 'Acumulando' },
-          { name: 'Ballenas Institucionales', range: `1,000 – 10,000 ${ticker}`, delta: '+48,200', score: c1, status: 'Compra Fuerte' },
-          { name: 'Megaballenas & Custodios', range: `> 10,000 ${ticker}`, delta: '+21,500', score: c2, status: 'Retención Alta' },
+          { name: 'Sharks / Ballenas Medianas', range: `100 – 1,000 ${ticker}`, est30d: estMid, liveQty: liveMidQty, score: c0, status: getCohortStatus(c0) },
+          { name: 'Ballenas Institucionales', range: `1,000 – 10,000 ${ticker}`, est30d: estInst, liveQty: liveInstQty, score: c1, status: getCohortStatus(c1) },
+          { name: 'Megaballenas & Custodios', range: `> 10,000 ${ticker}`, est30d: estMega, liveQty: liveMegaQty, score: c2, status: getCohortStatus(c2) },
         ];
+
+        // Actualizar pill y diagnóstico narrativo de Holders dinámicamente
+        const avgPos = (c0 + c1 + c2) / 3;
+        const pillEl = safeGetEl('holders-regime-pill');
+        const narrEl = safeGetEl('holders-narrative');
+        if (pillEl) {
+          if (avgPos >= 0.62) {
+            pillEl.textContent = 'ACUMULACIÓN SINCRONIZADA';
+            pillEl.className = 'px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-semibold';
+          } else if (avgPos >= 0.45) {
+            pillEl.textContent = 'CONSOLIDACIÓN / MANTENIMIENTO';
+            pillEl.className = 'px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-mono font-semibold';
+          } else {
+            pillEl.textContent = 'DISTRIBUCIÓN / TOMA BENEFICIOS';
+            pillEl.className = 'px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-mono font-semibold';
+          }
+        }
+        if (narrEl) {
+          if (avgPos >= 0.62) {
+            narrEl.textContent = `Las carteras institucionales de 1K–10K (${c1.toFixed(3)}) y megaballenas >10K (${c2.toFixed(3)}) absorben oferta de ${ticker} con sesgo comprador neto.`;
+          } else if (avgPos >= 0.45) {
+            narrEl.textContent = `Las cohortes grandes de ${ticker} mantienen posiciones estables (media ${avgPos.toFixed(3)}) sin presión vendedora agresiva.`;
+          } else {
+            narrEl.textContent = `Se detecta reducción de exposición en grandes carteras de ${ticker} (media ${avgPos.toFixed(3)}); vigilar posibles ventas en rebotes.`;
+          }
+        }
 
         const grid = safeGetEl('holders-cohorts-grid');
         if (!grid) return;
 
         grid.innerHTML = cohorts.map((c) => {
           const { regime } = getRegimeInfo(c.score);
+          const col30 = c.est30d >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const colLive = c.liveQty > 0 ? 'text-emerald-400' : c.liveQty < 0 ? 'text-rose-400' : 'text-slate-400';
+          const liveRow = isLive
+            ? `<div class="flex items-center justify-between text-[11px] font-mono pt-1"><span class="text-slate-500">Flujo WS Sesión:</span><span class="${colLive}">${fmtSignedQty(c.liveQty)} ${ticker}</span></div>`
+            : '';
           return `
-            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
+            <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold text-white">${c.name}</span>
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded" style="background:${regime.hex}22; color:${regime.hex}">${c.status}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded shrink-0" style="background:${regime.hex}22; color:${regime.hex}">${c.status}</span>
               </div>
               <div class="text-xs font-mono text-slate-400">${c.range}</div>
               <div class="flex items-baseline justify-between pt-2 border-t border-[#1e2738]">
-                <span class="text-xs text-slate-400">Cambio 30d: <strong class="text-emerald-400 font-mono">${c.delta} ${ticker}</strong></span>
+                <span class="text-xs text-slate-400">Est. 30d: <strong class="${col30} font-mono">${fmtSignedQty(c.est30d)} ${ticker}</strong></span>
                 <span class="text-sm font-bold font-mono text-white">${c.score.toFixed(3)}</span>
               </div>
+              ${liveRow}
             </div>
           `;
         }).join('');
@@ -1375,6 +1434,12 @@
           if (liveSnap.metrics.pos_1k_10k_chg) {
             liveSnap.metrics.pos_1k_10k_chg.score = clamp01(liveSnap.metrics.pos_1k_10k_chg.score + delta);
           }
+          if (trade.usd >= 500000 && liveSnap.metrics.pos_10k_plus_chg) {
+            liveSnap.metrics.pos_10k_plus_chg.score = clamp01(liveSnap.metrics.pos_10k_plus_chg.score + delta * 1.4);
+          }
+          if (liveSnap.metrics.ex_net_inflow) {
+            liveSnap.metrics.ex_net_inflow.score = clamp01(liveSnap.metrics.ex_net_inflow.score - delta * 0.6);
+          }
           liveSnap.scores = computeCategoryScores(liveSnap.metrics);
           if (state.timelineIndex === lastIdx) {
             renderCurrentSnapshot();
@@ -1438,7 +1503,7 @@
             if (state.asset !== activeAssetKey) return;
             state.wsConnected = true;
             state.wsRetries = 0;
-            safeSetText('conn-label', 'LIVE WS');
+            safeSetText('conn-label', 'LIVE WS'); const _d1 = safeGetEl('conn-dot'); if (_d1) _d1.className = 'w-2 h-2 rounded-full bg-emerald-400';
             safeSetText('diag-ws-status', 'Conectado (Binance Stream Real)');
           };
 
@@ -1470,14 +1535,14 @@
           ws.onerror = () => {
             if (state.asset !== activeAssetKey) return;
             state.wsConnected = false;
-            safeSetText('conn-label', 'SIN WS');
+            safeSetText('conn-label', 'SIN WS'); const _d2 = safeGetEl('conn-dot'); if (_d2) _d2.className = 'w-2 h-2 rounded-full bg-rose-500';
             safeSetText('diag-ws-status', 'Error en WebSocket de Binance');
           };
 
           ws.onclose = () => {
             if (state.asset !== activeAssetKey) return;
             state.wsConnected = false;
-            safeSetText('conn-label', 'RECONECTANDO');
+            safeSetText('conn-label', 'RECONECTANDO'); const _d3 = safeGetEl('conn-dot'); if (_d3) _d3.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
             if (state.wsRetries < 5) {
               state.wsRetries++;
               setTimeout(() => {
@@ -1877,25 +1942,26 @@
         fetchMempoolWhales();
       }
 
+      window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
+          ASSETS.ALL.basePrice = ev.data.price;
+          ASSETS.BTC.basePrice = ev.data.price;
+          if (state.asset === 'ALL' || state.asset === 'BTC') updateLiveHeaderPrice(ev.data.price);
+        }
+      });
+      window.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          const cm = document.getElementById('chart-modal');
+          const cn = document.getElementById('conn-modal');
+          if (cm && !cm.classList.contains('hidden')) { cm.classList.add('hidden'); return; }
+          if (cn && !cn.classList.contains('hidden')) { cn.classList.add('hidden'); return; }
+          try { window.parent.postMessage({ type: 'CLOSE_MODALS' }, '*'); } catch (e) {}
+        }
+      });
+
       if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', initDashboard);
       } else {
-        window.addEventListener('message', (ev) => {
-  if (ev.data && ev.data.type === 'SET_LIVE_BTC_PRICE' && ev.data.price > 1000) {
-    ASSETS.ALL.basePrice = ev.data.price;
-    ASSETS.BTC.basePrice = ev.data.price;
-    if (state.asset === 'ALL' || state.asset === 'BTC') updateLiveHeaderPrice(ev.data.price);
-  }
-});
-window.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Escape') {
-            const cm = document.getElementById('chart-modal');
-            const cn = document.getElementById('conn-modal');
-            if (cm && !cm.classList.contains('hidden')) { cm.classList.add('hidden'); return; }
-            if (cn && !cn.classList.contains('hidden')) { cn.classList.add('hidden'); return; }
-            try { window.parent.postMessage({ type: 'CLOSE_MODALS' }, '*'); } catch (e) {}
-          }
-        });
         initDashboard();
       }
     })();
