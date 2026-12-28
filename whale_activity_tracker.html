@@ -1250,6 +1250,7 @@
       // 8. RENDERIZADO DEL SNAPSHOT ACTUAL + COHORTES HOLDERS
       // =========================================================================
       function renderHoldersView(snap) {
+        if (!snap || !snap.metrics) return;
         const c1 = snap.metrics.pos_1k_10k_chg ? snap.metrics.pos_1k_10k_chg.score : 0.5;
         const c2 = snap.metrics.pos_10k_plus_chg ? snap.metrics.pos_10k_plus_chg.score : 0.5;
         const dom = snap.metrics.pos_supply_share ? snap.metrics.pos_supply_share.score : 0.5;
@@ -1453,14 +1454,6 @@
         safeSetText('live-kpi-ratio', `Ratio Compra: ${buyRatio}%`);
         safeSetText('live-kpi-1m', String(st.count1m));
 
-        const modeLbl = sideFilter === 'BUY' ? 'Solo Compras (añadido)' : sideFilter === 'SELL' ? 'Solo Ventas (vendido)' : 'Acumulado total';
-        const baseNarr = buyRatio >= 55
-          ? `Predominio comprador (${buyRatio}%): las ballenas absorben liquidez activa en bloques grandes.`
-          : buyRatio <= 45
-          ? `Presión vendedora (${100 - buyRatio}%): ejecución de bloques institucionales a la baja.`
-          : `Flujo equilibrado (${buyRatio}% compra / ${100 - buyRatio}% venta) en órdenes de gran tamaño.`;
-        safeSetText('live-tape-narrative', `${baseNarr} · Vista: ${modeLbl} (${filtered.length} visibles / ${st.trades.length} acumulados).`);
-
         const minFilter = Number((safeGetEl('live-min-filter') || {}).value || 100000);
         const sideFilter = String((safeGetEl('live-side-filter') || {}).value || 'ALL');
         const filtered = st.trades.filter((t) => {
@@ -1470,6 +1463,14 @@
           return true;
         }).slice(0, 120);
 
+        const modeLbl = sideFilter === 'BUY' ? 'Solo Compras (añadido)' : sideFilter === 'SELL' ? 'Solo Ventas (vendido)' : 'Acumulado total';
+        const baseNarr = buyRatio >= 55
+          ? `Predominio comprador (${buyRatio}%): las ballenas absorben liquidez activa en bloques grandes.`
+          : buyRatio <= 45
+          ? `Presión vendedora (${100 - buyRatio}%): ejecución de bloques institucionales a la baja.`
+          : `Flujo equilibrado (${buyRatio}% compra / ${100 - buyRatio}% venta) en órdenes de gran tamaño.`;
+        safeSetText('live-tape-narrative', `${baseNarr} · Vista: ${modeLbl} (${filtered.length} visibles / ${st.trades.length} acumulados).`);
+
         const tbody = safeGetEl('live-tape-body');
         if (tbody) {
           if (!filtered.length) {
@@ -1477,7 +1478,7 @@
             return;
           }
           tbody.innerHTML = filtered.map((t) => {
-            const timeStr = t.time.toTimeString().split(' ')[0];
+            const _dt = (t.time instanceof Date && !isNaN(t.time.getTime())) ? t.time : new Date(t.time || Date.now()); const timeStr = isNaN(_dt.getTime()) ? '--:--:--' : _dt.toTimeString().split(' ')[0];
             const is1m = t.usd >= 1000000;
             return `
               <tr class="hover:bg-[#161d2d] transition ${is1m ? 'bg-blue-950/20' : ''}">
