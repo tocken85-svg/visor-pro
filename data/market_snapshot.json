@@ -1,27 +1,27 @@
 {
   "engineVersion": "v13.1",
-  "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-28T09:00:43.604Z",
+  "configHash": "624840e95e",
+  "generatedAt": "2026-12-28T09:05:25.288Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
     "strongBias": "short"
   },
-  "remoteCfgUpdatedAt": "2026-12-27T18:15:26.442Z",
+  "remoteCfgUpdatedAt": "2026-12-28T09:04:27.727Z",
   "activeScales": [
     {
-      "key": "daytrade",
-      "name": "🎯 DAYTRADING (1h → 15m)",
-      "masterTf": "1h",
-      "trigTf": "15m",
+      "key": "h2_m45",
+      "name": "📐 2H → 30M (MAJIN)",
+      "masterTf": "2h",
+      "trigTf": "30m",
       "supTf": "4h",
-      "d1Mode": "trend",
+      "d1Mode": "cross",
       "dirFilter": "both",
-      "minScore": 75,
-      "adxMin": 25,
-      "slMult": 1.5,
-      "tpMult": 3,
-      "useBe": false,
+      "minScore": 55,
+      "adxMin": 18,
+      "slMult": 2,
+      "tpMult": 2.5,
+      "useBe": true,
       "confirm3": "bitman"
     }
   ],
@@ -32,26 +32,26 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-28T09:00:42.881Z",
+    "updatedAt": "2026-12-28T09:05:24.727Z",
     "ok": true,
     "errors": [],
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-28T09:00:42.881Z",
+      "updatedAt": "2026-12-28T09:05:24.727Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-28T09:00:43.459Z",
+      "updatedAt": "2026-12-28T09:05:25.179Z",
       "ok": true,
       "errors": [],
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-28T09:00:43.604Z",
+      "updatedAt": "2026-12-28T09:05:25.288Z",
       "ok": true,
       "errors": [],
       "fractals": {}
