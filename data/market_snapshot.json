@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-28T07:50:32.244Z",
+  "generatedAt": "2026-12-28T07:55:20.252Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
@@ -32,47 +32,47 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-28T07:50:31.223Z",
+    "updatedAt": "2026-12-28T07:55:19.697Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 47863.57,
+        "spot": 47921.69,
         "dir": "short",
-        "score": 82,
+        "score": 79,
         "supNote": "4H ✓ a favor",
         "emaNote": "EMA200 ✓",
         "rvol": 2.79,
         "adx": 46.1,
-        "rsiDiv": "bear_14b"
+        "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-28T07:50:31.223Z",
+      "updatedAt": "2026-12-28T07:55:19.697Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 47863.57,
+          "spot": 47921.69,
           "dir": "short",
-          "score": 82,
+          "score": 79,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 2.79,
           "adx": 46.1,
-          "rsiDiv": "bear_14b"
+          "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-28T07:50:31.944Z",
+      "updatedAt": "2026-12-28T07:55:20.138Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1526.46,
+          "spot": 1529.63,
           "dir": "short",
           "score": 85,
           "supNote": "4H ✓ a favor",
@@ -84,12 +84,12 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-28T07:50:32.243Z",
+      "updatedAt": "2026-12-28T07:55:20.252Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 58.27,
+          "spot": 58.35,
           "dir": "short",
           "score": 79,
           "supNote": "4H ✓ a favor",
