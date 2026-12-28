@@ -434,17 +434,17 @@
       <!-- KPIs en tiempo real -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Compras Ballenas (Sesión)</div>
+          <div class="text-xs text-slate-400">Compras Acumuladas (Añadido)</div>
           <div id="live-kpi-buys" class="text-xl sm:text-2xl font-bold font-mono text-emerald-400 mt-1 tabular-nums">$0</div>
           <div id="live-kpi-buy-count" class="text-[11px] text-slate-500 mt-1 font-mono">0 órdenes</div>
         </div>
         <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Ventas Ballenas (Sesión)</div>
+          <div class="text-xs text-slate-400">Ventas Acumuladas (Vendido)</div>
           <div id="live-kpi-sells" class="text-xl sm:text-2xl font-bold font-mono text-rose-400 mt-1 tabular-nums">$0</div>
           <div id="live-kpi-sell-count" class="text-[11px] text-slate-500 mt-1 font-mono">0 órdenes</div>
         </div>
         <div class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Flujo Neto Ballenas</div>
+          <div class="text-xs text-slate-400">Neto Acumulado (Todo)</div>
           <div id="live-kpi-net" class="text-xl sm:text-2xl font-bold font-mono text-blue-400 mt-1 tabular-nums">$0</div>
           <div id="live-kpi-ratio" class="text-[11px] text-slate-500 mt-1 font-mono">Ratio Compra: 50%</div>
         </div>
@@ -463,13 +463,21 @@
             Predominio comprador en bloques grandes; las ballenas absorben liquidez en el libro de órdenes.
           </p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select id="live-side-filter" class="bg-[#07090e] border border-[#1e2738] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 font-mono">
+            <option value="ALL" selected>Acumulado: Todo</option>
+            <option value="BUY">Solo Compras (añadido)</option>
+            <option value="SELL">Solo Ventas (vendido)</option>
+          </select>
           <select id="live-min-filter" class="bg-[#07090e] border border-[#1e2738] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 font-mono">
             <option value="50000">Min: $50K+</option>
             <option value="100000" selected>Min: $100K+</option>
             <option value="500000">Min: $500K+</option>
             <option value="1000000">Min: $1M+</option>
           </select>
+          <button id="btn-reset-accum" type="button" title="Reiniciar acumulado manual" class="px-2.5 py-1.5 rounded-lg bg-[#07090e] hover:bg-rose-500/20 border border-[#1e2738] hover:border-rose-500/40 text-[11px] font-mono text-slate-400 hover:text-rose-300 transition">
+            Reset
+          </button>
         </div>
       </section>
 
@@ -721,6 +729,10 @@
         };
       }
 
+      function parsedOrNow() {
+        return (state.liveStats && state.liveStats.accumSince) || Date.now();
+      }
+
       function persistWhaleSession(assetKey = state.asset) {
         try {
           const st = state.liveStats || createEmptyLiveStats();
@@ -730,6 +742,8 @@
             savedAt: Date.now(),
             activeTab: state.activeTab,
             minFilter: Number((safeGetEl('live-min-filter') || {}).value || 100000),
+            sideFilter: String((safeGetEl('live-side-filter') || {}).value || 'ALL'),
+            accumSince: st.accumSince || parsedOrNow(),
             livePrice: state.livePrice,
             stats: {
               buyVol: st.buyVol || 0,
@@ -738,7 +752,7 @@
               sellCount: st.sellCount || 0,
               count100k: st.count100k || 0,
               count1m: st.count1m || 0,
-              trades: (st.trades || []).slice(0, 80).map((t) => ({
+              trades: (st.trades || []).slice(0, 250).map((t) => ({
                 time: t.time instanceof Date ? t.time.toISOString() : String(t.time),
                 asset: t.asset,
                 isBuy: !!t.isBuy,
@@ -772,9 +786,7 @@
           if (!raw) return null;
           const parsed = JSON.parse(raw);
           if (!parsed || !parsed.stats) return null;
-          // Mantener caché útil hasta 24h; si supera 2h marcamos que toca refrescar snapshot
-          const ageMs = Date.now() - (parsed.savedAt || 0);
-          if (ageMs > 24 * 3600 * 1000) return null;
+          // Acumulado persistente sin caducidad automática (solo se limpia si el usuario pulsa Reset)
           parsed.trades = (parsed.stats.trades || []).map((t) => ({
             time: new Date(t.time || Date.now()),
             asset: t.asset || (ASSETS[assetKey] || ASSETS.BTC).ticker,
@@ -1441,17 +1453,22 @@
         safeSetText('live-kpi-ratio', `Ratio Compra: ${buyRatio}%`);
         safeSetText('live-kpi-1m', String(st.count1m));
 
-        safeSetText(
-          'live-tape-narrative',
-          buyRatio >= 55
-            ? `Predominio comprador (${buyRatio}%): las ballenas absorben liquidez activa en bloques grandes.`
-            : buyRatio <= 45
-            ? `Presión vendedora (${100 - buyRatio}%): ejecución de bloques institucionales a la baja.`
-            : `Flujo equilibrado (${buyRatio}% compra / ${100 - buyRatio}% venta) en órdenes de gran tamaño.`
-        );
+        const modeLbl = sideFilter === 'BUY' ? 'Solo Compras (añadido)' : sideFilter === 'SELL' ? 'Solo Ventas (vendido)' : 'Acumulado total';
+        const baseNarr = buyRatio >= 55
+          ? `Predominio comprador (${buyRatio}%): las ballenas absorben liquidez activa en bloques grandes.`
+          : buyRatio <= 45
+          ? `Presión vendedora (${100 - buyRatio}%): ejecución de bloques institucionales a la baja.`
+          : `Flujo equilibrado (${buyRatio}% compra / ${100 - buyRatio}% venta) en órdenes de gran tamaño.`;
+        safeSetText('live-tape-narrative', `${baseNarr} · Vista: ${modeLbl} (${filtered.length} visibles / ${st.trades.length} acumulados).`);
 
         const minFilter = Number((safeGetEl('live-min-filter') || {}).value || 100000);
-        const filtered = st.trades.filter((t) => t.usd >= minFilter).slice(0, 40);
+        const sideFilter = String((safeGetEl('live-side-filter') || {}).value || 'ALL');
+        const filtered = st.trades.filter((t) => {
+          if (t.usd < minFilter) return false;
+          if (sideFilter === 'BUY') return !!t.isBuy;
+          if (sideFilter === 'SELL') return !t.isBuy;
+          return true;
+        }).slice(0, 120);
 
         const tbody = safeGetEl('live-tape-body');
         if (tbody) {
@@ -1484,7 +1501,7 @@
         if (!state.liveStats) state.liveStats = seedInitialLiveTrades(state.asset);
         const st = state.liveStats;
         st.trades.unshift(trade);
-        if (st.trades.length > 120) st.trades.pop();
+        if (st.trades.length > 400) st.trades.pop();
 
         if (trade.isBuy) {
           st.buyVol += trade.usd;
@@ -1940,6 +1957,14 @@
 
         // Filtro mínimo Live Tape
         safeAddListener('live-min-filter', 'change', () => { renderLiveFeedUI(); persistWhaleSession(state.asset); });
+        safeAddListener('live-side-filter', 'change', () => { renderLiveFeedUI(); persistWhaleSession(state.asset); });
+        safeAddListener('btn-reset-accum', 'click', () => {
+          state.liveStats = createEmptyLiveStats();
+          state.liveStats.accumSince = Date.now();
+          persistWhaleSession(state.asset);
+          renderLiveFeedUI();
+          renderCurrentSnapshot();
+        });
 
         // Delegación de eventos para desplegar tablas y abrir gráficos
         document.addEventListener('click', (e) => {
@@ -2044,6 +2069,13 @@
           if (typeof restored.minFilter === 'number') {
             const mf = safeGetEl('live-min-filter');
             if (mf) mf.value = String(restored.minFilter);
+          }
+          if (restored.sideFilter) {
+            const sf = safeGetEl('live-side-filter');
+            if (sf) sf.value = String(restored.sideFilter);
+          }
+          if (restored.accumSince) {
+            state.liveStats.accumSince = restored.accumSince;
           }
         } else {
           state.liveStats = seedInitialLiveTrades(state.asset);
