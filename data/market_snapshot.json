@@ -1,7 +1,7 @@
 {
   "engineVersion": "v13.1",
   "configHash": "4fdc44d4b5",
-  "generatedAt": "2026-12-28T07:45:27.944Z",
+  "generatedAt": "2026-12-28T07:50:32.244Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
@@ -32,49 +32,49 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-28T07:45:27.351Z",
+    "updatedAt": "2026-12-28T07:50:31.223Z",
     "ok": true,
     "errors": [],
     "fractals": {
       "daytrade": {
-        "spot": 47848.02,
+        "spot": 47863.57,
         "dir": "short",
-        "score": 71,
+        "score": 82,
         "supNote": "4H ✓ a favor",
         "emaNote": "EMA200 ✓",
         "rvol": 2.79,
         "adx": 46.1,
-        "rsiDiv": "bear_9b"
+        "rsiDiv": "bear_14b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-28T07:45:27.351Z",
+      "updatedAt": "2026-12-28T07:50:31.223Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 47848.02,
+          "spot": 47863.57,
           "dir": "short",
-          "score": 71,
+          "score": 82,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 2.79,
           "adx": 46.1,
-          "rsiDiv": "bear_9b"
+          "rsiDiv": "bear_14b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-28T07:45:27.793Z",
+      "updatedAt": "2026-12-28T07:50:31.944Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 1529.05,
+          "spot": 1526.46,
           "dir": "short",
-          "score": 74,
+          "score": 85,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.88,
@@ -84,14 +84,14 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-28T07:45:27.944Z",
+      "updatedAt": "2026-12-28T07:50:32.243Z",
       "ok": true,
       "errors": [],
       "fractals": {
         "daytrade": {
-          "spot": 58.26,
+          "spot": 58.27,
           "dir": "short",
-          "score": 68,
+          "score": 79,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.58,
