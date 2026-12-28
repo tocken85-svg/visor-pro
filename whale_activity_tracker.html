@@ -701,6 +701,13 @@
       // =========================================================================
       // 3. GENERACIÓN DE DATOS HISTÓRICOS Y SEMILLA LIVE
       // =========================================================================
+      const WHALE_PERSIST_PREFIX = 'tvpro_v3_whale_session_v1_';
+      let saveSessionTimer = null;
+
+      function getSessionStorageKey(assetKey) {
+        return `${WHALE_PERSIST_PREFIX}${assetKey || state.asset || 'ALL'}`;
+      }
+
       function createEmptyLiveStats() {
         return {
           buyVol: 0,
@@ -710,7 +717,76 @@
           count100k: 0,
           count1m: 0,
           trades: [],
+          lastSavedAt: 0,
         };
+      }
+
+      function persistWhaleSession(assetKey = state.asset) {
+        try {
+          const st = state.liveStats || createEmptyLiveStats();
+          const lastIdx = state.history.length - 1;
+          const liveSnap = lastIdx >= 0 ? state.history[lastIdx] : null;
+          const payload = {
+            savedAt: Date.now(),
+            activeTab: state.activeTab,
+            minFilter: Number((safeGetEl('live-min-filter') || {}).value || 100000),
+            livePrice: state.livePrice,
+            stats: {
+              buyVol: st.buyVol || 0,
+              sellVol: st.sellVol || 0,
+              buyCount: st.buyCount || 0,
+              sellCount: st.sellCount || 0,
+              count100k: st.count100k || 0,
+              count1m: st.count1m || 0,
+              trades: (st.trades || []).slice(0, 80).map((t) => ({
+                time: t.time instanceof Date ? t.time.toISOString() : String(t.time),
+                asset: t.asset,
+                isBuy: !!t.isBuy,
+                usd: Number(t.usd) || 0,
+                qty: Number(t.qty) || 0,
+                price: Number(t.price) || 0,
+              })),
+            },
+            liveMetrics: liveSnap ? liveSnap.metrics : null,
+          };
+          localStorage.setItem(getSessionStorageKey(assetKey), JSON.stringify(payload));
+          localStorage.setItem(`${WHALE_PERSIST_PREFIX}meta`, JSON.stringify({
+            asset: state.asset,
+            activeTab: state.activeTab,
+            savedAt: payload.savedAt,
+          }));
+        } catch (_) {}
+      }
+
+      function schedulePersistWhaleSession() {
+        if (saveSessionTimer) return;
+        saveSessionTimer = setTimeout(() => {
+          saveSessionTimer = null;
+          persistWhaleSession(state.asset);
+        }, 1200);
+      }
+
+      function loadPersistedWhaleSession(assetKey) {
+        try {
+          const raw = localStorage.getItem(getSessionStorageKey(assetKey));
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.stats) return null;
+          // Mantener caché útil hasta 24h; si supera 2h marcamos que toca refrescar snapshot
+          const ageMs = Date.now() - (parsed.savedAt || 0);
+          if (ageMs > 24 * 3600 * 1000) return null;
+          parsed.trades = (parsed.stats.trades || []).map((t) => ({
+            time: new Date(t.time || Date.now()),
+            asset: t.asset || (ASSETS[assetKey] || ASSETS.BTC).ticker,
+            isBuy: !!t.isBuy,
+            usd: Number(t.usd) || 0,
+            qty: Number(t.qty) || 0,
+            price: Number(t.price) || 0,
+          }));
+          return parsed;
+        } catch (_) {
+          return null;
+        }
       }
 
       function seedInitialLiveTrades(assetKey) {
@@ -1445,6 +1521,7 @@
             renderCurrentSnapshot();
           }
         }
+        schedulePersistWhaleSession();
       }
 
       async function fetchRealSpotPrice(assetKey) {
@@ -1784,6 +1861,7 @@
               const el = safeGetEl(`view-${v}`);
               if (el) el.classList.toggle('hidden', v !== tab);
             });
+            persistWhaleSession(state.asset);
           });
         });
 
@@ -1861,7 +1939,7 @@
         });
 
         // Filtro mínimo Live Tape
-        safeAddListener('live-min-filter', 'change', () => renderLiveFeedUI());
+        safeAddListener('live-min-filter', 'change', () => { renderLiveFeedUI(); persistWhaleSession(state.asset); });
 
         // Delegación de eventos para desplegar tablas y abrir gráficos
         document.addEventListener('click', (e) => {
@@ -1908,9 +1986,20 @@
           if (state.refreshSeconds <= 0) {
             state.refreshSeconds = 60;
             fetchMempoolWhales();
+            persistWhaleSession(state.asset);
           }
           safeSetText('refresh-countdown', String(state.refreshSeconds));
         }, 1000);
+
+        // Pulso automático de respaldo cada 2 horas para mantener snapshot, precio y mempool al día
+        setInterval(() => {
+          fetchRealSpotPrice(state.asset);
+          fetchMempoolWhales();
+          if (state.timelineIndex === state.history.length - 1) {
+            renderCurrentSnapshot();
+          }
+          persistWhaleSession(state.asset);
+        }, 2 * 60 * 60 * 1000);
       }
 
       // =========================================================================
@@ -1927,10 +2016,39 @@
         initScoreTables();
         setupFloatingTooltips();
 
+        try {
+          const meta = JSON.parse(localStorage.getItem(`${WHALE_PERSIST_PREFIX}meta`) || 'null');
+          if (meta && meta.asset && ASSETS[meta.asset]) {
+            state.asset = meta.asset;
+            const sel = safeGetEl('asset-selector');
+            if (sel) sel.value = meta.asset;
+          }
+        } catch (_) {}
+
         state.history = generateHistoricalData(state.asset);
         state.timelineIndex = state.history.length - 1;
-        state.liveStats = seedInitialLiveTrades(state.asset);
-        state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
+        const restored = loadPersistedWhaleSession(state.asset);
+        if (restored) {
+          state.liveStats = Object.assign(createEmptyLiveStats(), restored.stats, { trades: restored.trades });
+          if (restored.livePrice && isFinite(restored.livePrice) && restored.livePrice > 0) {
+            state.livePrice = restored.livePrice;
+            (ASSETS[state.asset] || ASSETS.BTC).basePrice = restored.livePrice;
+          } else {
+            state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
+          }
+          if (restored.liveMetrics && state.history.length) {
+            const lastSnap = state.history[state.history.length - 1];
+            lastSnap.metrics = Object.assign({}, lastSnap.metrics, restored.liveMetrics);
+            lastSnap.scores = computeCategoryScores(lastSnap.metrics);
+          }
+          if (typeof restored.minFilter === 'number') {
+            const mf = safeGetEl('live-min-filter');
+            if (mf) mf.value = String(restored.minFilter);
+          }
+        } else {
+          state.liveStats = seedInitialLiveTrades(state.asset);
+          state.livePrice = (ASSETS[state.asset] || ASSETS.BTC).basePrice;
+        }
 
         updateLiveHeaderPrice(state.livePrice);
         renderCurrentSnapshot();
@@ -1958,6 +2076,16 @@
           try { window.parent.postMessage({ type: 'CLOSE_MODALS' }, '*'); } catch (e) {}
         }
       });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          persistWhaleSession(state.asset);
+        } else {
+          fetchRealSpotPrice(state.asset);
+          fetchMempoolWhales();
+        }
+      });
+      window.addEventListener('beforeunload', () => persistWhaleSession(state.asset));
 
       if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', initDashboard);
