@@ -71,6 +71,20 @@ function fmtPriceDollar(p) {
   return `${Math.round(p)}$`;
 }
 
+function fmtEstUsd(usd) {
+  if (usd == null || !isFinite(usd) || usd <= 0) return '--';
+  if (usd >= 1e9) return `~$${(usd / 1e9).toFixed(2)}B`;
+  if (usd >= 1e6) return `~$${(usd / 1e6).toFixed(1)}M`;
+  if (usd >= 1e3) return `~$${Math.round(usd / 1e3)}K`;
+  return `~$${Math.round(usd)}`;
+}
+
+function fmtEstUsdM(estUsdM) {
+  if (estUsdM == null || !isFinite(estUsdM) || estUsdM <= 0) return '--';
+  if (estUsdM >= 1000) return `~$${(estUsdM / 1000).toFixed(2)}B`;
+  return `~$${Number(estUsdM).toFixed(1)}M`;
+}
+
 function loadPrevState() {
   try {
     if (fs.existsSync(STATE_PATH)) {
@@ -107,7 +121,8 @@ async function fetchBtcKlinesAndOi() {
   const oiRes = await fetchJson('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT').catch(() => null);
   const price = parseFloat(ticker.lastPrice);
   const parsedOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
-  const oiBtc = isFinite(parsedOi) && parsedOi > 0 ? parsedOi : 85000;
+  const oiLive = isFinite(parsedOi) && parsedOi > 0;
+  const oiBtc = oiLive ? parsedOi : 85000;
   const oiUsd = oiBtc * price;
 
   const parseK = (arr) => (Array.isArray(arr) ? arr.map((x) => ({
@@ -124,6 +139,7 @@ async function fetchBtcKlinesAndOi() {
     high24: parseFloat(ticker.highPrice),
     low24: parseFloat(ticker.lowPrice),
     oiUsd,
+    oiLive,
     k1h: parseK(k1h),
     k4h: parseK(k4h)
   };
@@ -190,14 +206,19 @@ function computeLiquidationPools(price, k1h, k4h, oiUsd) {
         groups.push({ price: it.price, weight: it.weight });
       }
     }
-    // Ordenar por peso y quedarse con los 2-3 más relevantes, luego ordenar por cercanía al spot
+    const totalW = groups.reduce((acc, g) => acc + g.weight, 0);
+    const sideBudgetUsd = (oiUsd || 5e9) * 0.06;
+    const denom = Math.max(totalW, 120);
+    // Ordenar por peso y quedarse con los 3 más relevantes, luego ordenar por cercanía al spot
     const top = groups.sort((a, b) => b.weight - a.weight).slice(0, 3);
     top.sort((a, b) => isUp ? (a.price - b.price) : (b.price - a.price));
     return top.map((x) => {
+      const estUsd = (x.weight / denom) * sideBudgetUsd;
+      const estUsdM = Number((estUsd / 1e6).toFixed(1));
       let sizeLabel = 'Pool pequeño', fires = '🔥';
       if (x.weight >= 28) { sizeLabel = 'Pool grande'; fires = '🔥🔥🔥'; }
       else if (x.weight >= 17) { sizeLabel = 'Pool medio'; fires = '🔥🔥'; }
-      return { price: x.price, weight: Number(x.weight.toFixed(1)), sizeLabel, fires };
+      return { price: x.price, weight: Number(x.weight.toFixed(1)), estUsdM, sizeLabel, fires };
     });
   };
 
@@ -260,7 +281,7 @@ async function main() {
 
   const prev = loadPrevState();
   const mkt = await fetchBtcKlinesAndOi();
-  const { price, k1h, k4h, oiUsd } = mkt;
+  const { price, k1h, k4h, oiUsd, oiLive } = mkt;
 
   // Comprobar si algún pool previo fue barrido/recogido DESDE el último estado guardado
   const prevMs = prev.updatedAt ? Date.parse(prev.updatedAt) : NaN;
@@ -298,16 +319,22 @@ async function main() {
     return best;
   }, null);
 
+  const upSumM = pools.upper.reduce((acc, p) => acc + (p.estUsdM || 0), 0);
+  const loSumM = pools.lower.reduce((acc, p) => acc + (p.estUsdM || 0), 0);
+  const oiLabel = oiLive ? `OI: ${fmtEstUsd(oiUsd).replace('~', '')}` : `OI est.: ${fmtEstUsd(oiUsd)}`;
+  const fmtPoolTag = (p) => (p && p.estUsdM != null && isFinite(p.estUsdM)) ? ` (${fmtEstUsdM(p.estUsdM)} est.)` : '';
+
   const slotTag = slot === 'test' ? '🧪 TEST' : slot === 'morning' ? '06:45' : slot === 'afternoon' ? '15:00' : '20:00';
   const lines = [
     `🔥 <b>PUNTOS CALIENTES • BTC</b>  <i>(${slotTag} · ${madrid.timeStr} ES)</i>`,
-    `<i>Spot actual: ${fmtPriceDollar(price)}</i>`,
+    `<i>Spot: ${fmtPriceDollar(price)} · ${oiLabel}</i>`,
+    `<i>Liquidez est. visible: ⬆️ ${fmtEstUsdM(upSumM)} · ⬇️ ${fmtEstUsdM(loSumM)}</i>`,
     ''
   ];
 
   if (swept.length) {
     for (const s of swept.slice(0, 2)) {
-      lines.push(`✅ <b>${fmtPriceDollar(s.price)} — Recogido</b>`);
+      lines.push(`✅ <b>${fmtPriceDollar(s.price)} — Recogido</b>${fmtPoolTag(s)}`);
     }
     lines.push(`Bitcoin terminó recogiendo el PC ${swept[0].side} (${fmtPriceDollar(swept[0].price)}), cotizando ahora en torno a los <b>${fmtPriceDollar(price)}</b>.`);
     lines.push('');
@@ -316,7 +343,7 @@ async function main() {
   lines.push(`⬆️ <b>Liquidez superior</b>`);
   if (pools.upper.length) {
     for (const p of pools.upper) {
-      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — ${p.sizeLabel} ${p.fires}`);
+      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — <b>${fmtEstUsdM(p.estUsdM)}</b> est. · ${p.sizeLabel} ${p.fires}`);
     }
   } else {
     lines.push(`• Sin pools relevantes cercanos por arriba.`);
@@ -326,7 +353,7 @@ async function main() {
   lines.push(`⬇️ <b>Liquidez inferior</b>`);
   if (pools.lower.length) {
     for (const p of pools.lower) {
-      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — ${p.sizeLabel} ${p.fires}`);
+      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — <b>${fmtEstUsdM(p.estUsdM)}</b> est. · ${p.sizeLabel} ${p.fires}`);
     }
   } else {
     lines.push(`• Sin pools relevantes cercanos por abajo.`);
@@ -337,14 +364,16 @@ async function main() {
   if (magnet) {
     const distPct = ((magnet.price - price) / price) * 100;
     const dirTxt = distPct >= 0 ? 'por encima' : 'por debajo';
-    lines.push(`Actualmente, el <b>Max Pain (máxima atracción)</b> se encuentra en los <b>${fmtPriceDollar(magnet.price)}</b> (${distPct >= 0 ? '+' : ''}${distPct.toFixed(1)}% ${dirTxt}), coincidiendo con el PC ${magnet.side} más potente y cercano al precio actual.`);
+    lines.push(`Actualmente, el <b>Max Pain (máxima atracción)</b> se encuentra en los <b>${fmtPriceDollar(magnet.price)}</b> (${fmtEstUsdM(magnet.estUsdM)} est., ${distPct >= 0 ? '+' : ''}${distPct.toFixed(1)}% ${dirTxt}), coincidiendo con el PC ${magnet.side} más potente y cercano al precio actual.`);
   }
   if (pendingLower.length) {
-    lines.push(`<i>Por debajo seguimos teniendo pendientes los ${pendingLower.map((x) => fmtPriceDollar(x.price)).join(' y ')} de la sesión anterior.</i>`);
+    lines.push(`<i>Por debajo seguimos teniendo pendientes los ${pendingLower.map((x) => `${fmtPriceDollar(x.price)}${fmtPoolTag(x)}`).join(' y ')} de la sesión anterior.</i>`);
   }
   if (pendingUpper.length) {
-    lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendingUpper.map((x) => fmtPriceDollar(x.price)).join(' y ')} de la sesión anterior.</i>`);
+    lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendingUpper.map((x) => `${fmtPriceDollar(x.price)}${fmtPoolTag(x)}`).join(' y ')} de la sesión anterior.</i>`);
   }
+  lines.push('');
+  lines.push(`<i>*Volúmenes en $M estimados según el OI de Binance Futures y pivotes recientes (1h/4h).</i>`);
 
   const ok = await sendTelegramHtml(lines.join('\n'));
   if (!ok) {
