@@ -16110,16 +16110,24 @@ ${msg}`);
           try {
             const bodyObj = {
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1300 }
+              generationConfig: { temperature: 0.3, maxOutputTokens: 1500, thinkingConfig: { thinkingBudget: 0 } }
             };
             if (systemInstruction) {
               bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
             }
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            let resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(bodyObj)
             });
+            if (resp.status === 400 && bodyObj.generationConfig.thinkingConfig) {
+              delete bodyObj.generationConfig.thinkingConfig;
+              resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bodyObj)
+              });
+            }
             const json = await resp.json();
             if (!resp.ok) {
               const rawMsg = (json?.error?.message || ('HTTP ' + resp.status)).split('.')[0];
@@ -16127,7 +16135,9 @@ ${msg}`);
               continue;
             }
             const parts = json?.candidates?.[0]?.content?.parts;
-            const text = Array.isArray(parts) ? parts.map((p) => p.text || '').join('').trim() : '';
+            const cleanParts = Array.isArray(parts) ? parts.filter((p) => !p.thought && typeof p.text === 'string') : [];
+            const rawText = cleanParts.map((p) => p.text).join('\n').trim();
+            const text = (typeof window.__cleanAiTextES === 'function') ? window.__cleanAiTextES(rawText) : rawText;
             if (text) return { ok: true, model, text };
             errs.push(`${model}: respuesta vacía`);
           } catch (e) {
@@ -18157,28 +18167,32 @@ ${msg}`);
           `#${i + 1}: Colateral ${fmtUsd(w.collateralUsd, true)}, LiqPrice ${fmtUsd(w.liqPrice)} (-${w.distancePct.toFixed(1)}%), HF ${w.healthFactor.toFixed(2)}`
         ).join(' ; ');
 
-        const systemPrompt = 'Eres un estratega cuantitativo institucional de DeFi y derivados cripto. Responde en español, de forma directa, profesional y concisa en 4 puntos numerados sin usar tablas markdown complejas.';
-        const userPrompt = `Analiza estos datos en tiempo real de liquidaciones DeFi:
-- Activo: ${m.asset} | Protocolo: ${m.protocol} | Precio Spot: ${fmtUsd(m.spotPrice)}
-- Régimen Cuantitativo: ${m.regime} | Health Factor Promedio: ${m.avgHf.toFixed(2)}
-- Nivel Max Pain DeFi: ${fmtUsd(m.maxPainPrice)} (-${m.maxPainDist}% del Spot) con ${fmtUsd(m.maxPainVol, true)} en ese escalón
-- Primer Muro Crítico: ${fmtUsd(m.firstWall)} | Suelo de Capitulación: ${fmtUsd(m.capitulation)}
-- Riesgo Inmediato (<10% caída): ${fmtUsd(m.riskVol, true)} en ${m.riskCount} posiciones
-- Escenarios Stress Test: ${scenarioText}
-- Mayores Ballenas: ${whaleText}
+        const systemPrompt = 'Eres un analista de trading práctico. Responde EXCLUSIVAMENTE en español claro, directo y fácil de entender (PROHIBIDO mezclar inglés, PROHIBIDO escribir borradores mentales, notas internas o LaTeX). Usa exactamente los 4 bloques pedidos con frases cortas y concretas.';
+        const userPrompt = `Analiza estos datos reales del Monitor de Liquidaciones DeFi (${m.asset} en ${m.protocol}):
+- Precio actual: ${fmtUsd(m.spotPrice)}
+- Estado del mercado: ${m.regime} (Salud media de préstamos: ${m.avgHf.toFixed(2)})
+- Zona imán de liquidaciones (Max Pain): ${fmtUsd(m.maxPainPrice)} (-${m.maxPainDist}% desde precio actual) con ${fmtUsd(m.maxPainVol, true)} en riesgo
+- Primer soporte crítico: ${fmtUsd(m.firstWall)} | Suelo extremo: ${fmtUsd(m.capitulation)}
+- Riesgo inmediato (<10% de caída): ${fmtUsd(m.riskVol, true)} en ${m.riskCount} posiciones
+- Escenarios de caída: ${scenarioText}
+- Ballenas más expuestas: ${whaleText}
 
-Redacta el briefing en 4 bloques numerados:
-1) En qué estado estamos (${m.regime})
-2) Máximo dolor (Max Pain) y efecto imán
-3) Impacto de cascada si rompe soportes
-4) Niveles clave de precio a vigilar`;
+Responde SOLO con estos 4 bloques claros en español:
+1) 🎯 Veredicto y qué hacer ahora (acción concreta: esperar, proteger largos, buscar cortos, escalar compras en soporte, etc.)
+2) 🔮 Qué tiene pinta de que va a pasar (escenario más probable a corto plazo y efecto imán hacia ${fmtUsd(m.maxPainPrice)})
+3) 📍 Niveles clave a vigilar (primer muro, zona imán y suelo extremo con precios exactos)
+4) ⚠️ Riesgo principal (qué nivel activa la cascada de ventas forzadas)`;
 
         let apiKey = '';
         try { apiKey = (localStorage.getItem('tvpro_v3_gemini_key') || '').trim(); } catch (e) {}
 
         if (!apiKey) {
-          srcEl.textContent = 'Motor Cuantitativo Local (Sin API Key · Respaldo)';
-          contentEl.textContent = buildLocalQuantBriefing(m);
+          srcEl.textContent = 'Motor Local Español (Sin API Key)';
+          if (typeof window.__renderCleanBriefingHtml === 'function') {
+            contentEl.innerHTML = window.__renderCleanBriefingHtml(buildLocalQuantBriefing(m));
+          } else {
+            contentEl.textContent = buildLocalQuantBriefing(m);
+          }
           btn.disabled = false;
           lbl.textContent = 'Generar Briefing Táctico con IA (Gemini)';
           return;
@@ -18199,7 +18213,7 @@ Redacta el briefing en 4 bloques numerados:
           const payload = {
             contents: [{ parts: [{ text: userPrompt }] }],
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            generationConfig: { temperature: 0.35, maxOutputTokens: 1000 }
+            generationConfig: { temperature: 0.3, maxOutputTokens: 1400, thinkingConfig: { thinkingBudget: 0 } }
           };
 
           const delays = [0, 500];
@@ -18208,11 +18222,19 @@ Redacta el briefing en 4 bloques numerados:
               await new Promise(r => setTimeout(r, delays[attempt]));
             }
             try {
-              const resp = await fetch(apiUrl, {
+              let resp = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
               });
+              if (resp.status === 400 && payload.generationConfig.thinkingConfig) {
+                delete payload.generationConfig.thinkingConfig;
+                resp = await fetch(apiUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+              }
               const data = await resp.json();
               if (!resp.ok) {
                 lastErr = `${model}: ${data?.error?.message || ('HTTP ' + resp.status)}`;
@@ -18220,7 +18242,9 @@ Redacta el briefing en 4 bloques numerados:
               }
               const cand = data && data.candidates && data.candidates[0];
               const parts = cand && cand.content && cand.content.parts;
-              const txt = parts ? parts.map(p => p.text || '').join('').trim() : '';
+              const cleanParts = Array.isArray(parts) ? parts.filter(p => !p.thought && typeof p.text === 'string') : [];
+              const rawTxt = cleanParts.map(p => p.text).join('\n').trim();
+              const txt = (typeof window.__cleanAiTextES === 'function') ? window.__cleanAiTextES(rawTxt) : rawTxt;
               if (txt) {
                 aiText = txt;
                 usedModel = model;
@@ -18236,10 +18260,19 @@ Redacta el briefing en 4 bloques numerados:
 
         if (aiText) {
           srcEl.textContent = `${usedModel} · En Vivo ✓`;
-          contentEl.textContent = aiText;
+          if (typeof window.__renderCleanBriefingHtml === 'function') {
+            contentEl.innerHTML = window.__renderCleanBriefingHtml(aiText);
+          } else {
+            contentEl.textContent = aiText;
+          }
         } else {
-          srcEl.textContent = 'Motor Cuantitativo Local (Respaldo tras error API)';
-          contentEl.textContent = `⚠️ Gemini devolvió error (${lastErr}). Mostrando análisis cuantitativo local:\n\n` + buildLocalQuantBriefing(m);
+          srcEl.textContent = 'Motor Local Español (Respaldo)';
+          const fallbackTxt = buildLocalQuantBriefing(m);
+          if (typeof window.__renderCleanBriefingHtml === 'function') {
+            contentEl.innerHTML = `<div class="text-[11px] text-amber-300/90 mb-2">⚠️ Sin respuesta de Gemini (${lastErr}). Resumen local en vivo:</div>` + window.__renderCleanBriefingHtml(fallbackTxt);
+          } else {
+            contentEl.textContent = fallbackTxt;
+          }
         }
 
         btn.disabled = false;
@@ -24643,6 +24676,401 @@ Redacta el briefing en 4 bloques numerados:
       if (btnRefresh) btnRefresh.addEventListener('click', syncLiveData);
       window.addEventListener('resize', () => {
         if (!modal.classList.contains('hidden')) renderChart();
+      });
+    })();
+  </script>
+
+  <script>
+    (function wireUniversalToolBriefingsV62() {
+      // 1. Limpiador estricto de texto IA: elimina fugas de pensamiento en inglés, drafting mental y LaTeX crudo
+      window.__cleanAiTextES = function (raw) {
+        if (!raw) return '';
+        let txt = String(raw)
+          .replace(/\$\\rightarrow\$/g, '→')
+          .replace(/\$\\leftarrow\$/g, '←')
+          .replace(/\\rightarrow/g, '→')
+          .replace(/\r\n/g, '\n');
+
+        const dropPatterns = [
+          /^\*?\s*\*?Drafting\s*\(Mental\):?\*?/i,
+          /^\*?\s*(Role|Language|Style|Format|Constraint|Input Data|Check|Task|Objective|Context|Tone):/i,
+          /^\*?\s*\*?Point\s+\d+:/i,
+          /^\*?\s*(Asset|Spot Price|Regime|Avg Health Factor|Max Pain DeFi|Critical Walls|Stress Test Scenarios|Whale Analysis):/i,
+          /^\*?\s*The (regime|Average Health|immediate threat|jump from)/i,
+          /^\*?\s*It represents a /i,
+          /^\*?\s*If it hits -?\d+%/i
+        ];
+
+        const lines = txt.split('\n').filter((line) => {
+          const t = line.trim();
+          if (!t) return true;
+          return !dropPatterns.some((rx) => rx.test(t));
+        });
+
+        return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      };
+
+      // 2. Renderizador HTML limpio y muy legible en español (sin asteriscos sueltos)
+      window.__renderCleanBriefingHtml = function (text) {
+        const clean = window.__cleanAiTextES(text);
+        if (!clean) return '<p class="text-slate-400">Sin contenido disponible.</p>';
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const fmtInline = (s) => esc(s)
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<span class="text-slate-200 font-semibold">$1</span>')
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[11px]">$1</code>');
+
+        const lines = clean.split('\n').map((l) => l.trim()).filter(Boolean);
+        let htmlOut = '<div class="space-y-2 text-[12px] leading-relaxed text-slate-200 font-sans">';
+        for (const line of lines) {
+          // Cabecera numerada (ej: "1) 🎯 ..." o "1. **...**")
+          const mHead = line.match(/^(\d+[\)\.]\s*)(.+)$/);
+          if (mHead) {
+            const num = mHead[1].replace(/[^\d]/g, '');
+            const rest = mHead[2].replace(/^\*\*|\*\*$/g, '');
+            const accents = {
+              '1': 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200',
+              '2': 'border-sky-500/40 bg-sky-500/10 text-sky-200',
+              '3': 'border-amber-500/40 bg-amber-500/10 text-amber-200',
+              '4': 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+            };
+            const cls = accents[num] || 'border-indigo-500/40 bg-indigo-500/10 text-indigo-200';
+            htmlOut += `<div class="p-2.5 rounded-xl border ${cls}"><span class="inline-block font-mono font-black mr-1.5 px-1.5 py-0.5 rounded bg-black/35 text-white text-[10px]">${num}</span>${fmtInline(rest)}</div>`;
+          } else if (/^[-•*]\s+/.test(line)) {
+            htmlOut += `<div class="pl-3 flex items-start gap-2 text-slate-300"><span class="text-indigo-400 mt-0.5">▸</span><span>${fmtInline(line.replace(/^[-•*]\s+/, ''))}</span></div>`;
+          } else {
+            htmlOut += `<p class="text-slate-300 px-1">${fmtInline(line)}</p>`;
+          }
+        }
+        htmlOut += '</div>';
+        return htmlOut;
+      };
+
+      // 3. Llamada unificada a Gemini sin fugas de pensamiento + respaldo local
+      async function callToolGemini(toolTitle, dataSummary, localFallback) {
+        let apiKey = '';
+        try { apiKey = (localStorage.getItem('tvpro_v3_gemini_key') || '').trim(); } catch (_) {}
+        if (!apiKey) {
+          return { text: localFallback, source: 'Motor Local Español (Sin API Key)' };
+        }
+
+        const systemPrompt = 'Eres un estratega práctico de criptomonedas y macroeconomía. Responde EXCLUSIVAMENTE en español claro, directo y sin mezclar inglés. PROHIBIDO incluir notas mentales, borradores, LaTeX ni tablas complejas. Sé conciso y accionable.';
+        const userPrompt = `Analiza el gráfico/panel "${toolTitle}" con estos datos en tiempo real:
+${dataSummary}
+
+Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni despedida):
+1) 🎯 Veredicto y qué hacer ahora (acción concreta: comprar escalonado, esperar confirmación, proteger largos, vigilar cortos, no sobreapalancarse, etc.)
+2) 🔮 Qué tiene pinta de que va a pasar (escenario más probable a corto/medio plazo según estos datos)
+3) 📍 Niveles o señales clave a vigilar (precios, umbrales o métricas concretas de este panel)
+4) ⚠️ Riesgo principal (qué invalidaría este escenario)`;
+
+        let prefModel = 'auto';
+        try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (_) {}
+        const baseModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+        const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter((x) => x !== prefModel)] : baseModels;
+
+        let lastErr = '';
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: userPrompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { temperature: 0.3, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } }
+          };
+          try {
+            let resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (resp.status === 400 && payload.generationConfig.thinkingConfig) {
+              delete payload.generationConfig.thinkingConfig;
+              resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+            const data = await resp.json();
+            if (!resp.ok) {
+              lastErr = `${model}: ${data?.error?.message || ('HTTP ' + resp.status)}`;
+              continue;
+            }
+            const parts = data?.candidates?.[0]?.content?.parts;
+            const cleanParts = Array.isArray(parts) ? parts.filter((p) => !p.thought && typeof p.text === 'string') : [];
+            const txt = window.__cleanAiTextES(cleanParts.map((p) => p.text).join('\n'));
+            if (txt) return { text: txt, source: `${model} · En Vivo ✓` };
+            lastErr = `${model}: respuesta vacía`;
+          } catch (e) {
+            lastErr = `${model}: ${e.message || 'error red'}`;
+          }
+        }
+        return { text: localFallback, source: `Motor Local Español (Respaldo: ${lastErr || 'API'})` };
+      }
+
+      const txtOf = (id, def = '--') => {
+        const el = document.getElementById(id);
+        return el ? (el.textContent || el.value || def).trim() : def;
+      };
+
+      // 4. Definición de extractores de datos en vivo para CADA herramienta del menú
+      const TOOL_CONFIGS = [
+        {
+          key: 'opt',
+          modalId: 'opt-modal',
+          closeBtnId: 'btn-close-opt',
+          title: 'Opciones en Vivo (Deribit · Max Pain y Open Interest)',
+          extract() {
+            const cur = txtOf('opt-currency', 'BTC');
+            const exp = txtOf('opt-expiry', '--');
+            const sub = txtOf('opt-status-sub', '');
+            const mp = txtOf('opt-val-maxpain');
+            const mpDist = txtOf('opt-val-maxpain-dist');
+            const cw = txtOf('opt-val-callwall');
+            const cwOi = txtOf('opt-val-callwall-oi');
+            const pw = txtOf('opt-val-putwall');
+            const pwOi = txtOf('opt-val-putwall-oi');
+            const pcr = txtOf('opt-val-pcr');
+            const pcrBias = txtOf('opt-val-pcr-bias');
+            const oi = txtOf('opt-val-oi');
+            const oiUsd = txtOf('opt-val-oi-usd');
+            const summary = `- Activo: ${cur} | Vencimiento: ${exp} | ${sub}
+- Max Pain (Imán al vencimiento): ${mp} (${mpDist})
+- Call Wall (Techo / Resistencia): ${cw} (${cwOi})
+- Put Wall (Suelo / Soporte): ${pw} (${pwOi})
+- Put/Call Ratio: ${pcr} (${pcrBias}) | Open Interest Total: ${oi} (${oiUsd})`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** El precio de ${cur} tiende a gravitar hacia el Max Pain en **${mp}** (${mpDist}) al acercarse el vencimiento **${exp}**. Evita perseguir rupturas lejos del rango entre ${pw} y ${cw}.\n2) 🔮 **Qué tiene pinta de pasar:** Rango contenido entre el soporte de Puts (**${pw}**) y el techo de Calls (**${cw}**), con sesgo **${pcrBias}** (PCR ${pcr}).\n3) 📍 **Niveles clave a vigilar:** Soporte principal en **${pw}** (${pwOi}), imán central en **${mp}** y resistencia fuerte en **${cw}** (${cwOi}).\n4) ⚠️ **Riesgo principal:** Una ruptura limpia por debajo de **${pw}** o por encima de **${cw}** forzaría cobertura de creadores de mercado y aceleraría el movimiento.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'liq',
+          modalId: 'liq-modal',
+          closeBtnId: 'btn-close-liq',
+          title: 'Mapa de Liquidaciones y Heatmap (Binance Futures)',
+          extract() {
+            const sym = txtOf('liq-map-sym', 'BTCUSDT');
+            const oi = txtOf('liq-oi-badge', '--');
+            const topL = txtOf('liq-top-long');
+            const topS = txtOf('liq-top-short');
+            const cumL = txtOf('liq-cum-long');
+            const cumS = txtOf('liq-cum-short');
+            const summary = `- Activo: ${sym} | ${oi}
+- Mayor Pool de Longs (liquidez abajo): ${topL}
+- Mayor Pool de Shorts (liquidez arriba): ${topS}
+- Acumulado estimado Longs: ${cumL}
+- Acumulado estimado Shorts: ${cumS}`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Vigila barridas de liquidez hacia el pool dominante antes de entrar. No pongas stops justo encima de los grandes bloques de liquidación.\n2) 🔮 **Qué tiene pinta de pasar:** El mercado suele cazar el lado más cargado; actualmente hay **${cumL}** en Longs frente a **${cumS}** en Shorts.\n3) 📍 **Niveles clave a vigilar:** Pool principal de Longs en **${topL}** (posible zona de barrida y rebote) y pool principal de Shorts en **${topS}** (posible short squeeze).\n4) ⚠️ **Riesgo principal:** Si se barren los Longs en **${topL}** con volumen fuerte, puede desencadenarse una cascada bajista adicional.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'ccchy',
+          modalId: 'ccchy-modal',
+          closeBtnId: 'btn-ccchy-close',
+          title: 'Brecha CCC – High Yield vs. Mínimos de Bitcoin (Macro 2011–2026)',
+          extract() {
+            const spVal = txtOf('ccchy-kpi-spread-val', '977 pb');
+            const spSub = txtOf('ccchy-kpi-spread-sub', '');
+            const btcVal = txtOf('ccchy-kpi-btc-val', '--');
+            const btcSub = txtOf('ccchy-kpi-btc-sub', '');
+            const summary = `- Brecha actual CCC – High Yield: ${spVal} (${spSub})
+- Bitcoin actual: ${btcVal} (${btcSub})
+- Histórico 2011–2025: retorno mediano de BTC +131% a 12 meses tras pico de estrés (positivo en 8 de 9 picos)
+- Mínimo reciente 2026: US$ 40.782 (5 dic) | Máximo ciclo: US$ 126.272 (6 oct 2025)`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Con la brecha en **${spVal}** (zona de estrés crediticio elevado) y BTC en **${btcVal}** (${btcSub}), el perfil favorece **acumulación escalonada (DCA en spot)** en soportes más que entrar con apalancamiento agresivo.\n2) 🔮 **Qué tiene pinta de pasar:** Históricamente, cuando la brecha CCC–HY supera los 900–1.000 pb y empieza a girar a la baja, Bitcoin suele estar formando suelo de ciclo o cerca de un rebote macro potente (+131% mediana a 12m).\n3) 📍 **Niveles clave a vigilar:** Que la brecha confirme giro por debajo del pico reciente (**1.041 pb**) y que BTC defienda el mínimo reciente de **US$ 40.782**.\n4) ⚠️ **Riesgo principal:** Si el estrés crediticio vuelve a dispararse por encima de 1.050–1.200 pb, BTC podría marcar un último barrido bajista antes del giro definitivo.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'onchain',
+          modalId: 'onchain-modal',
+          closeBtnId: 'btn-close-onchain',
+          title: 'Termómetro On-Chain y Ciclo de Mercado',
+          extract() {
+            const sc = txtOf('oc-avg-score');
+            const ph = txtOf('oc-phase-badge');
+            const cnt = txtOf('oc-active-count');
+            const upd = txtOf('oc-last-updated');
+            const summary = `- Score On-Chain promedio: ${sc} / 100
+- Fase del ciclo detectada: ${ph}
+- Métricas activas: ${cnt} | ${upd}`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Con el termómetro en **${sc}/100** (**${ph}**), alinea tu exposición spot a la fase del ciclo: acumular sin prisas en zona fría/baja y reducir riesgo en zona caliente.\n2) 🔮 **Qué tiene pinta de pasar:** La puntuación actual marca una estructura de ciclo que ayuda a filtrar el ruido diario y decidir si priorizar compras en caídas o toma de beneficios.\n3) 📍 **Niveles clave a vigilar:** Zona de suelo histórico (<30/100), zona neutral (40–60/100) y zona de euforia/techo (>75/100).\n4) ⚠️ **Riesgo principal:** El on-chain marca ventanas de ciclo (semanas/meses), no el punto exacto de entrada intradía; úsalo junto con el gráfico de precio.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'whale',
+          modalId: 'whale-modal',
+          closeBtnId: 'btn-close-whale',
+          title: 'WHALESCORE · Radar Institucional de Ballenas en Vivo',
+          extract() {
+            let score = txtOf('hdr-whale-score', '--');
+            let extra = '';
+            try {
+              const fr = document.getElementById('whale-tracker-frame');
+              const doc = fr && fr.contentDocument;
+              if (doc) {
+                const gVal = doc.getElementById('gauge-overall-value')?.textContent?.trim();
+                const reg = doc.getElementById('regime-badge-text')?.textContent?.trim();
+                const act = doc.getElementById('exec-action-label')?.textContent?.trim();
+                const buys = doc.getElementById('live-kpi-buys')?.textContent?.trim();
+                const sells = doc.getElementById('live-kpi-sells')?.textContent?.trim();
+                const net = doc.getElementById('live-kpi-net')?.textContent?.trim();
+                const ratio = doc.getElementById('live-kpi-ratio')?.textContent?.trim();
+                const price = doc.getElementById('header-live-price')?.textContent?.trim();
+                if (gVal) score = gVal;
+                extra = `\n- Precio en radar: ${price || '--'}\n- Régimen: ${reg || '--'}\n- Lectura conjunta: ${act || '--'}\n- Flujo acumulado sesión: Compras ${buys || '$0'} | Ventas ${sells || '$0'} | Neto ${net || '$0'} (${ratio || '--'})`;
+              }
+            } catch (_) {}
+            const summary = `- Whale Activity Score: ${score}${extra}`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** El Whale Score está en **${score}**. Acompaña la dirección del flujo neto de ballenas y evita operar en contra cuando el tape acumulado marca presión clara.\n2) 🔮 **Qué tiene pinta de pasar:** Mientras la actividad institucional siga activa sin entrar en euforia extrema (>0.85), las caídas suelen encontrar absorción en zonas clave.\n3) 📍 **Niveles clave a vigilar:** Cambio de régimen en **0.500** (Normal/Calentándose), **0.680** (Techo) y **0.850** (Euforia/Distribución).\n4) ⚠️ **Riesgo principal:** Un giro brusco a flujo neto vendedor en bloques $1M+ suele anticipar correcciones rápidas.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'radar',
+          modalId: 'radar-modal',
+          closeBtnId: 'btn-close-radar',
+          title: 'Radar de Sobreventa · Top 100 Market Cap (RSI 14)',
+          extract() {
+            const tf = txtOf('radar-tf', '4h');
+            const sub = txtOf('radar-status-sub', '');
+            const listEl = document.getElementById('radar-results-list');
+            const topRows = listEl ? (listEl.innerText || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 18).join(' | ') : 'Sin escaneo aún';
+            const summary = `- Temporalidad escaneada: ${tf} | ${sub}
+- Primeros resultados del radar: ${topRows}`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** No compres a ciegas solo porque el RSI esté bajo; elige los 2–3 activos más líquidos del listado en **${tf}** y espera una vela de giro o divergencia alcista.\n2) 🔮 **Qué tiene pinta de pasar:** Los activos más sobrevendidos suelen dar rebotes técnicos rápidos al primer respiro de BTC, pero siguen débiles si BTC pierde soportes.\n3) 📍 **Niveles clave a vigilar:** RSI por debajo de 30 en **${tf}** recuperando la media y aumento de volumen comprador.\n4) ⚠️ **Riesgo principal:** Atrapar cuchillos cayendo en monedas débiles durante un tramo bajista de Bitcoin.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'mc',
+          modalId: 'mc-modal',
+          closeBtnId: 'btn-close-mc',
+          title: 'Simulación de Monte Carlo (Abanico Probabilístico)',
+          extract() {
+            const sym = txtOf('mc-hdr-sym', 'BTCUSDT');
+            const tf = txtOf('mc-hdr-tf', '1D');
+            const p5 = txtOf('mc-kpi-p5'), p5p = txtOf('mc-kpi-p5-pct');
+            const p50 = txtOf('mc-kpi-p50'), p50p = txtOf('mc-kpi-p50-pct');
+            const p95 = txtOf('mc-kpi-p95'), p95p = txtOf('mc-kpi-p95-pct');
+            const bull = txtOf('mc-kpi-bull');
+            const vol = txtOf('mc-kpi-vol');
+            const tgt = txtOf('mc-kpi-tgt'), tgtS = txtOf('mc-kpi-tgt-sub');
+            const summary = `- Activo: ${sym} (${tf})
+- Escenario Pesimista (P5): ${p5} (${p5p})
+- Escenario Mediana (P50): ${p50} (${p50p})
+- Escenario Optimista (P95): ${p95} (${p95p})
+- Probabilidad alcista: ${bull} | Volatilidad: ${vol}
+- Probabilidad precio objetivo: ${tgt} (${tgtS})`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Usa la mediana (**${p50}**, ${p50p}) como referencia realista y dimensiona tu riesgo para aguantar hasta el escenario pesimista (**${p5}**, ${p5p}) sin liquidarte.\n2) 🔮 **Qué tiene pinta de pasar:** El abanico estadístico marca una probabilidad alcista de **${bull}** con volatilidad **${vol}**.\n3) 📍 **Niveles clave a vigilar:** Suelo estadístico P5 en **${p5}**, mediana P50 en **${p50}** y techo P95 en **${p95}**.\n4) ⚠️ **Riesgo principal:** Eventos extremos (cisnes negros) fuera de la distribución histórica pueden romper incluso el percentil 5.`;
+            return { summary, fallback };
+          }
+        },
+        {
+          key: 'money',
+          modalId: 'money-sim-modal',
+          closeBtnId: 'btn-close-money',
+          title: 'Simulación del Dinero (IPC vs. Sueldo vs. Bitcoin)',
+          extract() {
+            let txt = '';
+            try {
+              const fr = document.getElementById('money-sim-frame');
+              const doc = fr && fr.contentDocument;
+              if (doc && doc.body) {
+                txt = (doc.body.innerText || '').replace(/\s+/g, ' ').slice(0, 700);
+              }
+            } catch (_) {}
+            const summary = `- Datos visibles del simulador de poder adquisitivo e inflación: ${txt || 'Comparativa IPC / Sueldo / Ahorro en EUR vs Bitcoin (2021–2026)'}`;
+            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Mantén liquidez de emergencia en euros, pero evita dejar exceso de ahorro parado perdiendo poder adquisitivo frente a la inflación acumulada; aplica compras periódicas (DCA) en activos escasos.\n2) 🔮 **Qué tiene pinta de pasar:** A medio y largo plazo la moneda fíat sigue perdiendo poder de compra mientras los activos escasos absorben la expansión monetaria con volatilidad.\n3) 📍 **Niveles clave a vigilar:** Tu tasa de ahorro mensual, la inflación acumulada y tu precio medio de entrada en BTC.\n4) ⚠️ **Riesgo principal:** Invertir dinero que necesites a corto plazo y verte obligado a vender en un tramo bajista.`;
+            return { summary, fallback };
+          }
+        }
+      ];
+
+      // 5. Inyectar botón "✨ Briefing IA" + panel desplegable en cada modal
+      TOOL_CONFIGS.forEach((cfg) => {
+        const modal = document.getElementById(cfg.modalId);
+        const closeBtn = document.getElementById(cfg.closeBtnId);
+        if (!modal || !closeBtn) return;
+        const btnId = `btn-tool-ia-${cfg.key}`;
+        if (document.getElementById(btnId)) return;
+
+        // Botón estilo unificado con Liq Monitor v2
+        const btn = document.createElement('button');
+        btn.id = btnId;
+        btn.type = 'button';
+        btn.title = 'Analizar este gráfico/herramienta con IA (Gemini)';
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-[11px] font-bold shadow-md shadow-indigo-500/20 flex items-center gap-1.5 shrink-0 transition';
+        btn.innerHTML = '<span>✨</span><span>Briefing IA</span>';
+
+        // Insertar justo a la izquierda del botón Cerrar
+        const parent = closeBtn.parentElement;
+        if (parent) {
+          if (parent.classList.contains('flex') && !parent.querySelector('h2')) {
+            parent.insertBefore(btn, closeBtn);
+          } else {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-2 shrink-0';
+            parent.insertBefore(wrap, closeBtn);
+            wrap.appendChild(btn);
+            wrap.appendChild(closeBtn);
+          }
+        }
+
+        // Crear panel desplegable de Briefing dentro del modal (justo debajo de la cabecera)
+        const card = modal.firstElementChild;
+        if (!card) return;
+        const box = document.createElement('div');
+        box.id = `tool-ia-box-${cfg.key}`;
+        box.className = 'hidden mx-3 sm:mx-4 mt-3 mb-1 p-3.5 rounded-xl bg-gradient-to-br from-[#12172a] via-[#0d1220] to-[#161226] border border-indigo-500/45 shadow-xl shrink-0 max-h-[38vh] overflow-y-auto';
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-indigo-500/25">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-indigo-300">✨ Briefing Táctico · ${cfg.title}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="tool-ia-src-${cfg.key}" class="text-[10px] font-mono text-slate-400">Listo</span>
+              <button id="tool-ia-hide-${cfg.key}" type="button" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+            </div>
+          </div>
+          <div id="tool-ia-body-${cfg.key}" class="text-xs text-slate-200">Pulsa <b>Briefing IA</b> para analizar los datos actuales.</div>
+        `;
+
+        // Insertar justo después de la cabecera (primer hijo de card)
+        const headerEl = card.firstElementChild;
+        if (headerEl && headerEl.nextSibling) {
+          card.insertBefore(box, headerEl.nextSibling);
+        } else {
+          card.appendChild(box);
+        }
+
+        const hideBtn = document.getElementById(`tool-ia-hide-${cfg.key}`);
+        if (hideBtn) hideBtn.addEventListener('click', () => box.classList.add('hidden'));
+
+        btn.addEventListener('click', async () => {
+          const srcEl = document.getElementById(`tool-ia-src-${cfg.key}`);
+          const bodyEl = document.getElementById(`tool-ia-body-${cfg.key}`);
+          box.classList.remove('hidden');
+          btn.disabled = true;
+          btn.innerHTML = '<span class="animate-spin inline-block">⏳</span><span>Analizando...</span>';
+          if (srcEl) srcEl.textContent = 'Consultando IA...';
+          if (bodyEl) bodyEl.innerHTML = '<div class="text-xs text-indigo-200 animate-pulse py-2">Analizando el gráfico y preparando resumen práctico en español...</div>';
+
+          try {
+            const { summary, fallback } = cfg.extract();
+            const res = await callToolGemini(cfg.title, summary, fallback);
+            if (srcEl) srcEl.textContent = res.source;
+            if (bodyEl) bodyEl.innerHTML = window.__renderCleanBriefingHtml(res.text);
+          } catch (err) {
+            if (srcEl) srcEl.textContent = 'Error';
+            if (bodyEl) bodyEl.innerHTML = `<div class="text-rose-300 text-xs">No se pudo generar el briefing: ${err.message || err}</div>`;
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<span>✨</span><span>Briefing IA</span>';
+          }
+        });
       });
     })();
   </script>
