@@ -18200,8 +18200,8 @@ Responde SOLO con estos 4 bloques claros en español:
 
         let prefModel = 'auto';
         try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (e) {}
-        if (prefModel === 'gemini-2.0-flash' || prefModel === 'gemini-3.8-flash' || prefModel === 'gemini-3.5-flash-lite') prefModel = 'auto';
-        const baseModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+        if (prefModel === 'gemini-2.0-flash' || prefModel === 'gemini-2.5-flash-lite') prefModel = 'auto';
+        const baseModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash'];
         const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter(x => x !== prefModel)] : baseModels;
         let aiText = '';
         let usedModel = '';
@@ -20904,7 +20904,7 @@ Responde SOLO con estos 4 bloques claros en español:
                   cachedModels = (lj.models || [])
                     .filter(x => Array.isArray(x.supportedGenerationMethods) && x.supportedGenerationMethods.includes('generateContent'))
                     .map(x => String(x.name || '').replace(/^models\//, ''))
-                    .filter(name => /gemini-2\.5-flash|gemini-2\.0-flash|gemini-1\.5-flash/i.test(name));
+                    .filter(name => /gemini-3\..*flash|gemini-2\.5-flash(?!-lite)/i.test(name));
                 }
               }
               const candidates = (cachedModels || []).filter(name => !url.includes(`/models/${name}:generateContent`)).slice(0, 2);
@@ -24777,7 +24777,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
 
         let prefModel = 'auto';
         try { prefModel = (localStorage.getItem('tvpro_v3_gemini_model') || 'auto').trim(); } catch (_) {}
-        const baseModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+        const baseModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash'];
         const models = (prefModel && prefModel !== 'auto') ? [prefModel, ...baseModels.filter((x) => x !== prefModel)] : baseModels;
 
         const fetchWithTimeout = async (u, opts, ms = 12000) => {
