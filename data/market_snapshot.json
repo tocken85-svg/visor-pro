@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-29T09:55:23.148Z",
+  "generatedAt": "2026-12-29T10:00:40.828Z",
   "btcRegime": {
     "d4": "short",
-    "d1": "long",
-    "strongBias": "mixed"
+    "d1": "short",
+    "strongBias": "short"
   },
   "remoteCfgUpdatedAt": "2026-12-24T08:27:00.000Z",
   "activeScales": [
@@ -30,54 +30,43 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-29T09:55:22.559Z",
+    "updatedAt": "2026-12-29T10:00:40.175Z",
     "fractals": {
       "h2_m45": {
-        "spot": 48675.13,
+        "spot": 48641.61,
         "dir": "long",
-        "score": 72,
+        "score": 69,
         "supNote": "⚠️ CONTRA 4H (suave)",
         "emaNote": "⚠️ Bajo EMA200 (-6)",
-        "rvol": 0.91,
-        "adx": 19.5,
-        "rsiDiv": "bull_11b"
+        "rvol": 0.36,
+        "adx": 19.6,
+        "rsiDiv": "bull_12b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-29T09:55:22.559Z",
+      "updatedAt": "2026-12-29T10:00:40.175Z",
       "fractals": {
         "h2_m45": {
-          "spot": 48675.13,
+          "spot": 48641.61,
           "dir": "long",
-          "score": 72,
+          "score": 69,
           "supNote": "⚠️ CONTRA 4H (suave)",
           "emaNote": "⚠️ Bajo EMA200 (-6)",
-          "rvol": 0.91,
-          "adx": 19.5,
-          "rsiDiv": "bull_11b"
+          "rvol": 0.36,
+          "adx": 19.6,
+          "rsiDiv": "bull_12b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-29T09:55:23.027Z",
+      "updatedAt": "2026-12-29T10:00:40.693Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-29T09:55:23.147Z",
-      "fractals": {
-        "h2_m45": {
-          "spot": 59.84,
-          "dir": "long",
-          "score": 71,
-          "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "⚠️ Bajo EMA200 (-6)",
-          "rvol": 0.75,
-          "adx": 27.8,
-          "rsiDiv": "bull_16b"
-        }
-      }
+      "updatedAt": "2026-12-29T10:00:40.827Z",
+      "fractals": {}
     }
   }
 }
