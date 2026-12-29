@@ -1208,6 +1208,10 @@
         </button>
         <div id="tools-dropdown" class="hidden fixed w-72 max-h-[82vh] overflow-y-auto bg-tvPanel border border-tvBorder rounded-xl shadow-2xl py-1.5 z-50 text-xs">
           <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300 border-b border-tvBorder/60">Análisis Avanzado</div>
+          <button id="btn-tools-daily-test" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-violet-200 border-b border-tvBorder/40">
+            <span class="flex items-center gap-2"><span>🧪</span><span class="font-semibold text-white">Test Reporte Telegram (Ahora)</span></span>
+            <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-violet-500/25 text-violet-200 font-bold">INSTANT</span>
+          </button>
           <button id="btn-ai-briefing-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-fuchsia-200 border-b border-tvBorder/40">
             <span class="flex items-center gap-2"><span>✨</span><span class="font-semibold text-white">Inteligencia IA PRO</span></span>
             <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold">GEMINI</span>
@@ -1537,6 +1541,7 @@
           <button type="button" id="btn-cycle-thermo" class="ml-auto px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
           <button type="button" id="btn-tocke-active-op" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
           <button type="button" id="btn-tocke-sig-hist" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[10px] shrink-0 transition" title="Pintar/ocultar historial de señales reales del Vigía 24/7 en el gráfico (con auditoría TP/SL)">📍 Hist</button>
+          <button type="button" id="btn-daily-briefing-test" class="px-2 py-0.5 rounded bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/55 text-violet-100 font-bold text-[10px] shrink-0 transition" title="Enviar ahora mismo el Briefing completo a Telegram (Test instantáneo)">🧪 Test</button>
           <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
 
@@ -20809,7 +20814,7 @@ Responde SOLO con estos 4 bloques claros en español:
       const pill = document.getElementById('tocke-guard-pill');
       if (pill) {
         pill.addEventListener('click', (e) => {
-          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo') || e.target.closest('#btn-insilico-cfg')) return;
+          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo') || e.target.closest('#btn-insilico-cfg') || e.target.closest('#btn-daily-briefing-test') || e.target.closest('#btn-tocke-sig-hist')) return;
           document.getElementById('btn-tocke-modal')?.click();
           refreshGuard();
         });
@@ -25095,6 +25100,369 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           }
         });
       });
+    })();
+  </script>
+
+  <script>
+    (function wireDailyBriefingTestBtn() {
+      const btnHud = document.getElementById('btn-daily-briefing-test');
+      const btnMenu = document.getElementById('btn-tools-daily-test');
+      if (!btnHud && !btnMenu) return;
+
+      let running = false;
+
+      const fetchJ = async (url, ms = 9000) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ctrl.signal });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.json();
+        } finally { clearTimeout(tid); }
+      };
+
+      const fetchTxt = async (url, ms = 9000) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ctrl.signal });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.text();
+        } finally { clearTimeout(tid); }
+      };
+
+      const calcRsi = (closes, p = 14) => {
+        if (!Array.isArray(closes) || closes.length <= p) return null;
+        let g = 0, l = 0;
+        for (let i = 1; i <= p; i++) {
+          const d = closes[i] - closes[i - 1];
+          if (d >= 0) g += d; else l -= d;
+        }
+        let ag = g / p, al = l / p;
+        for (let i = p + 1; i < closes.length; i++) {
+          const d = closes[i] - closes[i - 1];
+          ag = (ag * (p - 1) + (d > 0 ? d : 0)) / p;
+          al = (al * (p - 1) + (d < 0 ? -d : 0)) / p;
+        }
+        return al === 0 ? 100 : 100 - (100 / (1 + ag / al));
+      };
+
+      const calcSma = (closes, len) => {
+        if (!Array.isArray(closes) || closes.length < len) return null;
+        let s = 0;
+        for (let i = closes.length - len; i < closes.length; i++) s += closes[i];
+        return s / len;
+      };
+
+      const fUsd = (n) => (n != null && isFinite(n)) ? ('$' + Math.round(n).toLocaleString('en-US')) : '--';
+      const fCompact = (n) => {
+        if (n == null || !isFinite(n)) return '--';
+        const a = Math.abs(n);
+        if (a >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+        if (a >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
+        if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
+        return `$${n.toFixed(0)}`;
+      };
+      const escH = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      async function collectSnapshotNow() {
+        // 1. BTC Técnico
+        let btc = null;
+        for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+          try {
+            const [t, k1d, k4h] = await Promise.all([
+              fetchJ(`${host}/api/v3/ticker/24hr?symbol=BTCUSDT`),
+              fetchJ(`${host}/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=210`),
+              fetchJ(`${host}/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=60`)
+            ]);
+            if (t && t.lastPrice) {
+              const c1d = Array.isArray(k1d) ? k1d.map((x) => parseFloat(x[4])) : [];
+              const c4h = Array.isArray(k4h) ? k4h.map((x) => parseFloat(x[4])) : [];
+              btc = {
+                price: parseFloat(t.lastPrice),
+                chg24: parseFloat(t.priceChangePercent),
+                high24: parseFloat(t.highPrice),
+                low24: parseFloat(t.lowPrice),
+                rsi1d: calcRsi(c1d, 14),
+                rsi4h: calcRsi(c4h, 14),
+                sma50: calcSma(c1d, 50),
+                sma200: calcSma(c1d, 200)
+              };
+              break;
+            }
+          } catch (_) {}
+        }
+
+        const spot = btc ? btc.price : null;
+
+        // 2. Deribit Opciones + Binance Futures + Fear&Greed + Mempool + Repo cfg
+        const [opt, der, fng, fees, rCfg, mac] = await Promise.all([
+          (async () => {
+            try {
+              const res = await fetchJ('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option', 10000);
+              const list = Array.isArray(res && res.result) ? res.result : [];
+              if (!list.length) return null;
+              const months = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+              const parseExp = (e) => {
+                const m = e.match(/^(\d{1,2})([A-Z]{3})(\d{2})$/);
+                return m ? Date.UTC(2000 + parseInt(m[3], 10), months[m[2]] ?? 0, parseInt(m[1], 10), 8) : Infinity;
+              };
+              const byExp = new Map();
+              const now = Date.now();
+              for (const it of list) {
+                const oi = Number(it.open_interest || 0);
+                if (oi <= 0 || !it.instrument_name) continue;
+                const p = it.instrument_name.split('-');
+                if (p.length < 4) continue;
+                const exp = p[1], st = parseFloat(p[2]), tp = p[3], ms = parseExp(exp);
+                if (!isFinite(st) || ms < now) continue;
+                if (!byExp.has(exp)) byExp.set(exp, { exp, ms, strikes: new Map(), cOi: 0, pOi: 0 });
+                const g = byExp.get(exp);
+                if (!g.strikes.has(st)) g.strikes.set(st, { c: 0, p: 0 });
+                const sObj = g.strikes.get(st);
+                if (tp === 'C') { sObj.c += oi; g.cOi += oi; } else if (tp === 'P') { sObj.p += oi; g.pOi += oi; }
+              }
+              const top3 = Array.from(byExp.values()).sort((a, b) => a.ms - b.ms).slice(0, 3);
+              if (!top3.length) return null;
+              const ch = top3.reduce((b, c) => ((c.cOi + c.pOi) > (b.cOi + b.pOi) ? c : b), top3[0]);
+              const arr = Array.from(ch.strikes.entries()).map(([strike, v]) => ({ strike, c: v.c, p: v.p }));
+              let cw = { strike: null, oi: 0 }, pw = { strike: null, oi: 0 }, mp = null, minP = Infinity;
+              for (const s of arr) {
+                if (s.c > cw.oi) cw = { strike: s.strike, oi: s.c };
+                if (s.p > pw.oi) pw = { strike: s.strike, oi: s.p };
+                let pain = 0;
+                for (const o of arr) {
+                  if (s.strike > o.strike) pain += (s.strike - o.strike) * o.c;
+                  if (s.strike < o.strike) pain += (o.strike - s.strike) * o.p;
+                }
+                if (pain < minP) { minP = pain; mp = s.strike; }
+              }
+              return {
+                expiry: ch.exp,
+                maxPain: mp,
+                distPct: (spot && mp) ? ((mp - spot) / spot) * 100 : null,
+                callWall: cw.strike,
+                putWall: pw.strike,
+                pcr: ch.cOi > 0 ? ch.pOi / ch.cOi : null,
+                totalOi: ch.cOi + ch.pOi
+              };
+            } catch (_) { return null; }
+          })(),
+          (async () => {
+            try {
+              const [oiR, prR, lsR] = await Promise.all([
+                fetchJ('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT').catch(() => null),
+                fetchJ('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').catch(() => null),
+                fetchJ('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=4h&limit=1').catch(() => null)
+              ]);
+              const oiBtc = oiR ? parseFloat(oiR.openInterest) : null;
+              return {
+                oiUsd: (oiBtc && spot) ? oiBtc * spot : null,
+                funding: prR ? parseFloat(prR.lastFundingRate) * 100 : null,
+                ls: (Array.isArray(lsR) && lsR[0]) ? parseFloat(lsR[0].longShortRatio) : null,
+                l25: spot ? spot * 0.962 : null,
+                l10: spot ? spot * 0.908 : null,
+                s25: spot ? spot * 1.038 : null,
+                s10: spot ? spot * 1.092 : null
+              };
+            } catch (_) { return null; }
+          })(),
+          fetchJ('https://api.alternative.me/fng/?limit=1', 7000).then((r) => r?.data?.[0] ? { val: parseInt(r.data[0].value, 10), lbl: r.data[0].value_classification } : null).catch(() => null),
+          fetchJ('https://mempool.space/api/v1/fees/recommended', 7000).catch(() => null),
+          fetchJ(`./data/tocke_remote_cfg.json?t=${Date.now()}`, 5000).catch(() => null),
+          (async () => {
+            try {
+              const cached = JSON.parse(localStorage.getItem('tvpro_v3_ccchy_live_cache_v1') || 'null');
+              if (cached && cached.spread) return { date: cached.date || 'reciente', spreadPb: Math.round(cached.spread) };
+            } catch (_) {}
+            try {
+              const u1 = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A3HYC');
+              const u2 = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2');
+              const [c1, c2] = await Promise.all([fetchTxt(u1, 7000), fetchTxt(u2, 7000)]);
+              const p = (txt) => {
+                const m = new Map();
+                for (const l of txt.trim().split(/\r?\n/).slice(1)) {
+                  const [d, v] = l.split(',');
+                  const num = parseFloat(v);
+                  if (d && isFinite(num)) m.set(d.trim(), num);
+                }
+                return m;
+              };
+              const m1 = p(c1), m2 = p(c2);
+              const ds = Array.from(m1.keys()).filter((d) => m2.has(d)).sort();
+              if (ds.length) {
+                const ld = ds[ds.length - 1];
+                return { date: ld, spreadPb: Math.round((m1.get(ld) - m2.get(ld)) * 100) };
+              }
+            } catch (_) {}
+            return { date: 'base', spreadPb: 977 };
+          })()
+        ]);
+
+        return { btc, opt, der, fng, fees, rCfg, mac };
+      }
+
+      async function buildAiOrLocalSummary(snap) {
+        const { btc, opt, der, fng, mac, rCfg } = snap;
+        const rawCtx = [
+          btc ? `BTC: ${fUsd(btc.price)} (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h) | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}` : 'BTC: --',
+          opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fUsd(opt.maxPain)} (${opt.distPct?.toFixed(1)}%) | Put Wall ${fUsd(opt.putWall)} | Call Wall ${fUsd(opt.callWall)} | PCR ${opt.pcr?.toFixed(2) ?? '--'}` : 'Opciones: --',
+          der ? `Derivados: OI ${fCompact(der.oiUsd)} | Funding ${der.funding?.toFixed(4) ?? '--'}% | L/S ${der.ls?.toFixed(2) ?? '--'} | Longs 25x ${fUsd(der.l25)} | Shorts 25x ${fUsd(der.s25)}` : 'Derivados: --',
+          mac ? `Macro Brecha CCC-HY: ${mac.spreadPb} pb (${mac.date})` : '',
+          fng ? `Fear & Greed: ${fng.val}/100 (${fng.lbl})` : '',
+          rCfg ? `Vigía activo: ${rCfg.dirFilter} | Score>=${rCfg.minScore} | SL ${rCfg.slMult}x | TP ${rCfg.tpMult}x` : ''
+        ].filter(Boolean).join('\n');
+
+        let gKey = '';
+        try { gKey = (localStorage.getItem('tvpro_v3_gemini_key') || '').trim(); } catch (_) {}
+
+        if (gKey) {
+          const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash'];
+          const sys = 'Eres un estratega práctico de criptomonedas y macroeconomía. Responde EXCLUSIVAMENTE en español claro, directo y sin mezclar inglés. PROHIBIDO notas mentales, LaTeX o tablas. Devuelve 4 puntos cortos y accionables.';
+          const usr = `Resumen ejecutivo instantáneo (TEST) para Telegram con estos datos reales:\n${rawCtx}\n\nDevuelve SOLO estos 4 puntos (1-2 frases cada uno):\n1) 🎯 Veredicto y qué hacer ahora\n2) 🔮 Qué tiene pinta de pasar\n3) 📍 Niveles clave (soporte, imán y resistencia)\n4) ⚠️ Riesgo principal`;
+          for (const model of models.slice(0, 2)) {
+            try {
+              const genCfg = { temperature: 0.3, maxOutputTokens: 650 };
+              if (/gemini-2\.5-flash/i.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 11000);
+              let r;
+              try {
+                r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(gKey)}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: usr }] }],
+                    systemInstruction: { parts: [{ text: sys }] },
+                    generationConfig: genCfg
+                  }),
+                  signal: ctrl.signal
+                });
+              } finally { clearTimeout(tid); }
+              const j = await r.json().catch(() => ({}));
+              if (!r.ok) continue;
+              const parts = j?.candidates?.[0]?.content?.parts;
+              const rawTxt = Array.isArray(parts) ? parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('\n').trim() : '';
+              const clean = (typeof window.__cleanAiTextES === 'function') ? window.__cleanAiTextES(rawTxt) : rawTxt;
+              if (clean) {
+                return escH(clean).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + `\n<i>(IA: ${escH(model)})</i>`;
+              }
+            } catch (_) {}
+          }
+        }
+
+        // Respaldo local en español
+        const trend = (btc && btc.sma200) ? (btc.price >= btc.sma200 ? 'alcista sobre SMA200' : 'bajista bajo SMA200') : 'en consolidación';
+        const action = (btc && btc.rsi1d != null && btc.rsi1d < 38) || (fng && fng.val <= 25)
+          ? 'Priorizar compras escalonadas en spot cerca de soportes y evitar sobreapalancarse.'
+          : (btc && btc.sma200 && btc.price < btc.sma200)
+          ? 'Respetar estructura bajista: esperar confirmación en soportes o vigilar cortos en resistencias.'
+          : 'Operar solo en extremos del rango sin perseguir el precio.';
+        return [
+          `1) 🎯 <b>Qué hacer ahora:</b> ${escH(action)}`,
+          `2) 🔮 <b>Lectura actual:</b> BTC cotiza ${escH(trend)}${opt ? ` con Max Pain (${escH(opt.expiry)}) en ${fUsd(opt.maxPain)}` : ''}.`,
+          `3) 📍 <b>Niveles clave:</b> Soporte ${opt ? fUsd(opt.putWall) : fUsd(der?.l25)} · Imán ${opt ? fUsd(opt.maxPain) : '--'} · Techo ${opt ? fUsd(opt.callWall) : fUsd(der?.s25)}.`,
+          `4) ⚠️ <b>Riesgo principal:</b> Barrida de liquidez hacia ${fUsd(der?.l25)} (longs 25x) o ${fUsd(der?.s25)} (shorts 25x).`
+        ].join('\n');
+      }
+
+      async function runInstantTest(e) {
+        if (e) e.stopPropagation();
+        document.getElementById('tools-dropdown')?.classList.add('hidden');
+        if (running) return;
+        running = true;
+
+        const prevHud = btnHud ? btnHud.innerHTML : '';
+        if (btnHud) { btnHud.disabled = true; btnHud.textContent = '⏳ Enviando...'; }
+
+        const tgToken = (localStorage.getItem('tvpro_v3_tg_token') || '').trim();
+        const tgChat = (localStorage.getItem('tvpro_v3_tg_chat') || '').trim();
+        const ghToken = (localStorage.getItem('tvpro_v3_gist_token') || '').trim();
+        const ghRepo = (localStorage.getItem('tvpro_v3_gh_repo') || 'tocken85-svg/visor-pro').trim();
+
+        try {
+          // RUTA A (INSTANTÁNEA ~3s): envío directo al bot de Telegram desde el visor
+          if (tgToken && tgChat) {
+            if (typeof showToast === 'function') showToast('🧪 Recopilando mercado, opciones, liquidaciones y macro...', 'ok');
+            const snap = await collectSnapshotNow();
+            const verdictHtml = await buildAiOrLocalSummary(snap);
+            const nowStr = new Date().toLocaleString('es-ES', {
+              timeZone: 'Europe/Madrid',
+              day: '2-digit', month: '2-digit', year: 'numeric',
+              hour: '2-digit', minute: '2-digit'
+            });
+            const { btc, opt, der, fng, fees, mac, rCfg } = snap;
+            const msg = [
+              `<b>🧪 REPORTE TEST INSTANTÁNEO · VISOR PRO</b>`,
+              `<i>${nowStr} (España)</i>`,
+              '',
+              `📊 <b>PRECIO Y TÉCNICO (BTC)</b>`,
+              btc
+                ? `• Spot: <b>${fUsd(btc.price)}</b> (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h)\n• Rango 24h: ${fUsd(btc.low24)} – ${fUsd(btc.high24)}\n• RSI 1D: <b>${btc.rsi1d?.toFixed(1) ?? '--'}</b> | RSI 4h: <b>${btc.rsi4h?.toFixed(1) ?? '--'}</b>\n• SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}`
+                : '• Sin datos de Binance.',
+              '',
+              `🎯 <b>OPCIONES DERIBIT</b>`,
+              opt
+                ? `• Vencimiento: <b>${escH(opt.expiry)}</b> | OI: ${Math.round(opt.totalOi).toLocaleString('en-US')} BTC\n• Max Pain: <b>${fUsd(opt.maxPain)}</b> (${opt.distPct >= 0 ? '+' : ''}${opt.distPct?.toFixed(1)}%)\n• Put Wall: <b>${fUsd(opt.putWall)}</b> | Call Wall: <b>${fUsd(opt.callWall)}</b> | PCR: <b>${opt.pcr?.toFixed(2) ?? '--'}</b>`
+                : '• Sin datos de Deribit.',
+              '',
+              `🔥 <b>LIQUIDACIONES Y DERIVADOS</b>`,
+              der
+                ? `• OI Futures: <b>${fCompact(der.oiUsd)}</b> | Funding: <b>${der.funding != null ? der.funding.toFixed(4) + '%' : '--'}</b> | L/S: <b>${der.ls?.toFixed(2) ?? '--'}</b>\n• Barrida Longs est.: ${fUsd(der.l25)} (25x) / ${fUsd(der.l10)} (10x)\n• Barrida Shorts est.: ${fUsd(der.s25)} (25x) / ${fUsd(der.s10)} (10x)`
+                : '• Sin datos de Binance Futures.',
+              '',
+              `🩸 <b>MACRO Y ON-CHAIN</b>`,
+              `• Brecha CCC–HY: <b>${mac ? `${mac.spreadPb} pb (${escH(mac.date)})` : '--'}</b>`,
+              `• Fear &amp; Greed: <b>${fng ? `${fng.val}/100 (${escH(fng.lbl)})` : '--'}</b>${fees ? ` | Mempool: ${fees.fastestFee} sat/vB` : ''}`,
+              rCfg ? `• Vigía 24/7: <b>${escH(String(rCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${rCfg.minScore} · SL ${rCfg.slMult}× · TP ${rCfg.tpMult}×` : null,
+              '',
+              `✨ <b>RESUMEN TÁCTICO</b>`,
+              verdictHtml
+            ].filter((x) => x !== null).join('\n');
+
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: tgChat, text: msg.slice(0, 4050), parse_mode: 'HTML', disable_web_page_preview: true })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.ok) {
+              if (typeof showToast === 'function') showToast('✅ Reporte Test enviado a Telegram al instante ✓', 'ok');
+            } else {
+              if (typeof showToast === 'function') showToast(`Error Telegram: ${j.description || ('HTTP ' + r.status)}`, 'err');
+            }
+          } else if (ghToken && ghRepo.includes('/')) {
+            // RUTA B (FALLBACK REMOTO): disparar GitHub Actions daily-briefing-tg.yml
+            if (typeof showToast === 'function') showToast('🧪 Disparando reporte Test en GitHub Actions...', 'ok');
+            const r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/daily-briefing-tg.yml/dispatches`, {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${ghToken}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } })
+            });
+            if (r.ok) {
+              if (typeof showToast === 'function') showToast('✅ Workflow Test lanzado en GitHub: te llegará a Telegram en ~20s ✓', 'ok');
+            } else {
+              const j = await r.json().catch(() => ({}));
+              if (typeof showToast === 'function') showToast(`Error GitHub Actions: ${j.message || ('HTTP ' + r.status)}`, 'err');
+            }
+          } else {
+            if (typeof showToast === 'function') showToast('Configura Bot Token y Chat ID de Telegram (o GitHub Token) en ⚙ API', 'alert');
+            if (typeof openApiModal === 'function') openApiModal();
+          }
+        } catch (err) {
+          if (typeof showToast === 'function') showToast(`Error enviando Test: ${err.message || err}`, 'err');
+        } finally {
+          running = false;
+          if (btnHud) { btnHud.disabled = false; btnHud.innerHTML = prevHud || '🧪 Test'; }
+        }
+      }
+
+      if (btnHud) btnHud.addEventListener('click', runInstantTest);
+      if (btnMenu) btnMenu.addEventListener('click', runInstantTest);
     })();
   </script>
 </body>
