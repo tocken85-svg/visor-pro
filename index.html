@@ -1212,6 +1212,10 @@
             <span class="flex items-center gap-2"><span>🧪</span><span class="font-semibold text-white">Test Reporte Telegram (Ahora)</span></span>
             <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-violet-500/25 text-violet-200 font-bold">INSTANT</span>
           </button>
+          <button id="btn-tools-hotspots-test" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-orange-200 border-b border-tvBorder/40">
+            <span class="flex items-center gap-2"><span>🔥</span><span class="font-semibold text-white">Test Puntos Calientes (Pools e Imanes)</span></span>
+            <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-200 font-bold">TG LIVE</span>
+          </button>
           <button id="btn-ai-briefing-modal" type="button" class="w-full text-left px-3 py-2 hover:bg-tvHover flex items-center justify-between gap-2 text-fuchsia-200 border-b border-tvBorder/40">
             <span class="flex items-center gap-2"><span>✨</span><span class="font-semibold text-white">Inteligencia IA PRO</span></span>
             <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold">GEMINI</span>
@@ -1530,7 +1534,7 @@
         </div>
 
         <!-- CHIVATO EN VIVO TOCKE 24/7 (DUAL: MAJIN VEGETA + BOT SPOT 1S+1D · BTC/ETH/SOL) -->
-        <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-2 text-[11px] font-mono max-w-[78vw] sm:max-w-[580px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions · BTC/ETH/SOL · Majin + Spot 1S+1D). Clic para abrir TOCKE.">
+        <div id="tocke-guard-pill" class="absolute top-11 left-2 z-20 bg-tvPanel/92 backdrop-blur-sm border border-tvBorder hover:border-amber-400/60 rounded-xl px-2.5 py-1.5 shadow-xl flex flex-wrap items-center gap-1.5 text-[11px] font-mono max-w-[92vw] sm:max-w-[780px] lg:max-w-[880px] transition cursor-pointer" title="Estado del Vigía 24/7 TOCKE (GitHub Actions · BTC/ETH/SOL · Majin + Spot 1S+1D). Clic para abrir TOCKE.">
           <span id="tocke-guard-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
             <span id="tocke-guard-status" class="font-sans font-extrabold text-[10px] tracking-wide uppercase text-slate-300">TOCKE 24/7 · COMPROBANDO</span>
@@ -1538,10 +1542,11 @@
             <span id="tocke-guard-age" class="text-[9px] px-1.5 py-0.5 rounded bg-tvBg border border-tvBorder text-tvMuted">GH 30m</span>
           </div>
           <button type="button" id="btn-insilico-cfg" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-bold text-[10px] shrink-0 transition" title="Configurar alertas Telegram de InSilico (Solo abierta o BTC/ETH/SOL)">🎯 InSilico</button>
-          <button type="button" id="btn-cycle-thermo" class="ml-auto px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
+          <button type="button" id="btn-cycle-thermo" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[10px] shrink-0 transition" title="Termómetro Técnico Suelo / Techo (BTC + OI + TOTAL + DXY + USDT.D + Fear &amp; Greed)">🌡️ Ciclo 6D</button>
           <button type="button" id="btn-tocke-active-op" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] shrink-0 transition" title="Ver la operativa exacta activa ahora mismo en GitHub">📋 Operativa</button>
           <button type="button" id="btn-tocke-sig-hist" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[10px] shrink-0 transition" title="Pintar/ocultar historial de señales reales del Vigía 24/7 en el gráfico (con auditoría TP/SL)">📍 Hist</button>
           <button type="button" id="btn-daily-briefing-test" class="px-2 py-0.5 rounded bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/55 text-violet-100 font-bold text-[10px] shrink-0 transition" title="Enviar ahora mismo el Briefing completo a Telegram (Test instantáneo)">🧪 Test</button>
+          <button type="button" id="btn-liq-hotspots-test" class="px-2 py-0.5 rounded bg-orange-500/25 hover:bg-orange-500/45 border border-orange-400/55 text-orange-100 font-bold text-[10px] shrink-0 transition" title="Enviar ahora mismo Puntos Calientes (Pools e Imanes BTC) a Telegram">🔥 Pools</button>
           <button type="button" id="btn-tocke-guard-refresh" class="px-1.5 py-0.5 rounded bg-tvHover hover:bg-tvBlue/30 text-[10px] text-blue-300 border border-tvBorder shrink-0" title="Comprobar snapshot ahora">↻</button>
         </div>
 
@@ -20813,7 +20818,7 @@ Responde SOLO con estos 4 bloques claros en español:
       const pill = document.getElementById('tocke-guard-pill');
       if (pill) {
         pill.addEventListener('click', (e) => {
-          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo') || e.target.closest('#btn-insilico-cfg') || e.target.closest('#btn-daily-briefing-test') || e.target.closest('#btn-tocke-sig-hist')) return;
+          if (e.target.closest('#btn-tocke-guard-refresh') || e.target.closest('#btn-tocke-active-op') || e.target.closest('#btn-cycle-thermo') || e.target.closest('#btn-insilico-cfg') || e.target.closest('#btn-daily-briefing-test') || e.target.closest('#btn-liq-hotspots-test') || e.target.closest('#btn-tocke-sig-hist')) return;
           document.getElementById('btn-tocke-modal')?.click();
           refreshGuard();
         });
@@ -24393,7 +24398,28 @@ Responde SOLO con estos 4 bloques claros en español:
       ];
 
       let series = BASE_SERIES.map(([d, b, s]) => ({ date: d, t: Date.parse(d + 'T00:00:00Z'), btc: b, spread: s }));
+      let lastSpreadDate = series[series.length - 1].date;
+      let lastSpreadVal = series[series.length - 1].spread;
+      let lastBtcVal = series[series.length - 1].btc;
       let hoverX = null;
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && isFinite(cached.spread)) {
+          const cDate = String(cached.spreadDate || cached.date || lastSpreadDate);
+          const cBtc = isFinite(cached.btc) && cached.btc > 0 ? cached.btc : lastBtcVal;
+          lastSpreadDate = cDate;
+          lastSpreadVal = cached.spread;
+          lastBtcVal = cBtc;
+          const tail = series[series.length - 1];
+          if (cDate > tail.date) {
+            series.push({ date: cDate, t: Date.parse(cDate + 'T00:00:00Z'), btc: cBtc, spread: cached.spread });
+          } else {
+            tail.btc = cBtc;
+            tail.spread = cached.spread;
+          }
+        }
+      } catch (_) {}
 
       function parseFredCsv(csvText) {
         const map = new Map();
@@ -24408,6 +24434,16 @@ Responde SOLO con estos 4 bloques claros en español:
         return map;
       }
 
+      async function fetchWithTimeoutText(u, ms = 7000) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(u, { cache: 'no-store', signal: ctrl.signal });
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
       async function fetchWithProxies(url) {
         const tries = [
           url,
@@ -24416,7 +24452,7 @@ Responde SOLO con estos 4 bloques claros en español:
         ];
         for (const u of tries) {
           try {
-            const r = await fetch(u, { cache: 'no-store' });
+            const r = await fetchWithTimeoutText(u, 7000);
             if (r.ok) {
               const txt = await r.text();
               if (txt && txt.length > 40 && txt.includes(',')) return txt;
@@ -24428,19 +24464,18 @@ Responde SOLO con estos 4 bloques claros en español:
 
       function updateKpis() {
         if (!series.length) return;
-        const last = series[series.length - 1];
         const maxBtc = 126272;
-        const ddPct = ((last.btc - maxBtc) / maxBtc) * 100;
+        const ddPct = ((lastBtcVal - maxBtc) / maxBtc) * 100;
         const elSp = document.getElementById('ccchy-kpi-spread-val');
         const elSpL = document.getElementById('ccchy-kpi-spread-lbl');
         const elBtc = document.getElementById('ccchy-kpi-btc-val');
         const elBtcS = document.getElementById('ccchy-kpi-btc-sub');
         const hdrBadge = document.getElementById('hdr-ccchy-badge');
-        if (elSp) elSp.textContent = `${Math.round(last.spread).toLocaleString('es-ES')} pb`;
-        if (elSpL) elSpL.textContent = `Brecha CCC – HY (${last.date})`;
-        if (elBtc) elBtc.textContent = `US$ ${Math.round(last.btc).toLocaleString('es-ES')}`;
+        if (elSp) elSp.textContent = `${Math.round(lastSpreadVal).toLocaleString('es-ES')} pb`;
+        if (elSpL) elSpL.textContent = `Brecha CCC – HY (${lastSpreadDate})`;
+        if (elBtc) elBtc.textContent = `US$ ${Math.round(lastBtcVal).toLocaleString('es-ES')}`;
         if (elBtcS) elBtcS.textContent = `${ddPct.toFixed(0)}% desde máximo US$ 126.272`;
-        if (hdrBadge) hdrBadge.textContent = `${Math.round(last.spread)} pb`;
+        if (hdrBadge) hdrBadge.textContent = `${Math.round(lastSpreadVal)} pb`;
       }
 
       async function syncLiveData() {
@@ -24449,13 +24484,16 @@ Responde SOLO con estos 4 bloques claros en español:
         let liveSpread = null;
         let liveDate = null;
 
-        try {
-          const rb = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
-          if (rb.ok) {
-            const jb = await rb.json();
-            if (jb && jb.price) liveBtc = parseFloat(jb.price);
-          }
-        } catch (_) {}
+        for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+          try {
+            const rb = await fetchWithTimeoutText(`${host}/api/v3/ticker/price?symbol=BTCUSDT`, 6000);
+            if (rb.ok) {
+              const jb = await rb.json();
+              const parsed = jb && jb.price ? parseFloat(jb.price) : NaN;
+              if (isFinite(parsed) && parsed > 0) { liveBtc = parsed; break; }
+            }
+          } catch (_) {}
+        }
 
         try {
           const [cccCsv, hyCsv] = await Promise.all([
@@ -24474,28 +24512,37 @@ Responde SOLO con estos 4 bloques claros en español:
           }
         } catch (_) {}
 
-        const todayStr = liveDate || new Date().toISOString().slice(0, 10);
         const lastBase = series[series.length - 1];
-        const nextBtc = liveBtc || lastBase.btc;
-        const nextSp = liveSpread != null ? liveSpread : lastBase.spread;
-
-        if (todayStr > lastBase.date) {
-          series.push({ date: todayStr, t: Date.parse(todayStr + 'T00:00:00Z'), btc: nextBtc, spread: nextSp });
-        } else {
-          lastBase.btc = nextBtc;
-          lastBase.spread = nextSp;
+        if (liveBtc != null) {
+          lastBtcVal = liveBtc;
+          lastBase.btc = liveBtc;
+        }
+        if (liveSpread != null && liveDate) {
+          lastSpreadVal = liveSpread;
+          lastSpreadDate = liveDate;
+          if (liveDate > lastBase.date) {
+            series.push({ date: liveDate, t: Date.parse(liveDate + 'T00:00:00Z'), btc: lastBtcVal, spread: liveSpread });
+          } else {
+            lastBase.spread = liveSpread;
+          }
         }
 
         try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ date: todayStr, btc: nextBtc, spread: nextSp, ts: Date.now() }));
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            date: lastSpreadDate,
+            spreadDate: lastSpreadDate,
+            btc: lastBtcVal,
+            spread: lastSpreadVal,
+            ts: Date.now()
+          }));
         } catch (_) {}
 
         updateKpis();
         renderChart();
         if (statusEl) {
           statusEl.textContent = liveSpread != null
-            ? `✓ FRED + Binance (${todayStr})`
-            : (liveBtc != null ? `✓ BTC en vivo · FRED caché (${lastBase.date})` : `Base 2011–2026`);
+            ? `✓ FRED + Binance (${lastSpreadDate})`
+            : (liveBtc != null ? `✓ BTC en vivo · FRED caché (${lastSpreadDate})` : `Caché (${lastSpreadDate})`);
         }
       }
 
@@ -24633,7 +24680,8 @@ Responde SOLO con estos 4 bloques claros en español:
         // X Axis Years
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '10px JetBrains Mono, monospace';
-        for (let yr = 2011; yr <= 2026; yr += 2) {
+        const endYr = Math.max(2026, new Date(maxT).getUTCFullYear());
+        for (let yr = 2011; yr <= endYr; yr += 2) {
           const yt = Date.parse(`${yr}-01-01T00:00:00Z`);
           const x = xOf(yt);
           if (x >= padL && x <= padL + plotW) {
@@ -25035,7 +25083,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
         // Insertar justo a la izquierda del botón Cerrar
         const parent = closeBtn.parentElement;
         if (parent) {
-          if (parent.classList.contains('flex') && !parent.querySelector('h2')) {
+          if (parent.classList.contains('flex') && !parent.classList.contains('justify-between')) {
             parent.insertBefore(btn, closeBtn);
           } else {
             const wrap = document.createElement('div');
@@ -25092,7 +25140,8 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
             if (bodyEl) bodyEl.innerHTML = window.__renderCleanBriefingHtml(res.text);
           } catch (err) {
             if (srcEl) srcEl.textContent = 'Error';
-            if (bodyEl) bodyEl.innerHTML = `<div class="text-rose-300 text-xs">No se pudo generar el briefing: ${err.message || err}</div>`;
+            const _escErr = String(err && err.message || err || 'Error').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            if (bodyEl) bodyEl.innerHTML = `<div class="text-rose-300 text-xs">No se pudo generar el briefing: ${_escErr}</div>`;
           } finally {
             btn.disabled = false;
             btn.innerHTML = '<span>✨</span><span>Briefing IA</span>';
@@ -25163,6 +25212,25 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
         return `$${n.toFixed(0)}`;
       };
       const escH = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const truncHtmlSafe = (s, maxLen = 4050) => {
+        const str = String(s || '');
+        if (str.length <= maxLen) return str;
+        let out = '';
+        for (const l of str.split('\n')) {
+          const n = out ? `${out}\n${l}` : l;
+          if (n.length > maxLen) break;
+          out = n;
+        }
+        if (!out) {
+          let c = str.slice(0, maxLen);
+          const lo = c.lastIndexOf('<'), lc = c.lastIndexOf('>');
+          if (lo > lc) c = c.slice(0, lo);
+          const la = c.lastIndexOf('&'), ls = c.lastIndexOf(';');
+          if (la > ls) c = c.slice(0, la);
+          return c.trim();
+        }
+        return out;
+      };
 
       async function collectSnapshotNow() {
         // 1. BTC Técnico
@@ -25254,11 +25322,14 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
                 fetchJ('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').catch(() => null),
                 fetchJ('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=4h&limit=1').catch(() => null)
               ]);
-              const oiBtc = oiR ? parseFloat(oiR.openInterest) : null;
+              const rOi = oiR ? parseFloat(oiR.openInterest) : NaN;
+              const oiBtc = isFinite(rOi) ? rOi : null;
+              const rF = prR ? parseFloat(prR.lastFundingRate) * 100 : NaN;
+              const rLs = (Array.isArray(lsR) && lsR[0]) ? parseFloat(lsR[0].longShortRatio) : NaN;
               return {
-                oiUsd: (oiBtc && spot) ? oiBtc * spot : null,
-                funding: prR ? parseFloat(prR.lastFundingRate) * 100 : null,
-                ls: (Array.isArray(lsR) && lsR[0]) ? parseFloat(lsR[0].longShortRatio) : null,
+                oiUsd: (oiBtc != null && spot != null && isFinite(spot)) ? oiBtc * spot : null,
+                funding: isFinite(rF) ? rF : null,
+                ls: isFinite(rLs) ? rLs : null,
                 l25: spot ? spot * 0.962 : null,
                 l10: spot ? spot * 0.908 : null,
                 s25: spot ? spot * 1.038 : null,
@@ -25304,12 +25375,12 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
       async function buildAiOrLocalSummary(snap) {
         const { btc, opt, der, fng, mac, rCfg } = snap;
         const rawCtx = [
-          btc ? `BTC: ${fUsd(btc.price)} (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h) | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}` : 'BTC: --',
-          opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fUsd(opt.maxPain)} (${opt.distPct?.toFixed(1)}%) | Put Wall ${fUsd(opt.putWall)} | Call Wall ${fUsd(opt.callWall)} | PCR ${opt.pcr?.toFixed(2) ?? '--'}` : 'Opciones: --',
+          btc ? `BTC: ${fUsd(btc.price)} (${isFinite(btc.chg24) ? `${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}%` : '--'} 24h) | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}` : 'BTC: --',
+          opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fUsd(opt.maxPain)} (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct.toFixed(1)}%` : '--'}) | Put Wall ${fUsd(opt.putWall)} | Call Wall ${fUsd(opt.callWall)} | PCR ${opt.pcr?.toFixed(2) ?? '--'}` : 'Opciones: --',
           der ? `Derivados: OI ${fCompact(der.oiUsd)} | Funding ${der.funding?.toFixed(4) ?? '--'}% | L/S ${der.ls?.toFixed(2) ?? '--'} | Longs 25x ${fUsd(der.l25)} | Shorts 25x ${fUsd(der.s25)}` : 'Derivados: --',
           mac ? `Macro Brecha CCC-HY: ${mac.spreadPb} pb (${mac.date})` : '',
           fng ? `Fear & Greed: ${fng.val}/100 (${fng.lbl})` : '',
-          rCfg ? `Vigía activo: ${rCfg.dirFilter} | Score>=${rCfg.minScore} | SL ${rCfg.slMult}x | TP ${rCfg.tpMult}x` : ''
+          rCfg ? `Vigía activo: ${rCfg.dirFilter || 'both'} | Score>=${rCfg.minScore ?? '--'} | SL ${rCfg.slMult ?? '--'}x | TP ${rCfg.tpMult ?? '--'}x` : ''
         ].filter(Boolean).join('\n');
 
         let gKey = '';
@@ -25344,7 +25415,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               const rawTxt = Array.isArray(parts) ? parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('\n').trim() : '';
               const clean = (typeof window.__cleanAiTextES === 'function') ? window.__cleanAiTextES(rawTxt) : rawTxt;
               if (clean) {
-                return escH(clean).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + `\n<i>(IA: ${escH(model)})</i>`;
+                return escH(clean).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>') + `\n<i>(IA: ${escH(model)})</i>`;
               }
             } catch (_) {}
           }
@@ -25397,23 +25468,23 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               '',
               `📊 <b>PRECIO Y TÉCNICO (BTC)</b>`,
               btc
-                ? `• Spot: <b>${fUsd(btc.price)}</b> (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h)\n• Rango 24h: ${fUsd(btc.low24)} – ${fUsd(btc.high24)}\n• RSI 1D: <b>${btc.rsi1d?.toFixed(1) ?? '--'}</b> | RSI 4h: <b>${btc.rsi4h?.toFixed(1) ?? '--'}</b>\n• SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}`
+                ? `• Spot: <b>${fUsd(btc.price)}</b> (${isFinite(btc.chg24) ? `${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}%` : '--'} 24h)\n• Rango 24h: ${fUsd(btc.low24)} – ${fUsd(btc.high24)}\n• RSI 1D: <b>${btc.rsi1d?.toFixed(1) ?? '--'}</b> | RSI 4h: <b>${btc.rsi4h?.toFixed(1) ?? '--'}</b>\n• SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}`
                 : '• Sin datos de Binance.',
               '',
               `🎯 <b>OPCIONES DERIBIT</b>`,
               opt
-                ? `• Vencimiento: <b>${escH(opt.expiry)}</b> | OI: ${Math.round(opt.totalOi).toLocaleString('en-US')} BTC\n• Max Pain: <b>${fUsd(opt.maxPain)}</b> (${opt.distPct >= 0 ? '+' : ''}${opt.distPct?.toFixed(1)}%)\n• Put Wall: <b>${fUsd(opt.putWall)}</b> | Call Wall: <b>${fUsd(opt.callWall)}</b> | PCR: <b>${opt.pcr?.toFixed(2) ?? '--'}</b>`
+                ? `• Vencimiento: <b>${escH(opt.expiry)}</b> | OI: ${Math.round(opt.totalOi).toLocaleString('en-US')} BTC\n• Max Pain: <b>${fUsd(opt.maxPain)}</b> (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct >= 0 ? '+' : ''}${opt.distPct.toFixed(1)}%` : '--'})\n• Put Wall: <b>${fUsd(opt.putWall)}</b> | Call Wall: <b>${fUsd(opt.callWall)}</b> | PCR: <b>${opt.pcr?.toFixed(2) ?? '--'}</b>`
                 : '• Sin datos de Deribit.',
               '',
               `🔥 <b>LIQUIDACIONES Y DERIVADOS</b>`,
               der
-                ? `• OI Futures: <b>${fCompact(der.oiUsd)}</b> | Funding: <b>${der.funding != null ? der.funding.toFixed(4) + '%' : '--'}</b> | L/S: <b>${der.ls?.toFixed(2) ?? '--'}</b>\n• Barrida Longs est.: ${fUsd(der.l25)} (25x) / ${fUsd(der.l10)} (10x)\n• Barrida Shorts est.: ${fUsd(der.s25)} (25x) / ${fUsd(der.s10)} (10x)`
+                ? `• OI Futures: <b>${fCompact(der.oiUsd)}</b> | Funding: <b>${der.funding != null && isFinite(der.funding) ? der.funding.toFixed(4) + '%' : '--'}</b> | L/S: <b>${der.ls?.toFixed(2) ?? '--'}</b>\n• Barrida Longs est.: ${fUsd(der.l25)} (25x) / ${fUsd(der.l10)} (10x)\n• Barrida Shorts est.: ${fUsd(der.s25)} (25x) / ${fUsd(der.s10)} (10x)`
                 : '• Sin datos de Binance Futures.',
               '',
               `🩸 <b>MACRO Y ON-CHAIN</b>`,
               `• Brecha CCC–HY: <b>${mac ? `${mac.spreadPb} pb (${escH(mac.date)})` : '--'}</b>`,
               `• Fear &amp; Greed: <b>${fng ? `${fng.val}/100 (${escH(fng.lbl)})` : '--'}</b>${fees ? ` | Mempool: ${fees.fastestFee} sat/vB` : ''}`,
-              rCfg ? `• Vigía 24/7: <b>${escH(String(rCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${rCfg.minScore} · SL ${rCfg.slMult}× · TP ${rCfg.tpMult}×` : null,
+              rCfg ? `• Vigía 24/7: <b>${escH(String(rCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${rCfg.minScore ?? '--'} · SL ${rCfg.slMult ?? '--'}× · TP ${rCfg.tpMult ?? '--'}×` : null,
               '',
               `✨ <b>RESUMEN TÁCTICO</b>`,
               verdictHtml
@@ -25422,7 +25493,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
             const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: tgChat, text: msg.slice(0, 4050), parse_mode: 'HTML', disable_web_page_preview: true })
+              body: JSON.stringify({ chat_id: tgChat, text: truncHtmlSafe(msg, 4050), parse_mode: 'HTML', disable_web_page_preview: true })
             });
             const j = await r.json().catch(() => ({}));
             if (r.ok && j.ok) {
@@ -25462,6 +25533,224 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
 
       if (btnHud) btnHud.addEventListener('click', runInstantTest);
       if (btnMenu) btnMenu.addEventListener('click', runInstantTest);
+    })();
+  </script>
+
+  <script>
+    (function wireLiqHotspotsTestBtn() {
+      const btnHud = document.getElementById('btn-liq-hotspots-test');
+      const btnMenu = document.getElementById('btn-tools-hotspots-test');
+      if (!btnHud && !btnMenu) return;
+
+      const STORAGE_KEY = 'tvpro_v3_liq_hotspots_prev';
+      let running = false;
+
+      const fetchJ = async (url, ms = 9000) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ctrl.signal });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.json();
+        } finally { clearTimeout(tid); }
+      };
+
+      const roundP = (p) => (p >= 10000 ? Math.round(p / 10) * 10 : Math.round(p / 5) * 5);
+      const fmtD = (p) => `${Math.round(p)}$`;
+
+      async function buildAndSendHotspots(e) {
+        if (e) e.stopPropagation();
+        document.getElementById('tools-dropdown')?.classList.add('hidden');
+        if (running) return;
+        running = true;
+
+        const prevTxt = btnHud ? btnHud.innerHTML : '';
+        if (btnHud) { btnHud.disabled = true; btnHud.textContent = '⏳ Pools...'; }
+
+        const tgToken = (localStorage.getItem('tvpro_v3_tg_token') || '').trim();
+        const tgChat = (localStorage.getItem('tvpro_v3_tg_chat') || '').trim();
+        const ghToken = (localStorage.getItem('tvpro_v3_gist_token') || '').trim();
+        const ghRepo = (localStorage.getItem('tvpro_v3_gh_repo') || 'tocken85-svg/visor-pro').trim();
+
+        try {
+          if (tgToken && tgChat) {
+            if (typeof showToast === 'function') showToast('🔥 Calculando pools de liquidación e imanes de BTC...', 'ok');
+
+            let ticker = null, k1h = null, k4h = null;
+            for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+              try {
+                [ticker, k1h, k4h] = await Promise.all([
+                  fetchJ(`${host}/api/v3/ticker/24hr?symbol=BTCUSDT`),
+                  fetchJ(`${host}/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=48`),
+                  fetchJ(`${host}/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=60`)
+                ]);
+                if (ticker && ticker.lastPrice) break;
+              } catch (_) {}
+            }
+            if (!ticker) throw new Error('Sin respuesta de Binance');
+
+            const oiRes = await fetchJ('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT').catch(() => null);
+            const price = parseFloat(ticker.lastPrice);
+            const _rOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+            const oiUsd = (isFinite(_rOi) && _rOi > 0 ? _rOi : 85000) * price;
+
+            const parseK = (arr) => (Array.isArray(arr) ? arr.map((x) => ({
+              t: Number(x[0]), h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4]), v: parseFloat(x[5])
+            })) : []);
+            const c1h = parseK(k1h), c4h = parseK(k4h);
+
+            // Cargar estado previo local (o del repo) para detectar pools recogidos
+            let prev = { upper: [], lower: [] };
+            try {
+              const loc = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+              if (loc && (loc.upper?.length || loc.lower?.length)) prev = loc;
+              else {
+                const rem = await fetchJ(`./data/liq_hotspots_state.json?t=${Date.now()}`, 4000).catch(() => null);
+                if (rem) prev = rem;
+              }
+            } catch (_) {}
+
+            const _pMs = typeof prev.updatedAt === 'number' ? prev.updatedAt : (prev.updatedAt ? Date.parse(prev.updatedAt) : NaN);
+            const _elMs = isFinite(_pMs) ? (Date.now() - _pMs) : Infinity;
+            const _since = isFinite(_pMs)
+              ? (_elMs < 3600000 ? [] : c1h.filter((x) => (x.t || 0) + 3600000 >= _pMs))
+              : c1h.slice(-12);
+            const hi12 = _since.length ? Math.max(price, ..._since.map((x) => x.h)) : price;
+            const lo12 = _since.length ? Math.min(price, ..._since.map((x) => x.l)) : price;
+
+            const swept = [], pendLo = [], pendHi = [];
+            for (const p of (prev.upper || [])) {
+              if (hi12 >= p.price) swept.push({ ...p, side: 'superior' });
+              else if (p.price > price * 1.003) pendHi.push(p);
+            }
+            for (const p of (prev.lower || [])) {
+              if (lo12 <= p.price) swept.push({ ...p, side: 'inferior' });
+              else if (p.price < price * 0.997) pendLo.push(p);
+            }
+
+            // Calcular pools actuales
+            const up = [], dn = [];
+            const addC = (arr, lvl, w) => {
+              const d = Math.abs(lvl - price) / price;
+              if (d >= 0.004 && d <= 0.14) arr.push({ price: roundP(lvl), weight: w });
+            };
+            const scanP = (cs, mult) => {
+              for (let i = 2; i < cs.length - 2; i++) {
+                const c = cs[i], vs = Math.log10(Math.max(10, c.v * c.c)) * mult;
+                if (c.h >= cs[i - 1].h && c.h >= cs[i - 2].h && c.h >= cs[i + 1].h && c.h >= cs[i + 2].h && c.h > price) addC(up, c.h * 1.0025, vs * 1.2);
+                if (c.l <= cs[i - 1].l && c.l <= cs[i - 2].l && c.l <= cs[i + 1].l && c.l <= cs[i + 2].l && c.l < price) addC(dn, c.l * 0.9975, vs * 1.2);
+              }
+            };
+            scanP(c1h, 1.0);
+            scanP(c4h, 1.6);
+
+            const recC = c1h.slice(-16).map((x) => x.c);
+            const avgR = recC.length ? recC.reduce((a, b) => a + b, 0) / recC.length : price;
+            const oiF = Math.max(0.8, Math.min(2.2, oiUsd / 5e9));
+            [{ pct: 0.019, w: 11 * oiF }, { pct: 0.038, w: 15 * oiF }, { pct: 0.062, w: 13 * oiF }, { pct: 0.092, w: 17 * oiF }].forEach(({ pct, w }) => {
+              addC(up, avgR * (1 + pct), w);
+              addC(dn, avgR * (1 - pct), w);
+            });
+
+            const cluster = (items, isUp) => {
+              items.sort((a, b) => a.price - b.price);
+              const gs = [];
+              for (const it of items) {
+                const l = gs[gs.length - 1];
+                if (l && Math.abs(it.price - l.price) / l.price < 0.009) {
+                  const tw = l.weight + it.weight;
+                  l.price = roundP((l.price * l.weight + it.price * it.weight) / tw);
+                  l.weight = tw;
+                } else gs.push({ price: it.price, weight: it.weight });
+              }
+              const top = gs.sort((a, b) => b.weight - a.weight).slice(0, 3);
+              top.sort((a, b) => isUp ? (a.price - b.price) : (b.price - a.price));
+              return top.map((x) => {
+                let sizeLabel = 'Pool pequeño', fires = '🔥';
+                if (x.weight >= 28) { sizeLabel = 'Pool grande'; fires = '🔥🔥🔥'; }
+                else if (x.weight >= 17) { sizeLabel = 'Pool medio'; fires = '🔥🔥'; }
+                return { price: x.price, weight: Number(x.weight.toFixed(1)), sizeLabel, fires };
+              });
+            };
+
+            const upper = cluster(up, true);
+            const lower = cluster(dn, false);
+            const allP = [...upper.map((p) => ({ ...p, side: 'superior' })), ...lower.map((p) => ({ ...p, side: 'inferior' }))];
+            const magnet = allP.reduce((best, cur) => {
+              const sc = cur.weight / Math.max(0.008, Math.abs(cur.price - price) / price);
+              return (!best || sc > best._sc) ? { ...cur, _sc: sc } : best;
+            }, null);
+
+            const nowTime = new Date().toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+            const lines = [
+              `🔥 <b>PUNTOS CALIENTES • BTC</b>  <i>(🧪 TEST · ${nowTime} ES)</i>`,
+              `<i>Spot actual: ${fmtD(price)}</i>`,
+              ''
+            ];
+            if (swept.length) {
+              swept.slice(0, 2).forEach((s) => lines.push(`✅ <b>${fmtD(s.price)} — Recogido</b>`));
+              lines.push(`Bitcoin terminó recogiendo el PC ${swept[0].side} (${fmtD(swept[0].price)}), cotizando ahora en torno a los <b>${fmtD(price)}</b>.`);
+              lines.push('');
+            }
+            lines.push(`⬆️ <b>Liquidez superior</b>`);
+            lines.push(...(upper.length ? upper.map((p) => `• <b>${fmtD(p.price)}</b> — ${p.sizeLabel} ${p.fires}`) : ['• Sin pools relevantes cercanos por arriba.']));
+            lines.push('');
+            lines.push(`⬇️ <b>Liquidez inferior</b>`);
+            lines.push(...(lower.length ? lower.map((p) => `• <b>${fmtD(p.price)}</b> — ${p.sizeLabel} ${p.fires}`) : ['• Sin pools relevantes cercanos por abajo.']));
+            lines.push('');
+            lines.push(`👀 <b>A destacar</b>`);
+            if (magnet) {
+              const dp = ((magnet.price - price) / price) * 100;
+              lines.push(`Actualmente, el <b>Max Pain (máxima atracción)</b> se encuentra en los <b>${fmtD(magnet.price)}</b> (${dp >= 0 ? '+' : ''}${dp.toFixed(1)}% ${dp >= 0 ? 'por encima' : 'por debajo'}), coincidiendo con el PC ${magnet.side} más potente y cercano al precio actual.`);
+            }
+            if (pendLo.length) lines.push(`<i>Por debajo seguimos teniendo pendientes los ${pendLo.map((x) => fmtD(x.price)).join(' y ')} de la sesión anterior.</i>`);
+            if (pendHi.length) lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendHi.map((x) => fmtD(x.price)).join(' y ')} de la sesión anterior.</i>`);
+
+            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: tgChat, text: (() => {
+                const s = lines.join('\n');
+                if (s.length <= 4050) return s;
+                let out = '';
+                for (const l of s.split('\n')) { const n = out ? out + '\n' + l : l; if (n.length > 4050) break; out = n; }
+                return out || s.slice(0, 4050).replace(/<[^>]*$/, '');
+              })(), parse_mode: 'HTML', disable_web_page_preview: true })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.ok) {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lastPrice: Math.round(price), upper, lower, updatedAt: new Date().toISOString() })); } catch (_) {}
+              if (typeof showToast === 'function') showToast('✅ Puntos Calientes (Pools e Imanes) enviados a Telegram ✓', 'ok');
+            } else {
+              if (typeof showToast === 'function') showToast(`Error Telegram: ${j.description || ('HTTP ' + r.status)}`, 'err');
+            }
+          } else if (ghToken && ghRepo.includes('/')) {
+            if (typeof showToast === 'function') showToast('🔥 Lanzando Puntos Calientes en GitHub Actions...', 'ok');
+            const r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/liq-hotspots-tg.yml/dispatches`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } })
+            });
+            if (r.ok) {
+              if (typeof showToast === 'function') showToast('✅ Workflow Puntos Calientes lanzado: te llega a Telegram en ~20s ✓', 'ok');
+            } else {
+              const j = await r.json().catch(() => ({}));
+              if (typeof showToast === 'function') showToast(`Error GitHub Actions: ${j.message || ('HTTP ' + r.status)}`, 'err');
+            }
+          } else {
+            if (typeof showToast === 'function') showToast('Configura Bot Token y Chat ID de Telegram en ⚙ API', 'alert');
+            if (typeof openApiModal === 'function') openApiModal();
+          }
+        } catch (err) {
+          if (typeof showToast === 'function') showToast(`Error Pools Test: ${err.message || err}`, 'err');
+        } finally {
+          running = false;
+          if (btnHud) { btnHud.disabled = false; btnHud.innerHTML = prevTxt || '🔥 Pools'; }
+        }
+      }
+
+      if (btnHud) btnHud.addEventListener('click', buildAndSendHotspots);
+      if (btnMenu) btnMenu.addEventListener('click', buildAndSendHotspots);
     })();
   </script>
 </body>
