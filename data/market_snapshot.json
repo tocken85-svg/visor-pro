@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-12-29T10:15:25.015Z",
+  "generatedAt": "2026-12-29T10:20:28.135Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
     "strongBias": "short"
   },
-  "remoteCfgUpdatedAt": "2026-12-24T08:27:00.000Z",
+  "remoteCfgUpdatedAt": "2026-12-29T10:19:32.180Z",
   "activeScales": [
     {
-      "key": "h2_m45",
-      "name": "📐 2H → 30M (MAJIN)",
-      "masterTf": "2h",
-      "trigTf": "30m",
-      "supTf": "4h",
+      "key": "swing",
+      "name": "🏔️ SWING / SEMANAL (1D → 4h)",
+      "masterTf": "1d",
+      "trigTf": "4h",
+      "supTf": "1w",
       "d1Mode": "cross",
       "dirFilter": "both",
       "minScore": 55,
-      "adxMin": 18,
-      "slMult": 2,
+      "adxMin": 25,
+      "slMult": 1.25,
       "tpMult": 2.5,
       "useBe": true,
-      "confirm3": "squeeze"
+      "confirm3": "bitman"
     }
   ],
   "allowedSymbols": [
@@ -30,42 +30,20 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-29T10:15:24.226Z",
-    "fractals": {
-      "h2_m45": {
-        "spot": 48586.33,
-        "dir": "long",
-        "score": 75,
-        "supNote": "⚠️ CONTRA 4H (suave)",
-        "emaNote": "⚠️ Bajo EMA200 (-6)",
-        "rvol": 0.36,
-        "adx": 19.6,
-        "rsiDiv": "bull_15b"
-      }
-    }
+    "updatedAt": "2026-12-29T10:20:27.849Z",
+    "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-29T10:15:24.226Z",
-      "fractals": {
-        "h2_m45": {
-          "spot": 48586.33,
-          "dir": "long",
-          "score": 75,
-          "supNote": "⚠️ CONTRA 4H (suave)",
-          "emaNote": "⚠️ Bajo EMA200 (-6)",
-          "rvol": 0.36,
-          "adx": 19.6,
-          "rsiDiv": "bull_15b"
-        }
-      }
+      "updatedAt": "2026-12-29T10:20:27.849Z",
+      "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-29T10:15:24.854Z",
+      "updatedAt": "2026-12-29T10:20:27.993Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-29T10:15:25.015Z",
+      "updatedAt": "2026-12-29T10:20:28.134Z",
       "fractals": {}
     }
   }
