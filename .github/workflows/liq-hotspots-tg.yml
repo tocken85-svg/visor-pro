@@ -1,0 +1,66 @@
+name: Puntos Calientes Liquidaciones BTC (06:45, 15:00 & 20:00 ES)
+
+on:
+  schedule:
+    # 06:45 hora España (05:45 UTC invierno / 04:45 UTC verano)
+    - cron: '45 4,5 * * *'
+    # 15:00 hora España (14:00 UTC invierno / 13:00 UTC verano)
+    - cron: '0 13,14 * * *'
+    # 20:00 hora España (19:00 UTC invierno / 18:00 UTC verano)
+    - cron: '0 18,19 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Forzar envío inmediato (test, morning, afternoon, evening)'
+        required: false
+        default: 'test'
+        type: choice
+        options:
+          - test
+          - auto
+          - morning
+          - afternoon
+          - evening
+
+concurrency:
+  group: liq-hotspots-tg
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  hotspots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Calcular Puntos Calientes y enviar a Telegram
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FORCE_SLOT: ${{ inputs.slot || '' }}
+        run: node scripts/liq_hotspots_tg.js
+
+      - name: Guardar estado de pools pendientes
+        run: |
+          if [ -n "$(git status --porcelain data/liq_hotspots_state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/liq_hotspots_state.json
+            git commit -m "chore: update liq hotspots state [skip ci]"
+            for i in 1 2 3; do
+              if git push; then
+                exit 0
+              fi
+              echo "Push rechazado, sincronizando con origin/main (intento $i)..."
+              git pull --rebase --autostash origin main || exit 1
+            done
+            git push
+          fi

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Forzar envío inmediato (auto, morning o night)'
+        description: 'Forzar envío inmediato (auto, test, morning o night)'
         required: false
         default: 'auto'
         type: choice
