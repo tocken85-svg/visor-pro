@@ -928,7 +928,7 @@ async function computeBtcMarketRegime() {
 
   // Resumen diario opcional en Telegram (una vez al día a partir de las 22:00 hora España)
   try {
-    const hourES = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(new Date()));
+    const hourES = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(new Date())) % 24;
     const summaryKey = `__daily_summary_${todayES}`;
     if (hourES === 22 && !sentMap[summaryKey]) {
       const activeNames = activeFractals.map((f) => f.key).join(', ') || 'ninguna';

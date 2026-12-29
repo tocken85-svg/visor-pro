@@ -32,11 +32,11 @@ function getMadridTimeParts(now = new Date()) {
     hour12: false
   });
   const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
-  const hour = parseInt(parts.hour, 10);
+  const hour = parseInt(parts.hour, 10) % 24;
   const minute = parseInt(parts.minute, 10);
   return {
     dateStr: `${parts.day}/${parts.month}/${parts.year}`,
-    timeStr: `${parts.hour}:${parts.minute}`,
+    timeStr: `${String(hour).padStart(2, '0')}:${parts.minute}`,
     hour,
     minute,
     totalMins: hour * 60 + minute
@@ -235,11 +235,14 @@ async function getDerivatives(spotPrice) {
       fetchJson('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').catch(() => null),
       fetchJson('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=4h&limit=1').catch(() => null)
     ]);
-    const oiBtc = oiRes ? parseFloat(oiRes.openInterest) : null;
-    const oiUsd = (oiBtc && spotPrice) ? oiBtc * spotPrice : null;
-    const funding = premRes ? parseFloat(premRes.lastFundingRate) * 100 : null;
+    const rawOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+    const oiBtc = isFinite(rawOi) ? rawOi : null;
+    const oiUsd = (oiBtc != null && spotPrice != null && isFinite(spotPrice)) ? oiBtc * spotPrice : null;
+    const rawFund = premRes ? parseFloat(premRes.lastFundingRate) * 100 : NaN;
+    const funding = isFinite(rawFund) ? rawFund : null;
     const lsObj = Array.isArray(lsRes) && lsRes[0] ? lsRes[0] : null;
-    const lsRatio = lsObj ? parseFloat(lsObj.longShortRatio) : null;
+    const rawLs = lsObj ? parseFloat(lsObj.longShortRatio) : NaN;
+    const lsRatio = isFinite(rawLs) ? rawLs : null;
 
     // Zonas estimadas de barrida (apalancamiento 25x ~ -3.8%/+3.8% y 10x ~ -9.2%/+9.2%)
     const liqLong25 = spotPrice ? spotPrice * 0.962 : null;
@@ -323,7 +326,7 @@ function buildLocalVerdict(d) {
     : 'RSI sin lectura';
 
   const optTxt = opt.maxPain
-    ? `El imán de opciones (Max Pain ${opt.expiry}) está en ${fmtUsd(opt.maxPain)} (${opt.distPct >= 0 ? '+' : ''}${opt.distPct.toFixed(1)}%), entre Put Wall ${fmtUsd(opt.putWall?.strike)} y Call Wall ${fmtUsd(opt.callWall?.strike)}.`
+    ? `El imán de opciones (Max Pain ${opt.expiry}) está en ${fmtUsd(opt.maxPain)} (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct >= 0 ? '+' : ''}${opt.distPct.toFixed(1)}%` : '--'}), entre Put Wall ${fmtUsd(opt.putWall?.strike)} y Call Wall ${fmtUsd(opt.callWall?.strike)}.`
     : 'Sin lectura de opciones Deribit en esta pasada.';
 
   const macroTxt = mac.spreadPb != null
@@ -377,13 +380,39 @@ Devuelve SOLO estos 4 puntos cortos (1-2 frases cada uno):
         signal: AbortSignal.timeout(14000)
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) continue;
+      if (!r.ok) {
+        console.warn(`[WARN] Gemini ${model} HTTP ${r.status}:`, j?.error?.message || '');
+        continue;
+      }
       const parts = j?.candidates?.[0]?.content?.parts;
       const clean = Array.isArray(parts) ? parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('\n').trim() : '';
       if (clean) return { model, text: clean };
-    } catch (_) {}
+      console.warn(`[WARN] Gemini ${model}: respuesta vacía`);
+    } catch (err) {
+      console.warn(`[WARN] Gemini ${model}:`, err?.message || err);
+    }
   }
   return null;
+}
+
+function truncateHtmlSafe(html, maxLen = 4050) {
+  const s = String(html || '');
+  if (s.length <= maxLen) return s;
+  let out = '';
+  for (const line of s.split('\n')) {
+    const next = out ? `${out}\n${line}` : line;
+    if (next.length > maxLen) break;
+    out = next;
+  }
+  if (!out) {
+    let cut = s.slice(0, maxLen);
+    const lo = cut.lastIndexOf('<'), lc = cut.lastIndexOf('>');
+    if (lo > lc) cut = cut.slice(0, lo);
+    const la = cut.lastIndexOf('&'), ls = cut.lastIndexOf(';');
+    if (la > ls) cut = cut.slice(0, la);
+    return cut.trim();
+  }
+  return out;
 }
 
 async function sendTelegramHtml(htmlText) {
@@ -396,7 +425,7 @@ async function sendTelegramHtml(htmlText) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: TG_CHAT,
-      text: htmlText.slice(0, 4050),
+      text: truncateHtmlSafe(htmlText, 4050),
       parse_mode: 'HTML',
       disable_web_page_preview: true
     }),
@@ -429,17 +458,18 @@ async function main() {
   ]);
 
   const rawContext = [
-    btc ? `BTC: ${fmtUsd(btc.price)} (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h) | Rango: ${fmtUsd(btc.low24)}–${fmtUsd(btc.high24)} | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fmtUsd(btc.sma50)} | SMA200: ${fmtUsd(btc.sma200)}` : 'BTC: sin datos',
-    opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fmtUsd(opt.maxPain)} (${opt.distPct?.toFixed(1)}%) | Call Wall ${fmtUsd(opt.callWall.strike)} | Put Wall ${fmtUsd(opt.putWall.strike)} | PCR ${opt.pcr?.toFixed(2) ?? '--'} | OI ${opt.totalOiBtc.toFixed(0)} BTC` : 'Opciones: sin datos',
+    btc ? `BTC: ${fmtUsd(btc.price)} (${isFinite(btc.chg24) ? `${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}%` : '--'} 24h) | Rango: ${fmtUsd(btc.low24)}–${fmtUsd(btc.high24)} | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fmtUsd(btc.sma50)} | SMA200: ${fmtUsd(btc.sma200)}` : 'BTC: sin datos',
+    opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fmtUsd(opt.maxPain)} (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct.toFixed(1)}%` : '--'}) | Call Wall ${fmtUsd(opt.callWall.strike)} | Put Wall ${fmtUsd(opt.putWall.strike)} | PCR ${opt.pcr?.toFixed(2) ?? '--'} | OI ${opt.totalOiBtc.toFixed(0)} BTC` : 'Opciones: sin datos',
     der ? `Derivados Binance: OI ${fmtCompactUsd(der.oiUsd)} | Funding ${der.funding?.toFixed(4) ?? '--'}% | L/S Ratio ${der.lsRatio?.toFixed(2) ?? '--'} | Pools est. Longs ${fmtUsd(der.liqLong25)} / ${fmtUsd(der.liqLong10)} | Shorts ${fmtUsd(der.liqShort25)} / ${fmtUsd(der.liqShort10)}` : 'Derivados: sin datos',
     mac ? `Macro Brecha CCC-HY (${mac.date}): ${mac.spreadPb} pb (cambio 5d: ${mac.delta5d >= 0 ? '+' : ''}${mac.delta5d} pb)` : 'Macro CCC-HY: sin datos',
     oc.fng ? `Fear & Greed: ${oc.fng.value}/100 (${oc.fng.label})` : 'Fear & Greed: sin datos',
-    oc.remoteCfg ? `Operativa Vigía activa: ${oc.remoteCfg.dirFilter} | Score>=${oc.remoteCfg.minScore} | SL ${oc.remoteCfg.slMult}x | TP ${oc.remoteCfg.tpMult}x` : ''
+    oc.remoteCfg ? `Operativa Vigía activa: ${oc.remoteCfg.dirFilter || 'both'} | Score>=${oc.remoteCfg.minScore ?? '--'} | SL ${oc.remoteCfg.slMult ?? '--'}x | TP ${oc.remoteCfg.tpMult ?? '--'}x` : ''
   ].filter(Boolean).join('\n');
 
-  const ai = await generateGeminiSummary(rawContext, slot === 'morning' ? 'mañana' : 'noche');
+  const slotLabelES = slot === 'test' ? 'test instantáneo' : slot === 'morning' ? 'mañana' : 'noche';
+  const ai = await generateGeminiSummary(rawContext, slotLabelES);
   const verdictHtml = ai
-    ? escHtml(ai.text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + `\n<i>(IA: ${escHtml(ai.model)})</i>`
+    ? escHtml(ai.text).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>') + `\n<i>(IA: ${escHtml(ai.model)})</i>`
     : buildLocalVerdict({ btc, opt, der, mac, oc });
 
   const lines = [
@@ -448,24 +478,24 @@ async function main() {
     '',
     `📊 <b>PRECIO Y TÉCNICO (BTC)</b>`,
     btc
-      ? `• Spot: <b>${fmtUsd(btc.price)}</b> (${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}% 24h)\n• Rango 24h: ${fmtUsd(btc.low24)} – ${fmtUsd(btc.high24)}\n• RSI 1D: <b>${btc.rsi1d?.toFixed(1) ?? '--'}</b> | RSI 4h: <b>${btc.rsi4h?.toFixed(1) ?? '--'}</b>\n• SMA50: ${fmtUsd(btc.sma50)} | SMA200: ${fmtUsd(btc.sma200)}`
+      ? `• Spot: <b>${fmtUsd(btc.price)}</b> (${isFinite(btc.chg24) ? `${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}%` : '--'} 24h)\n• Rango 24h: ${fmtUsd(btc.low24)} – ${fmtUsd(btc.high24)}\n• RSI 1D: <b>${btc.rsi1d?.toFixed(1) ?? '--'}</b> | RSI 4h: <b>${btc.rsi4h?.toFixed(1) ?? '--'}</b>\n• SMA50: ${fmtUsd(btc.sma50)} | SMA200: ${fmtUsd(btc.sma200)}`
       : '• Sin datos de Binance en esta pasada.',
     '',
     `🎯 <b>OPCIONES DERIBIT</b>`,
     opt
-      ? `• Vencimiento: <b>${escHtml(opt.expiry)}</b> | OI: ${Math.round(opt.totalOiBtc).toLocaleString('en-US')} BTC\n• Max Pain: <b>${fmtUsd(opt.maxPain)}</b> (${opt.distPct >= 0 ? '+' : ''}${opt.distPct?.toFixed(1)}%)\n• Put Wall (Soporte): <b>${fmtUsd(opt.putWall.strike)}</b> | Call Wall (Techo): <b>${fmtUsd(opt.callWall.strike)}</b>\n• Put/Call Ratio: <b>${opt.pcr?.toFixed(2) ?? '--'}</b>`
+      ? `• Vencimiento: <b>${escHtml(opt.expiry)}</b> | OI: ${Math.round(opt.totalOiBtc).toLocaleString('en-US')} BTC\n• Max Pain: <b>${fmtUsd(opt.maxPain)}</b> (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct >= 0 ? '+' : ''}${opt.distPct.toFixed(1)}%` : '--'})\n• Put Wall (Soporte): <b>${fmtUsd(opt.putWall.strike)}</b> | Call Wall (Techo): <b>${fmtUsd(opt.callWall.strike)}</b>\n• Put/Call Ratio: <b>${opt.pcr?.toFixed(2) ?? '--'}</b>`
       : '• Sin datos de Deribit en esta pasada.',
     '',
     `🔥 <b>LIQUIDACIONES Y DERIVADOS</b>`,
     der
-      ? `• OI Futures: <b>${fmtCompactUsd(der.oiUsd)}</b> | Funding: <b>${der.funding != null ? der.funding.toFixed(4) + '%' : '--'}</b> | L/S: <b>${der.lsRatio?.toFixed(2) ?? '--'}</b>\n• Barrida Longs est.: ${fmtUsd(der.liqLong25)} (25x) / ${fmtUsd(der.liqLong10)} (10x)\n• Barrida Shorts est.: ${fmtUsd(der.liqShort25)} (25x) / ${fmtUsd(der.liqShort10)} (10x)`
+      ? `• OI Futures: <b>${fmtCompactUsd(der.oiUsd)}</b> | Funding: <b>${der.funding != null && isFinite(der.funding) ? der.funding.toFixed(4) + '%' : '--'}</b> | L/S: <b>${der.lsRatio?.toFixed(2) ?? '--'}</b>\n• Barrida Longs est.: ${fmtUsd(der.liqLong25)} (25x) / ${fmtUsd(der.liqLong10)} (10x)\n• Barrida Shorts est.: ${fmtUsd(der.liqShort25)} (25x) / ${fmtUsd(der.liqShort10)} (10x)`
       : '• Sin datos de Binance Futures en esta pasada.',
     '',
     `🩸 <b>MACRO Y ON-CHAIN</b>`,
     `• Brecha CCC–HY (FRED): <b>${mac ? `${mac.spreadPb} pb (${mac.delta5d >= 0 ? '+' : ''}${mac.delta5d} 5d)` : 'Sin datos'}</b>`,
     `• Fear &amp; Greed: <b>${oc.fng ? `${oc.fng.value}/100 (${escHtml(oc.fng.label)})` : '--'}</b>${oc.fees ? ` | Mempool: ${oc.fees.fastestFee} sat/vB` : ''}`,
     oc.remoteCfg
-      ? `• Vigía 24/7: <b>${escHtml(String(oc.remoteCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${oc.remoteCfg.minScore} · SL ${oc.remoteCfg.slMult}× · TP ${oc.remoteCfg.tpMult}×`
+      ? `• Vigía 24/7: <b>${escHtml(String(oc.remoteCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${oc.remoteCfg.minScore ?? '--'} · SL ${oc.remoteCfg.slMult ?? '--'}× · TP ${oc.remoteCfg.tpMult ?? '--'}×`
       : null,
     '',
     `✨ <b>RESUMEN TÁCTICO</b>`,

@@ -1,0 +1,369 @@
+#!/usr/bin/env node
+/**
+ * 🔥 PUNTOS CALIENTES · BTC (Pools de Liquidación e Imanes) -> Telegram
+ * Horario automático España: 06:45, 15:00 y 20:00 (Europe/Madrid)
+ * Guarda estado en data/liq_hotspots_state.json para detectar pools "Recogidos" y "Pendientes".
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const TG_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
+const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
+const FORCE_SLOT = (process.env.FORCE_SLOT || '').trim().toLowerCase(); // 'morning' | 'afternoon' | 'evening' | 'test' | 'auto' | ''
+const IS_MANUAL = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+const STATE_PATH = path.resolve('data/liq_hotspots_state.json');
+
+function getMadridTimeParts(now = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  const hour = parseInt(parts.hour, 10) % 24;
+  const minute = parseInt(parts.minute, 10);
+  return {
+    dateStr: `${parts.day}/${parts.month}/${parts.year}`,
+    timeStr: `${String(hour).padStart(2, '0')}:${parts.minute}`,
+    hour,
+    minute,
+    totalMins: hour * 60 + minute
+  };
+}
+
+function resolveSlot(madrid) {
+  if (['morning', 'afternoon', 'evening', 'test'].includes(FORCE_SLOT)) return FORCE_SLOT;
+  if (IS_MANUAL) return 'test';
+
+  // Ventana 06:45 ES (06:30–07:30)
+  if (madrid.totalMins >= 6 * 60 + 30 && madrid.totalMins <= 7 * 60 + 30) return 'morning';
+  // Ventana 15:00 ES (14:45–15:45)
+  if (madrid.totalMins >= 14 * 60 + 45 && madrid.totalMins <= 15 * 60 + 45) return 'afternoon';
+  // Ventana 20:00 ES (19:45–20:45)
+  if (madrid.totalMins >= 19 * 60 + 45 && madrid.totalMins <= 20 * 60 + 45) return 'evening';
+  return null;
+}
+
+async function fetchJson(url, timeoutMs = 10000) {
+  const r = await fetch(url, {
+    headers: { 'User-Agent': 'visor-pro-hotspots-bot/1.0' },
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+function roundPrice(p) {
+  if (!isFinite(p)) return 0;
+  if (p >= 10000) return Math.round(p / 10) * 10;
+  if (p >= 1000) return Math.round(p / 5) * 5;
+  return Math.round(p);
+}
+
+function fmtPriceDollar(p) {
+  return `${Math.round(p)}$`;
+}
+
+function loadPrevState() {
+  try {
+    if (fs.existsSync(STATE_PATH)) {
+      return JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
+    }
+  } catch (_) {}
+  return { lastPrice: null, upper: [], lower: [], updatedAt: null };
+}
+
+function saveState(st) {
+  try {
+    fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
+    fs.writeFileSync(STATE_PATH, JSON.stringify(st, null, 2) + '\n', 'utf8');
+  } catch (e) {
+    console.warn('[WARN] No se pudo guardar estado:', e.message);
+  }
+}
+
+async function fetchBtcKlinesAndOi() {
+  const hosts = ['https://data-api.binance.vision', 'https://api.binance.com'];
+  let k1h = null, k4h = null, ticker = null;
+  for (const h of hosts) {
+    try {
+      [ticker, k1h, k4h] = await Promise.all([
+        fetchJson(`${h}/api/v3/ticker/24hr?symbol=BTCUSDT`),
+        fetchJson(`${h}/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=48`),
+        fetchJson(`${h}/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=60`)
+      ]);
+      if (ticker && ticker.lastPrice) break;
+    } catch (_) {}
+  }
+  if (!ticker) throw new Error('No se pudo obtener precio BTC de Binance');
+
+  const oiRes = await fetchJson('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT').catch(() => null);
+  const price = parseFloat(ticker.lastPrice);
+  const parsedOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+  const oiBtc = isFinite(parsedOi) && parsedOi > 0 ? parsedOi : 85000;
+  const oiUsd = oiBtc * price;
+
+  const parseK = (arr) => (Array.isArray(arr) ? arr.map((x) => ({
+    t: x[0],
+    o: parseFloat(x[1]),
+    h: parseFloat(x[2]),
+    l: parseFloat(x[3]),
+    c: parseFloat(x[4]),
+    v: parseFloat(x[5])
+  })) : []);
+
+  return {
+    price,
+    high24: parseFloat(ticker.highPrice),
+    low24: parseFloat(ticker.lowPrice),
+    oiUsd,
+    k1h: parseK(k1h),
+    k4h: parseK(k4h)
+  };
+}
+
+/**
+ * Estima pools de liquidación reales combinando:
+ *  - Pivotes recientes (máximos/mínimos donde se acumulan stops y entradas apalancadas 50x/25x/10x)
+ *  - Zonas de liquidación por apalancamiento sobre el rango reciente
+ *  - Agrupación por clusters para evitar precios repetidos
+ */
+function computeLiquidationPools(price, k1h, k4h, oiUsd) {
+  const candidatesUp = [];
+  const candidatesDown = [];
+
+  const addCand = (arr, lvl, weight) => {
+    if (!isFinite(lvl) || lvl <= 0) return;
+    const distPct = Math.abs(lvl - price) / price;
+    if (distPct < 0.004 || distPct > 0.14) return; // entre 0.4% y 14% del spot
+    arr.push({ price: roundPrice(lvl), weight });
+  };
+
+  // 1. Pivotes locales en 1h (stops cortos) y 4h (stops fuertes)
+  const scanPivots = (candles, mult) => {
+    for (let i = 2; i < candles.length - 2; i++) {
+      const c = candles[i];
+      const volScore = Math.log10(Math.max(10, c.v * c.c)) * mult;
+      if (c.h >= candles[i - 1].h && c.h >= candles[i - 2].h && c.h >= candles[i + 1].h && c.h >= candles[i + 2].h) {
+        if (c.h > price) addCand(candidatesUp, c.h * 1.0025, volScore * 1.2);
+      }
+      if (c.l <= candles[i - 1].l && c.l <= candles[i - 2].l && c.l <= candles[i + 1].l && c.l <= candles[i + 2].l) {
+        if (c.l < price) addCand(candidatesDown, c.l * 0.9975, volScore * 1.2);
+      }
+    }
+  };
+  scanPivots(k1h, 1.0);
+  scanPivots(k4h, 1.6);
+
+  // 2. Bandas de apalancamiento estándar desde cierres recientes (50x ~1.9%, 25x ~3.8%, 10x ~9.2%)
+  const recentCloses = k1h.slice(-16).map((x) => x.c);
+  const avgRecent = recentCloses.length ? recentCloses.reduce((a, b) => a + b, 0) / recentCloses.length : price;
+  const oiFactor = Math.max(0.8, Math.min(2.2, (oiUsd || 5e9) / 5e9));
+  [
+    { pct: 0.019, w: 11 * oiFactor },
+    { pct: 0.038, w: 15 * oiFactor },
+    { pct: 0.062, w: 13 * oiFactor },
+    { pct: 0.092, w: 17 * oiFactor }
+  ].forEach(({ pct, w }) => {
+    addCand(candidatesUp, avgRecent * (1 + pct), w);
+    addCand(candidatesDown, avgRecent * (1 - pct), w);
+  });
+
+  // 3. Agrupar clusters cercanos (tolerancia 0.9%)
+  const cluster = (items, isUp) => {
+    items.sort((a, b) => a.price - b.price);
+    const groups = [];
+    for (const it of items) {
+      const last = groups[groups.length - 1];
+      if (last && Math.abs(it.price - last.price) / last.price < 0.009) {
+        const totW = last.weight + it.weight;
+        last.price = roundPrice((last.price * last.weight + it.price * it.weight) / totW);
+        last.weight = totW;
+      } else {
+        groups.push({ price: it.price, weight: it.weight });
+      }
+    }
+    // Ordenar por peso y quedarse con los 2-3 más relevantes, luego ordenar por cercanía al spot
+    const top = groups.sort((a, b) => b.weight - a.weight).slice(0, 3);
+    top.sort((a, b) => isUp ? (a.price - b.price) : (b.price - a.price));
+    return top.map((x) => {
+      let sizeLabel = 'Pool pequeño', fires = '🔥';
+      if (x.weight >= 28) { sizeLabel = 'Pool grande'; fires = '🔥🔥🔥'; }
+      else if (x.weight >= 17) { sizeLabel = 'Pool medio'; fires = '🔥🔥'; }
+      return { price: x.price, weight: Number(x.weight.toFixed(1)), sizeLabel, fires };
+    });
+  };
+
+  return {
+    upper: cluster(candidatesUp, true),
+    lower: cluster(candidatesDown, false)
+  };
+}
+
+function truncateHtmlSafe(html, maxLen = 4050) {
+  const s = String(html || '');
+  if (s.length <= maxLen) return s;
+  let out = '';
+  for (const line of s.split('\n')) {
+    const next = out ? `${out}\n${line}` : line;
+    if (next.length > maxLen) break;
+    out = next;
+  }
+  if (!out) {
+    let cut = s.slice(0, maxLen);
+    const lo = cut.lastIndexOf('<'), lc = cut.lastIndexOf('>');
+    if (lo > lc) cut = cut.slice(0, lo);
+    const la = cut.lastIndexOf('&'), ls = cut.lastIndexOf(';');
+    if (la > ls) cut = cut.slice(0, la);
+    return cut.trim();
+  }
+  return out;
+}
+
+async function sendTelegramHtml(htmlText) {
+  if (!TG_TOKEN || !TG_CHAT) {
+    console.error('[ERR] Faltan TG_BOT_TOKEN o TG_CHAT_ID en Secrets.');
+    return false;
+  }
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: TG_CHAT,
+      text: truncateHtmlSafe(htmlText, 4050),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  const j = await r.json().catch(() => ({}));
+  console.log('[DIAG] tgHotspotsResp', { status: r.status, ok: Boolean(r.ok && j.ok), desc: j.description || '' });
+  return Boolean(r.ok && j.ok);
+}
+
+async function main() {
+  const madrid = getMadridTimeParts();
+  const slot = resolveSlot(madrid);
+  console.log('[DIAG] Liq Hotspots check', { madrid, slot, IS_MANUAL, FORCE_SLOT });
+
+  if (!slot) {
+    console.log('[SKIP] Fuera de ventana horaria España (06:45 / 15:00 / 20:00).');
+    return;
+  }
+
+  const prev = loadPrevState();
+  const mkt = await fetchBtcKlinesAndOi();
+  const { price, k1h, k4h, oiUsd } = mkt;
+
+  // Comprobar si algún pool previo fue barrido/recogido DESDE el último estado guardado
+  const prevMs = prev.updatedAt ? Date.parse(prev.updatedAt) : NaN;
+  const elapsedMs = isFinite(prevMs) ? (Date.now() - prevMs) : Infinity;
+  const sincePrev = isFinite(prevMs)
+    ? (elapsedMs < 3600000 ? [] : k1h.filter((x) => x.t + 3600000 >= prevMs))
+    : k1h.slice(-12);
+  const hi12 = sincePrev.length ? Math.max(price, ...sincePrev.map((x) => x.h)) : price;
+  const lo12 = sincePrev.length ? Math.min(price, ...sincePrev.map((x) => x.l)) : price;
+
+  const swept = [];
+  const pendingLower = [];
+  const pendingUpper = [];
+
+  for (const p of (prev.upper || [])) {
+    if (hi12 >= p.price) swept.push({ ...p, side: 'superior' });
+    else if (p.price > price * 1.003) pendingUpper.push(p);
+  }
+  for (const p of (prev.lower || [])) {
+    if (lo12 <= p.price) swept.push({ ...p, side: 'inferior' });
+    else if (p.price < price * 0.997) pendingLower.push(p);
+  }
+
+  const pools = computeLiquidationPools(price, k1h, k4h, oiUsd);
+
+  // Determinar el Max Pain / Imán de máxima atracción (el pool con mejor relación peso / cercanía)
+  const allPools = [
+    ...pools.upper.map((p) => ({ ...p, side: 'superior' })),
+    ...pools.lower.map((p) => ({ ...p, side: 'inferior' }))
+  ];
+  const magnet = allPools.reduce((best, cur) => {
+    const distCur = Math.abs(cur.price - price) / price;
+    const scoreCur = cur.weight / Math.max(0.008, distCur);
+    if (!best || scoreCur > best._sc) return { ...cur, _sc: scoreCur };
+    return best;
+  }, null);
+
+  const slotTag = slot === 'test' ? '🧪 TEST' : slot === 'morning' ? '06:45' : slot === 'afternoon' ? '15:00' : '20:00';
+  const lines = [
+    `🔥 <b>PUNTOS CALIENTES • BTC</b>  <i>(${slotTag} · ${madrid.timeStr} ES)</i>`,
+    `<i>Spot actual: ${fmtPriceDollar(price)}</i>`,
+    ''
+  ];
+
+  if (swept.length) {
+    for (const s of swept.slice(0, 2)) {
+      lines.push(`✅ <b>${fmtPriceDollar(s.price)} — Recogido</b>`);
+    }
+    lines.push(`Bitcoin terminó recogiendo el PC ${swept[0].side} (${fmtPriceDollar(swept[0].price)}), cotizando ahora en torno a los <b>${fmtPriceDollar(price)}</b>.`);
+    lines.push('');
+  }
+
+  lines.push(`⬆️ <b>Liquidez superior</b>`);
+  if (pools.upper.length) {
+    for (const p of pools.upper) {
+      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — ${p.sizeLabel} ${p.fires}`);
+    }
+  } else {
+    lines.push(`• Sin pools relevantes cercanos por arriba.`);
+  }
+  lines.push('');
+
+  lines.push(`⬇️ <b>Liquidez inferior</b>`);
+  if (pools.lower.length) {
+    for (const p of pools.lower) {
+      lines.push(`• <b>${fmtPriceDollar(p.price)}</b> — ${p.sizeLabel} ${p.fires}`);
+    }
+  } else {
+    lines.push(`• Sin pools relevantes cercanos por abajo.`);
+  }
+  lines.push('');
+
+  lines.push(`👀 <b>A destacar</b>`);
+  if (magnet) {
+    const distPct = ((magnet.price - price) / price) * 100;
+    const dirTxt = distPct >= 0 ? 'por encima' : 'por debajo';
+    lines.push(`Actualmente, el <b>Max Pain (máxima atracción)</b> se encuentra en los <b>${fmtPriceDollar(magnet.price)}</b> (${distPct >= 0 ? '+' : ''}${distPct.toFixed(1)}% ${dirTxt}), coincidiendo con el PC ${magnet.side} más potente y cercano al precio actual.`);
+  }
+  if (pendingLower.length) {
+    lines.push(`<i>Por debajo seguimos teniendo pendientes los ${pendingLower.map((x) => fmtPriceDollar(x.price)).join(' y ')} de la sesión anterior.</i>`);
+  }
+  if (pendingUpper.length) {
+    lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendingUpper.map((x) => fmtPriceDollar(x.price)).join(' y ')} de la sesión anterior.</i>`);
+  }
+
+  const ok = await sendTelegramHtml(lines.join('\n'));
+  if (!ok) {
+    console.warn('[WARN] Telegram falló: se conserva data/liq_hotspots_state.json previo.');
+    process.exitCode = 1;
+    return;
+  }
+
+  // Guardar nuevo estado solo si la entrega a Telegram fue correcta
+  saveState({
+    lastPrice: Math.round(price),
+    upper: pools.upper,
+    lower: pools.lower,
+    magnet: magnet ? magnet.price : null,
+    updatedAt: new Date().toISOString()
+  });
+}
+
+main().catch((err) => {
+  console.error('[FATAL] liq_hotspots_tg:', err);
+  process.exit(1);
+});

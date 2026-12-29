@@ -52,21 +52,31 @@ function saveJson(file, obj) {
 }
 
 async function fetchKlines(symbol, interval, limit = 120) {
-  const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error(`Binance ${symbol} ${interval} HTTP ${res.status}`);
-  const rows = await res.json();
-  // Usamos solo velas cerradas (descartamos la última vela en formación)
-  const closed = rows.slice(0, -1);
-  return closed.map((r) => ({
-    openTime: Number(r[0]),
-    open: Number(r[1]),
-    high: Number(r[2]),
-    low: Number(r[3]),
-    close: Number(r[4]),
-    volume: Number(r[5]),
-    closeTime: Number(r[6])
-  }));
+  const hosts = ['https://data-api.binance.vision', 'https://api.binance.com'];
+  let lastErr = null;
+  for (const h of hosts) {
+    try {
+      const url = `${h}/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!res.ok) throw new Error(`Binance ${symbol} ${interval} HTTP ${res.status} (${h})`);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length < 2) throw new Error(`Binance ${symbol} ${interval}: respuesta vacía (${h})`);
+      // Usamos solo velas cerradas (descartamos la última vela en formación)
+      const closed = rows.slice(0, -1);
+      return closed.map((r) => ({
+        openTime: Number(r[0]),
+        open: Number(r[1]),
+        high: Number(r[2]),
+        low: Number(r[3]),
+        close: Number(r[4]),
+        volume: Number(r[5]),
+        closeTime: Number(r[6])
+      }));
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error(`Binance sin respuesta para ${symbol} ${interval}`);
 }
 
 /**
