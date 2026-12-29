@@ -3313,11 +3313,10 @@
           <div class="flex items-center gap-1.5">
             <select id="ai-gemini-model" title="Modelo de Gemini (compartido con DeFi Monitor v2)" class="bg-[#151a28] border border-[#242938] rounded-lg px-2 py-1 font-mono text-[11px] text-indigo-200">
               <option value="auto" selected>Auto (Fallback)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
-              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro</option>
             </select>
             <input id="ai-gemini-key" type="password" placeholder="Gemini API Key (AIza...)..." class="w-40 sm:w-44 bg-[#151a28] border border-[#242938] rounded-lg px-2.5 py-1 font-mono text-[11px] text-white" />
             <button type="button" id="btn-ai-save-key" class="px-2.5 py-1 rounded-lg bg-[#181d2c] hover:bg-[#22293d] border border-[#242938] text-[11px] text-emerald-300 font-semibold">Guardar</button>
@@ -15434,7 +15433,7 @@ ${msg}`);
     (function initAiBriefingPanel() {
       const AI_KEY_STORAGE = 'tvpro_v3_gemini_key';
       const AI_MODEL_STORAGE = 'tvpro_v3_gemini_model';
-      const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash', 'gemini-2.5-pro'];
+      const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-2.5-pro'];
       let currentMode = 'briefing';
       let lastAnalysis = null;
       let isGenerating = false;
@@ -17049,7 +17048,7 @@ ${msg}`);
         const savedKey = localStorage.getItem(AI_KEY_STORAGE);
         if (savedKey && document.getElementById('ai-gemini-key')) document.getElementById('ai-gemini-key').value = savedKey;
         let savedModel = localStorage.getItem(AI_MODEL_STORAGE);
-        if (savedModel === 'gemini-2.0-flash' || savedModel === 'gemini-3.8-flash' || savedModel === 'gemini-3.5-flash-lite') { savedModel = 'auto'; localStorage.setItem(AI_MODEL_STORAGE, 'auto'); }
+        if (savedModel === 'gemini-2.0-flash' || savedModel === 'gemini-2.0-flash-lite' || savedModel === 'gemini-1.5-flash' || savedModel === 'gemini-2.5-flash-lite') { savedModel = 'auto'; localStorage.setItem(AI_MODEL_STORAGE, 'auto'); }
         if (savedModel && document.getElementById('ai-gemini-model')) {
             const sel = document.getElementById('ai-gemini-model');
             if ([...sel.options].some(o => o.value === savedModel)) sel.value = savedModel;
