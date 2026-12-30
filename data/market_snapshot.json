@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:50:32.378Z",
+  "generatedAt": "2026-12-30T14:55:43.318Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -30,43 +30,43 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-30T14:50:31.564Z",
+    "updatedAt": "2026-12-30T14:55:42.671Z",
     "fractals": {
       "h2_m45": {
-        "spot": 48896.62,
+        "spot": 49146.37,
         "dir": "long",
-        "score": 88,
+        "score": 87,
         "supNote": "⏳ 4H a punto de cruzar",
         "emaNote": "EMA200 ✓",
         "rvol": 1.68,
         "adx": 23.1,
-        "rsiDiv": "bull_15b"
+        "rsiDiv": "bull_16b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-30T14:50:31.564Z",
+      "updatedAt": "2026-12-30T14:55:42.671Z",
       "fractals": {
         "h2_m45": {
-          "spot": 48896.62,
+          "spot": 49146.37,
           "dir": "long",
-          "score": 88,
+          "score": 87,
           "supNote": "⏳ 4H a punto de cruzar",
           "emaNote": "EMA200 ✓",
           "rvol": 1.68,
           "adx": 23.1,
-          "rsiDiv": "bull_15b"
+          "rsiDiv": "bull_16b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-30T14:50:32.208Z",
+      "updatedAt": "2026-12-30T14:55:43.152Z",
       "fractals": {
         "h2_m45": {
-          "spot": 1584.18,
+          "spot": 1588.63,
           "dir": "long",
-          "score": 99,
+          "score": 98,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.94,
@@ -76,17 +76,17 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-30T14:50:32.378Z",
+      "updatedAt": "2026-12-30T14:55:43.317Z",
       "fractals": {
         "h2_m45": {
-          "spot": 60.48,
+          "spot": 60.59,
           "dir": "long",
-          "score": 98,
+          "score": 90,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.47,
           "adx": 24.7,
-          "rsiDiv": "bull_14b"
+          "rsiDiv": "bull_15b"
         }
       }
     }
