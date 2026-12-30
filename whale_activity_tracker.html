@@ -114,6 +114,10 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             Live Whale Positioning
           </button>
+          <button id="tab-journal" data-tab="journal" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#111622] transition flex items-center gap-1.5">
+            <span>📅</span>
+            <span>Historial</span>
+          </button>
         </nav>
       </div>
 
@@ -269,6 +273,23 @@
               <div id="pill-holder-conviction" class="text-xs font-semibold text-emerald-400 mt-0.5">Sumando Saldo</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- RESUMEN RÁPIDO: SECUENCIA MULTI-DÍA DE LIQUIDEZ Y BALLENAS -->
+      <section id="overview-seq-card" class="bg-[#111622] border border-[#1e2738] rounded-2xl p-4 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Secuencia Diaria de Liquidez</span>
+              <span id="ov-seq-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono border border-slate-600 bg-slate-800/60 text-slate-200">Cargando historial...</span>
+              <span id="ov-seq-days" class="text-[10px] font-mono text-slate-500">0 días</span>
+            </div>
+            <p id="ov-seq-text" class="text-xs text-slate-300 leading-relaxed">Analizando qué liquidez se comió arriba/abajo en los últimos días y hacia dónde apunta el sesgo actual...</p>
+          </div>
+          <button id="btn-ov-open-journal" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 text-xs font-semibold shrink-0 transition">
+            Ver Historial completo →
+          </button>
         </div>
       </section>
 
@@ -516,6 +537,101 @@
           <div id="mempool-list" class="p-3 space-y-2.5 max-h-[460px] overflow-y-auto"></div>
         </section>
       </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 4: HISTORIAL DIARIO DE LIQUIDEZ & BALLENAS (SECUENCIA)        -->
+    <!-- =================================================================== -->
+    <div id="view-journal" class="hidden space-y-6">
+      <section class="bg-[#111622] border border-[#1e2738] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#1e2738]">
+          <div>
+            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+              <span>📅</span>
+              <span>Historial Diario de Liquidez &amp; Secuencia de Ballenas</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Guarda día a día qué liquidez se barre arriba/abajo, dónde aparece liquidez nueva y el flujo neto real de ballenas para analizar toda la secuencia.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-journal-sync" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+              ↻ Guardar Hoy
+            </button>
+            <button id="btn-journal-backfill" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/45 text-indigo-200 text-xs font-semibold transition" title="Reconstruir últimos 7 días con velas reales 1h/4h de Binance">
+              🕰️ Reconstruir 7d
+            </button>
+            <button id="btn-journal-export" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#07090e] hover:bg-[#161d2d] border border-[#1e2738] text-slate-300 text-xs font-mono transition">
+              Export JSON
+            </button>
+            <button id="btn-journal-reset" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#07090e] hover:bg-rose-500/20 border border-[#1e2738] hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-mono transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Diagnóstico secuencial multi-día -->
+        <div id="journal-verdict-card" class="p-4 rounded-xl bg-[#07090e] border border-[#1e2738] space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-blue-400">Análisis Secuencial Multi-Día</span>
+            <span id="journal-verdict-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border border-slate-600 bg-slate-800/60 text-slate-200">ANALIZANDO...</span>
+            <span id="journal-sync-info" class="text-[10px] font-mono text-slate-500 ml-auto">--</span>
+          </div>
+          <h3 id="journal-verdict-headline" class="text-sm sm:text-base font-semibold text-white">Analizando historial de barridos de liquidez y flujo diario...</h3>
+          <p id="journal-verdict-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">Esperando carga del historial...</p>
+        </div>
+
+        <!-- 4 KPIs del historial acumulado -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400">Liquidez Barrida Arriba</div>
+            <div id="j-kpi-swept-up" class="text-lg sm:text-xl font-bold font-mono text-rose-400 mt-1 tabular-nums">0</div>
+            <div id="j-kpi-swept-up-sub" class="text-[11px] font-mono text-slate-500 mt-0.5">~$0M est.</div>
+          </div>
+          <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400">Liquidez Barrida Abajo</div>
+            <div id="j-kpi-swept-dn" class="text-lg sm:text-xl font-bold font-mono text-emerald-400 mt-1 tabular-nums">0</div>
+            <div id="j-kpi-swept-dn-sub" class="text-[11px] font-mono text-slate-500 mt-0.5">~$0M est.</div>
+          </div>
+          <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400">Liquidez Activa (Hoy)</div>
+            <div id="j-kpi-active-ratio" class="text-sm sm:text-base font-bold font-mono text-amber-300 mt-1 tabular-nums">⬆️ -- / ⬇️ --</div>
+            <div id="j-kpi-active-sub" class="text-[11px] font-mono text-slate-500 mt-0.5">Imán actual: --</div>
+          </div>
+          <div class="bg-[#07090e] border border-[#1e2738] rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400">Flujo Ballenas (Días Guardados)</div>
+            <div id="j-kpi-whale-net" class="text-lg sm:text-xl font-bold font-mono text-blue-400 mt-1 tabular-nums">$0</div>
+            <div id="j-kpi-whale-sub" class="text-[11px] font-mono text-slate-500 mt-0.5">Compras vs Ventas WS</div>
+          </div>
+        </div>
+
+        <!-- Tabla cronológica día por día -->
+        <div class="bg-[#07090e] border border-[#1e2738] rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#151c2c] border-b border-[#1e2738] flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-white">Registro Diario (Barridos de Liquidez, Nuevos Pools y Flujo Ballenas)</span>
+            <span class="text-[10px] font-mono text-slate-400">Fuente: GH Actions 24/7 + Binance 1h/4h + WS local</span>
+          </div>
+          <div class="overflow-x-auto max-h-[460px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#0d121d] text-slate-400 font-mono text-[10px] uppercase sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-3">Fecha</th>
+                  <th class="py-2.5 px-2">Fuente</th>
+                  <th class="py-2.5 px-3 text-right">Cierre / %</th>
+                  <th class="py-2.5 px-3">✅ Comida Arriba</th>
+                  <th class="py-2.5 px-3">✅ Comida Abajo</th>
+                  <th class="py-2.5 px-3">Pools Activos (Fin Día)</th>
+                  <th class="py-2.5 px-3 text-right">Flujo Ballenas</th>
+                  <th class="py-2.5 px-3">Lectura Día</th>
+                </tr>
+              </thead>
+              <tbody id="journal-table-body" class="divide-y divide-[#1e2738]/70 font-mono text-[11px]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Contexto estructurado oculto que lee el botón ✨ Briefing IA de index.html -->
+        <div id="journal-ai-context" class="hidden"></div>
+        <div id="journal-ai-verdict" class="hidden"></div>
+      </section>
     </div>
   </main>
 
@@ -1517,6 +1633,7 @@
         }
         if (trade.usd >= 100000) st.count100k++;
         if (trade.usd >= 1000000) st.count1m++;
+        try { recordDailyWhaleDelta(state.asset, trade); } catch (_) {}
 
         updateLiveHeaderPrice(trade.price);
         renderLiveFeedUI();
@@ -1879,10 +1996,11 @@
             });
             btn.className = 'nav-tab px-3 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 transition flex items-center gap-1.5';
 
-            ['overview', 'holders', 'live'].forEach((v) => {
+            ['overview', 'holders', 'live', 'journal'].forEach((v) => {
               const el = safeGetEl(`view-${v}`);
               if (el) el.classList.toggle('hidden', v !== tab);
             });
+            if (tab === 'journal') renderJournalUI();
             persistWhaleSession(state.asset);
           });
         });
@@ -1910,6 +2028,9 @@
           updateLiveHeaderPrice((ASSETS[state.asset] || ASSETS.BTC).basePrice);
           renderCurrentSnapshot();
           renderLiveFeedUI();
+          journalDays = loadJournalLocal(state.asset);
+          renderJournalUI();
+          syncJournalFromRepoAndBinance(false);
           connectBinanceWS(true);
         });
 
@@ -1962,6 +2083,7 @@
           fetchRealSpotPrice(state.asset);
           fetchMempoolWhales();
           renderCurrentSnapshot();
+          syncJournalFromRepoAndBinance(false);
         });
 
         // Filtro mínimo Live Tape
@@ -2033,12 +2155,665 @@
             renderCurrentSnapshot();
           }
           persistWhaleSession(state.asset);
+          syncJournalFromRepoAndBinance(false);
         }, 2 * 60 * 60 * 1000);
       }
 
       // =========================================================================
       // 12. ARRANQUE SÍNCRONO INMEDIATO
       // =========================================================================
+
+      // =========================================================================
+      // 11B. DIARIO MULTI-DÍA DE LIQUIDEZ Y BALLENAS (HISTORIAL + SECUENCIA)
+      // =========================================================================
+      const JOURNAL_PREFIX = 'tvpro_v3_whale_daily_history_v1_';
+      let journalDays = [];
+      let journalSyncSeq = 0;
+
+      function getMadridIsoDate(d = new Date()) {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+        });
+        const p = Object.fromEntries(fmt.formatToParts(d).map((x) => [x.type, x.value]));
+        return `${p.year}-${p.month}-${p.day}`;
+      }
+
+      function getMadridTimeStr(d = new Date()) {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false
+        });
+        const p = Object.fromEntries(fmt.formatToParts(d).map((x) => [x.type, x.value]));
+        const h = parseInt(p.hour, 10) % 24;
+        return `${String(h).padStart(2, '0')}:${p.minute}`;
+      }
+
+      function getJournalKey(assetKey = state.asset) {
+        const ticker = (ASSETS[assetKey] || ASSETS.BTC).ticker;
+        return `${JOURNAL_PREFIX}${ticker}`;
+      }
+
+      function roundPoolPrice(p) {
+        if (!isFinite(p)) return 0;
+        if (p >= 10000) return Math.round(p / 10) * 10;
+        if (p >= 1000) return Math.round(p / 5) * 5;
+        if (p >= 10) return Number(p.toFixed(1));
+        return Number(p.toFixed(3));
+      }
+
+      function fmtPoolPrice(p) {
+        if (p == null || !isFinite(p)) return '--';
+        if (p >= 1000) return `${Math.round(p).toLocaleString('es-ES')}$`;
+        return `${Number(p).toFixed(2)}$`;
+      }
+
+      function fmtM(m) {
+        if (m == null || !isFinite(m) || m <= 0) return '$0M';
+        return m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Number(m).toFixed(1)}M`;
+      }
+
+      function loadJournalLocal(assetKey = state.asset) {
+        try {
+          const raw = localStorage.getItem(getJournalKey(assetKey));
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveJournalLocal(arr, assetKey = state.asset) {
+        try {
+          const sorted = (Array.isArray(arr) ? arr : [])
+            .filter((x) => x && x.date)
+            .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+            .slice(-60);
+          localStorage.setItem(getJournalKey(assetKey), JSON.stringify(sorted));
+          return sorted;
+        } catch (_) {
+          return arr;
+        }
+      }
+
+      function mergeDayRecords(base, incoming) {
+        if (!base) return JSON.parse(JSON.stringify(incoming));
+        const out = Object.assign({}, base);
+        const rank = { '1h_reconst': 1, 'live': 2, 'gh_24_7': 3 };
+        if ((rank[incoming.source] || 0) >= (rank[out.source] || 0)) out.source = incoming.source;
+        if (incoming.openPrice != null) out.openPrice = out.openPrice ?? incoming.openPrice;
+        if (incoming.highPrice != null) out.highPrice = Math.max(out.highPrice || 0, incoming.highPrice);
+        if (incoming.lowPrice != null) out.lowPrice = out.lowPrice ? Math.min(out.lowPrice, incoming.lowPrice) : incoming.lowPrice;
+        if (incoming.closePrice != null) out.closePrice = incoming.closePrice;
+        if (incoming.oiUsd != null) out.oiUsd = incoming.oiUsd;
+        if (incoming.score != null && (out.score == null || incoming.source === 'live')) out.score = incoming.score;
+        if (incoming.whaleBuyVol != null) out.whaleBuyVol = Math.max(out.whaleBuyVol || 0, incoming.whaleBuyVol);
+        if (incoming.whaleSellVol != null) out.whaleSellVol = Math.max(out.whaleSellVol || 0, incoming.whaleSellVol);
+        if (incoming.whaleBuyCount != null) out.whaleBuyCount = Math.max(out.whaleBuyCount || 0, incoming.whaleBuyCount);
+        if (incoming.whaleSellCount != null) out.whaleSellCount = Math.max(out.whaleSellCount || 0, incoming.whaleSellCount);
+
+        const dedup = (a, b) => {
+          const res = Array.isArray(a) ? a.slice() : [];
+          for (const it of (Array.isArray(b) ? b : [])) {
+            if (!it || !it.price) continue;
+            if (!res.some((x) => Math.abs((x.price || 0) - it.price) / Math.max(1, it.price) < 0.005)) {
+              res.push(it);
+            }
+          }
+          return res;
+        };
+        out.sweptUpper = dedup(out.sweptUpper, incoming.sweptUpper);
+        out.sweptLower = dedup(out.sweptLower, incoming.sweptLower);
+        if (Array.isArray(incoming.lastUpper) && incoming.lastUpper.length) out.lastUpper = incoming.lastUpper;
+        if (Array.isArray(incoming.lastLower) && incoming.lastLower.length) out.lastLower = incoming.lastLower;
+        if (incoming.lastMagnet != null) out.lastMagnet = incoming.lastMagnet;
+        return out;
+      }
+
+      function mergeJournalArrays(a, b) {
+        const byDate = new Map();
+        for (const item of (Array.isArray(a) ? a : [])) {
+          if (item && item.date) byDate.set(item.date, mergeDayRecords(byDate.get(item.date), item));
+        }
+        for (const item of (Array.isArray(b) ? b : [])) {
+          if (item && item.date) byDate.set(item.date, mergeDayRecords(byDate.get(item.date), item));
+        }
+        return Array.from(byDate.values()).sort((x, y) => String(x.date).localeCompare(String(y.date))).slice(-60);
+      }
+
+      function recordDailyWhaleDelta(assetKey, trade) {
+        if (!trade || !isFinite(trade.usd)) return;
+        const dateKey = getMadridIsoDate(trade.time instanceof Date && !isNaN(trade.time.getTime()) ? trade.time : new Date());
+        const arr = loadJournalLocal(assetKey);
+        let entry = arr.find((d) => d.date === dateKey);
+        if (!entry) {
+          entry = {
+            date: dateKey, source: 'live',
+            openPrice: roundPoolPrice(trade.price), highPrice: roundPoolPrice(trade.price),
+            lowPrice: roundPoolPrice(trade.price), closePrice: roundPoolPrice(trade.price),
+            sweptUpper: [], sweptLower: [], lastUpper: [], lastLower: [],
+            whaleBuyVol: 0, whaleSellVol: 0, whaleBuyCount: 0, whaleSellCount: 0
+          };
+          arr.push(entry);
+        }
+        if (trade.isBuy) {
+          entry.whaleBuyVol = (entry.whaleBuyVol || 0) + trade.usd;
+          entry.whaleBuyCount = (entry.whaleBuyCount || 0) + 1;
+        } else {
+          entry.whaleSellVol = (entry.whaleSellVol || 0) + trade.usd;
+          entry.whaleSellCount = (entry.whaleSellCount || 0) + 1;
+        }
+        if (trade.price > 0) {
+          entry.highPrice = Math.max(entry.highPrice || trade.price, trade.price);
+          entry.lowPrice = entry.lowPrice ? Math.min(entry.lowPrice, trade.price) : trade.price;
+          entry.closePrice = trade.price;
+        }
+        const snap = state.history && state.history[state.history.length - 1];
+        if (snap && snap.scores) entry.score = Number(snap.scores.overall.toFixed(3));
+        journalDays = saveJournalLocal(arr, assetKey);
+        renderJournalUI();
+      }
+
+      // Cálculo de pools compatible con scripts/liq_hotspots_tg.js
+      function computePoolsFromKlines(price, k1h, k4h, oiUsd) {
+        const up = [], dn = [];
+        const addC = (arr, lvl, w) => {
+          if (!isFinite(lvl) || lvl <= 0) return;
+          const d = Math.abs(lvl - price) / price;
+          if (d >= 0.004 && d <= 0.14) arr.push({ price: roundPoolPrice(lvl), weight: w });
+        };
+        const scanP = (cs, mult) => {
+          for (let i = 2; i < cs.length - 2; i++) {
+            const c = cs[i], vs = Math.log10(Math.max(10, c.v * c.c)) * mult;
+            if (c.h >= cs[i - 1].h && c.h >= cs[i - 2].h && c.h >= cs[i + 1].h && c.h >= cs[i + 2].h && c.h > price) addC(up, c.h * 1.0025, vs * 1.2);
+            if (c.l <= cs[i - 1].l && c.l <= cs[i - 2].l && c.l <= cs[i + 1].l && c.l <= cs[i + 2].l && c.l < price) addC(dn, c.l * 0.9975, vs * 1.2);
+          }
+        };
+        scanP(k1h, 1.0);
+        scanP(k4h, 1.6);
+
+        const recC = k1h.slice(-16).map((x) => x.c);
+        const avgR = recC.length ? recC.reduce((a, b) => a + b, 0) / recC.length : price;
+        const oiF = Math.max(0.8, Math.min(2.2, (oiUsd || 5e9) / 5e9));
+        [{ pct: 0.019, w: 11 * oiF }, { pct: 0.038, w: 15 * oiF }, { pct: 0.062, w: 13 * oiF }, { pct: 0.092, w: 17 * oiF }].forEach(({ pct, w }) => {
+          addC(up, avgR * (1 + pct), w);
+          addC(dn, avgR * (1 - pct), w);
+        });
+
+        const cluster = (items, isUp) => {
+          items.sort((a, b) => a.price - b.price);
+          const gs = [];
+          for (const it of items) {
+            const l = gs[gs.length - 1];
+            if (l && Math.abs(it.price - l.price) / Math.max(1e-6, l.price) < 0.009) {
+              const tw = l.weight + it.weight;
+              l.price = roundPoolPrice((l.price * l.weight + it.price * it.weight) / tw);
+              l.weight = tw;
+            } else gs.push({ price: it.price, weight: it.weight });
+          }
+          const totalW = gs.reduce((acc, g) => acc + g.weight, 0);
+          const sideBudgetUsd = (oiUsd || 5e9) * 0.06;
+          const denom = Math.max(totalW, 120);
+          const top = gs.sort((a, b) => b.weight - a.weight).slice(0, 3);
+          top.sort((a, b) => isUp ? (a.price - b.price) : (b.price - a.price));
+          return top.map((x) => {
+            const estUsdM = Number((((x.weight / denom) * sideBudgetUsd) / 1e6).toFixed(1));
+            let sizeLabel = 'Pool pequeño', fires = '🔥';
+            if (x.weight >= 28) { sizeLabel = 'Pool grande'; fires = '🔥🔥🔥'; }
+            else if (x.weight >= 17) { sizeLabel = 'Pool medio'; fires = '🔥🔥'; }
+            return { price: x.price, weight: Number(x.weight.toFixed(1)), estUsdM, sizeLabel, fires };
+          });
+        };
+        const upper = cluster(up, true);
+        const lower = cluster(dn, false);
+        const allP = [...upper.map((p) => ({ ...p, side: 'superior' })), ...lower.map((p) => ({ ...p, side: 'inferior' }))];
+        const magnet = allP.reduce((best, cur) => {
+          const sc = cur.weight / Math.max(0.008, Math.abs(cur.price - price) / price);
+          return (!best || sc > best._sc) ? { ...cur, _sc: sc } : best;
+        }, null);
+        return { upper, lower, magnet };
+      }
+
+      async function fetchBinanceJson(pathStr, isFutures = false) {
+        const hosts = isFutures
+          ? ['https://fapi.binance.com']
+          : ['https://data-api.binance.vision', 'https://api.binance.com'];
+        for (const h of hosts) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 7000);
+            const r = await fetch(`${h}${pathStr}`, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (r.ok) return await r.json();
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      async function syncJournalFromRepoAndBinance(forceBackfill = false) {
+        const mySeq = ++journalSyncSeq;
+        const targetAsset = state.asset;
+        const cfg = ASSETS[targetAsset] || ASSETS.BTC;
+        const targetTicker = cfg.ticker;
+        const syncEl = safeGetEl('journal-sync-info');
+        if (syncEl) syncEl.textContent = 'Sincronizando historial...';
+
+        try {
+        let merged = loadJournalLocal(targetAsset);
+
+        // 1. Para BTC/ALL leer el historial real 24/7 generado por GitHub Actions
+        if (cfg.ticker === 'BTC') {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 4500);
+            const r = await fetch(`./data/liq_hotspots_history.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+            clearTimeout(tid);
+            if (r.ok) {
+              const ghHist = await r.json();
+              if (Array.isArray(ghHist) && ghHist.length) merged = mergeJournalArrays(merged, ghHist);
+            }
+          } catch (_) {}
+        }
+
+        // 2. Reconstruir últimos 7 días con velas reales de Binance si falta historial o el usuario pulsa Reconstruir 7d
+        const needBackfill = forceBackfill || merged.length < 4;
+        if (needBackfill) {
+          try {
+            const [raw1h, raw4h, oiRes] = await Promise.all([
+              fetchBinanceJson(`/api/v3/klines?symbol=${cfg.symbol}&interval=1h&limit=260`),
+              fetchBinanceJson(`/api/v3/klines?symbol=${cfg.symbol}&interval=4h&limit=140`),
+              fetchBinanceJson(`/fapi/v1/openInterest?symbol=${cfg.symbol}`, true)
+            ]);
+            const parseK = (arr) => Array.isArray(arr) ? arr.map((x) => ({
+              t: Number(x[0]), o: parseFloat(x[1]), h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4]), v: parseFloat(x[5])
+            })) : [];
+            const k1h = parseK(raw1h);
+            const k4h = parseK(raw4h);
+            if (k1h.length >= 72) {
+              const livePrice = k1h[k1h.length - 1].c;
+              const rawOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+              const oiUsd = (isFinite(rawOi) && rawOi > 0 ? rawOi : (cfg.ticker === 'BTC' ? 85000 : cfg.ticker === 'ETH' ? 900000 : 8000000)) * livePrice;
+
+              // Agrupar velas 1h por fecha Europe/Madrid
+              const byDay = new Map();
+              for (const bar of k1h) {
+                const dk = getMadridIsoDate(new Date(bar.t));
+                if (!byDay.has(dk)) byDay.set(dk, []);
+                byDay.get(dk).push(bar);
+              }
+              const dayKeys = Array.from(byDay.keys()).sort();
+              const targetDays = dayKeys.slice(-8); // últimos 7 días cerrados + hoy
+              const builtDays = [];
+
+              for (const dk of targetDays) {
+                const bars = byDay.get(dk);
+                if (!bars || !bars.length) continue;
+                const dayStartT = bars[0].t;
+                const dayEndT = bars[bars.length - 1].t + 3600000;
+                const prior1h = k1h.filter((b) => b.t < dayStartT).slice(-48);
+                const prior4h = k4h.filter((b) => b.t < dayStartT).slice(-50);
+                if (prior1h.length < 16) continue;
+
+                const startPrice = bars[0].o;
+                const prePools = computePoolsFromKlines(startPrice, prior1h, prior4h.length >= 10 ? prior4h : prior1h, oiUsd);
+                const sweptUpper = [], sweptLower = [];
+                let firstSweepSide = null;
+                for (const b of bars) {
+                  for (const pu of prePools.upper) {
+                    if (b.h >= pu.price && !sweptUpper.some((x) => x.price === pu.price)) {
+                      sweptUpper.push({ price: pu.price, estUsdM: pu.estUsdM, at: new Date(b.t).toISOString(), timeES: getMadridTimeStr(new Date(b.t)) });
+                      if (!firstSweepSide) firstSweepSide = 'up';
+                    }
+                  }
+                  for (const pd of prePools.lower) {
+                    if (b.l <= pd.price && !sweptLower.some((x) => x.price === pd.price)) {
+                      sweptLower.push({ price: pd.price, estUsdM: pd.estUsdM, at: new Date(b.t).toISOString(), timeES: getMadridTimeStr(new Date(b.t)) });
+                      if (!firstSweepSide) firstSweepSide = 'down';
+                    }
+                  }
+                }
+                const end1h = k1h.filter((b) => b.t < dayEndT).slice(-48);
+                const end4h = k4h.filter((b) => b.t < dayEndT).slice(-50);
+                const closePrice = bars[bars.length - 1].c;
+                const endPools = computePoolsFromKlines(closePrice, end1h, end4h.length >= 10 ? end4h : end1h, oiUsd);
+
+                builtDays.push({
+                  date: dk,
+                  source: '1h_reconst',
+                  openPrice: startPrice,
+                  highPrice: Math.max(...bars.map((x) => x.h)),
+                  lowPrice: Math.min(...bars.map((x) => x.l)),
+                  closePrice,
+                  oiUsd: Math.round(oiUsd),
+                  firstSweepSide,
+                  sweptUpper,
+                  sweptLower,
+                  lastUpper: endPools.upper,
+                  lastLower: endPools.lower,
+                  lastMagnet: endPools.magnet ? endPools.magnet.price : null
+                });
+              }
+              merged = mergeJournalArrays(builtDays, merged);
+            }
+          } catch (_) {}
+        } else {
+          // Solo actualizar foto de hoy con Binance si ya hay historial
+          try {
+            const [raw1h, raw4h, oiRes] = await Promise.all([
+              fetchBinanceJson(`/api/v3/klines?symbol=${cfg.symbol}&interval=1h&limit=64`),
+              fetchBinanceJson(`/api/v3/klines?symbol=${cfg.symbol}&interval=4h&limit=60`),
+              fetchBinanceJson(`/fapi/v1/openInterest?symbol=${cfg.symbol}`, true)
+            ]);
+            const parseK = (arr) => Array.isArray(arr) ? arr.map((x) => ({
+              t: Number(x[0]), o: parseFloat(x[1]), h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4]), v: parseFloat(x[5])
+            })) : [];
+            const k1h = parseK(raw1h), k4h = parseK(raw4h);
+            if (k1h.length >= 24) {
+              const todayKey = getMadridIsoDate();
+              const todayBars = k1h.filter((b) => getMadridIsoDate(new Date(b.t)) === todayKey);
+              const closePrice = k1h[k1h.length - 1].c;
+              const rawOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+              const oiUsd = (isFinite(rawOi) && rawOi > 0 ? rawOi : (cfg.ticker === 'BTC' ? 85000 : cfg.ticker === 'ETH' ? 900000 : 8000000)) * closePrice;
+              const endPools = computePoolsFromKlines(closePrice, k1h.slice(-48), k4h.length >= 10 ? k4h : k1h, oiUsd);
+              const prevDay = merged.filter((d) => d.date < todayKey).slice(-1)[0];
+              const hiT = todayBars.length ? Math.max(closePrice, ...todayBars.map((b) => b.h)) : closePrice;
+              const loT = todayBars.length ? Math.min(closePrice, ...todayBars.map((b) => b.l)) : closePrice;
+              const swUp = [], swDn = [];
+              if (prevDay) {
+                for (const pu of (prevDay.lastUpper || [])) if (hiT >= pu.price) swUp.push({ price: pu.price, estUsdM: pu.estUsdM ?? null, timeES: getMadridTimeStr() });
+                for (const pd of (prevDay.lastLower || [])) if (loT <= pd.price) swDn.push({ price: pd.price, estUsdM: pd.estUsdM ?? null, timeES: getMadridTimeStr() });
+              }
+              const snap = state.history && state.history[state.history.length - 1];
+              merged = mergeJournalArrays(merged, [{
+                date: todayKey,
+                source: 'live',
+                openPrice: todayBars.length ? todayBars[0].o : closePrice,
+                highPrice: hiT,
+                lowPrice: loT,
+                closePrice,
+                oiUsd: Math.round(oiUsd),
+                score: snap && snap.scores ? Number(snap.scores.overall.toFixed(3)) : null,
+                sweptUpper: swUp,
+                sweptLower: swDn,
+                lastUpper: endPools.upper,
+                lastLower: endPools.lower,
+                lastMagnet: endPools.magnet ? endPools.magnet.price : null
+              }]);
+            }
+          } catch (_) {}
+        }
+
+        // Local primero, datos frescos después -> precios/pools frescos prevalecen y Math.max conserva trades WS concurrentes
+        const finalArr = saveJournalLocal(mergeJournalArrays(loadJournalLocal(targetAsset), merged), targetAsset);
+        const currentTicker = (ASSETS[state.asset] || ASSETS.BTC).ticker;
+        if (mySeq === journalSyncSeq && currentTicker === targetTicker) {
+          journalDays = finalArr;
+          renderJournalUI();
+        }
+        } catch (err) {
+          console.error('[WhaleTracker] Error en syncJournalFromRepoAndBinance:', err);
+          const sEl = safeGetEl('journal-sync-info');
+          if (sEl && mySeq === journalSyncSeq) sEl.textContent = 'Error de sincronización (reintenta)';
+        }
+      }
+
+      function classifyDayTag(d, prev) {
+        const up = (d.sweptUpper || []).length;
+        const dn = (d.sweptLower || []).length;
+        const chg = (d.openPrice && d.closePrice) ? ((d.closePrice - d.openPrice) / d.openPrice) * 100 : 0;
+        const upM = (d.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+        const loM = (d.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+        if (up > 0 && dn > 0) return { label: 'Barrido doble', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+        if (up > 0 && chg <= -0.3) return { label: 'Comió arriba + giro', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+        if (dn > 0 && chg >= 0.3) return { label: 'Absorbió abajo + giro', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+        if (dn > 0 && chg < 0 && loM >= upM) return { label: 'Cascada abajo', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+        if (up > 0 && chg > 0) return { label: 'Barrió arriba y sigue', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+        if (dn > 0) return { label: 'Comió abajo', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+        if (loM > upM * 1.25) return { label: 'Imán abajo', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' };
+        if (upM > loM * 1.25) return { label: 'Imán arriba', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+        return { label: 'Consolidación', cls: 'bg-slate-700/40 text-slate-300 border-slate-600' };
+      }
+
+      function analyzeLiquiditySequence(days) {
+        const recent = (Array.isArray(days) ? days : []).slice(-10);
+        if (!recent.length) {
+          return {
+            bias: 'NEUTRAL', hex: '#94a3b8',
+            badge: 'SIN HISTORIAL AÚN',
+            headline: 'Pulsa «Reconstruir 7d» o «Guardar Hoy» para analizar la secuencia de liquidez',
+            narrative: 'En cuanto haya varios días guardados, el radar detectará barridos arriba/abajo, giros y dónde se está formando la nueva liquidez.',
+            contextText: 'Sin historial diario guardado todavía.'
+          };
+        }
+
+        const totalUpCnt = recent.reduce((a, d) => a + (d.sweptUpper || []).length, 0);
+        const totalDnCnt = recent.reduce((a, d) => a + (d.sweptLower || []).length, 0);
+        const totalUpM = recent.reduce((a, d) => a + (d.sweptUpper || []).reduce((s, x) => s + (x.estUsdM || 0), 0), 0);
+        const totalDnM = recent.reduce((a, d) => a + (d.sweptLower || []).reduce((s, x) => s + (x.estUsdM || 0), 0), 0);
+        const totalWhaleNet = recent.reduce((a, d) => a + ((d.whaleBuyVol || 0) - (d.whaleSellVol || 0)), 0);
+
+        const last = recent[recent.length - 1];
+        const prev = recent.length >= 2 ? recent[recent.length - 2] : null;
+        const lastUpM = (last.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+        const lastLoM = (last.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+        const prevUpM = prev ? (prev.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0) : lastUpM;
+        const prevLoM = prev ? (prev.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0) : lastLoM;
+
+        const sweptUpRecently = recent.slice(-3).some((d) => (d.sweptUpper || []).length > 0);
+        const sweptDnRecently = recent.slice(-3).some((d) => (d.sweptLower || []).length > 0);
+        const lastSweptUp = (last.sweptUpper || []).length > 0;
+        const lastSweptDn = (last.sweptLower || []).length > 0;
+        const prevSweptUp = prev && (prev.sweptUpper || []).length > 0;
+        const prevSweptDn = prev && (prev.sweptLower || []).length > 0;
+
+        const firstP = recent[0].openPrice || recent[0].closePrice || 0;
+        const lastP = last.closePrice || 0;
+        const multiChgPct = firstP > 0 ? ((lastP - firstP) / firstP) * 100 : 0;
+        const dayChgPct = (last.openPrice && last.closePrice) ? ((last.closePrice - last.openPrice) / last.openPrice) * 100 : 0;
+        const fellFromPrev = prev && prev.closePrice ? lastP < prev.closePrice : dayChgPct < 0;
+        const roseFromPrev = prev && prev.closePrice ? lastP > prev.closePrice : dayChgPct > 0;
+
+        const lowerGrowing = lastLoM > prevLoM * 1.05 || lastLoM > lastUpM * 1.15;
+        const upperThinning = lastUpM < prevUpM * 0.95 || lastLoM > lastUpM * 1.2;
+
+        // Score de sesgo secuencial (-100 bajista ... +100 alcista)
+        let biasScore = 0;
+        if (prevSweptUp && fellFromPrev) biasScore -= 30;
+        if (lastSweptUp && dayChgPct < 0) biasScore -= 25;
+        if (lastSweptDn && fellFromPrev && lowerGrowing) biasScore -= 20;
+        if (prevSweptDn && roseFromPrev) biasScore += 30;
+        if (lastSweptDn && dayChgPct > 0 && !lowerGrowing) biasScore += 25;
+        if (lastLoM > lastUpM * 1.15) biasScore -= 18;
+        if (lastUpM > lastLoM * 1.15) biasScore += 18;
+        if (upperThinning && lastLoM > lastUpM) biasScore -= 10;
+        if (totalWhaleNet < -250000) biasScore -= 12;
+        if (totalWhaleNet > 250000) biasScore += 12;
+
+        let badge = '↔️ RANGO / MIXTO', hex = '#38bdf8', headline = 'Barridos equilibrados sin dominio claro de liquidez';
+        if (biasScore <= -30) {
+          badge = '📉 SESGO BAJISTA (SECUENCIA)';
+          hex = '#f43f5e';
+          if (sweptUpRecently && lastSweptDn && lowerGrowing) {
+            headline = 'Comió arriba, giró abajo y sigue saliendo más liquidez abajo sin oferta arriba';
+          } else if (sweptUpRecently && fellFromPrev) {
+            headline = 'Tras barrer la liquidez superior giró a la baja; el imán ahora tira hacia abajo';
+          } else {
+            headline = 'Presión bajista: se consume liquidez inferior y se repone más abajo';
+          }
+        } else if (biasScore >= 30) {
+          badge = '📈 SESGO ALCISTA (SECUENCIA)';
+          hex = '#10b981';
+          if (sweptDnRecently && roseFromPrev) {
+            headline = 'Absorbió la liquidez inferior, giró al alza y el imán domina por arriba';
+          } else {
+            headline = 'Mayor concentración de liquidez superior actuando como imán alcista';
+          }
+        } else if (sweptUpRecently && sweptDnRecently) {
+          badge = '↔️ BARRIDO DOBLE / RANGO';
+          hex = '#f59e0b';
+          headline = 'El precio ha barrido liquidez en ambos lados en los últimos días';
+        }
+
+        const stepLines = [];
+        for (const d of recent.slice(-5)) {
+          const uTxt = (d.sweptUpper || []).length ? `comió ARRIBA (${d.sweptUpper.map((x) => fmtPoolPrice(x.price)).join(', ')})` : 'sin barrido arriba';
+          const dTxt = (d.sweptLower || []).length ? `comió ABAJO (${d.sweptLower.map((x) => fmtPoolPrice(x.price)).join(', ')})` : 'sin barrido abajo';
+          const uAct = (d.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+          const dAct = (d.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+          const wNet = (d.whaleBuyVol || 0) - (d.whaleSellVol || 0);
+          const wTxt = (d.whaleBuyVol || d.whaleSellVol) ? ` | Ballenas neto ${wNet >= 0 ? '+' : '-'}${formatUSD(Math.abs(wNet))}` : '';
+          stepLines.push(`• ${d.date}: cierre ${fmtPoolPrice(d.closePrice)} (${uTxt} · ${dTxt}) · Activa ⬆️${fmtM(uAct)} / ⬇️${fmtM(dAct)}${wTxt}`);
+        }
+
+        const asymTxt = lastLoM > lastUpM * 1.15
+          ? `Abajo se acumula más liquidez activa (${fmtM(lastLoM)}) que arriba (${fmtM(lastUpM)}).`
+          : lastUpM > lastLoM * 1.15
+          ? `Arriba se acumula más liquidez activa (${fmtM(lastUpM)}) que abajo (${fmtM(lastLoM)}).`
+          : `Liquidez activa equilibrada (⬆️ ${fmtM(lastUpM)} vs ⬇️ ${fmtM(lastLoM)}).`;
+        const whaleTxt = Math.abs(totalWhaleNet) > 0
+          ? `Flujo acumulado de ballenas guardado: ${totalWhaleNet >= 0 ? '+' : '-'}${formatUSD(Math.abs(totalWhaleNet))}.`
+          : 'Aún no hay suficientes trades WS guardados en estos días (sigue sumando al dejarlo abierto).';
+
+        const narrative = `En ${recent.length} día(s) (${multiChgPct >= 0 ? '+' : ''}${multiChgPct.toFixed(1)}% acumulado): ${totalUpCnt} barridos arriba (~${fmtM(totalUpM)}) y ${totalDnCnt} barridos abajo (~${fmtM(totalDnM)}). ${asymTxt} ${whaleTxt}\n${stepLines.join('\n')}`;
+
+        const contextText = `HISTORIAL MULTI-DÍA (${recent.length} días · ${(ASSETS[state.asset] || ASSETS.BTC).ticker}):\nVeredicto secuencial local: ${badge} — ${headline}\n${narrative}`;
+
+        return {
+          biasScore, badge, hex, headline, narrative, contextText,
+          totalUpCnt, totalDnCnt, totalUpM, totalDnM, lastUpM, lastLoM, totalWhaleNet,
+          daysCount: recent.length, lastMagnet: last.lastMagnet
+        };
+      }
+
+      function renderJournalUI() {
+        const analysis = analyzeLiquiditySequence(journalDays);
+
+        // 1. Resumen compacto en Overview
+        const ovBadge = safeGetEl('ov-seq-badge');
+        if (ovBadge) {
+          ovBadge.textContent = analysis.badge;
+          ovBadge.style.borderColor = `${analysis.hex}88`;
+          ovBadge.style.backgroundColor = `${analysis.hex}22`;
+          ovBadge.style.color = analysis.hex;
+        }
+        safeSetText('ov-seq-days', `${journalDays.length} día(s) guardados`);
+        safeSetText('ov-seq-text', analysis.headline);
+
+        // 2. Nodos de contexto para el botón ✨ Briefing IA de index.html
+        safeSetText('journal-ai-context', analysis.contextText);
+        safeSetText('journal-ai-verdict', JSON.stringify({
+          badge: analysis.badge,
+          headline: analysis.headline,
+          days: analysis.daysCount,
+          totalUpCnt: analysis.totalUpCnt,
+          totalDnCnt: analysis.totalDnCnt,
+          lastUpM: analysis.lastUpM,
+          lastLoM: analysis.lastLoM,
+          lastMagnet: analysis.lastMagnet
+        }));
+
+        // 3. Vista completa #view-journal
+        const vCard = safeGetEl('journal-verdict-card');
+        const vBadge = safeGetEl('journal-verdict-badge');
+        if (vCard) vCard.style.borderColor = `${analysis.hex}66`;
+        if (vBadge) {
+          vBadge.textContent = analysis.badge;
+          vBadge.style.borderColor = `${analysis.hex}88`;
+          vBadge.style.backgroundColor = `${analysis.hex}22`;
+          vBadge.style.color = analysis.hex;
+        }
+        safeSetText('journal-verdict-headline', analysis.headline);
+        safeSetText('journal-verdict-body', analysis.narrative);
+        safeSetText('journal-sync-info', `Actualizado ${getMadridTimeStr()} ES · ${journalDays.length} días`);
+
+        safeSetText('j-kpi-swept-up', `${analysis.totalUpCnt || 0} pool/s`);
+        safeSetText('j-kpi-swept-up-sub', `~${fmtM(analysis.totalUpM || 0)} est.`);
+        safeSetText('j-kpi-swept-dn', `${analysis.totalDnCnt || 0} pool/s`);
+        safeSetText('j-kpi-swept-dn-sub', `~${fmtM(analysis.totalDnM || 0)} est.`);
+        safeSetText('j-kpi-active-ratio', `⬆️ ${fmtM(analysis.lastUpM || 0)} / ⬇️ ${fmtM(analysis.lastLoM || 0)}`);
+        safeSetText('j-kpi-active-sub', `Imán actual: ${analysis.lastMagnet ? fmtPoolPrice(analysis.lastMagnet) : '--'}`);
+        const wNetEl = safeGetEl('j-kpi-whale-net');
+        if (wNetEl) {
+          const wn = analysis.totalWhaleNet || 0;
+          wNetEl.textContent = `${wn >= 0 ? '+' : '-'}${formatUSD(Math.abs(wn))}`;
+          wNetEl.className = `text-lg sm:text-xl font-bold font-mono mt-1 tabular-nums ${wn > 0 ? 'text-emerald-400' : wn < 0 ? 'text-rose-400' : 'text-blue-400'}`;
+        }
+
+        // 4. Tabla cronológica (más reciente primero)
+        const tbody = safeGetEl('journal-table-body');
+        if (!tbody) return;
+        if (!journalDays.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="py-8 px-4 text-center font-sans text-xs text-slate-400">Sin registros aún. Pulsa <b>🕰️ Reconstruir 7d</b> o <b>↻ Guardar Hoy</b>.</td></tr>';
+          return;
+        }
+        const srcBadge = (s) => s === 'gh_24_7'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px]">GH 24/7</span>'
+          : s === 'live'
+          ? '<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[9px]">En vivo</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[9px]">1h Rec.</span>';
+
+        const fmtSweptList = (arr, colorCls) => (Array.isArray(arr) && arr.length)
+          ? arr.map((x) => `<div class="${colorCls}">${fmtPoolPrice(x.price)}${x.estUsdM != null && isFinite(x.estUsdM) && x.estUsdM > 0 ? ` <span class="text-slate-500">(${fmtM(x.estUsdM)})</span>` : ''}</div>`).join('')
+          : '<span class="text-slate-600">—</span>';
+
+        const sortedDesc = journalDays.slice().reverse();
+        tbody.innerHTML = sortedDesc.map((d, idx) => {
+          const prev = sortedDesc[idx + 1] || null;
+          const chg = (d.openPrice && d.closePrice) ? ((d.closePrice - d.openPrice) / d.openPrice) * 100 : 0;
+          const uAct = (d.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+          const dAct = (d.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0);
+          const wn = (d.whaleBuyVol || 0) - (d.whaleSellVol || 0);
+          const hasW = (d.whaleBuyVol || 0) > 0 || (d.whaleSellVol || 0) > 0;
+          const tag = classifyDayTag(d, prev);
+          return `
+            <tr class="hover:bg-[#161d2d] transition align-top">
+              <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${d.date}</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${srcBadge(d.source)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="text-white">${fmtPoolPrice(d.closePrice)}</div>
+                <div class="${chg >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[10px]">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</div>
+              </td>
+              <td class="py-2.5 px-3">${fmtSweptList(d.sweptUpper, 'text-rose-300 font-semibold')}</td>
+              <td class="py-2.5 px-3">${fmtSweptList(d.sweptLower, 'text-emerald-300 font-semibold')}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="text-slate-300">⬆️ ${fmtM(uAct)}</div>
+                <div class="text-slate-300">⬇️ ${fmtM(dAct)}</div>
+              </td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                ${hasW ? `<span class="${wn >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${wn >= 0 ? '+' : '-'}${formatUSD(Math.abs(wn))}</span>` : '<span class="text-slate-600">—</span>'}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-sans font-semibold ${tag.cls}">${tag.label}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function setupJournalEvents() {
+        safeAddListener('btn-ov-open-journal', 'click', () => {
+          document.getElementById('tab-journal')?.click();
+        });
+        safeAddListener('btn-journal-sync', 'click', () => syncJournalFromRepoAndBinance(false));
+        safeAddListener('btn-journal-backfill', 'click', () => syncJournalFromRepoAndBinance(true));
+        safeAddListener('btn-journal-export', 'click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(journalDays, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `whale_liq_history_${(ASSETS[state.asset] || ASSETS.BTC).ticker}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (_) {}
+        });
+        safeAddListener('btn-journal-reset', 'click', () => {
+          try { localStorage.removeItem(getJournalKey(state.asset)); } catch (_) {}
+          journalDays = [];
+          renderJournalUI();
+        });
+      }
+
+      window.__getWhaleHistorySummary = () => analyzeLiquiditySequence(journalDays).contextText;
+
       function initDashboard() {
         buildGaugeSVG('gauge-overall', true);
         buildGaugeSVG('gauge-transactions', false);
@@ -2050,12 +2825,16 @@
         initScoreTables();
         setupFloatingTooltips();
 
+        let restoredTab = null;
         try {
           const meta = JSON.parse(localStorage.getItem(`${WHALE_PERSIST_PREFIX}meta`) || 'null');
           if (meta && meta.asset && ASSETS[meta.asset]) {
             state.asset = meta.asset;
             const sel = safeGetEl('asset-selector');
             if (sel) sel.value = meta.asset;
+          }
+          if (meta && ['overview', 'holders', 'live', 'journal'].includes(meta.activeTab)) {
+            restoredTab = meta.activeTab;
           }
         } catch (_) {}
 
@@ -2092,6 +2871,13 @@
         }
 
         setupEvents();
+        setupJournalEvents();
+        journalDays = loadJournalLocal(state.asset);
+        renderJournalUI();
+        if (restoredTab && restoredTab !== 'overview') {
+          const tBtn = document.querySelector(`.nav-tab[data-tab="${restoredTab}"]`);
+          if (tBtn) tBtn.click();
+        }
         updateLiveHeaderPrice(state.livePrice);
         renderCurrentSnapshot();
         renderLiveFeedUI();
@@ -2099,6 +2885,7 @@
         startRefreshCountdown();
         connectBinanceWS(true);
         fetchMempoolWhales();
+        syncJournalFromRepoAndBinance(false);
       }
 
       window.addEventListener('message', (ev) => {

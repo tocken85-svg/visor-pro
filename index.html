@@ -18219,10 +18219,12 @@ Responde SOLO con estos 4 bloques claros en español:
         for (const model of models) {
           srcEl.textContent = `Consultando ${model}...`;
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const _dlmGenCfg = { temperature: 0.3, maxOutputTokens: 1400 };
+          if (/gemini-2\.5-flash/i.test(model)) _dlmGenCfg.thinkingConfig = { thinkingBudget: 0 };
           const payload = {
             contents: [{ parts: [{ text: userPrompt }] }],
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            generationConfig: { temperature: 0.3, maxOutputTokens: 1400, thinkingConfig: { thinkingBudget: 0 } }
+            generationConfig: _dlmGenCfg
           };
 
           const delays = [0, 500];
@@ -24810,7 +24812,7 @@ Responde SOLO con estos 4 bloques claros en español:
       };
 
       // 3. Llamada unificada a Gemini sin fugas de pensamiento + respaldo local
-      async function callToolGemini(toolTitle, dataSummary, localFallback) {
+      async function callToolGemini(toolTitle, dataSummary, localFallback, customPrompt = null) {
         let apiKey = '';
         try { apiKey = (localStorage.getItem('tvpro_v3_gemini_key') || '').trim(); } catch (_) {}
         if (!apiKey) {
@@ -24818,7 +24820,7 @@ Responde SOLO con estos 4 bloques claros en español:
         }
 
         const systemPrompt = 'Eres un estratega práctico de criptomonedas y macroeconomía. Responde EXCLUSIVAMENTE en español claro, directo y sin mezclar inglés. PROHIBIDO incluir notas mentales, borradores, LaTeX ni tablas complejas. Sé conciso y accionable.';
-        const userPrompt = `Analiza el gráfico/panel "${toolTitle}" con estos datos en tiempo real:
+        const userPrompt = customPrompt || `Analiza el gráfico/panel "${toolTitle}" con estos datos en tiempo real:
 ${dataSummary}
 
 Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni despedida):
@@ -24843,7 +24845,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
         };
 
         let lastErr = '';
-        for (const model of models.slice(0, 2)) {
+        for (const model of models.slice(0, 3)) {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const genCfg = { temperature: 0.3, maxOutputTokens: 1200 };
           if (/gemini-2\.5-flash/i.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
@@ -24978,10 +24980,12 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           key: 'whale',
           modalId: 'whale-modal',
           closeBtnId: 'btn-close-whale',
-          title: 'WHALESCORE · Radar Institucional de Ballenas en Vivo',
+          title: 'WHALESCORE · Ballenas + Secuencia Multi-Día de Liquidez',
           extract() {
             let score = txtOf('hdr-whale-score', '--');
             let extra = '';
+            let histCtx = '';
+            let verdictObj = null;
             try {
               const fr = document.getElementById('whale-tracker-frame');
               const doc = fr && fr.contentDocument;
@@ -24996,11 +25000,55 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
                 const price = doc.getElementById('header-live-price')?.textContent?.trim();
                 if (gVal) score = gVal;
                 extra = `\n- Precio en radar: ${price || '--'}\n- Régimen: ${reg || '--'}\n- Lectura conjunta: ${act || '--'}\n- Flujo acumulado sesión: Compras ${buys || '$0'} | Ventas ${sells || '$0'} | Neto ${net || '$0'} (${ratio || '--'})`;
+                histCtx = (doc.getElementById('journal-ai-context')?.textContent || '').trim();
+                const vRaw = doc.getElementById('journal-ai-verdict')?.textContent?.trim();
+                if (vRaw) { try { verdictObj = JSON.parse(vRaw); } catch (_) {} }
               }
             } catch (_) {}
-            const summary = `- Whale Activity Score: ${score}${extra}`;
-            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** El Whale Score está en **${score}**. Acompaña la dirección del flujo neto de ballenas y evita operar en contra cuando el tape acumulado marca presión clara.\n2) 🔮 **Qué tiene pinta de pasar:** Mientras la actividad institucional siga activa sin entrar en euforia extrema (>0.85), las caídas suelen encontrar absorción en zonas clave.\n3) 📍 **Niveles clave a vigilar:** Cambio de régimen en **0.500** (Normal/Calentándose), **0.680** (Techo) y **0.850** (Euforia/Distribución).\n4) ⚠️ **Riesgo principal:** Un giro brusco a flujo neto vendedor en bloques $1M+ suele anticipar correcciones rápidas.`;
-            return { summary, fallback };
+
+            // Respaldo directo desde localStorage si el iframe aún no cargó la pestaña Historial
+            if (!histCtx) {
+              try {
+                const meta = JSON.parse(localStorage.getItem('tvpro_v3_whale_session_v1_meta') || 'null');
+                const tkr = (meta && meta.asset && meta.asset !== 'ALL') ? meta.asset : 'BTC';
+                const rawH = localStorage.getItem(`tvpro_v3_whale_daily_history_v1_${tkr}`);
+                const arr = rawH ? JSON.parse(rawH) : [];
+                if (Array.isArray(arr) && arr.length) {
+                  histCtx = `HISTORIAL MULTI-DÍA (localStorage ${tkr}):\n` + arr.slice(-7).map((d) => {
+                    const upS = (d.sweptUpper || []).map((x) => `${Math.round(x.price)}$`).join(', ') || 'nada';
+                    const dnS = (d.sweptLower || []).map((x) => `${Math.round(x.price)}$`).join(', ') || 'nada';
+                    const upM = (d.lastUpper || []).reduce((a, x) => a + (x.estUsdM || 0), 0).toFixed(1);
+                    const dnM = (d.lastLower || []).reduce((a, x) => a + (x.estUsdM || 0), 0).toFixed(1);
+                    return `• ${d.date}: cierre ${Math.round(d.closePrice || 0)}$ | barrido arriba: ${upS} | barrido abajo: ${dnS} | activa ⬆️~$${upM}M / ⬇️~$${dnM}M`;
+                  }).join('\n');
+                }
+              } catch (_) {}
+            }
+
+            const summary = `ESTADO ACTUAL:\n- Whale Activity Score: ${score}${extra}\n\n${histCtx || 'Sin historial multi-día guardado todavía (abre la pestaña Historial o pulsa Reconstruir 7d).'}`;
+
+            const customPrompt = `Analiza WHALESCORE junto con TODO el historial diario de liquidez barrida (arriba y abajo) y el flujo de ballenas:
+${summary}
+
+IMPORTANTE: NO te limites al dato de ahora mismo. Conecta la SECUENCIA de los últimos días:
+- Si ayer/antes se comió la liquidez de arriba y el precio giró a la baja.
+- Si hoy sigue comiéndose pools de abajo y sale más liquidez abajo que arriba (o viceversa si absorbió abajo y recuperó).
+- Si el flujo neto diario de ballenas acompaña o contradice ese movimiento.
+
+Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni despedida):
+1) 🎯 Veredicto secuencial y qué hacer ahora (conecta qué se comió antes + dónde está la liquidez hoy → acción concreta)
+2) 🔮 Qué tiene pinta de pasar según el historial (¿continuación bajista hacia los pools de abajo, rebote por absorción o rango?)
+3) 📍 Niveles e imanes clave (precios exactos de liquidez activa arriba/abajo, imán y zonas ya barridas)
+4) ⚠️ Riesgo principal (qué giro o recuperación de nivel anularía esta lectura secuencial)`;
+
+            const upM = verdictObj ? Number(verdictObj.lastUpM || 0).toFixed(1) : '--';
+            const loM = verdictObj ? Number(verdictObj.lastLoM || 0).toFixed(1) : '--';
+            const magTxt = (verdictObj && verdictObj.lastMagnet) ? `${Math.round(verdictObj.lastMagnet)}$` : '--';
+            const vHead = verdictObj ? `${verdictObj.badge}: ${verdictObj.headline}` : `Whale Score en ${score}.`;
+            const vStats = verdictObj ? `En ${verdictObj.days} día(s): ${verdictObj.totalUpCnt} barridos arriba y ${verdictObj.totalDnCnt} barridos abajo.` : 'Abre la pestaña Historial y pulsa Reconstruir 7d para guardar la secuencia.';
+
+            const fallback = `1) 🎯 **Veredicto secuencial y qué hacer ahora:** ${vHead} ${vStats}\n2) 🔮 **Qué tiene pinta de pasar:** Liquidez activa ahora: ⬆️ **~$${upM}M** arriba frente a ⬇️ **~$${loM}M** abajo. El precio suele ir hacia el lado donde se repone más liquidez tras barrer el lado opuesto.\n3) 📍 **Niveles e imanes clave:** Imán principal estimado en **${magTxt}** · Cambios de régimen Whale Score en **0.500**, **0.680** y **0.850**.\n4) ⚠️ **Riesgo principal:** Un barrido brusco contrario acompañado de cambio en el flujo neto de ballenas ($1M+) invalidaría la secuencia actual.`;
+            return { summary, fallback, customPrompt };
           }
         },
         {
@@ -25134,8 +25182,8 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           if (bodyEl) bodyEl.innerHTML = '<div class="text-xs text-indigo-200 animate-pulse py-2">Analizando el gráfico y preparando resumen práctico en español...</div>';
 
           try {
-            const { summary, fallback } = cfg.extract();
-            const res = await callToolGemini(cfg.title, summary, fallback);
+            const { summary, fallback, customPrompt } = cfg.extract();
+            const res = await callToolGemini(cfg.title, summary, fallback, customPrompt || null);
             if (srcEl) srcEl.textContent = res.source;
             if (bodyEl) bodyEl.innerHTML = window.__renderCleanBriefingHtml(res.text);
           } catch (err) {
@@ -25490,11 +25538,17 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               verdictHtml
             ].filter((x) => x !== null).join('\n');
 
-            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: tgChat, text: truncHtmlSafe(msg, 4050), parse_mode: 'HTML', disable_web_page_preview: true })
-            });
+            const _tgCtrl = new AbortController();
+            const _tgTid = setTimeout(() => _tgCtrl.abort(), 15000);
+            let r;
+            try {
+              r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: tgChat, text: truncHtmlSafe(msg, 4050), parse_mode: 'HTML', disable_web_page_preview: true }),
+                signal: _tgCtrl.signal
+              });
+            } finally { clearTimeout(_tgTid); }
             const j = await r.json().catch(() => ({}));
             if (r.ok && j.ok) {
               if (typeof showToast === 'function') showToast('✅ Reporte Test enviado a Telegram al instante ✓', 'ok');
@@ -25504,15 +25558,21 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           } else if (ghToken && ghRepo.includes('/')) {
             // RUTA B (FALLBACK REMOTO): disparar GitHub Actions daily-briefing-tg.yml
             if (typeof showToast === 'function') showToast('🧪 Disparando reporte Test en GitHub Actions...', 'ok');
-            const r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/daily-briefing-tg.yml/dispatches`, {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${ghToken}`,
-                Accept: 'application/vnd.github+json',
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } })
-            });
+            const _ghCtrl = new AbortController();
+            const _ghTid = setTimeout(() => _ghCtrl.abort(), 15000);
+            let r;
+            try {
+              r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/daily-briefing-tg.yml/dispatches`, {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${ghToken}`,
+                  Accept: 'application/vnd.github+json',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } }),
+                signal: _ghCtrl.signal
+              });
+            } finally { clearTimeout(_ghTid); }
             if (r.ok) {
               if (typeof showToast === 'function') showToast('✅ Workflow Test lanzado en GitHub: te llegará a Telegram en ~20s ✓', 'ok');
             } else {
@@ -25623,9 +25683,8 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
             } catch (_) {}
 
             const _pMs = typeof prev.updatedAt === 'number' ? prev.updatedAt : (prev.updatedAt ? Date.parse(prev.updatedAt) : NaN);
-            const _elMs = isFinite(_pMs) ? (Date.now() - _pMs) : Infinity;
             const _since = isFinite(_pMs)
-              ? (_elMs < 3600000 ? [] : c1h.filter((x) => (x.t || 0) + 3600000 >= _pMs))
+              ? c1h.filter((x) => (x.t || 0) >= _pMs)
               : c1h.slice(-12);
             const hi12 = _since.length ? Math.max(price, ..._since.map((x) => x.h)) : price;
             const lo12 = _since.length ? Math.min(price, ..._since.map((x) => x.l)) : price;
@@ -25726,34 +25785,88 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
             }
             if (pendLo.length) lines.push(`<i>Por debajo seguimos teniendo pendientes los ${pendLo.map((x) => `${fmtD(x.price)}${fmtPTag(x)}`).join(' y ')} de la sesión anterior.</i>`);
             if (pendHi.length) lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendHi.map((x) => `${fmtD(x.price)}${fmtPTag(x)}`).join(' y ')} de la sesión anterior.</i>`);
+            try {
+              const _hRaw = JSON.parse(localStorage.getItem('tvpro_v3_whale_daily_history_v1_BTC') || '[]');
+              if (Array.isArray(_hRaw) && _hRaw.length >= 2) {
+                const _rec = _hRaw.slice(-5);
+                const _upS = _rec.reduce((a, d) => a + (Array.isArray(d.sweptUpper) ? d.sweptUpper.length : 0), 0);
+                const _dnS = _rec.reduce((a, d) => a + (Array.isArray(d.sweptLower) ? d.sweptLower.length : 0), 0);
+                lines.push('');
+                lines.push(`🧭 <b>Secuencia multi-día (${_rec.length}d):</b> ${_upS} barridos arriba / ${_dnS} abajo · Activa ⬆️ ${fmtEstUsdM(upSumM)} vs ⬇️ ${fmtEstUsdM(loSumM)}.`);
+              }
+            } catch (_) {}
             lines.push('');
             lines.push(`<i>*Volúmenes en $M estimados según el OI de Binance Futures y pivotes recientes (1h/4h).</i>`);
 
-            const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: tgChat, text: (() => {
-                const s = lines.join('\n');
-                if (s.length <= 4050) return s;
-                let out = '';
-                for (const l of s.split('\n')) { const n = out ? out + '\n' + l : l; if (n.length > 4050) break; out = n; }
-                return out || s.slice(0, 4050).replace(/<[^>]*$/, '');
-              })(), parse_mode: 'HTML', disable_web_page_preview: true })
-            });
+            const _hsTgCtrl = new AbortController();
+            const _hsTgTid = setTimeout(() => _hsTgCtrl.abort(), 15000);
+            let r;
+            try {
+              r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: tgChat, text: (() => {
+                  const s = lines.join('\n');
+                  if (s.length <= 4050) return s;
+                  let out = '';
+                  for (const l of s.split('\n')) { const n = out ? out + '\n' + l : l; if (n.length > 4050) break; out = n; }
+                  return out || s.slice(0, 4050).replace(/<[^>]*$/, '');
+                })(), parse_mode: 'HTML', disable_web_page_preview: true }),
+                signal: _hsTgCtrl.signal
+              });
+            } finally { clearTimeout(_hsTgTid); }
             const j = await r.json().catch(() => ({}));
             if (r.ok && j.ok) {
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lastPrice: Math.round(price), upper, lower, updatedAt: new Date().toISOString() })); } catch (_) {}
+              try {
+                const nowIso = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ lastPrice: Math.round(price), upper, lower, updatedAt: nowIso }));
+                const jKey = 'tvpro_v3_whale_daily_history_v1_BTC';
+                const fmtDParts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+                const dStr = `${fmtDParts.year}-${fmtDParts.month}-${fmtDParts.day}`;
+                const tStr = `${String(parseInt(fmtDParts.hour, 10) % 24).padStart(2, '0')}:${fmtDParts.minute}`;
+                const _rawJ = JSON.parse(localStorage.getItem(jKey) || '[]'); const jArr = Array.isArray(_rawJ) ? _rawJ : [];
+                let row = Array.isArray(jArr) ? jArr.find((d) => d && d.date === dStr) : null;
+                if (!row) {
+                  row = { date: dStr, source: 'live', openPrice: Math.round(price), highPrice: Math.round(price), lowPrice: Math.round(price), closePrice: Math.round(price), sweptUpper: [], sweptLower: [], lastUpper: [], lastLower: [], lastMagnet: null };
+                  if (Array.isArray(jArr)) jArr.push(row);
+                }
+                row.highPrice = Math.max(row.highPrice || price, Math.round(price));
+                row.lowPrice = row.lowPrice ? Math.min(row.lowPrice, Math.round(price)) : Math.round(price);
+                row.closePrice = Math.round(price);
+                row.oiUsd = Math.round(oiUsd);
+                row.lastUpper = upper;
+                row.lastLower = lower;
+                row.lastMagnet = magnet ? magnet.price : null;
+                row.sweptUpper = Array.isArray(row.sweptUpper) ? row.sweptUpper : [];
+                row.sweptLower = Array.isArray(row.sweptLower) ? row.sweptLower : [];
+                for (const s of swept) {
+                  const target = s.side === 'superior' ? row.sweptUpper : row.sweptLower;
+                  if (!target.some((x) => Math.abs((x.price || 0) - s.price) / Math.max(1, s.price) < 0.005)) {
+                    target.push({ price: s.price, estUsdM: s.estUsdM ?? null, at: nowIso, timeES: tStr });
+                  }
+                }
+                if (Array.isArray(jArr)) {
+                  jArr.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+                  localStorage.setItem(jKey, JSON.stringify(jArr.slice(-60)));
+                }
+              } catch (_) {}
               if (typeof showToast === 'function') showToast('✅ Puntos Calientes (Pools e Imanes) enviados a Telegram ✓', 'ok');
             } else {
               if (typeof showToast === 'function') showToast(`Error Telegram: ${j.description || ('HTTP ' + r.status)}`, 'err');
             }
           } else if (ghToken && ghRepo.includes('/')) {
             if (typeof showToast === 'function') showToast('🔥 Lanzando Puntos Calientes en GitHub Actions...', 'ok');
-            const r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/liq-hotspots-tg.yml/dispatches`, {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } })
-            });
+            const _hsGhCtrl = new AbortController();
+            const _hsGhTid = setTimeout(() => _hsGhCtrl.abort(), 15000);
+            let r;
+            try {
+              r = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/liq-hotspots-tg.yml/dispatches`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ref: 'main', inputs: { slot: 'test' } }),
+                signal: _hsGhCtrl.signal
+              });
+            } finally { clearTimeout(_hsGhTid); }
             if (r.ok) {
               if (typeof showToast === 'function') showToast('✅ Workflow Puntos Calientes lanzado: te llega a Telegram en ~20s ✓', 'ok');
             } else {
