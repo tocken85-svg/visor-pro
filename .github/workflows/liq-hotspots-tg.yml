@@ -5,9 +5,9 @@ on:
     # 06:45 hora España (05:45 UTC invierno / 04:45 UTC verano)
     - cron: '45 4,5 * * *'
     # 15:00 hora España (14:00 UTC invierno / 13:00 UTC verano)
-    - cron: '0 13,14 * * *'
+    - cron: '4 13,14 * * *'
     # 20:00 hora España (19:00 UTC invierno / 18:00 UTC verano)
-    - cron: '0 18,19 * * *'
+    - cron: '4 18,19 * * *'
   workflow_dispatch:
     inputs:
       slot:
@@ -50,11 +50,12 @@ jobs:
 
       - name: Guardar estado de pools pendientes
         run: |
-          if [ -n "$(git status --porcelain data/liq_hotspots_state.json)" ]; then
+          if [ -n "$(git status --porcelain data/liq_hotspots_state.json data/liq_hotspots_history.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/liq_hotspots_state.json
-            git commit -m "chore: update liq hotspots state [skip ci]"
+            [ -f data/liq_hotspots_state.json ] && git add data/liq_hotspots_state.json
+            [ -f data/liq_hotspots_history.json ] && git add data/liq_hotspots_history.json
+            git commit -m "chore: update liq hotspots state & history [skip ci]"
             for i in 1 2 3; do
               if git push; then
                 exit 0
