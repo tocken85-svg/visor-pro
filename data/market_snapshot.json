@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:35:24.362Z",
+  "generatedAt": "2026-12-30T14:40:31.135Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -30,43 +30,43 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-30T14:35:23.901Z",
+    "updatedAt": "2026-12-30T14:40:30.414Z",
     "fractals": {
       "h2_m45": {
-        "spot": 48929.53,
+        "spot": 48687.88,
         "dir": "long",
         "score": 87,
         "supNote": "⏳ 4H a punto de cruzar",
-        "emaNote": "EMA200 ✓",
+        "emaNote": "⚠️ Bajo EMA200 (-6)",
         "rvol": 1.68,
         "adx": 23.1,
-        "rsiDiv": "bull_12b"
+        "rsiDiv": "bull_13b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-30T14:35:23.901Z",
+      "updatedAt": "2026-12-30T14:40:30.414Z",
       "fractals": {
         "h2_m45": {
-          "spot": 48929.53,
+          "spot": 48687.88,
           "dir": "long",
           "score": 87,
           "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "EMA200 ✓",
+          "emaNote": "⚠️ Bajo EMA200 (-6)",
           "rvol": 1.68,
           "adx": 23.1,
-          "rsiDiv": "bull_12b"
+          "rsiDiv": "bull_13b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-30T14:35:24.244Z",
+      "updatedAt": "2026-12-30T14:40:30.990Z",
       "fractals": {
         "h2_m45": {
-          "spot": 1587.13,
+          "spot": 1579.42,
           "dir": "long",
-          "score": 98,
+          "score": 99,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.94,
@@ -76,17 +76,17 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-30T14:35:24.361Z",
+      "updatedAt": "2026-12-30T14:40:31.134Z",
       "fractals": {
         "h2_m45": {
-          "spot": 60.5,
+          "spot": 60.24,
           "dir": "long",
-          "score": 93,
+          "score": 97,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.47,
           "adx": 24.7,
-          "rsiDiv": "bull_11b"
+          "rsiDiv": "bull_12b"
         }
       }
     }
