@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:40:31.135Z",
+  "generatedAt": "2026-12-30T14:45:30.731Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -30,43 +30,43 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-30T14:40:30.414Z",
+    "updatedAt": "2026-12-30T14:45:29.764Z",
     "fractals": {
       "h2_m45": {
-        "spot": 48687.88,
+        "spot": 48941.34,
         "dir": "long",
-        "score": 87,
+        "score": 85,
         "supNote": "⏳ 4H a punto de cruzar",
-        "emaNote": "⚠️ Bajo EMA200 (-6)",
+        "emaNote": "EMA200 ✓",
         "rvol": 1.68,
         "adx": 23.1,
-        "rsiDiv": "bull_13b"
+        "rsiDiv": "bull_14b"
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-30T14:40:30.414Z",
+      "updatedAt": "2026-12-30T14:45:29.764Z",
       "fractals": {
         "h2_m45": {
-          "spot": 48687.88,
+          "spot": 48941.34,
           "dir": "long",
-          "score": 87,
+          "score": 85,
           "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "⚠️ Bajo EMA200 (-6)",
+          "emaNote": "EMA200 ✓",
           "rvol": 1.68,
           "adx": 23.1,
-          "rsiDiv": "bull_13b"
+          "rsiDiv": "bull_14b"
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-30T14:40:30.990Z",
+      "updatedAt": "2026-12-30T14:45:30.612Z",
       "fractals": {
         "h2_m45": {
-          "spot": 1579.42,
+          "spot": 1584.83,
           "dir": "long",
-          "score": 99,
+          "score": 96,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.94,
@@ -76,17 +76,17 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-30T14:40:31.134Z",
+      "updatedAt": "2026-12-30T14:45:30.730Z",
       "fractals": {
         "h2_m45": {
-          "spot": 60.24,
+          "spot": 60.52,
           "dir": "long",
-          "score": 97,
+          "score": 98,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.47,
           "adx": 24.7,
-          "rsiDiv": "bull_12b"
+          "rsiDiv": "bull_13b"
         }
       }
     }
