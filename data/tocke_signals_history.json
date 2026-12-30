@@ -1,5 +1,27 @@
 [
   {
+    "id": "SOLUSDT_h2_m45_short_1798651800000",
+    "ts": 1798651800000,
+    "sentAt": "2026-12-30T18:00:41.736Z",
+    "symbol": "SOLUSDT",
+    "fractalKey": "h2_m45",
+    "fractalName": "📐 2H → 30M (MAJIN)",
+    "masterTf": "2h",
+    "trigTf": "30m",
+    "dir": "short",
+    "score": 67,
+    "entry1": 58.918245,
+    "entry2": 59.195373,
+    "entry": 59.056809,
+    "sl": 59.838355,
+    "tp": 57.650026,
+    "be": 58.666036,
+    "rr": 1.8,
+    "lev": 3,
+    "adx": 20.5,
+    "rvol": 1.74
+  },
+  {
     "id": "ETHUSDT_h2_m45_long_1798641000000",
     "ts": 1798641000000,
     "sentAt": "2026-12-30T15:00:44.697Z",
