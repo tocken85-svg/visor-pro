@@ -1,7 +1,56 @@
 {
-  "lastPrice": null,
-  "upper": [],
-  "lower": [],
-  "magnet": null,
-  "updatedAt": null
+  "lastPrice": 48413,
+  "upper": [
+    {
+      "price": 49350,
+      "weight": 112.5,
+      "estUsdM": 130.4,
+      "sizeLabel": "Pool grande",
+      "fires": "🔥🔥🔥"
+    },
+    {
+      "price": 49980,
+      "weight": 31.6,
+      "estUsdM": 36.6,
+      "sizeLabel": "Pool grande",
+      "fires": "🔥🔥🔥"
+    },
+    {
+      "price": 50650,
+      "weight": 44.2,
+      "estUsdM": 51.2,
+      "sizeLabel": "Pool grande",
+      "fires": "🔥🔥🔥"
+    }
+  ],
+  "lower": [
+    {
+      "price": 47630,
+      "weight": 83.7,
+      "estUsdM": 127.8,
+      "sizeLabel": "Pool grande",
+      "fires": "🔥🔥🔥"
+    },
+    {
+      "price": 45870,
+      "weight": 26.9,
+      "estUsdM": 41,
+      "sizeLabel": "Pool medio",
+      "fires": "🔥🔥"
+    },
+    {
+      "price": 44280,
+      "weight": 29.7,
+      "estUsdM": 45.3,
+      "sizeLabel": "Pool grande",
+      "fires": "🔥🔥🔥"
+    }
+  ],
+  "magnet": 49350,
+  "sentSlots": {
+    "2026-12-30": [
+      "evening"
+    ]
+  },
+  "updatedAt": "2026-12-30T20:04:25.751Z"
 }
