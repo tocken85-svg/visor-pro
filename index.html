@@ -2233,6 +2233,36 @@
           </div>
         </div>
 
+        <!-- 1B. Historial Multi-Día de Barridos de Liquidez (Conectado a WHALESCORE + GH 24/7) -->
+        <div id="liq-multiday-box" class="bg-tvBg border border-indigo-500/35 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-white flex items-center gap-1.5"><span>📅</span><span>Secuencia Multi-Día de Liquidez (<span id="liq-md-sym">BTC</span>)</span></span>
+              <span id="liq-md-badge" class="font-mono text-[10px] px-2 py-0.5 rounded border border-slate-600 bg-slate-800/60 text-slate-300">Cargando...</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="liq-md-meta" class="font-mono text-[10px] text-tvMuted">0 días</span>
+              <button id="btn-liq-md-sync" type="button" class="px-2 py-0.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/45 text-indigo-200 text-[10px] font-semibold transition" title="Sincronizar historial 24/7 y reconstruir últimos 7 días con velas reales">↻ Sincronizar 7d</button>
+            </div>
+          </div>
+          <p id="liq-md-headline" class="text-[11px] text-slate-300 leading-snug">Sincronizando barridos recientes arriba/abajo y liquidez activa...</p>
+          <div class="grid grid-cols-3 gap-2 font-mono text-[10px]">
+            <div class="bg-tvPanel border border-tvBorder rounded-lg px-2 py-1.5">
+              <div class="text-tvMuted">Barrido Arriba</div>
+              <div id="liq-md-up" class="text-rose-300 font-bold mt-0.5">--</div>
+            </div>
+            <div class="bg-tvPanel border border-tvBorder rounded-lg px-2 py-1.5">
+              <div class="text-tvMuted">Barrido Abajo</div>
+              <div id="liq-md-dn" class="text-emerald-300 font-bold mt-0.5">--</div>
+            </div>
+            <div class="bg-tvPanel border border-tvBorder rounded-lg px-2 py-1.5">
+              <div class="text-tvMuted">Activa (Hoy)</div>
+              <div id="liq-md-active" class="text-amber-300 font-bold mt-0.5">--</div>
+            </div>
+          </div>
+          <div id="liq-md-days" class="space-y-1 font-mono text-[10px] max-h-28 overflow-y-auto pr-1"></div>
+        </div>
+
         <!-- 2. Pools Manuales de CoinGlass + Stream en Vivo -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <!-- Niveles clave de CoinGlass -->
@@ -14635,9 +14665,13 @@ ${msg}`);
       document.getElementById('btn-liq-modal').onclick = () => {
         document.getElementById('liq-modal').classList.remove('hidden');
         computeLiquidationMap();
+        if (window.__liqHistoryHub) window.__liqHistoryHub.renderLiqModalCard(state.symbol, false);
       };
       document.getElementById('btn-close-liq').onclick = () => document.getElementById('liq-modal').classList.add('hidden');
-      document.getElementById('btn-liq-refresh').onclick = () => computeLiquidationMap();
+      document.getElementById('btn-liq-refresh').onclick = () => {
+        computeLiquidationMap();
+        if (window.__liqHistoryHub) window.__liqHistoryHub.renderLiqModalCard(state.symbol, false);
+      };
       document.getElementById('liq-heatmap-toggle').onchange = (e) => {
         state.liq.showHeatmap = e.target.checked;
         if (state.liq.showHeatmap && !state.liq.buckets.length) computeLiquidationMap();
@@ -15953,7 +15987,19 @@ ${msg}`);
             tramos: d.opPlan.tranches.map((t) => `T${t.n} (${t.weightPct}%): ${fmtVal(t.price)} [${t.note}]`),
             precio_medio_ponderado: fmtVal(d.opPlan.avgSpotEntry)
           },
-          alertas_trampas: Array.isArray(d.traps) && d.traps.length ? d.traps : ['Ninguna alerta activa']
+          alertas_trampas: Array.isArray(d.traps) && d.traps.length ? d.traps : ['Ninguna alerta activa'],
+          secuencia_liquidaciones_multidia: (window.__liqHistoryHub ? (() => {
+            const seq = window.__liqHistoryHub.summarize(d.symbol);
+            if (!seq || !seq.hasData) return null;
+            return {
+              activo: seq.ticker,
+              dias: seq.daysCount,
+              sesgo: seq.badge,
+              resumen: seq.headline,
+              linea: seq.shortLine,
+              detalle_reciente: seq.detailedLines
+            };
+          })() : null)
         };
       }
 
@@ -16036,6 +16082,15 @@ ${msg}`);
         lines.push('');
         lines.push(`3) NIVELES CLAVE:`);
         lines.push(`• Resistencia: ${fmtD(d.keyRes)} | Imán: ${fmtD(d.keyMagnet)} | Soporte: ${fmtD(d.keySup)}`);
+        if (window.__liqHistoryHub) {
+          const _lseq = window.__liqHistoryHub.summarize(d.symbol);
+          if (_lseq && _lseq.hasData) {
+            lines.push('');
+            lines.push(`4) SECUENCIA DE LIQUIDACIONES MULTI-DÍA (${_lseq.ticker} · ${_lseq.daysCount}d):`);
+            lines.push(`• ${_lseq.badge}: ${_lseq.headline}`);
+            lines.push(`• ${_lseq.shortLine}`);
+          }
+        }
         return lines.join('\n');
       }
 
@@ -16181,6 +16236,9 @@ ${msg}`);
           }
           if (scopes.includes('futures') && state.market === 'crypto' && (!state.liq || !state.liq.buckets || !state.liq.buckets.length) && typeof computeLiquidationMap === 'function') {
             try { await computeLiquidationMap(); } catch (e) {}
+          }
+          if (state.market === 'crypto' && window.__liqHistoryHub) {
+            try { await window.__liqHistoryHub.ensureHistory(state.symbol, false); } catch (e) {}
           }
 
           const d = analyzeMarketsPro(scopes);
@@ -18148,8 +18206,15 @@ ${msg}`);
           `Una caída del -10% hasta ${fmtUsd(s10.targetPrice)} liquidaría ${fmtUsd(s10.liqUsd, true)} (${fmtQty(s10.liqQty, m.asset)}, ${s10.count} cuentas). Si el movimiento se extiende al -20% (${fmtUsd(s20.targetPrice)}), el volumen acumulado asciende a ${fmtUsd(s20.liqUsd, true)} (${s20.severity}).`,
           ``,
           `4) NIVELES CLAVE DE PRECIO A VIGILAR:`,
-          `• Primer Muro Crítico: ${fmtUsd(m.firstWall)}\n• Nivel Max Pain: ${fmtUsd(m.maxPainPrice)}\n• Suelo de Capitulación: ${fmtUsd(m.capitulation)}`
-        ].join('\n');
+          `• Primer Muro Crítico: ${fmtUsd(m.firstWall)}\n• Nivel Max Pain: ${fmtUsd(m.maxPainPrice)}\n• Suelo de Capitulación: ${fmtUsd(m.capitulation)}`,
+          (() => {
+            if (!window.__liqHistoryHub) return '';
+            const seq = window.__liqHistoryHub.summarize(m.asset);
+            return (seq && seq.hasData)
+              ? `\n• Contexto Futuros Multi-Día (${seq.ticker}, no es histórico DeFi): ${seq.badge} — ${seq.headline} (${seq.shortLine}).`
+              : '';
+          })()
+        ].filter(Boolean).join('\n');
       }
 
       async function generateGeminiBriefing() {
@@ -18176,6 +18241,15 @@ ${msg}`);
           `#${i + 1}: Colateral ${fmtUsd(w.collateralUsd, true)}, LiqPrice ${fmtUsd(w.liqPrice)} (-${w.distancePct.toFixed(1)}%), HF ${w.healthFactor.toFixed(2)}`
         ).join(' ; ');
 
+        let futSeqCtx = '';
+        if (window.__liqHistoryHub) {
+          try { await window.__liqHistoryHub.ensureHistory(m.asset, false); } catch (_) {}
+          const fSeq = window.__liqHistoryHub.summarize(m.asset);
+          if (fSeq && fSeq.hasData) {
+            futSeqCtx = `\n- Contexto multi-día de barridos en futuros/spot (${fSeq.ticker}, complementario; NO es histórico de Health Factor DeFi): ${fSeq.badge} — ${fSeq.headline} | ${fSeq.shortLine}\n${fSeq.detailedText}`;
+          }
+        }
+
         const systemPrompt = 'Eres un analista de trading práctico. Responde EXCLUSIVAMENTE en español claro, directo y fácil de entender (PROHIBIDO mezclar inglés, PROHIBIDO escribir borradores mentales, notas internas o LaTeX). Usa exactamente los 4 bloques pedidos con frases cortas y concretas.';
         const userPrompt = `Analiza estos datos reales del Monitor de Liquidaciones DeFi (${m.asset} en ${m.protocol}):
 - Precio actual: ${fmtUsd(m.spotPrice)}
@@ -18184,8 +18258,9 @@ ${msg}`);
 - Primer soporte crítico: ${fmtUsd(m.firstWall)} | Suelo extremo: ${fmtUsd(m.capitulation)}
 - Riesgo inmediato (<10% de caída): ${fmtUsd(m.riskVol, true)} en ${m.riskCount} posiciones
 - Escenarios de caída: ${scenarioText}
-- Ballenas más expuestas: ${whaleText}
+- Ballenas más expuestas: ${whaleText}${futSeqCtx}
 
+Si hay contexto multi-día de futuros arriba/abajo, úsalo para valorar si el flujo reciente empuja al precio hacia los muros DeFi (sin confundirlo con el Health Factor on-chain).
 Responde SOLO con estos 4 bloques claros en español:
 1) 🎯 Veredicto y qué hacer ahora (acción concreta: esperar, proteger largos, buscar cortos, escalar compras en soporte, etc.)
 2) 🔮 Qué tiene pinta de que va a pasar (escenario más probable a corto plazo y efecto imán hacia ${fmtUsd(m.maxPainPrice)})
@@ -24745,6 +24820,436 @@ Responde SOLO con estos 4 bloques claros en español:
     })();
   </script>
 
+
+  <script>
+    (function initSharedLiqHistoryHubV73() {
+      const PREFIX = 'tvpro_v3_whale_daily_history_v1_';
+      const syncStampByTicker = {};
+      const inFlightByTicker = {};
+
+      function normalizeTicker(raw) {
+        const s = String(raw || 'BTC').toUpperCase().trim().replace(/[^A-Z0-9]/g, '');
+        if (!s || s === 'ALL' || s === 'BTC' || s === 'BTCUSDT' || s === 'WBTC' || s === 'CBBTC' || s === 'TBTC') return 'BTC';
+        if (s === 'ETH' || s === 'ETHUSDT' || s === 'WETH' || s === 'WSTETH' || s === 'STETH' || s === 'CBETH') return 'ETH';
+        if (s === 'SOL' || s === 'SOLUSDT' || s === 'WSOL' || s === 'MSOL' || s === 'JITOSOL') return 'SOL';
+        return s.replace(/USDT$|USD$/, '') || 'BTC';
+      }
+
+      function getMadridIsoDate(d = new Date()) {
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(d).map((x) => [x.type, x.value]));
+        return `${p.year}-${p.month}-${p.day}`;
+      }
+
+      function getMadridTimeStr(d = new Date()) {
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false
+        }).formatToParts(d).map((x) => [x.type, x.value]));
+        const h = parseInt(p.hour, 10) % 24;
+        return `${String(h).padStart(2, '0')}:${p.minute}`;
+      }
+
+      function roundP(p) {
+        if (!isFinite(p)) return 0;
+        if (p >= 10000) return Math.round(p / 10) * 10;
+        if (p >= 1000) return Math.round(p / 5) * 5;
+        if (p >= 10) return Number(p.toFixed(1));
+        return Number(p.toFixed(3));
+      }
+
+      function fmtP(p) {
+        if (p == null || !isFinite(p)) return '--';
+        return p >= 1000 ? `${Math.round(p).toLocaleString('es-ES')}$` : `${Number(p).toFixed(2)}$`;
+      }
+
+      function fmtM(m) {
+        if (m == null || !isFinite(m) || m <= 0) return '$0M';
+        return m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Number(m).toFixed(1)}M`;
+      }
+
+      function readLocalDays(symOrTicker) {
+        const tkr = normalizeTicker(symOrTicker);
+        try {
+          const raw = localStorage.getItem(`${PREFIX}${tkr}`);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.filter((x) => x && x.date) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function mergeDay(base, inc) {
+        if (!base) return JSON.parse(JSON.stringify(inc));
+        const out = Object.assign({}, base);
+        const rank = { '1h_reconst': 1, 'live': 2, 'gh_24_7': 3 };
+        if ((rank[inc.source] || 0) >= (rank[out.source] || 0)) out.source = inc.source;
+        if (inc.openPrice != null) out.openPrice = out.openPrice ?? inc.openPrice;
+        if (inc.highPrice != null) out.highPrice = Math.max(out.highPrice || 0, inc.highPrice);
+        if (inc.lowPrice != null) out.lowPrice = out.lowPrice ? Math.min(out.lowPrice, inc.lowPrice) : inc.lowPrice;
+        if (inc.closePrice != null) out.closePrice = inc.closePrice;
+        if (inc.oiUsd != null) out.oiUsd = inc.oiUsd;
+        if (inc.whaleBuyVol != null) out.whaleBuyVol = Math.max(out.whaleBuyVol || 0, inc.whaleBuyVol);
+        if (inc.whaleSellVol != null) out.whaleSellVol = Math.max(out.whaleSellVol || 0, inc.whaleSellVol);
+        if (inc.whaleBuyCount != null) out.whaleBuyCount = Math.max(out.whaleBuyCount || 0, inc.whaleBuyCount);
+        if (inc.whaleSellCount != null) out.whaleSellCount = Math.max(out.whaleSellCount || 0, inc.whaleSellCount);
+        const dedup = (a, b) => {
+          const res = Array.isArray(a) ? a.slice() : [];
+          for (const it of (Array.isArray(b) ? b : [])) {
+            if (!it || !it.price) continue;
+            if (!res.some((x) => Math.abs((x.price || 0) - it.price) / Math.max(1, it.price) < 0.005)) res.push(it);
+          }
+          return res;
+        };
+        out.sweptUpper = dedup(out.sweptUpper, inc.sweptUpper);
+        out.sweptLower = dedup(out.sweptLower, inc.sweptLower);
+        if (Array.isArray(inc.lastUpper) && inc.lastUpper.length) out.lastUpper = inc.lastUpper;
+        if (Array.isArray(inc.lastLower) && inc.lastLower.length) out.lastLower = inc.lastLower;
+        if (inc.lastMagnet != null) out.lastMagnet = inc.lastMagnet;
+        return out;
+      }
+
+      function mergeArrays(a, b) {
+        const map = new Map();
+        for (const it of (Array.isArray(a) ? a : [])) if (it && it.date) map.set(it.date, mergeDay(map.get(it.date), it));
+        for (const it of (Array.isArray(b) ? b : [])) if (it && it.date) map.set(it.date, mergeDay(map.get(it.date), it));
+        return Array.from(map.values()).sort((x, y) => String(x.date).localeCompare(String(y.date))).slice(-60);
+      }
+
+      function saveLocalDays(symOrTicker, arr) {
+        const tkr = normalizeTicker(symOrTicker);
+        const sorted = (Array.isArray(arr) ? arr : [])
+          .filter((x) => x && x.date)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+          .slice(-60);
+        try { localStorage.setItem(`${PREFIX}${tkr}`, JSON.stringify(sorted)); } catch (_) {}
+        return sorted;
+      }
+
+      function computePools(price, k1h, k4h, oiUsd) {
+        const up = [], dn = [];
+        const addC = (arr, lvl, w) => {
+          if (!isFinite(lvl) || lvl <= 0) return;
+          const d = Math.abs(lvl - price) / price;
+          if (d >= 0.004 && d <= 0.14) arr.push({ price: roundP(lvl), weight: w });
+        };
+        const scanP = (cs, mult) => {
+          for (let i = 2; i < cs.length - 2; i++) {
+            const c = cs[i], vs = Math.log10(Math.max(10, c.v * c.c)) * mult;
+            if (c.h >= cs[i - 1].h && c.h >= cs[i - 2].h && c.h >= cs[i + 1].h && c.h >= cs[i + 2].h && c.h > price) addC(up, c.h * 1.0025, vs * 1.2);
+            if (c.l <= cs[i - 1].l && c.l <= cs[i - 2].l && c.l <= cs[i + 1].l && c.l <= cs[i + 2].l && c.l < price) addC(dn, c.l * 0.9975, vs * 1.2);
+          }
+        };
+        scanP(k1h, 1.0);
+        scanP(k4h, 1.6);
+        const recC = k1h.slice(-16).map((x) => x.c);
+        const avgR = recC.length ? recC.reduce((a, b) => a + b, 0) / recC.length : price;
+        const oiF = Math.max(0.8, Math.min(2.2, (oiUsd || 5e9) / 5e9));
+        [{ pct: 0.019, w: 11 * oiF }, { pct: 0.038, w: 15 * oiF }, { pct: 0.062, w: 13 * oiF }, { pct: 0.092, w: 17 * oiF }].forEach(({ pct, w }) => {
+          addC(up, avgR * (1 + pct), w);
+          addC(dn, avgR * (1 - pct), w);
+        });
+        const cluster = (items, isUp) => {
+          items.sort((a, b) => a.price - b.price);
+          const gs = [];
+          for (const it of items) {
+            const l = gs[gs.length - 1];
+            if (l && Math.abs(it.price - l.price) / Math.max(1e-6, l.price) < 0.009) {
+              const tw = l.weight + it.weight;
+              l.price = roundP((l.price * l.weight + it.price * it.weight) / tw);
+              l.weight = tw;
+            } else gs.push({ price: it.price, weight: it.weight });
+          }
+          const totalW = gs.reduce((a, g) => a + g.weight, 0);
+          const sideBudget = (oiUsd || 5e9) * 0.06;
+          const denom = Math.max(totalW, 120);
+          const top = gs.sort((a, b) => b.weight - a.weight).slice(0, 3);
+          top.sort((a, b) => isUp ? (a.price - b.price) : (b.price - a.price));
+          return top.map((x) => {
+            const estUsdM = Number((((x.weight / denom) * sideBudget) / 1e6).toFixed(1));
+            let sizeLabel = 'Pool pequeño', fires = '🔥';
+            if (x.weight >= 28) { sizeLabel = 'Pool grande'; fires = '🔥🔥🔥'; }
+            else if (x.weight >= 17) { sizeLabel = 'Pool medio'; fires = '🔥🔥'; }
+            return { price: x.price, weight: Number(x.weight.toFixed(1)), estUsdM, sizeLabel, fires };
+          });
+        };
+        const upper = cluster(up, true);
+        const lower = cluster(dn, false);
+        const allP = [...upper.map((p) => ({ ...p, side: 'superior' })), ...lower.map((p) => ({ ...p, side: 'inferior' }))];
+        const magnet = allP.reduce((best, cur) => {
+          const sc = cur.weight / Math.max(0.008, Math.abs(cur.price - price) / price);
+          return (!best || sc > best._sc) ? { ...cur, _sc: sc } : best;
+        }, null);
+        return { upper, lower, magnet };
+      }
+
+      async function fetchBin(pathStr, isFutures = false) {
+        const hosts = isFutures ? ['https://fapi.binance.com'] : ['https://data-api.binance.vision', 'https://api.binance.com'];
+        for (const h of hosts) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 7000);
+            const r = await fetch(`${h}${pathStr}`, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (r.ok) return await r.json();
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      async function ensureHistory(symOrTicker, forceBackfill = false) {
+        const tkr = normalizeTicker(symOrTicker);
+        const now = Date.now();
+        if (!forceBackfill && syncStampByTicker[tkr] && (now - syncStampByTicker[tkr]) < 5 * 60 * 1000) {
+          const cur = readLocalDays(tkr);
+          if (cur.length >= 2) return cur;
+        }
+        if (inFlightByTicker[tkr] && !forceBackfill) return inFlightByTicker[tkr];
+
+        const p = (async () => {
+          let merged = readLocalDays(tkr);
+
+          // 1. Si es BTC, fusionar historial real 24/7 de GitHub Actions
+          if (tkr === 'BTC') {
+            try {
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 4500);
+              const r = await fetch(`./data/liq_hotspots_history.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+              clearTimeout(tid);
+              if (r.ok) {
+                const gh = await r.json();
+                if (Array.isArray(gh) && gh.length) merged = mergeArrays(merged, gh);
+              }
+            } catch (_) {}
+          }
+
+          // 2. Reconstruir últimos 7 días desde Binance 1h/4h si hay pocos días o el usuario fuerza
+          const pairSym = `${tkr}USDT`;
+          if (forceBackfill || merged.length < 3) {
+            try {
+              const [raw1h, raw4h, oiRes] = await Promise.all([
+                fetchBin(`/api/v3/klines?symbol=${encodeURIComponent(pairSym)}&interval=1h&limit=260`),
+                fetchBin(`/api/v3/klines?symbol=${encodeURIComponent(pairSym)}&interval=4h&limit=140`),
+                fetchBin(`/fapi/v1/openInterest?symbol=${encodeURIComponent(pairSym)}`, true)
+              ]);
+              const parseK = (arr) => Array.isArray(arr) ? arr.map((x) => ({
+                t: Number(x[0]), o: parseFloat(x[1]), h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4]), v: parseFloat(x[5])
+              })) : [];
+              const k1h = parseK(raw1h), k4h = parseK(raw4h);
+              if (k1h.length >= 72) {
+                const liveP = k1h[k1h.length - 1].c;
+                const rOi = oiRes ? parseFloat(oiRes.openInterest) : NaN;
+                const defOi = tkr === 'BTC' ? 85000 : tkr === 'ETH' ? 900000 : 8000000;
+                const oiUsd = (isFinite(rOi) && rOi > 0 ? rOi : defOi) * liveP;
+                const byDay = new Map();
+                for (const b of k1h) {
+                  const dk = getMadridIsoDate(new Date(b.t));
+                  if (!byDay.has(dk)) byDay.set(dk, []);
+                  byDay.get(dk).push(b);
+                }
+                const targetDays = Array.from(byDay.keys()).sort().slice(-8);
+                const built = [];
+                for (const dk of targetDays) {
+                  const bars = byDay.get(dk);
+                  if (!bars || !bars.length) continue;
+                  const sT = bars[0].t, eT = bars[bars.length - 1].t + 3600000;
+                  const p1 = k1h.filter((b) => b.t < sT).slice(-48);
+                  const p4 = k4h.filter((b) => b.t < sT).slice(-50);
+                  if (p1.length < 16) continue;
+                  const pre = computePools(bars[0].o, p1, p4.length >= 10 ? p4 : p1, oiUsd);
+                  const swUp = [], swDn = [];
+                  for (const b of bars) {
+                    for (const pu of pre.upper) if (b.h >= pu.price && !swUp.some((x) => x.price === pu.price)) swUp.push({ price: pu.price, estUsdM: pu.estUsdM, timeES: getMadridTimeStr(new Date(b.t)) });
+                    for (const pd of pre.lower) if (b.l <= pd.price && !swDn.some((x) => x.price === pd.price)) swDn.push({ price: pd.price, estUsdM: pd.estUsdM, timeES: getMadridTimeStr(new Date(b.t)) });
+                  }
+                  const e1 = k1h.filter((b) => b.t < eT).slice(-48);
+                  const e4 = k4h.filter((b) => b.t < eT).slice(-50);
+                  const cP = bars[bars.length - 1].c;
+                  const endP = computePools(cP, e1, e4.length >= 10 ? e4 : e1, oiUsd);
+                  built.push({
+                    date: dk, source: '1h_reconst',
+                    openPrice: bars[0].o,
+                    highPrice: Math.max(...bars.map((x) => x.h)),
+                    lowPrice: Math.min(...bars.map((x) => x.l)),
+                    closePrice: cP,
+                    oiUsd: Math.round(oiUsd),
+                    sweptUpper: swUp, sweptLower: swDn,
+                    lastUpper: endP.upper, lastLower: endP.lower,
+                    lastMagnet: endP.magnet ? endP.magnet.price : null
+                  });
+                }
+                merged = mergeArrays(built, merged);
+              }
+            } catch (_) {}
+          }
+
+          const finalArr = saveLocalDays(tkr, mergeArrays(readLocalDays(tkr), merged));
+          syncStampByTicker[tkr] = Date.now();
+          return finalArr;
+        })().finally(() => { delete inFlightByTicker[tkr]; });
+
+        inFlightByTicker[tkr] = p;
+        return p;
+      }
+
+      function summarize(symOrTicker) {
+        const ticker = normalizeTicker(symOrTicker);
+        const days = readLocalDays(ticker);
+        const recent = days.slice(-7);
+        if (!recent.length) {
+          return {
+            ticker, hasData: false, daysCount: 0,
+            badge: 'SIN HISTORIAL', hex: '#94a3b8',
+            headline: 'Sin historial multi-día todavía. Pulsa «↻ Sincronizar 7d» para reconstruirlo con velas reales.',
+            shortLine: '', detailedLines: [], detailedText: '', recentDays: []
+          };
+        }
+
+        const upSweptCnt = recent.reduce((a, d) => a + (Array.isArray(d.sweptUpper) ? d.sweptUpper.length : 0), 0);
+        const dnSweptCnt = recent.reduce((a, d) => a + (Array.isArray(d.sweptLower) ? d.sweptLower.length : 0), 0);
+        const upSweptM = recent.reduce((a, d) => a + (Array.isArray(d.sweptUpper) ? d.sweptUpper : []).reduce((s, x) => s + (Number(x.estUsdM) || 0), 0), 0);
+        const dnSweptM = recent.reduce((a, d) => a + (Array.isArray(d.sweptLower) ? d.sweptLower : []).reduce((s, x) => s + (Number(x.estUsdM) || 0), 0), 0);
+        const whaleNet = recent.reduce((a, d) => a + ((Number(d.whaleBuyVol) || 0) - (Number(d.whaleSellVol) || 0)), 0);
+
+        const last = recent[recent.length - 1];
+        const prev = recent.length >= 2 ? recent[recent.length - 2] : null;
+        const lastUpM = (Array.isArray(last.lastUpper) ? last.lastUpper : []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+        const lastLoM = (Array.isArray(last.lastLower) ? last.lastLower : []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+        const prevLoM = prev ? (Array.isArray(prev.lastLower) ? prev.lastLower : []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0) : lastLoM;
+
+        const sweptUpRec = recent.slice(-3).some((d) => (d.sweptUpper || []).length > 0);
+        const sweptDnRec = recent.slice(-3).some((d) => (d.sweptLower || []).length > 0);
+        const lastSwUp = (last.sweptUpper || []).length > 0;
+        const lastSwDn = (last.sweptLower || []).length > 0;
+        const prevSwUp = prev && (prev.sweptUpper || []).length > 0;
+        const prevSwDn = prev && (prev.sweptLower || []).length > 0;
+
+        const lastP = Number(last.closePrice) || 0;
+        const dayChg = (last.openPrice && lastP) ? ((lastP - last.openPrice) / last.openPrice) * 100 : 0;
+        const fell = prev && prev.closePrice ? lastP < prev.closePrice : dayChg < 0;
+        const rose = prev && prev.closePrice ? lastP > prev.closePrice : dayChg > 0;
+        const lowerGrowing = lastLoM > prevLoM * 1.05 || lastLoM > lastUpM * 1.15;
+
+        let score = 0;
+        if (prevSwUp && fell) score -= 30;
+        if (lastSwUp && dayChg < 0) score -= 25;
+        if (lastSwDn && fell && lowerGrowing) score -= 20;
+        if (prevSwDn && rose) score += 30;
+        if (lastSwDn && dayChg > 0 && !lowerGrowing) score += 25;
+        if (lastLoM > lastUpM * 1.15) score -= 18;
+        if (lastUpM > lastLoM * 1.15) score += 18;
+        if (whaleNet < -250000) score -= 12;
+        if (whaleNet > 250000) score += 12;
+
+        let badge = '↔️ RANGO / MIXTO', hex = '#38bdf8', headline = 'Barridos equilibrados sin dominio claro de liquidez';
+        if (score <= -30) {
+          badge = '📉 SESGO BAJISTA'; hex = '#f43f5e';
+          headline = (sweptUpRec && lastSwDn && lowerGrowing)
+            ? 'Comió arriba, giró abajo y sigue saliendo más liquidez abajo que arriba'
+            : (sweptUpRec && fell)
+            ? 'Tras barrer la liquidez superior giró a la baja; el imán apunta abajo'
+            : 'Presión bajista: se consume liquidez inferior y se repone más abajo';
+        } else if (score >= 30) {
+          badge = '📈 SESGO ALCISTA'; hex = '#10b981';
+          headline = (sweptDnRec && rose)
+            ? 'Absorbió la liquidez inferior, giró al alza y domina la liquidez superior'
+            : 'Mayor concentración de liquidez superior actuando como imán alcista';
+        } else if (sweptUpRec && sweptDnRec) {
+          badge = '↔️ BARRIDO DOBLE'; hex = '#f59e0b';
+          headline = 'Barridos recientes en ambos lados (rango de caza de stops)';
+        }
+
+        const last5 = recent.slice(-5);
+        const detailedLines = last5.map((d) => {
+          const uS = (d.sweptUpper || []).map((x) => fmtP(x.price)).join(', ') || 'nada';
+          const dS = (d.sweptLower || []).map((x) => fmtP(x.price)).join(', ') || 'nada';
+          const uA = (d.lastUpper || []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+          const dA = (d.lastLower || []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+          return `• ${d.date}: cierre ${fmtP(d.closePrice)} | comió arriba: ${uS} | comió abajo: ${dS} | activa ⬆️${fmtM(uA)} / ⬇️${fmtM(dA)}`;
+        });
+        const shortLine = `${last5.length}d: ${last5.reduce((a, d) => a + (d.sweptUpper || []).length, 0)} barridos arriba / ${last5.reduce((a, d) => a + (d.sweptLower || []).length, 0)} abajo · Activa ⬆️ ~${fmtM(lastUpM)} vs ⬇️ ~${fmtM(lastLoM)}`;
+
+        return {
+          ticker, hasData: true, daysCount: recent.length,
+          upSweptCnt, dnSweptCnt, upSweptM, dnSweptM,
+          lastUpM, lastLoM, lastMagnet: last.lastMagnet || null,
+          badge, hex, headline, shortLine,
+          detailedLines, detailedText: detailedLines.join('\n'),
+          recentDays: last5.slice().reverse()
+        };
+      }
+
+      async function renderLiqModalCard(symOrTicker, forceBackfill = false) {
+        const symEl = document.getElementById('liq-md-sym');
+        const badgeEl = document.getElementById('liq-md-badge');
+        const metaEl = document.getElementById('liq-md-meta');
+        const headEl = document.getElementById('liq-md-headline');
+        const upEl = document.getElementById('liq-md-up');
+        const dnEl = document.getElementById('liq-md-dn');
+        const actEl = document.getElementById('liq-md-active');
+        const listEl = document.getElementById('liq-md-days');
+        if (!headEl) return;
+
+        const tkr = normalizeTicker(symOrTicker);
+        if (symEl) symEl.textContent = tkr;
+
+        const paint = (s) => {
+          if (badgeEl) {
+            badgeEl.textContent = s.badge;
+            badgeEl.style.borderColor = `${s.hex}88`;
+            badgeEl.style.backgroundColor = `${s.hex}22`;
+            badgeEl.style.color = s.hex;
+          }
+          if (metaEl) metaEl.textContent = `${s.daysCount} día(s)`;
+          headEl.textContent = s.headline;
+          if (upEl) upEl.textContent = s.hasData ? `${s.upSweptCnt} pool/s (~${fmtM(s.upSweptM)})` : '--';
+          if (dnEl) dnEl.textContent = s.hasData ? `${s.dnSweptCnt} pool/s (~${fmtM(s.dnSweptM)})` : '--';
+          if (actEl) actEl.textContent = s.hasData ? `⬆️ ${fmtM(s.lastUpM)} / ⬇️ ${fmtM(s.lastLoM)}` : '--';
+          if (listEl) {
+            if (!s.recentDays.length) {
+              listEl.innerHTML = '<div class="text-tvMuted">Sin registros aún. Pulsa <b>↻ Sincronizar 7d</b>.</div>';
+            } else {
+              listEl.innerHTML = s.recentDays.map((d) => {
+                const uS = (d.sweptUpper || []).map((x) => fmtP(x.price)).join(', ') || '—';
+                const dS = (d.sweptLower || []).map((x) => fmtP(x.price)).join(', ') || '—';
+                const uA = (d.lastUpper || []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+                const dA = (d.lastLower || []).reduce((a, x) => a + (Number(x.estUsdM) || 0), 0);
+                return `<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-2 py-1 rounded bg-tvPanel/80 border border-tvBorder/60">
+                  <span class="text-white font-bold">${d.date}</span>
+                  <span class="text-slate-300">${fmtP(d.closePrice)}</span>
+                  <span class="text-rose-300">⬆️✅ ${uS}</span>
+                  <span class="text-emerald-300">⬇️✅ ${dS}</span>
+                  <span class="text-amber-300">Act: ⬆️${fmtM(uA)} / ⬇️${fmtM(dA)}</span>
+                </div>`;
+              }).join('');
+            }
+          }
+        };
+
+        // Pinta lo local al instante y luego sincroniza en segundo plano
+        paint(summarize(tkr));
+        if (forceBackfill && metaEl) metaEl.textContent = 'Sincronizando...';
+        try {
+          await ensureHistory(tkr, forceBackfill);
+          paint(summarize(tkr));
+        } catch (_) {}
+      }
+
+      document.getElementById('btn-liq-md-sync')?.addEventListener('click', () => {
+        const sym = (document.getElementById('liq-map-sym')?.textContent || 'BTCUSDT').trim();
+        renderLiqModalCard(sym, true);
+      });
+
+      window.__liqHistoryHub = {
+        normalizeTicker,
+        readLocalDays,
+        ensureHistory,
+        summarize,
+        renderLiqModalCard
+      };
+    })();
+  </script>
+
   <script>
     (function wireUniversalToolBriefingsV62() {
       // 1. Limpiador estricto de texto IA: elimina fugas de pensamiento en inglés, drafting mental y LaTeX crudo
@@ -24924,21 +25429,39 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           key: 'liq',
           modalId: 'liq-modal',
           closeBtnId: 'btn-close-liq',
-          title: 'Mapa de Liquidaciones y Heatmap (Binance Futures)',
-          extract() {
+          title: 'Mapa de Liquidaciones + Secuencia Multi-Día (Binance Futures)',
+          async extract() {
             const sym = txtOf('liq-map-sym', 'BTCUSDT');
             const oi = txtOf('liq-oi-badge', '--');
             const topL = txtOf('liq-top-long');
             const topS = txtOf('liq-top-short');
             const cumL = txtOf('liq-cum-long');
             const cumS = txtOf('liq-cum-short');
-            const summary = `- Activo: ${sym} | ${oi}
-- Mayor Pool de Longs (liquidez abajo): ${topL}
-- Mayor Pool de Shorts (liquidez arriba): ${topS}
-- Acumulado estimado Longs: ${cumL}
-- Acumulado estimado Shorts: ${cumS}`;
-            const fallback = `1) 🎯 **Veredicto y qué hacer ahora:** Vigila barridas de liquidez hacia el pool dominante antes de entrar. No pongas stops justo encima de los grandes bloques de liquidación.\n2) 🔮 **Qué tiene pinta de pasar:** El mercado suele cazar el lado más cargado; actualmente hay **${cumL}** en Longs frente a **${cumS}** en Shorts.\n3) 📍 **Niveles clave a vigilar:** Pool principal de Longs en **${topL}** (posible zona de barrida y rebote) y pool principal de Shorts en **${topS}** (posible short squeeze).\n4) ⚠️ **Riesgo principal:** Si se barren los Longs en **${topL}** con volumen fuerte, puede desencadenarse una cascada bajista adicional.`;
-            return { summary, fallback };
+            let seq = null;
+            if (window.__liqHistoryHub) {
+              try { await window.__liqHistoryHub.ensureHistory(sym, false); } catch (_) {}
+              seq = window.__liqHistoryHub.summarize(sym);
+              window.__liqHistoryHub.renderLiqModalCard(sym, false);
+            }
+            const histBlock = (seq && seq.hasData)
+              ? `\n\nHISTORIAL MULTI-DÍA DE BARRIDOS Y LIQUIDEZ (${seq.ticker} · ${seq.daysCount} días):\n- Lectura secuencial: ${seq.badge} — ${seq.headline}\n- Resumen: ${seq.shortLine}\n${seq.detailedText}`
+              : '\n\n(Sin historial multi-día cargado aún para este activo; pulsa ↻ Sincronizar 7d.)';
+            const summary = `FOTO ACTUAL DEL MAPA DE LIQUIDACIONES:\n- Activo: ${sym} | ${oi}\n- Mayor Pool de Longs (liquidez abajo): ${topL}\n- Mayor Pool de Shorts (liquidez arriba): ${topS}\n- Acumulado estimado Longs: ${cumL}\n- Acumulado estimado Shorts: ${cumS}${histBlock}`;
+            const customPrompt = `Analiza el Mapa de Liquidaciones de ${sym} combinando los pools ACTUALES con la SECUENCIA de los últimos días (qué liquidez se barrió arriba/abajo y dónde se está reponiendo nueva liquidez):
+${summary}
+
+IMPORTANTE: Conecta la secuencia histórica (por ejemplo si antes barrió arriba y giró a la baja, o si sigue comiéndose pools abajo y saliendo más liquidez abajo que arriba) con los pools vivos de hoy (${topL} abajo vs ${topS} arriba).
+
+Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni despedida):
+1) 🎯 Veredicto secuencial y qué hacer ahora (acción concreta basada en barridos recientes + pools vivos)
+2) 🔮 Qué tiene pinta de que va a pasar (hacia qué pool tira ahora el mercado y por qué)
+3) 📍 Niveles clave a vigilar (pool dominante de Longs, pool dominante de Shorts, imán y zonas ya barridas)
+4) ⚠️ Riesgo principal (qué ruptura o barrida falsa invalidaría el escenario)`;
+            const seqHint = (seq && seq.hasData)
+              ? ` Secuencia (${seq.daysCount}d): **${seq.badge}** — ${seq.headline} (${seq.shortLine}).`
+              : '';
+            const fallback = `1) 🎯 **Veredicto secuencial y qué hacer ahora:** Vigila barridas hacia el pool dominante antes de entrar y evita poner stops pegados a los muros.${seqHint}\n2) 🔮 **Qué tiene pinta de pasar:** El mercado tiende a cazar el lado más cargado; en el mapa actual hay **${cumL}** en Longs frente a **${cumS}** en Shorts.\n3) 📍 **Niveles clave a vigilar:** Mayor pool Longs en **${topL}** (abajo) y mayor pool Shorts en **${topS}** (arriba)${(seq && seq.lastMagnet) ? ` · Imán multi-día: **${Math.round(seq.lastMagnet)}$**` : ''}.\n4) ⚠️ **Riesgo principal:** Si se barre **${topL}** con volumen fuerte tras haber comido liquidez arriba, puede activarse una cascada bajista adicional.`;
+            return { summary, fallback, customPrompt };
           }
         },
         {
@@ -25182,7 +25705,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
           if (bodyEl) bodyEl.innerHTML = '<div class="text-xs text-indigo-200 animate-pulse py-2">Analizando el gráfico y preparando resumen práctico en español...</div>';
 
           try {
-            const { summary, fallback, customPrompt } = cfg.extract();
+            const { summary, fallback, customPrompt } = await cfg.extract();
             const res = await callToolGemini(cfg.title, summary, fallback, customPrompt || null);
             if (srcEl) srcEl.textContent = res.source;
             if (bodyEl) bodyEl.innerHTML = window.__renderCleanBriefingHtml(res.text);
@@ -25310,8 +25833,8 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
 
         const spot = btc ? btc.price : null;
 
-        // 2. Deribit Opciones + Binance Futures + Fear&Greed + Mempool + Repo cfg
-        const [opt, der, fng, fees, rCfg, mac] = await Promise.all([
+        // 2. Deribit Opciones + Binance Futures + Fear&Greed + Mempool + Repo cfg + Historial Liquidez
+        const [opt, der, fng, fees, rCfg, mac, liqSeq] = await Promise.all([
           (async () => {
             try {
               const res = await fetchJ('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option', 10000);
@@ -25414,21 +25937,32 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               }
             } catch (_) {}
             return { date: 'base', spreadPb: 977 };
+          })(),
+          (async () => {
+            try {
+              if (window.__liqHistoryHub) {
+                await window.__liqHistoryHub.ensureHistory('BTC', false);
+                const s = window.__liqHistoryHub.summarize('BTC');
+                if (s && s.hasData && s.daysCount >= 2) return s.shortLine;
+              }
+            } catch (_) {}
+            return null;
           })()
         ]);
 
-        return { btc, opt, der, fng, fees, rCfg, mac };
+        return { btc, opt, der, fng, fees, rCfg, mac, liqSeq };
       }
 
       async function buildAiOrLocalSummary(snap) {
-        const { btc, opt, der, fng, mac, rCfg } = snap;
+        const { btc, opt, der, fng, mac, rCfg, liqSeq } = snap;
         const rawCtx = [
           btc ? `BTC: ${fUsd(btc.price)} (${isFinite(btc.chg24) ? `${btc.chg24 >= 0 ? '+' : ''}${btc.chg24.toFixed(2)}%` : '--'} 24h) | RSI 1D: ${btc.rsi1d?.toFixed(1) ?? '--'} | RSI 4h: ${btc.rsi4h?.toFixed(1) ?? '--'} | SMA50: ${fUsd(btc.sma50)} | SMA200: ${fUsd(btc.sma200)}` : 'BTC: --',
           opt ? `Opciones Deribit (${opt.expiry}): Max Pain ${fUsd(opt.maxPain)} (${opt.distPct != null && isFinite(opt.distPct) ? `${opt.distPct.toFixed(1)}%` : '--'}) | Put Wall ${fUsd(opt.putWall)} | Call Wall ${fUsd(opt.callWall)} | PCR ${opt.pcr?.toFixed(2) ?? '--'}` : 'Opciones: --',
           der ? `Derivados: OI ${fCompact(der.oiUsd)} | Funding ${der.funding?.toFixed(4) ?? '--'}% | L/S ${der.ls?.toFixed(2) ?? '--'} | Longs 25x ${fUsd(der.l25)} | Shorts 25x ${fUsd(der.s25)}` : 'Derivados: --',
           mac ? `Macro Brecha CCC-HY: ${mac.spreadPb} pb (${mac.date})` : '',
           fng ? `Fear & Greed: ${fng.val}/100 (${fng.lbl})` : '',
-          rCfg ? `Vigía activo: ${rCfg.dirFilter || 'both'} | Score>=${rCfg.minScore ?? '--'} | SL ${rCfg.slMult ?? '--'}x | TP ${rCfg.tpMult ?? '--'}x` : ''
+          rCfg ? `Vigía activo: ${rCfg.dirFilter || 'both'} | Score>=${rCfg.minScore ?? '--'} | SL ${rCfg.slMult ?? '--'}x | TP ${rCfg.tpMult ?? '--'}x` : '',
+          liqSeq ? `Secuencia liquidez multi-día: ${liqSeq}` : ''
         ].filter(Boolean).join('\n');
 
         let gKey = '';
@@ -25509,7 +26043,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               day: '2-digit', month: '2-digit', year: 'numeric',
               hour: '2-digit', minute: '2-digit'
             });
-            const { btc, opt, der, fng, fees, mac, rCfg } = snap;
+            const { btc, opt, der, fng, fees, mac, rCfg, liqSeq } = snap;
             const msg = [
               `<b>🧪 REPORTE TEST INSTANTÁNEO · VISOR PRO</b>`,
               `<i>${nowStr} (España)</i>`,
@@ -25533,6 +26067,7 @@ Devuelve EXACTAMENTE estos 4 bloques claros en español (sin introducción ni de
               `• Brecha CCC–HY: <b>${mac ? `${mac.spreadPb} pb (${escH(mac.date)})` : '--'}</b>`,
               `• Fear &amp; Greed: <b>${fng ? `${fng.val}/100 (${escH(fng.lbl)})` : '--'}</b>${fees ? ` | Mempool: ${fees.fastestFee} sat/vB` : ''}`,
               rCfg ? `• Vigía 24/7: <b>${escH(String(rCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${rCfg.minScore ?? '--'} · SL ${rCfg.slMult ?? '--'}× · TP ${rCfg.tpMult ?? '--'}×` : null,
+              liqSeq ? `• Secuencia liquidez: <b>${escH(liqSeq)}</b>` : null,
               '',
               `✨ <b>RESUMEN TÁCTICO</b>`,
               verdictHtml
