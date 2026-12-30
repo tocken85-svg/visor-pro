@@ -20,6 +20,8 @@ const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const FORCE_SLOT = (process.env.FORCE_SLOT || '').trim().toLowerCase(); // 'morning' | 'night' | 'auto' | ''
 const IS_MANUAL = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+const STATE_PATH = path.resolve('data/daily_briefing_state.json');
+const HOTSPOTS_HIST_PATH = path.resolve('data/liq_hotspots_history.json');
 
 function getMadridTimeParts(now = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -35,6 +37,7 @@ function getMadridTimeParts(now = new Date()) {
   const hour = parseInt(parts.hour, 10) % 24;
   const minute = parseInt(parts.minute, 10);
   return {
+    isoDate: `${parts.year}-${parts.month}-${parts.day}`,
     dateStr: `${parts.day}/${parts.month}/${parts.year}`,
     timeStr: `${String(hour).padStart(2, '0')}:${parts.minute}`,
     hour,
@@ -47,10 +50,9 @@ function resolveSlot(madrid) {
   if (FORCE_SLOT === 'morning' || FORCE_SLOT === 'night' || FORCE_SLOT === 'test') return FORCE_SLOT;
   if (IS_MANUAL) return madrid.hour < 15 ? 'morning' : 'night';
 
-  // Ventana mañana: 06:25 a 07:35 hora España (absorbe horario invierno/verano y retrasos de GitHub Actions)
-  if (madrid.totalMins >= 6 * 60 + 25 && madrid.totalMins <= 7 * 60 + 35) return 'morning';
-  // Ventana noche: 21:15 a 22:25 hora España
-  if (madrid.totalMins >= 21 * 60 + 15 && madrid.totalMins <= 22 * 60 + 25) return 'night';
+  // Ventanas amplias (~2h30m) con deduplicación por sentSlots[fecha] para aguantar retrasos de GitHub Actions
+  if (madrid.totalMins >= 6 * 60 + 25 && madrid.totalMins <= 9 * 60 + 0) return 'morning';
+  if (madrid.totalMins >= 21 * 60 + 15 && madrid.totalMins <= 23 * 60 + 45) return 'night';
   return null;
 }
 
@@ -135,16 +137,17 @@ async function getBtcTechnical() {
   }
   if (!ticker) return null;
   const price = parseFloat(ticker.lastPrice);
-  const chg24 = parseFloat(ticker.priceChangePercent);
-  const high24 = parseFloat(ticker.highPrice);
-  const low24 = parseFloat(ticker.lowPrice);
-  const c1d = Array.isArray(k1d) ? k1d.map((x) => parseFloat(x[4])) : [];
-  const c4h = Array.isArray(k4h) ? k4h.map((x) => parseFloat(x[4])) : [];
+  if (!isFinite(price) || price <= 0) return null;
+  const rawChg = parseFloat(ticker.priceChangePercent);
+  const rawHigh = parseFloat(ticker.highPrice);
+  const rawLow = parseFloat(ticker.lowPrice);
+  const c1d = Array.isArray(k1d) ? k1d.map((x) => parseFloat(x[4])).filter((v) => isFinite(v)) : [];
+  const c4h = Array.isArray(k4h) ? k4h.map((x) => parseFloat(x[4])).filter((v) => isFinite(v)) : [];
   return {
     price,
-    chg24,
-    high24,
-    low24,
+    chg24: isFinite(rawChg) ? rawChg : NaN,
+    high24: isFinite(rawHigh) ? rawHigh : null,
+    low24: isFinite(rawLow) ? rawLow : null,
     rsi1d: calcRSI(c1d, 14),
     rsi4h: calcRSI(c4h, 14),
     sma50: calcSMA(c1d, 50),
@@ -308,7 +311,41 @@ async function getOnChainAndRepo() {
     const p = path.resolve('data/market_snapshot.json');
     if (fs.existsSync(p)) snap = JSON.parse(fs.readFileSync(p, 'utf8'));
   } catch (_) {}
-  return { fng, fees, remoteCfg, snap };
+  let liqSeq = null;
+  try {
+    if (fs.existsSync(HOTSPOTS_HIST_PATH)) {
+      const h = JSON.parse(fs.readFileSync(HOTSPOTS_HIST_PATH, 'utf8'));
+      if (Array.isArray(h) && h.length >= 2) {
+        const rec = h.slice(-5);
+        const last = rec[rec.length - 1];
+        const upSwept = rec.reduce((a, d) => a + (Array.isArray(d.sweptUpper) ? d.sweptUpper.length : 0), 0);
+        const dnSwept = rec.reduce((a, d) => a + (Array.isArray(d.sweptLower) ? d.sweptLower.length : 0), 0);
+        const upM = (Array.isArray(last.lastUpper) ? last.lastUpper : []).reduce((a, p) => a + (Number(p.estUsdM) || 0), 0);
+        const dnM = (Array.isArray(last.lastLower) ? last.lastLower : []).reduce((a, p) => a + (Number(p.estUsdM) || 0), 0);
+        liqSeq = `${rec.length}d: ${upSwept} barridos arriba / ${dnSwept} abajo · Activa ⬆️ ~$${upM.toFixed(0)}M vs ⬇️ ~$${dnM.toFixed(0)}M`;
+      }
+    }
+  } catch (_) {}
+  return { fng, fees, remoteCfg, snap, liqSeq };
+}
+
+function loadBriefingState() {
+  try {
+    if (fs.existsSync(STATE_PATH)) {
+      const j = JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
+      if (j && typeof j === 'object') return j;
+    }
+  } catch (_) {}
+  return { sentSlots: {}, updatedAt: null };
+}
+
+function saveBriefingState(st) {
+  try {
+    fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
+    fs.writeFileSync(STATE_PATH, JSON.stringify(st, null, 2) + '\n', 'utf8');
+  } catch (e) {
+    console.warn('[WARN] No se pudo guardar estado diario:', e.message);
+  }
 }
 
 function buildLocalVerdict(d) {
@@ -446,6 +483,14 @@ async function main() {
     return;
   }
 
+  const prevState = loadBriefingState();
+  const sentSlots = (prevState.sentSlots && typeof prevState.sentSlots === 'object') ? prevState.sentSlots : {};
+  const todaySent = Array.isArray(sentSlots[madrid.isoDate]) ? sentSlots[madrid.isoDate] : [];
+  if (slot !== 'test' && !IS_MANUAL && todaySent.includes(slot)) {
+    console.log(`[SKIP] Reporte '${slot}' ya enviado hoy (${madrid.isoDate}). Evitando duplicado.`);
+    return;
+  }
+
   const slotTitle = slot === 'test' ? '🧪 REPORTE TEST INSTANTÁNEO' : slot === 'morning' ? '🌅 REPORTE MAÑANA (06:40)' : '🌙 REPORTE NOCHE (21:30)';
 
   const btc = await getBtcTechnical();
@@ -463,7 +508,8 @@ async function main() {
     der ? `Derivados Binance: OI ${fmtCompactUsd(der.oiUsd)} | Funding ${der.funding?.toFixed(4) ?? '--'}% | L/S Ratio ${der.lsRatio?.toFixed(2) ?? '--'} | Pools est. Longs ${fmtUsd(der.liqLong25)} / ${fmtUsd(der.liqLong10)} | Shorts ${fmtUsd(der.liqShort25)} / ${fmtUsd(der.liqShort10)}` : 'Derivados: sin datos',
     mac ? `Macro Brecha CCC-HY (${mac.date}): ${mac.spreadPb} pb (cambio 5d: ${mac.delta5d >= 0 ? '+' : ''}${mac.delta5d} pb)` : 'Macro CCC-HY: sin datos',
     oc.fng ? `Fear & Greed: ${oc.fng.value}/100 (${oc.fng.label})` : 'Fear & Greed: sin datos',
-    oc.remoteCfg ? `Operativa Vigía activa: ${oc.remoteCfg.dirFilter || 'both'} | Score>=${oc.remoteCfg.minScore ?? '--'} | SL ${oc.remoteCfg.slMult ?? '--'}x | TP ${oc.remoteCfg.tpMult ?? '--'}x` : ''
+    oc.remoteCfg ? `Operativa Vigía activa: ${oc.remoteCfg.dirFilter || 'both'} | Score>=${oc.remoteCfg.minScore ?? '--'} | SL ${oc.remoteCfg.slMult ?? '--'}x | TP ${oc.remoteCfg.tpMult ?? '--'}x` : '',
+    oc.liqSeq ? `Secuencia liquidez multi-día: ${oc.liqSeq}` : ''
   ].filter(Boolean).join('\n');
 
   const slotLabelES = slot === 'test' ? 'test instantáneo' : slot === 'morning' ? 'mañana' : 'noche';
@@ -497,13 +543,27 @@ async function main() {
     oc.remoteCfg
       ? `• Vigía 24/7: <b>${escHtml(String(oc.remoteCfg.dirFilter || 'both').toUpperCase())}</b> · Score≥${oc.remoteCfg.minScore ?? '--'} · SL ${oc.remoteCfg.slMult ?? '--'}× · TP ${oc.remoteCfg.tpMult ?? '--'}×`
       : null,
+    oc.liqSeq
+      ? `• Secuencia liquidez: <b>${escHtml(oc.liqSeq)}</b>`
+      : null,
     '',
     `✨ <b>RESUMEN TÁCTICO</b>`,
     verdictHtml
   ].filter((x) => x !== null).join('\n');
 
   const ok = await sendTelegramHtml(lines);
-  if (!ok) process.exitCode = 1;
+  if (!ok) {
+    process.exitCode = 1;
+    return;
+  }
+  if (slot !== 'test' && !IS_MANUAL) {
+    const nextSentSlots = Object.assign({}, sentSlots);
+    const arr = Array.isArray(nextSentSlots[madrid.isoDate]) ? nextSentSlots[madrid.isoDate].slice() : [];
+    if (!arr.includes(slot)) arr.push(slot);
+    nextSentSlots[madrid.isoDate] = arr;
+    Object.keys(nextSentSlots).sort().slice(0, Math.max(0, Object.keys(nextSentSlots).length - 10)).forEach((k) => delete nextSentSlots[k]);
+    saveBriefingState({ sentSlots: nextSentSlots, updatedAt: new Date().toISOString() });
+  }
 }
 
 main().catch((err) => {

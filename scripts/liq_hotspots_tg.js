@@ -15,6 +15,7 @@ const TG_CHAT = (process.env.TG_CHAT_ID || '').trim();
 const FORCE_SLOT = (process.env.FORCE_SLOT || '').trim().toLowerCase(); // 'morning' | 'afternoon' | 'evening' | 'test' | 'auto' | ''
 const IS_MANUAL = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
 const STATE_PATH = path.resolve('data/liq_hotspots_state.json');
+const HISTORY_PATH = path.resolve('data/liq_hotspots_history.json');
 
 function getMadridTimeParts(now = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -30,6 +31,7 @@ function getMadridTimeParts(now = new Date()) {
   const hour = parseInt(parts.hour, 10) % 24;
   const minute = parseInt(parts.minute, 10);
   return {
+    isoDate: `${parts.year}-${parts.month}-${parts.day}`,
     dateStr: `${parts.day}/${parts.month}/${parts.year}`,
     timeStr: `${String(hour).padStart(2, '0')}:${parts.minute}`,
     hour,
@@ -42,12 +44,10 @@ function resolveSlot(madrid) {
   if (['morning', 'afternoon', 'evening', 'test'].includes(FORCE_SLOT)) return FORCE_SLOT;
   if (IS_MANUAL) return 'test';
 
-  // Ventana 06:45 ES (06:30–07:30)
-  if (madrid.totalMins >= 6 * 60 + 30 && madrid.totalMins <= 7 * 60 + 30) return 'morning';
-  // Ventana 15:00 ES (14:45–15:45)
-  if (madrid.totalMins >= 14 * 60 + 45 && madrid.totalMins <= 15 * 60 + 45) return 'afternoon';
-  // Ventana 20:00 ES (19:45–20:45)
-  if (madrid.totalMins >= 19 * 60 + 45 && madrid.totalMins <= 20 * 60 + 45) return 'evening';
+  // Ventanas amplias (~2h20m) con deduplicación por sentSlots[fecha] para aguantar retrasos de GitHub Actions
+  if (madrid.totalMins >= 6 * 60 + 30 && madrid.totalMins <= 8 * 60 + 50) return 'morning';
+  if (madrid.totalMins >= 14 * 60 + 45 && madrid.totalMins <= 17 * 60 + 10) return 'afternoon';
+  if (madrid.totalMins >= 19 * 60 + 45 && madrid.totalMins <= 22 * 60 + 10) return 'evening';
   return null;
 }
 
@@ -101,6 +101,110 @@ function saveState(st) {
   } catch (e) {
     console.warn('[WARN] No se pudo guardar estado:', e.message);
   }
+}
+
+function loadHistory() {
+  try {
+    if (fs.existsSync(HISTORY_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(HISTORY_PATH, 'utf8'));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return [];
+}
+
+function saveHistory(hist) {
+  try {
+    fs.mkdirSync(path.dirname(HISTORY_PATH), { recursive: true });
+    const trimmed = Array.isArray(hist) ? hist.slice(-60) : [];
+    fs.writeFileSync(HISTORY_PATH, JSON.stringify(trimmed, null, 2) + '\n', 'utf8');
+  } catch (e) {
+    console.warn('[WARN] No se pudo guardar historial:', e.message);
+  }
+}
+
+function summarizeSequenceShort(hist) {
+  if (!Array.isArray(hist) || hist.length < 2) return null;
+  const recent = hist.slice(-5);
+  const last = recent[recent.length - 1];
+  const prev = recent[recent.length - 2];
+  const upSum = (Array.isArray(last.lastUpper) ? last.lastUpper : []).reduce((a, p) => a + (Number(p && p.estUsdM) || 0), 0);
+  const loSum = (Array.isArray(last.lastLower) ? last.lastLower : []).reduce((a, p) => a + (Number(p && p.estUsdM) || 0), 0);
+  const prevUpSwept = (prev.sweptUpper || []).length;
+  const prevLoSwept = (prev.sweptLower || []).length;
+  const curUpSwept = (last.sweptUpper || []).length;
+  const curLoSwept = (last.sweptLower || []).length;
+  const fell = (last.closePrice != null && prev.closePrice != null) ? last.closePrice < prev.closePrice : false;
+  const rose = (last.closePrice != null && prev.closePrice != null) ? last.closePrice > prev.closePrice : false;
+
+  if ((prevUpSwept > 0 || curUpSwept > 0) && fell && loSum > upSum * 1.1) {
+    return `Barrió arriba (${prevUpSwept + curUpSwept} pool/s), giró a la baja y ahora pesa más la liquidez inferior (~$${loSum.toFixed(0)}M vs ~$${upSum.toFixed(0)}M arriba) → sesgo bajista.`;
+  }
+  if ((prevLoSwept > 0 || curLoSwept > 0) && rose && upSum > loSum * 1.1) {
+    return `Absorbió abajo (${prevLoSwept + curLoSwept} pool/s), recuperó y domina la liquidez superior (~$${upSum.toFixed(0)}M vs ~$${loSum.toFixed(0)}M abajo) → sesgo alcista.`;
+  }
+  if (curLoSwept > 0 && loSum > upSum * 1.15 && fell) {
+    return `Cascada inferior: sigue comiéndose pools abajo y reponiendo liquidez abajo (~$${loSum.toFixed(0)}M vs ~$${upSum.toFixed(0)}M) → presión bajista.`;
+  }
+  return `Últimos ${recent.length} días: ${recent.reduce((a, d) => a + (d.sweptUpper || []).length, 0)} barridos arriba / ${recent.reduce((a, d) => a + (d.sweptLower || []).length, 0)} abajo · Activa: ⬆️ ~$${upSum.toFixed(0)}M vs ⬇️ ~$${loSum.toFixed(0)}M.`;
+}
+
+function appendDayHistory(hist, madrid, slot, price, oiUsd, pools, magnet, swept) {
+  const arr = Array.isArray(hist) ? hist.slice() : [];
+  let entry = arr.find((d) => d && d.date === madrid.isoDate);
+  if (!entry) {
+    entry = {
+      date: madrid.isoDate,
+      source: 'gh_24_7',
+      openPrice: Math.round(price),
+      highPrice: Math.round(price),
+      lowPrice: Math.round(price),
+      closePrice: Math.round(price),
+      sweptUpper: [],
+      sweptLower: [],
+      lastUpper: [],
+      lastLower: [],
+      lastMagnet: null,
+      snapshots: []
+    };
+    arr.push(entry);
+    arr.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  }
+  entry.source = 'gh_24_7';
+  entry.highPrice = Math.max(entry.highPrice || price, Math.round(price));
+  entry.lowPrice = Math.min(entry.lowPrice || price, Math.round(price));
+  entry.closePrice = Math.round(price);
+  entry.lastUpper = pools.upper;
+  entry.lastLower = pools.lower;
+  entry.lastMagnet = magnet ? magnet.price : null;
+  entry.oiUsd = Math.round(oiUsd);
+
+  entry.sweptUpper = Array.isArray(entry.sweptUpper) ? entry.sweptUpper : [];
+  entry.sweptLower = Array.isArray(entry.sweptLower) ? entry.sweptLower : [];
+  const nowIso = new Date().toISOString();
+  const dedupPush = (list, item) => {
+    if (!list.some((x) => Math.abs((x.price || 0) - item.price) / Math.max(1, item.price) < 0.005)) {
+      list.push(item);
+    }
+  };
+  for (const s of swept) {
+    const rec = { price: s.price, estUsdM: s.estUsdM ?? null, at: nowIso, timeES: madrid.timeStr };
+    if (s.side === 'superior') dedupPush(entry.sweptUpper, rec);
+    else dedupPush(entry.sweptLower, rec);
+  }
+  entry.snapshots = Array.isArray(entry.snapshots) ? entry.snapshots : [];
+  entry.snapshots.push({
+    at: nowIso,
+    timeES: madrid.timeStr,
+    slot,
+    price: Math.round(price),
+    oiUsd: Math.round(oiUsd),
+    upper: pools.upper,
+    lower: pools.lower,
+    magnet: magnet ? magnet.price : null
+  });
+  if (entry.snapshots.length > 10) entry.snapshots = entry.snapshots.slice(-10);
+  return arr;
 }
 
 async function fetchBtcKlinesAndOi() {
@@ -280,14 +384,20 @@ async function main() {
   }
 
   const prev = loadPrevState();
+  const sentSlots = (prev.sentSlots && typeof prev.sentSlots === 'object') ? prev.sentSlots : {};
+  const todaySent = Array.isArray(sentSlots[madrid.isoDate]) ? sentSlots[madrid.isoDate] : [];
+  if (slot !== 'test' && !IS_MANUAL && todaySent.includes(slot)) {
+    console.log(`[SKIP] Franja '${slot}' ya enviada hoy (${madrid.isoDate}). Evitando duplicado.`);
+    return;
+  }
+
   const mkt = await fetchBtcKlinesAndOi();
   const { price, k1h, k4h, oiUsd, oiLive } = mkt;
 
-  // Comprobar si algún pool previo fue barrido/recogido DESDE el último estado guardado
+  // Comprobar si algún pool previo fue barrido/recogido ESTRICTAMENTE DESDE el último estado guardado
   const prevMs = prev.updatedAt ? Date.parse(prev.updatedAt) : NaN;
-  const elapsedMs = isFinite(prevMs) ? (Date.now() - prevMs) : Infinity;
   const sincePrev = isFinite(prevMs)
-    ? (elapsedMs < 3600000 ? [] : k1h.filter((x) => x.t + 3600000 >= prevMs))
+    ? k1h.filter((x) => x.t >= prevMs)
     : k1h.slice(-12);
   const hi12 = sincePrev.length ? Math.max(price, ...sincePrev.map((x) => x.h)) : price;
   const lo12 = sincePrev.length ? Math.min(price, ...sincePrev.map((x) => x.l)) : price;
@@ -372,6 +482,13 @@ async function main() {
   if (pendingUpper.length) {
     lines.push(`<i>Por arriba seguimos teniendo pendientes los ${pendingUpper.map((x) => `${fmtPriceDollar(x.price)}${fmtPoolTag(x)}`).join(' y ')} de la sesión anterior.</i>`);
   }
+  const histPrev = loadHistory();
+  const histNext = appendDayHistory(histPrev, madrid, slot, price, oiUsd, pools, magnet, swept);
+  const seqLine = summarizeSequenceShort(histNext);
+  if (seqLine) {
+    lines.push('');
+    lines.push(`🧭 <b>Secuencia multi-día:</b> ${String(seqLine).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}`);
+  }
   lines.push('');
   lines.push(`<i>*Volúmenes en $M estimados según el OI de Binance Futures y pivotes recientes (1h/4h).</i>`);
 
@@ -382,14 +499,29 @@ async function main() {
     return;
   }
 
-  // Guardar nuevo estado solo si la entrega a Telegram fue correcta
-  saveState({
-    lastPrice: Math.round(price),
-    upper: pools.upper,
-    lower: pools.lower,
-    magnet: magnet ? magnet.price : null,
-    updatedAt: new Date().toISOString()
-  });
+  // Registrar franja enviada (guardar últimos 10 días) y persistir estado + historial
+  const nextSentSlots = Object.assign({}, sentSlots);
+  if (slot !== 'test') {
+    const arr = Array.isArray(nextSentSlots[madrid.isoDate]) ? nextSentSlots[madrid.isoDate].slice() : [];
+    if (!arr.includes(slot)) arr.push(slot);
+    nextSentSlots[madrid.isoDate] = arr;
+  }
+  Object.keys(nextSentSlots).sort().slice(0, Math.max(0, Object.keys(nextSentSlots).length - 10)).forEach((k) => delete nextSentSlots[k]);
+
+  const isScheduledOrBootstrap = (slot !== 'test' && !IS_MANUAL) || !prev.updatedAt;
+  if (isScheduledOrBootstrap) {
+    saveState({
+      lastPrice: Math.round(price),
+      upper: pools.upper,
+      lower: pools.lower,
+      magnet: magnet ? magnet.price : null,
+      sentSlots: nextSentSlots,
+      updatedAt: new Date().toISOString()
+    });
+    saveHistory(histNext);
+  } else {
+    console.log('[INFO] Modo test/manual con estado previo existente: se conserva data/liq_hotspots_state.json para no alterar las franjas programadas.');
+  }
 }
 
 main().catch((err) => {
