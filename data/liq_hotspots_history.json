@@ -112,5 +112,138 @@
       }
     ],
     "oiUsd": 4115068450
+  },
+  {
+    "date": "2026-12-31",
+    "source": "gh_24_7",
+    "openPrice": 49314,
+    "highPrice": 49314,
+    "lowPrice": 49314,
+    "closePrice": 49314,
+    "sweptUpper": [
+      {
+        "price": 49350,
+        "estUsdM": 130.4,
+        "at": "2026-12-31T20:25:25.059Z",
+        "timeES": "21:25"
+      },
+      {
+        "price": 49980,
+        "estUsdM": 36.6,
+        "at": "2026-12-31T20:25:25.059Z",
+        "timeES": "21:25"
+      },
+      {
+        "price": 50650,
+        "estUsdM": 51.2,
+        "at": "2026-12-31T20:25:25.059Z",
+        "timeES": "21:25"
+      }
+    ],
+    "sweptLower": [],
+    "lastUpper": [
+      {
+        "price": 49880,
+        "weight": 48.5,
+        "estUsdM": 67.3,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      },
+      {
+        "price": 50690,
+        "weight": 31.8,
+        "estUsdM": 44.2,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      },
+      {
+        "price": 51580,
+        "weight": 63.2,
+        "estUsdM": 87.7,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      }
+    ],
+    "lastLower": [
+      {
+        "price": 48920,
+        "weight": 31.5,
+        "estUsdM": 39.5,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      },
+      {
+        "price": 48390,
+        "weight": 71.4,
+        "estUsdM": 89.5,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      },
+      {
+        "price": 47530,
+        "weight": 67.3,
+        "estUsdM": 84.4,
+        "sizeLabel": "Pool grande",
+        "fires": "🔥🔥🔥"
+      }
+    ],
+    "lastMagnet": 49880,
+    "snapshots": [
+      {
+        "at": "2026-12-31T20:25:25.059Z",
+        "timeES": "21:25",
+        "slot": "evening",
+        "price": 49314,
+        "oiUsd": 4191718900,
+        "upper": [
+          {
+            "price": 49880,
+            "weight": 48.5,
+            "estUsdM": 67.3,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          },
+          {
+            "price": 50690,
+            "weight": 31.8,
+            "estUsdM": 44.2,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          },
+          {
+            "price": 51580,
+            "weight": 63.2,
+            "estUsdM": 87.7,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          }
+        ],
+        "lower": [
+          {
+            "price": 48920,
+            "weight": 31.5,
+            "estUsdM": 39.5,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          },
+          {
+            "price": 48390,
+            "weight": 71.4,
+            "estUsdM": 89.5,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          },
+          {
+            "price": 47530,
+            "weight": 67.3,
+            "estUsdM": 84.4,
+            "sizeLabel": "Pool grande",
+            "fires": "🔥🔥🔥"
+          }
+        ],
+        "magnet": 49880
+      }
+    ],
+    "oiUsd": 4191718900
   }
 ]
