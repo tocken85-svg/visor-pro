@@ -1,5 +1,27 @@
 [
   {
+    "id": "ETHUSDT_h2_m45_short_1798738200000",
+    "ts": 1798738200000,
+    "sentAt": "2026-12-31T18:00:48.622Z",
+    "symbol": "ETHUSDT",
+    "fractalKey": "h2_m45",
+    "fractalName": "📐 2H → 30M (MAJIN)",
+    "masterTf": "2h",
+    "trigTf": "30m",
+    "dir": "short",
+    "score": 70,
+    "entry1": 1584.803645,
+    "entry2": 1594.032328,
+    "entry": 1589.417986,
+    "sl": 1614.2358,
+    "tp": 1544.745922,
+    "be": 1577.00908,
+    "rr": 1.8,
+    "lev": 3,
+    "adx": 34.1,
+    "rvol": 1.23
+  },
+  {
     "id": "ETHUSDT_h2_m45_short_1798736400000",
     "ts": 1798736400000,
     "sentAt": "2026-12-31T17:30:51.021Z",
