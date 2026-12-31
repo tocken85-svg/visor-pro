@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T16:25:18.915Z",
+  "generatedAt": "2026-12-31T16:30:38.010Z",
   "btcRegime": {
     "d4": "long",
     "d1": "short",
@@ -30,53 +30,53 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2026-12-31T16:25:18.243Z",
+    "updatedAt": "2026-12-31T16:30:37.242Z",
     "fractals": {
       "h2_m45": {
-        "spot": 49408.53,
+        "spot": 49219.33,
         "dir": "short",
-        "score": 59,
+        "score": 65,
         "supNote": "⏳ 4H a punto de cruzar",
-        "emaNote": "⚠️ Sobre EMA200 (-6)",
-        "rvol": 3.1,
-        "adx": 29.4,
+        "emaNote": "EMA200 ✓",
+        "rvol": 2.04,
+        "adx": 31.2,
         "rsiDiv": null
       }
     }
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2026-12-31T16:25:18.243Z",
+      "updatedAt": "2026-12-31T16:30:37.242Z",
       "fractals": {
         "h2_m45": {
-          "spot": 49408.53,
+          "spot": 49219.33,
           "dir": "short",
-          "score": 59,
+          "score": 65,
           "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "⚠️ Sobre EMA200 (-6)",
-          "rvol": 3.1,
-          "adx": 29.4,
+          "emaNote": "EMA200 ✓",
+          "rvol": 2.04,
+          "adx": 31.2,
           "rsiDiv": null
         }
       }
     },
     "ETHUSDT": {
-      "updatedAt": "2026-12-31T16:25:18.777Z",
+      "updatedAt": "2026-12-31T16:30:37.902Z",
       "fractals": {
         "h2_m45": {
-          "spot": 1594.3,
+          "spot": 1585.64,
           "dir": "short",
-          "score": 59,
+          "score": 65,
           "supNote": "⏳ 4H a punto de cruzar",
-          "emaNote": "⚠️ Sobre EMA200 (-6)",
-          "rvol": 1.86,
-          "adx": 28.2,
+          "emaNote": "EMA200 ✓",
+          "rvol": 3.31,
+          "adx": 29.6,
           "rsiDiv": null
         }
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2026-12-31T16:25:18.915Z",
+      "updatedAt": "2026-12-31T16:30:38.010Z",
       "fractals": {}
     }
   }
