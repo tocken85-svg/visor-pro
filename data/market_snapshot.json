@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T22:50:22.025Z",
+  "generatedAt": "2027-01-01T22:55:17.287Z",
   "btcRegime": {
     "d4": "short",
     "d1": "short",
@@ -30,23 +30,23 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2027-01-01T22:50:21.325Z",
+    "updatedAt": "2027-01-01T22:55:16.411Z",
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2027-01-01T22:50:21.325Z",
+      "updatedAt": "2027-01-01T22:55:16.411Z",
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2027-01-01T22:50:21.879Z",
+      "updatedAt": "2027-01-01T22:55:17.116Z",
       "fractals": {}
     },
     "SOLUSDT": {
-      "updatedAt": "2027-01-01T22:50:22.025Z",
+      "updatedAt": "2027-01-01T22:55:17.286Z",
       "fractals": {
         "h2_m45": {
-          "spot": 59.07,
+          "spot": 59.08,
           "dir": "short",
           "score": 66,
           "supNote": "⚠️ CONTRA 4H (suave)",
