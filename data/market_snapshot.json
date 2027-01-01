@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T13:45:25.340Z",
+  "generatedAt": "2027-01-01T13:50:24.376Z",
   "btcRegime": {
     "d4": "short",
     "d1": "long",
@@ -30,21 +30,21 @@
   ],
   "prioritySymbol": "BTCUSDT",
   "primary": {
-    "updatedAt": "2027-01-01T13:45:24.458Z",
+    "updatedAt": "2027-01-01T13:50:23.827Z",
     "fractals": {}
   },
   "symbols": {
     "BTCUSDT": {
-      "updatedAt": "2027-01-01T13:45:24.458Z",
+      "updatedAt": "2027-01-01T13:50:23.827Z",
       "fractals": {}
     },
     "ETHUSDT": {
-      "updatedAt": "2027-01-01T13:45:25.172Z",
+      "updatedAt": "2027-01-01T13:50:24.265Z",
       "fractals": {
         "h2_m45": {
-          "spot": 1624.86,
+          "spot": 1623.97,
           "dir": "long",
-          "score": 89,
+          "score": 91,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.67,
@@ -54,12 +54,12 @@
       }
     },
     "SOLUSDT": {
-      "updatedAt": "2027-01-01T13:45:25.340Z",
+      "updatedAt": "2027-01-01T13:50:24.376Z",
       "fractals": {
         "h2_m45": {
-          "spot": 61.19,
+          "spot": 61.09,
           "dir": "long",
-          "score": 89,
+          "score": 97,
           "supNote": "4H ✓ a favor",
           "emaNote": "EMA200 ✓",
           "rvol": 1.45,
